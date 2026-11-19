@@ -1,6 +1,10 @@
-# Phase 0 Human Gate — DRAFT
+# Phase 0 Human Gate
 
-> **DRAFT: pending human sign-off.** An agent prepared this from the human's dictated content. It has no effect until a human edits it, signs it, and records the commit hash.
+> The orchestrator drafted this file from content the human dictated. The human reviewed it and accepted it.
+
+## Decision
+
+**ACCEPTED.** The Phase 0 seed agent `.claude/agents/factory-engineer.md` is ratified as committed in `f96718e`.
 
 ## Subject
 
@@ -10,8 +14,16 @@ Seed file: `.claude/agents/factory-engineer.md`
 
 - The seed file was reviewed line by line.
 - A chat assistant assisted with the review. It checked the file against the Phase 0 gate and found no defects.
-- No manual edits were made.
+- No manual edits were made to the seed file.
 - No repair was required.
+
+## Manual changes (disclosure)
+
+- The seed file `.claude/agents/factory-engineer.md` has not been edited since it was generated.
+- Run-record files were changed after the seed commit `f96718e`:
+  - The human set `commit.txt` to the accepted hash.
+  - At the human's request, the orchestrator filled in the hash and sign-off in this file.
+  - In a later record fix, the orchestrator changed this file's status to ACCEPTED, added this disclosure, and corrected `agent-report.md` (STATUS value, review note, hash, effort). `agent-report.md` lists those corrections under "Post-commit corrections".
 
 ## Accepted commit
 
@@ -30,4 +42,4 @@ c. The seed allows only read-only git in Bash. Phase 1 must explicitly allow `ch
 Reviewer: Kalvin Pham
 Model / effort: Opus 5.5 / Medium
 Date: 11/19/2026
-Status: DRAFT (not ratified)
+Status: ACCEPTED (ratified by Kalvin Pham)

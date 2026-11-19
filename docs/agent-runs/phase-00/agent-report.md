@@ -2,7 +2,9 @@
 
 ## STATUS
 
-Done, pending the human gate. The seed file `.claude/agents/factory-engineer.md` was created. Nothing has been ratified or committed.
+COMPLETE
+
+The seed file `.claude/agents/factory-engineer.md` was created. When this report was first written, nothing had been ratified or committed. See "Post-commit corrections" at the end.
 
 ## OWNER
 
@@ -159,7 +161,7 @@ No constitutional change takes effect until a human ratifies it and the session 
 ```
 ````
 
-**Review note:** The human reviewer reported that the file printed in the message above differed from the file on disk, and verified the on-disk file directly. The agent did not compare the two itself. Its only later inspection of the on-disk file was the grep listed under VALIDATION RESULTS. Treat the on-disk file as authoritative, not the printed copy.
+**Review note (corrected):** An earlier version of this note said the human review found that the printed file differed from the file on disk. That was wrong. A later comparison found the printed copy above identical to the on-disk `.claude/agents/factory-engineer.md` (103 lines each). The on-disk file is also identical to the seed in commit `f96718e`. See "Post-commit corrections" for the commands that were run.
 
 ## ASSUMPTIONS
 
@@ -184,7 +186,7 @@ None for Phase 0. Phase 1 is blocked on the human gate.
 
 ## BLOCKED-ON EVIDENCE
 
-The accepted commit hash is PENDING.
+None. When this report was first written, the accepted commit hash was PENDING. The accepted hash is now `f96718e39b20e1a6cb30fe2a681bff2ed2dc243a`, as recorded in `commit.txt`.
 
 ## NEXT GATE
 
@@ -192,4 +194,17 @@ Phase 0 human gate: human sign-off, commit, and session restart, then the Phase 
 
 ---
 
-Model: Opus 5.5 (`claude-opus-5-5`). Effort: the effort setting is not visible to the agent, so it is not stated here. The human should fill it in.
+Model: Opus 5.5 (`claude-opus-5-5`). Effort: Medium, as reported by the human. The agent cannot see the effort setting, so it did not verify this.
+
+## Post-commit corrections
+
+These changes were made after commit `f96718e`, at the human's request, and are disclosed here:
+
+- STATUS was changed from free text to `COMPLETE`, the value the course report format requires.
+- The review note was corrected. The orchestrator ran these read-only checks and observed the results:
+  - It extracted the printed copy from this report and ran `diff --strip-trailing-cr` against `.claude/agents/factory-engineer.md`. Result: identical.
+  - It ran `git show f96718e:.claude/agents/factory-engineer.md | diff --strip-trailing-cr - .claude/agents/factory-engineer.md`. Result: identical.
+  - It ran `git log --oneline` and `git show --stat` for `f96718e` and `7a41787`, which confirmed the seed is in `f96718e`.
+- BLOCKED-ON EVIDENCE was updated with the accepted commit hash.
+- The effort level was filled in from the human's statement.
+- `.claude/agents/factory-engineer.md` was not changed.
