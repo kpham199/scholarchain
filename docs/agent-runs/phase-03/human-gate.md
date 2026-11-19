@@ -2,7 +2,7 @@
 
 Reviewer: Kalvin Pham
 Date prepared: 2026-11-19
-Status: ACCEPTED WITH CONDITIONS (signed 2026-11-19)
+Status: ACCEPTED WITH CONDITIONS (signed 2026-11-19). Phase 3 commit: 74756980fdb05cc7152e33d5d5f84f485c5ffe7c.
 
 ## Decision requested
 
