@@ -1,6 +1,6 @@
 # Phase 2 human gate: sbt multi-project build and repository skeleton
 
-Status: signed 11/19/26. Nothing is committed.
+Status: SIGNED by Kalvin Pham, 11/19/26. Phase 2 commit: f8ea69029bbf66d209abc1c82c028d76a02a7bc7.
 
 ## Decision requested
 
@@ -42,7 +42,7 @@ Accept the Phase 2 build (build-engineer, review verdict APPROVE) and the empty 
 - **`MergeStrategy.first` in the assembly** can hide duplicate classes. Watch for it if the first Hadoop (Phase 4) or Spark (Phase 6) job jar misbehaves.
 - **Reviewer minor findings** (disclosure 9) remain unrepaired; route to build-engineer when convenient.
 - **Later factory-engineer item:** matrix amendment naming an owner for the sbt version (`build.properties`), plugin versions (`plugins.sbt`) and scalafmt version (`.scalafmt.conf`). Not urgent.
-- **Evidence file not present:** `docs/agent-runs/phase-02/prompt.md` does not exist. Add it if you want the phase prompt committed as evidence.
+- **`prompt.md` was saved late:** `docs/agent-runs/phase-02/prompt.md` was saved after the session ran, from the text pasted into it, and committed with this phase. It was not saved before the run as the workflow requires.
 
 ## Gate checklist
 
