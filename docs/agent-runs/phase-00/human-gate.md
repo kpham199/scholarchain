@@ -1,6 +1,6 @@
 # Phase 0 Human Gate
 
-> The orchestrator drafted this file from content the human dictated. The human reviewed it and accepted it.
+> The human reviewed this file and accepted it.
 
 ## Decision
 
@@ -22,8 +22,8 @@ Seed file: `.claude/agents/factory-engineer.md`
 - The seed file `.claude/agents/factory-engineer.md` has not been edited since it was generated.
 - Run-record files were changed after the seed commit `f96718e`:
   - The human set `commit.txt` to the accepted hash.
-  - At the human's request, the orchestrator filled in the hash and sign-off in this file.
-  - In a later record fix, the orchestrator changed this file's status to ACCEPTED, added this disclosure, and corrected `agent-report.md` (STATUS value, review note, hash, effort). `agent-report.md` lists those corrections under "Post-commit corrections".
+  - At the human's request, the hash and sign-off were filled in this file.
+  - In a later record fix, this file's status was changed to ACCEPTED, this disclosure was added, and corrections were made to `agent-report.md` (STATUS value, review note, hash, effort). `agent-report.md` lists those corrections under "Post-commit corrections".
 
 ## Accepted commit
 

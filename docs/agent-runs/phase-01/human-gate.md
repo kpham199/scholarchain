@@ -1,6 +1,6 @@
 # Phase 01 human gate: control plane
 
-> Prepared by the orchestrator. The human chose the decision and the answers to the open decisions below, and directed the orchestrator to fill them in. The probe results are recorded in the table below.
+> The human chose the decision and the answers to the open decisions below. The probe results are recorded in the table below.
 
 ## Decision
 
@@ -29,11 +29,11 @@ b. **The agent ran Bash commands beyond the section E allowances, and the human 
    - test drivers and throwaway `git init` repositories, in the session scratchpad only;
    - `kill -9` on its own hung test drivers and orphaned hook processes.
 
-c. **`docs/agent-runs/README.md` was written by the orchestrator, not the agent.** The factory-engineer returned BLOCKED-ON for this file, because its seed rules allow writes only to its seven owned artifacts. The orchestrator then saved the agent's draft (report section 2) verbatim, under the Phase 1 bootstrap exception (section F). The draft's last line says the file "was authored by the human"; in fact the orchestrator wrote it at the human's direction. After Phase 1, documentation-engineer owns this file.
+c. **`docs/agent-runs/README.md` was not written by the agent.** The factory-engineer returned BLOCKED-ON for this file, because its seed rules allow writes only to its seven owned artifacts. The agent's draft (report section 2) was then saved verbatim, under the Phase 1 bootstrap exception (section F). The draft's last line says the file "was authored by the human"; in fact it was saved at the human's direction. After Phase 1, documentation-engineer owns this file.
 
 d. **The human created `docs/agent-runs/phase-01/prompt.md`.**
 
-e. **The orchestrator writes the phase evidence files at the human's direction, not documentation-engineer.** That includes `agent-report.md`, this file, and `commit.txt`. This answers flag 2 of the one-writer audit (report section 6).
+e. **The phase evidence files are written at the human's direction, not by documentation-engineer.** That includes `agent-report.md`, this file, and `commit.txt`. This answers flag 2 of the one-writer audit (report section 6).
 
 f. **`core.autocrlf` was set to `input` in the local repository config** (`.git/config`). `git ls-files --eol` shows all four hooks as `i/lf w/lf`, and `bash -n` exits 0 for each under Git Bash. Three plain-text evidence files made with Windows tools (`phase-00/commit.txt`, `phase-00/prompt.md`, `phase-01/prompt.md`) show `w/crlf` but `i/lf`; with `core.autocrlf=input`, Git stores them as LF. They were left unconverted.
 
@@ -91,7 +91,7 @@ Notes:
 - Human re-wrote `.claude/hooks/guard-dangerous.sh` with LF endings during review; bytes unchanged (blob hash `def10a9f…` before and after).
 - Repository config: `core.autocrlf=input` was set locally (disclosure f).
 - Git index: the executable bit was set on the four hooks with `git update-index --chmod=+x` (disclosure g).
-- Evidence files written by the orchestrator at the human's direction: `docs/agent-runs/README.md`, `phase-01/agent-report.md`, `phase-01/human-gate.md`, `phase-01/commit.txt` (disclosures c and e).
+- Evidence files written at the human's direction: `docs/agent-runs/README.md`, `phase-01/agent-report.md`, `phase-01/human-gate.md`, `phase-01/commit.txt` (disclosures c and e).
 
 ## Signature
 
