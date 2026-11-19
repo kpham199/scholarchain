@@ -17,7 +17,7 @@
 - Agent: factory-engineer (the seed agent, ratified in `f96718e`)
 - Work order: `docs/agent-runs/phase-01/prompt.md`
 - Agent report: `docs/agent-runs/phase-01/agent-report.md`
-- Commit: see `docs/agent-runs/phase-01/commit.txt` (currently `PENDING`)
+- Commit: `9e8ce278fceb8fd5aa6c80a935b72fc79b43f474` (also recorded in `docs/agent-runs/phase-01/commit.txt`). The hash was recorded afterwards in commit `3dba020`.
 - Files produced by the agent: `CLAUDE.md`, `docs/agents.md`, 17 files under `.claude/agents/`, 4 files under `.claude/hooks/`, 5 files under `.claude/commands/`, `.claude/settings.json`, `.mcp.json`
 
 ## Disclosures
