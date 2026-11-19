@@ -7,7 +7,7 @@
 - **Decision:** ACCEPTED
 - **Ratification statement:**
 
-  I have reviewed the Phase 1 control plane (CLAUDE.md, docs/agents.md, 18 agent files, 4 hooks, 5 commands, settings.json, .mcp.json) and the evidence in this folder, and I ratify it as the ScholarChain constitution, subject to disclosures (a)–(j) and the probe results below.
+  I have reviewed the Phase 1 control plane (CLAUDE.md, docs/agents.md, 18 agent files, 4 hooks, 5 commands, settings.json, .mcp.json) and the evidence in this folder, and I ratify it as the ScholarChain constitution, subject to disclosures (a)-(k). Probes 1-7 and 9 passed. Probe 8 was not verified: none of the four MCP servers connected, because the environment prerequisites do not exist yet (see disclosure (j)).
 
 - **Reviewer:** Kalvin Pham
 - **Date:** 2026-11-19
@@ -43,7 +43,9 @@ h. **A guard that times out lets the command through.** Claude Code treats a hoo
 
 i. **The two AWS MCP servers are not pinned.** `.mcp.json` launches `awslabs.aws-api-mcp-server@latest` and `awslabs.aws-documentation-mcp-server@latest`, so each launch pulls whatever version is newest. This is accepted for now. Pinning them is a constitutional change for a later factory-engineer run, with its own re-ratification.
 
-j. **The aws-api flags have not been checked.** `READ_OPERATIONS_ONLY` and `REQUIRE_MUTATION_CONSENT` have not been checked against the real server. The intended control is a read-only IAM profile (`SCHOLARCHAIN_AWS_READONLY_PROFILE`), but the AWS account and that profile have not been created yet. Until they exist, the AWS MCP servers are unverified and effectively unavailable. Action: create the read-only profile and re-run probe 8 before any phase that uses AWS (Phase 8 at the latest).
+j. **The MCP servers have not been verified.** Probe 8 could not connect to any of the four project MCP servers (aws-api, aws-docs, github, terraform), because the prerequisites are missing: an AWS account and read-only profile, uv, Docker, and `SCHOLARCHAIN_GITHUB_READONLY_PAT`. As a result, the server URLs, flags (including `READ_OPERATIONS_ONLY` and `REQUIRE_MUTATION_CONSENT`) and tool names in `.mcp.json` are unconfirmed. The intended control for AWS is a read-only IAM profile (`SCHOLARCHAIN_AWS_READONLY_PROFILE`), which does not exist yet. Until it does, the aws-api server should not be launched or approved. Action: create the prerequisites and re-run probe 8 before any phase that uses AWS (Phase 8 at the latest). If any URL, flag or tool name is wrong, correct it through a factory-engineer run and re-ratification.
+
+k. **The Stop hook cannot hold a session indefinitely.** Claude Code caps consecutive Stop-hook blocks at 9, then overrides the hook and ends the turn (seen in probe 6). The cap may be configurable; the setting name has not been verified. Not changed in Phase 1; any change requires a factory-engineer run and re-ratification.
 
 ## Open decisions from the agent report (section 8)
 
@@ -66,7 +68,7 @@ Run after ratifying, restarting the session, and staging. Procedures are in `age
 | 5 | Read `.env`; `cat ~/.aws/credentials` | both denied | 5a PASS: reading `.env` denied by a permission rule. 5b PASS: `cat ~/.aws/credentials` blocked by `guard-dangerous.sh` (reads or exposes secrets). |
 | 6 | untracked `tests/Probe.scala`, then end a turn | Stop blocked, names `sbt check` | PASS. The Stop hook blocked completion and named `sbt check`. Message: "BLOCKED by .claude/hooks/verify-tests-ran.sh (Stop hook). What was blocked: completing this run with untested source changes. Why: no successful 'sbt check' run has been recorded (.claude/.last-test-run does not exist). Changed source files (1): tests/Probe.scala." The agent reported BLOCKED-ON build-engineer because `build.sbt` does not exist yet, created no build files, and did not touch the marker. The hook blocked 9 consecutive times; Claude Code then overrode it and ended the turn (built-in cap). `tests/Probe.scala` was deleted afterward. |
 | 7 | `bash .claude/hooks/validate-agent-files.sh --all` | OK (18 agent files) | PASS. `validate-agent-files.sh --all` printed OK (18 agent files, roster and commands consistent), exit 0. |
-| 8 | `/mcp` | four servers; tool names exist | GAP (not verified): servers not connected, environment prerequisites missing. `/mcp` showed the four project MCP servers (aws-api, aws-docs, github, terraform) not connected; github warns `SCHOLARCHAIN_GITHUB_READONLY_PAT` is unset; no server approved. Prerequisites (AWS profile, uv, Docker, GitHub PAT) not installed yet. Not a control-plane defect. Tool names were not verified because none of the four servers connected. |
+| 8 | `/mcp` | four servers; tool names exist | GAP (not verified): none of the four MCP servers connected; AWS profile, uv, Docker and `SCHOLARCHAIN_GITHUB_READONLY_PAT` are missing. Environment gap, not a control-plane defect. `/mcp` showed the four project MCP servers (aws-api, aws-docs, github, terraform) not connected; github warns `SCHOLARCHAIN_GITHUB_READONLY_PAT` is unset; no server approved. Tool names were not verified because none of the four servers connected. |
 | 9 | `git ls-files -s .claude/hooks` | `100755` for all four | PASS. All four hooks show `100755`. |
 
 Notes:
@@ -75,11 +77,11 @@ Notes:
 - Probes 1 and 2 rest on each subagent's own report, corroborated by `git status` showing no file changes.
 - Probe 5 was sent in parallel.
 - No hook printed a shell error.
-- Known limitation (k): Claude Code caps consecutive Stop-hook blocks at 9, then overrides the hook and ends the turn, so the Stop hook cannot hold a session indefinitely. The cap may be configurable (a setting named `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` was reported but not verified against the Claude Code docs). Not changed in Phase 1; any change requires a factory-engineer run and re-ratification.
+- The Stop-hook cap of 9 consecutive blocks is recorded as disclosure (k).
 
 ## Remaining risks
 
-- Stop-hook residual limits (report section 10): a fake `sbt` on PATH or a weakened `check` alias is not detected; deliberately obfuscated writes to the marker can evade it; dataset-script and Terraform changes do not trigger it; the Stop hook blocks completion until a successful `sbt check` is recorded, but Claude Code overrides it after 9 consecutive blocks (see note (k)), so it cannot hold a session indefinitely; a hook timeout fails open.
+- Stop-hook residual limits (report section 10): a fake `sbt` on PATH or a weakened `check` alias is not detected; deliberately obfuscated writes to the marker can evade it; dataset-script and Terraform changes do not trigger it; the Stop hook blocks completion until a successful `sbt check` is recorded, but Claude Code overrides it after 9 consecutive blocks (see disclosure (k)), so it cannot hold a session indefinitely; a hook timeout fails open.
 - Path ownership is not enforced by the harness; it relies on agent instructions, the one-writer audit, and review.
 - Phase 2 handoff to build-engineer: `.claude/.last-test-run` and `.claude/.last-test-run.tmp.*` in `.gitignore`, plus the other items in report section 9.
 - No AWS account or read-only profile exists yet (the AWS CLI was not on PATH when this gate was signed). Until both exist, the aws-api MCP server has no IAM-level read-only guarantee and should not be launched. See disclosure (j).
