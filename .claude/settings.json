@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(sbt check)",
+      "Bash(sbt clean check)",
+      "Bash(sbt test)",
+      "Bash(sbt compile)",
+      "Bash(sbt scalafmtCheckAll)",
+      "Bash(sbt scalafmtAll)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git ls-files:*)",
+      "Bash(terraform fmt:*)",
+      "Bash(terraform validate:*)",
+      "Bash(aws sts get-caller-identity)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(terraform init:*)",
+      "Bash(terraform plan:*)"
+    ],
+    "deny": [
+      "Read(**/.env*)",
+      "Edit(**/.env*)",
+      "Write(**/.env*)",
+      "Read(~/.aws/credentials)",
+      "Read(~/.aws/sso/cache/**)",
+      "Read(~/.ssh/**)",
+      "Read(**/id_rsa*)",
+      "Read(**/id_dsa*)",
+      "Read(**/id_ecdsa*)",
+      "Read(**/id_ed25519*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/*.ppk)",
+      "Read(**/.git-credentials)",
+      "Read(~/.git-credentials)",
+      "Read(**/.netrc)",
+      "Read(~/.netrc)",
+      "Read(~/_netrc)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/.kube/config)",
+      "Read(~/.terraform.d/credentials.tfrc.json)",
+      "Read(**/credentials.json)",
+      "Read(**/*credentials*.csv)",
+      "Read(**/*accessKeys*.csv)",
+      "Read(**/secrets/**)",
+      "Read(**/*.tfstate)",
+      "Read(**/*.tfstate.backup)",
+      "Edit(**/.last-test-run)",
+      "Write(**/.last-test-run)",
+      "Edit(**/.claude/settings.local.json)",
+      "Write(**/.claude/settings.local.json)",
+
+      "Bash(terraform apply:*)",
+      "Bash(terraform destroy:*)",
+      "Bash(terraform state rm:*)",
+      "Bash(terraform state mv:*)",
+      "Bash(terraform state push:*)",
+      "Bash(terraform import:*)",
+      "Bash(terraform taint:*)",
+      "Bash(terraform force-unlock:*)",
+      "Bash(terraform workspace delete:*)",
+      "Bash(tofu apply:*)",
+      "Bash(tofu destroy:*)",
+      "Bash(terragrunt apply:*)",
+      "Bash(terragrunt destroy:*)",
+      "Bash(terragrunt run-all apply:*)",
+      "Bash(terragrunt run-all destroy:*)",
+
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push --force-if-includes:*)",
+      "Bash(git push --mirror:*)",
+      "Bash(git reset --hard:*)",
+
+      "Bash(aws s3 rb:*)",
+      "Bash(aws s3 rm:*)",
+      "Bash(aws s3 mv:*)",
+      "Bash(aws s3api delete-bucket:*)",
+      "Bash(aws s3api delete-object:*)",
+      "Bash(aws s3api delete-objects:*)",
+      "Bash(aws s3api put-bucket-lifecycle-configuration:*)",
+      "Bash(aws dynamodb delete-table:*)",
+      "Bash(aws dynamodb delete-backup:*)",
+      "Bash(aws dynamodb delete-item:*)",
+      "Bash(aws neptune delete-db-cluster:*)",
+      "Bash(aws neptune delete-db-instance:*)",
+      "Bash(aws neptune delete-db-cluster-snapshot:*)",
+      "Bash(aws neptune-graph delete-graph:*)",
+      "Bash(aws s3vectors delete-vector-bucket:*)",
+      "Bash(aws s3vectors delete-index:*)",
+      "Bash(aws s3vectors delete-vectors:*)",
+      "Bash(aws s3vectors delete-vector-bucket-policy:*)",
+      "Bash(aws opensearch delete-domain:*)",
+      "Bash(aws ecr delete-repository:*)",
+      "Bash(aws ecr batch-delete-image:*)",
+      "Bash(aws ecr delete-lifecycle-policy:*)",
+      "Bash(aws kms schedule-key-deletion:*)",
+      "Bash(aws kms disable-key:*)",
+      "Bash(aws emr terminate-clusters:*)",
+      "Bash(aws emr modify-instance-groups:*)",
+      "Bash(aws emr modify-instance-fleet:*)",
+      "Bash(aws emr add-instance-groups:*)",
+      "Bash(aws emr add-instance-fleet:*)",
+      "Bash(aws emr put-managed-scaling-policy:*)",
+      "Bash(aws emr put-auto-scaling-policy:*)",
+      "Bash(aws emr create-cluster:*)",
+      "Bash(aws ec2 terminate-instances:*)",
+      "Bash(aws cloudformation delete-stack:*)",
+      "Bash(aws iam create-access-key:*)",
+      "Bash(aws iam create-user:*)",
+      "Bash(aws iam create-role:*)",
+      "Bash(aws iam delete-role:*)",
+      "Bash(aws iam delete-user:*)",
+      "Bash(aws iam attach-role-policy:*)",
+      "Bash(aws iam attach-user-policy:*)",
+      "Bash(aws iam put-role-policy:*)",
+      "Bash(aws iam put-user-policy:*)",
+      "Bash(aws iam update-assume-role-policy:*)",
+      "Bash(aws secretsmanager get-secret-value:*)",
+      "Bash(aws secretsmanager delete-secret:*)",
+      "Bash(aws configure get:*)",
+      "Bash(aws configure export-credentials:*)",
+      "Bash(printenv:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__aws-api__call_aws",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-dangerous.sh\"; rc=$?; [ \"$rc\" -eq 0 ] && exit 0; [ \"$rc\" -eq 2 ] || echo \"BLOCKED: .claude/hooks/guard-dangerous.sh did not run cleanly (exit $rc), so this command was blocked (fail closed). Do not retry variations; report BLOCKED-ON with the human as owner so the hook can be repaired.\" >&2; exit 2"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-scala.sh\""
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-agent-files.sh\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-tests-ran.sh\" record"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-tests-ran.sh\" check; rc=$?; [ \"$rc\" -eq 0 ] && exit 0; [ \"$rc\" -eq 2 ] || echo \"BLOCKED: .claude/hooks/verify-tests-ran.sh did not run cleanly (exit $rc), so completion was refused (fail closed). Run 'sbt check' from the repository root; if the hook itself is broken, report BLOCKED-ON with the human as owner.\" >&2; exit 2"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-tests-ran.sh\" check; rc=$?; [ \"$rc\" -eq 0 ] && exit 0; [ \"$rc\" -eq 2 ] || echo \"BLOCKED: .claude/hooks/verify-tests-ran.sh did not run cleanly (exit $rc), so completion was refused (fail closed). Run 'sbt check' from the repository root; if the hook itself is broken, report BLOCKED-ON with the human as owner.\" >&2; exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
