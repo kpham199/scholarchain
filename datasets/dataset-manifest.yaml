@@ -1,0 +1,192 @@
+# ScholarChain dataset manifest
+# Every value comes from a fetched official page/header (cited in *_evidence fields) or from a file we computed.
+# UNKNOWN means "could not be verified"; each UNKNOWN has a sibling <key>_note field.
+# Flat "key: value" scalars on one line each, so datasets/scripts/validate-manifest.sh can check them with grep/awk.
+schema_version: 1
+manifest_date: 2026-11-19
+provenance_note: "Created by dataset-engineer on 2026-11-19 (Phase 3 step 1). Pages and HTTP headers were fetched with curl on 2026-11-19; samples were produced by datasets/scripts/sample-*.sh --fetch. Git commit of the producing code: UNKNOWN, nothing is committed yet (see manifest_commit_note)."
+manifest_commit: UNKNOWN
+manifest_commit_note: "Changes are uncommitted at authoring time; the orchestrator records the commit hash when it commits."
+human_approval: PENDING
+human_approval_note: "Adding data sources and licenses is an escalation (dataset-engineer role). The four datasets were named in the Phase 3 request, but no human approval is recorded yet. Samples are provisional until the human approves."
+byte_budget_per_sample: 500000
+byte_budget_total: 2000000
+bucket_placeholder: "${SCHOLARCHAIN_DATA_BUCKET}"
+bucket_note: "Placeholder only. No bucket or account exists or is named here."
+
+datasets:
+  - id: dblp
+    status: VERIFIED
+    status_note: "Sample fetched and checksummed; license read from the official README. Full dump not downloaded."
+    role: primary
+    source_name: "dblp computer science bibliography (Schloss Dagstuhl - Leibniz Center for Informatics)"
+    source_url: https://dblp.org/xml/dblp.xml.gz
+    source_docs_url: https://dblp.org/xml/
+    license_name: "CC0 1.0 Universal (primary), ODC-BY 1.0 (secondary, compatibility)"
+    license_url: https://creativecommons.org/publicdomain/zero/1.0/
+    license_evidence_url: https://dblp.org/xml/README.txt
+    license_retrieved: 2026-11-19
+    license_attribution: "Not required. README: 'we are always happy if you provide a link to us as the source of the data.'"
+    license_redistribution: "Allowed: README says users are free to copy, distribute, use, modify, transform and build upon the data, even commercially, without asking permission. Disclaimer of liability applies (README section 2)."
+    snapshot: "dblp.xml.gz Last-Modified Thu, 19 Nov 2026 01:09:49 GMT (HTTP header)"
+    snapshot_evidence_url: https://dblp.org/xml/dblp.xml.gz
+    snapshot_retrieved: 2026-11-19
+    snapshot_note: "The dump is replaced in place; dated releases are listed under https://dblp.org/xml/release/ (directory exists, contents not inspected)."
+    published_md5: 23ed324283722270b75f628e28b3199f
+    published_md5_evidence_url: https://dblp.org/xml/dblp.xml.gz.md5
+    published_md5_note: "Published by dblp for the full file, retrieved 2026-11-19; NOT verified locally because the full file is not downloaded."
+    format: "XML (gzip), ISO-8859-1, DTD https://dblp.org/xml/dblp.dtd"
+    size_estimate: "1121912347 bytes compressed (HTTP Content-Length, retrieved 2026-11-19)"
+    size_evidence_url: https://dblp.org/xml/dblp.xml.gz
+    planned_s3_prefixes:
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/raw/dblp/<snapshot-date>/"
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/samples/dblp/"
+    planned_s3_note: "Planned only. Not created. Upload only through scripts approved per docs/agents.md."
+    samples:
+      - sample_path: datasets/samples/dblp/dblp-head-sample.xml
+        sample_sha256: 213b07513de376162a566b767abd551a507f605b082c1ce63e3f3f57da3ebdd0
+        sample_bytes: 400907
+        sample_records: 991
+        sample_retrieved_utc: 2026-11-19T19:21:13Z
+        sample_retrieved_url: https://dblp.org/xml/dblp.xml.gz
+        sample_byte_cap: 400000
+        sample_byte_cap_scope: "cap applies to the decompressed stream BEFORE newline-between-records and closing </dblp> are added; the final file is 400907 bytes. Per-sample budget on the final file: 500000 (enforced by sample-dblp.sh)"
+        sample_final_size_budget: 500000
+        sample_query: "HTTP Range bytes=0-299999 of dblp.xml.gz, gunzip, keep first 400000 bytes, cut at last complete record, close </dblp>, newline between glued records"
+        sample_origin_note: "Real dblp data. A PREFIX of the dump, not random: 989 incollection (encyclopedia chapters) and 2 book records only."
+    subset_rule: "Phase 3 sample: first 300000 compressed bytes of the dump. Later stages: a year/venue subset to be fixed by the human; UNKNOWN until decided."
+    subset_rule_note: "Subset for full runs not decided; owner of that decision is the human with spark-engineer input."
+    schema_ref: datasets/schemas/dblp.md
+    linkage_keys: "dblp record key (key attribute); DOI parsed from ee https://doi.org/...; author orcid attribute (optional); author name with homonym suffix"
+    update_method: "Manual, scripted re-fetch of dblp.xml.gz; mdate attribute supports incremental diffs. Frequency of dblp releases: UNKNOWN (not stated on fetched pages)."
+    limitations: "Sample is a non-random prefix of one record type. Full dump is about 1.1 GB compressed. DTD needed for entities. dblp search API and per-record URLs were behind a bot-challenge page on 2026-11-19 and are not used."
+    privacy_notes: "Author names and optional ORCID iDs of real people are present (public bibliographic data, CC0). 89 ORCID attributes in the sample. Do not enrich with emails or other personal data."
+    validation_commands:
+      - "bash datasets/scripts/validate-manifest.sh"
+      - "bash datasets/scripts/sample-dblp.sh"
+
+  - id: openalex
+    status: VERIFIED
+    status_note: "Sample fetched anonymously; CC0 statement read from the official docs. Snapshot not downloaded."
+    role: enrichment
+    source_name: "OpenAlex (OurResearch)"
+    source_url: https://api.openalex.org/works
+    source_docs_url: https://docs.openalex.org/how-to-use-the-api/api-overview
+    license_name: "CC0 (docs: 'all data is CC0')"
+    license_url: https://creativecommons.org/publicdomain/zero/1.0/
+    license_evidence_url: https://docs.openalex.org/how-to-use-the-api/api-overview
+    license_retrieved: 2026-11-19
+    license_attribution: "None required under CC0; no attribution requirement was found on the fetched pages."
+    license_redistribution: "Allowed under CC0 per the docs statement. The formal license file in the snapshot bucket root was not read."
+    snapshot: "Live API on 2026-11-19; the snapshot page states the September 2026 release as the most recent figures"
+    snapshot_evidence_url: https://docs.openalex.org/download-all-data/openalex-snapshot
+    snapshot_retrieved: 2026-11-19
+    snapshot_note: "The API is live and changes continuously; the sample is only reproducible by its recorded retrieval time. Snapshot release identifier for a full load: UNKNOWN until chosen."
+    format: "JSON (API); snapshot JSON Lines or Parquet in public S3 bucket 'openalex' under data/"
+    size_estimate: "about 745 GB compressed JSON Lines for the snapshot, works alone about 615 GB (snapshot docs, retrieved 2026-11-19)"
+    size_evidence_url: https://docs.openalex.org/download-all-data/openalex-snapshot
+    planned_s3_prefixes:
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/raw/openalex/<snapshot-date>/"
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/samples/openalex/"
+    planned_s3_note: "Planned only. Not created. Never mirror the full snapshot without an approved size and cost estimate."
+    samples:
+      - sample_path: datasets/samples/openalex/openalex-works-sample.json
+        sample_sha256: 8335499316c6fb929725af585f1c4ee55094763f88b486b1800312861ead812f
+        sample_bytes: 93330
+        sample_records: 25
+        sample_retrieved_utc: 2026-11-19T19:20:43Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=primary_location.source.issn:0001-0782,publication_year:2020&sort=publication_date:asc&per-page=25&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 200000
+        sample_query: "works of ISSN 0001-0782 published in 2020, oldest first, 25 per page, selected fields"
+        sample_origin_note: "Real OpenAlex data from one anonymous request. Does not overlap the DBLP sample."
+    subset_rule: "Phase 3 sample: 25 works of one journal-year. Later: restrict to works matching the DBLP subset by DOI or by ISSN/year; UNKNOWN until decided."
+    subset_rule_note: "Full-run subset not decided."
+    schema_ref: datasets/schemas/openalex.md
+    linkage_keys: "OpenAlex work id W..., author id A..., institution id I...; DOI (as URL); ORCID (as URL); ROR"
+    update_method: "API call for samples; S3 snapshot sync (no AWS account needed per docs) for full loads. Snapshot cadence: UNKNOWN (not read)."
+    limitations: "Anonymous calls share a free daily budget per IP (meta.notice in the response). Never create or store API keys in this repository. author.id can be null."
+    privacy_notes: "Author names and ORCID iDs of real people appear in the sample (CC0 public metadata). No emails."
+    validation_commands:
+      - "bash datasets/scripts/validate-manifest.sh"
+      - "bash datasets/scripts/sample-openalex.sh"
+
+  - id: crossref
+    status: VERIFIED
+    status_note: "Sample fetched anonymously. License status is a statement on the REST API docs, not a formal license text (see risks)."
+    role: enrichment
+    source_name: "Crossref REST API"
+    source_url: https://api.crossref.org/works
+    source_docs_url: https://www.crossref.org/documentation/retrieve-metadata/rest-api/
+    license_name: "No formal license named; Crossref states almost none of the metadata is subject to copyright and it may be used for any purpose"
+    license_url: https://www.crossref.org/documentation/retrieve-metadata/rest-api/
+    license_evidence_url: https://www.crossref.org/documentation/retrieve-metadata/rest-api/
+    license_retrieved: 2026-11-19
+    license_attribution: "Not stated as required on the fetched page."
+    license_redistribution: "Page statement: 'almost none of the metadata is subject to copyright, and you may use it for any purpose. Some abstracts contained in the metadata may be subject to copyright by publishers or authors.' Our sampler does not select abstracts."
+    snapshot: "Live API on 2026-11-19 (total-results for the sample filter: 75; whole index total-results 188945195 in an unfiltered probe)"
+    snapshot_evidence_url: https://api.crossref.org/works?rows=1
+    snapshot_retrieved: 2026-11-19
+    snapshot_note: "Live API; reproducible only by recorded retrieval time. The annual public data file location and size are UNKNOWN (page https://www.crossref.org/learn/public-data-file/ returned 404)."
+    format: "JSON (REST API)"
+    size_estimate: UNKNOWN
+    size_estimate_note: "No size for a full Crossref dump was read from an official page. The docs only say an annual public data file exists."
+    planned_s3_prefixes:
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/raw/crossref/<retrieval-date>/"
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/samples/crossref/"
+    planned_s3_note: "Planned only. Not created."
+    samples:
+      - sample_path: datasets/samples/crossref/crossref-works-sample.json
+        sample_sha256: aec70a4e061b1de09cfb5b8684cb402dca475ecc090365972bac399fac038778
+        sample_bytes: 65687
+        sample_records: 25
+        sample_retrieved_utc: 2026-11-19T19:20:44Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=issn:0001-0782,from-pub-date:2020-01,until-pub-date:2020-03&sort=issued&order=asc&rows=25&select=DOI,title,type,author,container-title,ISSN,issued,publisher,reference,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "works of ISSN 0001-0782 published 2020-01 to 2020-03, oldest first, 25 rows, selected fields without abstract"
+        sample_origin_note: "Real Crossref data from one anonymous request (public pool, no mailto)."
+    subset_rule: "Phase 3 sample: 25 works of one journal in one quarter. Later: fetch by DOI list from the DBLP/OpenAlex subset; UNKNOWN until decided."
+    subset_rule_note: "Full-run subset not decided."
+    schema_ref: datasets/schemas/crossref.md
+    linkage_keys: "DOI (case-insensitive, keep original case in raw); ISSN; author ORCID when deposited"
+    update_method: "REST API by DOI or filter; docs say to back off on HTTP 429 and recommend the public data file for bulk."
+    limitations: "Many reference entries have only unstructured text without DOI. Rate limits not measured. Affiliation lists often empty."
+    privacy_notes: "Author names of real people appear (public bibliographic metadata). No ORCID present in the sample."
+    validation_commands:
+      - "bash datasets/scripts/validate-manifest.sh"
+      - "bash datasets/scripts/sample-crossref.sh"
+
+  - id: orcid
+    status: UNVERIFIED
+    status_note: "Public Data File license (CC0) is read from the official policy page, but the redistribution terms of PUBLIC API OUTPUT are not stated there (the Public APIs Terms of Service grant a limited non-commercial license and do not name CC0). One anonymous API record was fetched for schema study and is kept locally, NOT committed."
+    role: enrichment
+    source_name: "ORCID Public Data File (annual) and ORCID Public API v3.0"
+    source_url: https://orcid.figshare.com/articles/dataset/ORCID_Public_Data_File_2026/34697766
+    source_docs_url: https://info.orcid.org/documentation/integration-guide/working-with-bulk-data/
+    license_name: "CC0 1.0 Universal for the Public Data File; terms for Public API output UNKNOWN"
+    license_url: https://info.orcid.org/public-data-file-use-policy/
+    license_evidence_url: https://info.orcid.org/public-data-file-use-policy/
+    license_retrieved: 2026-11-19
+    license_attribution: "Policy page: 'Please give attribution to ORCID as the source of the Public Data File and link back to this page where technologically feasible.' (a request, not a CC0 condition)"
+    license_redistribution: "Public Data File: CC0 per policy page, but the CC0 waiver does not cover ORCID name, service mark and logos, and the policy asks users to respect privacy and publicity rights of individuals. Public API output: UNKNOWN."
+    snapshot: "ORCID Public Data File 2026, figshare DOI 10.23640/07243.34697766.v1, published 2026-10-22T08:03:59Z (figshare API)"
+    snapshot_evidence_url: https://api.figshare.com/v2/articles/34697766
+    snapshot_retrieved: 2026-11-19
+    snapshot_note: "Figshare license field for the record: CC0 (https://creativecommons.org/publicdomain/zero/1.0/)."
+    format: "tar.gz archives of XML records (summaries and activities); file names such as ORCID_2026_10_summaries.tar.gz. Content format inside archives was not inspected."
+    size_estimate: "581917545024 bytes in 13 files (sum of size fields in figshare API, retrieved 2026-11-19)"
+    size_evidence_url: https://api.figshare.com/v2/articles/34697766
+    planned_s3_prefixes:
+      - "s3://${SCHOLARCHAIN_DATA_BUCKET}/raw/orcid/2026/"
+    planned_s3_note: "Planned only. Not created. About 582 GB: do not fetch or upload without an approved size and cost estimate."
+    samples: []
+    sample_status: "NONE COMMITTED. A local-only anonymous API record of ORCID's fictitious demo account exists at datasets/local-untracked/orcid/ (not for commit)."
+    subset_rule: "Do not load the full file. Use only ORCID iDs that appear in DBLP, OpenAlex or Crossref samples and subsets. Exact mechanism UNKNOWN until the human decides how to read a subset of the archives."
+    subset_rule_note: "No inspection of archive contents was done."
+    schema_ref: datasets/schemas/orcid.md
+    linkage_keys: "ORCID iD (16 characters, last may be X); DOI in work external-ids"
+    update_method: "Annual figshare release (files named by year and month); per-record refresh via Public API subject to ToS and rate limits."
+    limitations: "Whole data file is too large for local disk. API output redistribution UNKNOWN. Only public data fields."
+    privacy_notes: "ORCID records are personal data. Commit no real-person record. Store only the ORCID iD and needed public identifiers; never emails. Policy asks to respect privacy and publicity rights."
+    validation_commands:
+      - "bash datasets/scripts/validate-manifest.sh"
+      - "bash datasets/scripts/sample-orcid.sh"

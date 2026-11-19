@@ -23,6 +23,9 @@ hs_err_pid*
 .env*
 !*.example
 
+# Local-only files such as an ORCID API record that must never be committed
+datasets/local-untracked/
+
 # Terraform state and local plans
 *.tfstate
 *.tfstate.*

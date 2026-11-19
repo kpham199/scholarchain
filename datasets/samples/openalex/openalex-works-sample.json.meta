@@ -1,0 +1,8 @@
+sample: datasets/samples/openalex/openalex-works-sample.json
+retrieved_url: https://api.openalex.org/works?filter=primary_location.source.issn:0001-0782,publication_year:2020&sort=publication_date:asc&per-page=25&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-19T19:20:43Z
+byte_cap: 200000
+bytes: 93330
+records: 25
+sha256: 8335499316c6fb929725af585f1c4ee55094763f88b486b1800312861ead812f
+description: OpenAlex /works filter ISSN 0001-0782, publication_year 2020, sorted by publication_date asc, per-page 25

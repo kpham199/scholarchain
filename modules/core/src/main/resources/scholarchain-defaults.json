@@ -1,0 +1,8 @@
+{
+  "configVersion": 1,
+  "values": {
+    "graph.policyVersion": "v1",
+    "match.policyVersion": "v1",
+    "bridge.policyVersion": "v1"
+  }
+}

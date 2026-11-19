@@ -1,0 +1,8 @@
+sample: datasets/samples/crossref/crossref-works-sample.json
+retrieved_url: https://api.crossref.org/works?filter=issn:0001-0782,from-pub-date:2020-01,until-pub-date:2020-03&sort=issued&order=asc&rows=25&select=DOI,title,type,author,container-title,ISSN,issued,publisher,reference,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-19T19:20:44Z
+byte_cap: 200000
+bytes: 65687
+records: 25
+sha256: aec70a4e061b1de09cfb5b8684cb402dca475ecc090365972bac399fac038778
+description: Crossref /works filter issn 0001-0782, published 2020-01 to 2020-03, sorted by issued asc, rows 25
