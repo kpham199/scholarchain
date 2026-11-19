@@ -1,6 +1,41 @@
+# Scala and JVM build output
 *.class
 *.tasty
 *.log
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+.metals/
+.scala-build/
+.sbtserver
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+
+# Test-run marker written by the Stop hook, and its temporary files
+.claude/.last-test-run
+.claude/.last-test-run.tmp.*
+.claude/settings.local.json
+
+# Secrets and local environment. Placeholder files end in .example and stay tracked.
+.env*
+!*.example
+
+# Terraform state and local plans
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+*.tfplan
+
+# IDE and OS junk
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
