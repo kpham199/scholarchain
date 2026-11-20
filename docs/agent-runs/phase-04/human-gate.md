@@ -2,7 +2,7 @@
 
 Reviewer: Kalvin Pham
 Date prepared: 2026-11-19
-Status: ACCEPTED, signed 2026-11-20
+Status: ACCEPTED, signed 2026-11-20. Phase 4 commit: 0db1d787518b488d424f1fa28a7c36e83665eb48.
 
 ## Decision requested
 
