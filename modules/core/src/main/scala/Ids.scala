@@ -32,6 +32,15 @@ object Hashing:
   /** SHA-256 of the UTF-8 bytes of `s`, lower-case hex. */
   def sha256Hex(s: String): String = sha256Hex(s.getBytes(UTF_8))
 
+  /** Deterministic partition of `key` into `0 until n`: the first 4 bytes of SHA-256(UTF-8 key) as
+    * a signed big-endian Int, then `Math.floorMod(that, n)`. `n` must be > 0.
+    */
+  def partition(key: String, n: Int): Int =
+    require(n > 0, s"partition count must be > 0, was $n")
+    val d = MessageDigest.getInstance("SHA-256").digest(key.getBytes(UTF_8))
+    val h = ((d(0) & 0xff) << 24) | ((d(1) & 0xff) << 16) | ((d(2) & 0xff) << 8) | (d(3) & 0xff)
+    Math.floorMod(h, n)
+
   def digestParts(parts: Seq[String]): String =
     val bos = new ByteArrayOutputStream()
     parts.foreach { p =>
@@ -87,6 +96,8 @@ object IdOrder extends Ordering[String]:
   *     exists.
   *   - ResearcherId: `rid:orcid:<ORCID>` when the ORCID checksum validates; otherwise `rid:sc:` +
   *     H("scholarchain-researcher-v1", source wire name, sourceKey, norm(name)).
+  *   - ResearcherId.fromCluster: `rid:sc:` + H("scholarchain-researcher-cluster-v1", anchor mention
+  *     ref), anchor = smallest cluster member by [[IdOrder]]; for clusters without an ORCID.
   *   - CoauthorEdgeId: `cae:` + H("scholarchain-coauthor-edge-v1", a, b, startYear, endYear,
   *     policyVersion) with a < b in [[IdOrder]].
   *   - ChunkId: `chk:` + H("scholarchain-chunk-v1", entityId, sourceVersion, docType, ordinal or
@@ -97,6 +108,7 @@ object IdOrder extends Ordering[String]:
   *   - RunId: `run:` + H("scholarchain-run-v1", runNonce, jobName, codeVersion, datasetId,
   *     datasetVersion, outputLocation, parameters sorted by key as k, v pairs...). See
   *     [[RunManifest]].
+  *   - MentionRef: `mref:` + workId + `#` + position (non-negative, decimal, no leading zeros).
   */
 object Ids:
 
@@ -202,6 +214,17 @@ object Ids:
       "rid:sc:" + Hashing.digestParts(
         Seq("scholarchain-researcher-v1", source.wire, sourceKey, Names.normalize(name))
       )
+
+    /** ID of a resolved mention cluster without an ORCID: `rid:sc:` +
+      * H("scholarchain-researcher-cluster-v1", anchor), where `anchor` is the smallest member
+      * [[MentionRef]] by [[IdOrder]].
+      *
+      * ORCID-bearing clusters use [[fromOrcid]] instead. The ID changes only when a smaller member
+      * joins the cluster. It deliberately excludes the policy version and dataset versions, so
+      * re-running with a new policy keeps the ID of an unchanged cluster.
+      */
+    def fromCluster(anchor: MentionRef): ResearcherId =
+      "rid:sc:" + Hashing.digestParts(Seq("scholarchain-researcher-cluster-v1", anchor))
 
     /** ORCID based ID when `orcid` is present and valid, otherwise [[fromIdentity]]. */
     def resolve(
@@ -361,3 +384,42 @@ object Ids:
         ) ++ params
       )
     given ReadWriter[RunId] = rw(parse, identity)
+
+    /** File-system safe form `run-<64 hex>` (a colon is illegal in Windows file names and Hadoop
+      * Paths). Inverse of [[parsePathSegment]].
+      */
+    extension (id: RunId) def pathSegment: String = "run-" + id.drop(4)
+
+    def parsePathSegment(s: String): Either[List[ValidationError], RunId] =
+      if s != null && s.startsWith("run-") then parse("run:" + s.drop(4))
+      else bad("runId", s"expected run-<64 lower-case hex>, got $s")
+
+  // ---------------- MentionRef ----------------
+  /** Reference to one author mention: the work and the author position within it. */
+  opaque type MentionRef = String
+  object MentionRef:
+    extension (id: MentionRef)
+      def value: String  = id
+      def workId: WorkId = id.substring(5, id.lastIndexOf('#'))
+      def position: Int  = id.substring(id.lastIndexOf('#') + 1).toInt
+
+    def parse(s: String): Either[List[ValidationError], MentionRef] =
+      if s == null || !s.startsWith("mref:") then bad("mentionRef", s"malformed mention ref: $s")
+      else
+        val h = s.lastIndexOf('#')
+        if h < 6 || !s.substring(h + 1).matches("0|[1-9][0-9]{0,8}") then
+          bad("mentionRef", s"expected mref:<workId>#<position>, got $s")
+        else
+          val errs = WorkId.parse(s.substring(5, h)).left.getOrElse(Nil) ++
+            Validation.token("mentionRef", s)
+          if errs.isEmpty then Right(s) else Left(errs)
+
+    def of(workId: WorkId, position: Int): Either[List[ValidationError], MentionRef] =
+      if position < 0 then
+        Left(
+          List(ValidationError("position", ValidationCode.InvalidValue, s"must be >= 0: $position"))
+        )
+      else parse(s"mref:$workId#$position")
+
+    given ReadWriter[MentionRef] = rw(parse, identity)
+    given Ordering[MentionRef]   = IdOrder

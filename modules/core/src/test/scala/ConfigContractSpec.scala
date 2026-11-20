@@ -8,7 +8,7 @@ import org.scalatest.funsuite.AnyFunSuite
 class ConfigContractSpec extends AnyFunSuite:
 
   private val defaults =
-    """{"configVersion":1,"values":{"graph.policyVersion":"v1","match.policyVersion":"v1","bridge.policyVersion":"v1"}}"""
+    """{"configVersion":1,"values":{"graph.policyVersion":"v1","match.policyVersion":"v1","bridge.policyVersion":"v1","hadoop.policyVersion":"v1"}}"""
 
   private val full: Map[String, String] = Map(
     "aws.region"                 -> "us-east-1",
@@ -219,9 +219,120 @@ class ConfigContractSpec extends AnyFunSuite:
     val txt = try src.mkString
     finally src.close()
     val m = ConfigLoader.parseFile(txt).fold(es => fail(es.toString), identity)
-    assert(m.keySet == Set("graph.policyVersion", "match.policyVersion", "bridge.policyVersion"))
+    assert(
+      m.keySet == Set(
+        "graph.policyVersion",
+        "match.policyVersion",
+        "match.adjudication.promptVersion",
+        "bridge.policyVersion",
+        "hadoop.policyVersion"
+      )
+    )
+    assert(m("hadoop.policyVersion") == "v1")
+    assert(m("match.adjudication.promptVersion") == "adj-prompt-v1")
     // environment independent: resolve with an injected empty env, never the real process env
     assert(ConfigLoader.resolve(txt, None, Map.empty, Map.empty).isRight)
+  }
+
+  // Dummy test values, not the proposed production values (those are not code defaults).
+  private val hadoopFull: Map[String, String] = Map(
+    "hadoop.blocking.maxBlockSize"      -> "11",
+    "hadoop.blocking.maxKeysPerMention" -> "12",
+    "hadoop.team.maxSize"               -> "13",
+    "hadoop.input.maxRecordBytes"       -> "14000",
+    "hadoop.reject.maxExcerptChars"     -> "15",
+    "hadoop.partitions"                 -> "3"
+  )
+
+  test("hadoop settings: file, env var and override precedence; policy label from defaults") {
+    val h = ConfigLoader
+      .hadoop(resolved(Some(fileJson(hadoopFull))))
+      .fold(es => fail(es.toString), identity)
+    assert(h == HadoopSettings(11, 12, 13, 14000, 15, 3, "v1"))
+    val env = envOf(hadoopFull + ("hadoop.partitions" -> "5") + ("hadoop.policyVersion" -> "env"))
+    val h2  = ConfigLoader
+      .hadoop(resolved(Some(fileJson(hadoopFull)), env))
+      .fold(es => fail(es.toString), identity)
+    assert(h2.partitions == 5 && h2.policyVersion == "env")
+    val h3 = ConfigLoader
+      .hadoop(resolved(Some(fileJson(hadoopFull)), env, Map("hadoop.partitions" -> "9")))
+      .fold(es => fail(es.toString), identity)
+    assert(h3.partitions == 9)
+    assert(
+      ConfigKeys
+        .byName("hadoop.blocking.maxBlockSize")
+        .envVar == "SCHOLARCHAIN_HADOOP_BLOCK_MAX_SIZE"
+    )
+    assert(
+      ConfigKeys
+        .byName("hadoop.blocking.maxKeysPerMention")
+        .envVar == "SCHOLARCHAIN_HADOOP_BLOCK_MAX_KEYS"
+    )
+    assert(ConfigKeys.byName("hadoop.team.maxSize").envVar == "SCHOLARCHAIN_HADOOP_TEAM_MAX_SIZE")
+    assert(
+      ConfigKeys
+        .byName("hadoop.input.maxRecordBytes")
+        .envVar == "SCHOLARCHAIN_HADOOP_MAX_RECORD_BYTES"
+    )
+    assert(
+      ConfigKeys
+        .byName("hadoop.reject.maxExcerptChars")
+        .envVar == "SCHOLARCHAIN_HADOOP_REJECT_EXCERPT"
+    )
+    assert(ConfigKeys.byName("hadoop.partitions").envVar == "SCHOLARCHAIN_HADOOP_PARTITIONS")
+    assert(ConfigKeys.byName("hadoop.policyVersion").envVar == "SCHOLARCHAIN_HADOOP_POLICY_VERSION")
+  }
+
+  test("hadoop settings: missing required values fail closed and name key and env var") {
+    val r = ConfigLoader.hadoop(resolved())
+    assert(codes(r) == Set(ValidationCode.MissingRequired))
+    val errs = r.left.getOrElse(Nil)
+    assert(errs.size == 6) // the policy label comes from the defaults file
+    assert(
+      errs.exists(e =>
+        e.path == "hadoop.partitions" && e.message.contains("SCHOLARCHAIN_HADOOP_PARTITIONS")
+      )
+    )
+    assert(errs.exists(_.path == "hadoop.team.maxSize"))
+    // one missing value among valid ones
+    val partial = hadoopFull - "hadoop.input.maxRecordBytes"
+    assert(
+      ConfigLoader
+        .hadoop(resolved(Some(fileJson(partial))))
+        .left
+        .exists(_.map(_.path) == List("hadoop.input.maxRecordBytes"))
+    )
+  }
+
+  test("hadoop settings: invalid values are rejected") {
+    def withH(k: String, v: String) =
+      ConfigLoader.hadoop(resolved(Some(fileJson(hadoopFull)), overrides = Map(k -> v)))
+    hadoopFull.keys.foreach { k =>
+      assert(codes(withH(k, "0")) == Set(ValidationCode.InvalidValue), k)
+      assert(codes(withH(k, "-4")) == Set(ValidationCode.InvalidValue), k)
+      assert(codes(withH(k, "many")) == Set(ValidationCode.InvalidValue), k)
+      assert(codes(withH(k, "1.5")) == Set(ValidationCode.InvalidValue), k)
+    }
+    assert(
+      withH("hadoop.reject.maxExcerptChars", RejectRecord.MaxExcerptCharsCeiling.toString).isRight
+    )
+    assert(
+      codes(
+        withH("hadoop.reject.maxExcerptChars", (RejectRecord.MaxExcerptCharsCeiling + 1).toString)
+      ) == Set(ValidationCode.InvalidValue)
+    )
+    assert(codes(withH("hadoop.policyVersion", " ")) == Set(ValidationCode.MissingRequired))
+  }
+
+  test("hadoop settings do not need deployment or policy values, and unknown hadoop keys fail") {
+    assert(ConfigLoader.hadoop(resolved(Some(fileJson(hadoopFull)))).isRight)
+    assert(
+      codes(
+        ConfigLoader.resolve(defaults, None, Map.empty, Map("hadoop.blocking.maxBlock" -> "1"))
+      ) == Set(ValidationCode.UnknownConfigKey)
+    )
+    // Settings (policy + deployment) is unchanged: it does not require hadoop keys
+    assert(ConfigLoader.settings(resolved(Some(fileJson(full)))).isRight)
   }
 
   test("every key has a unique env var with the SCHOLARCHAIN_ prefix") {

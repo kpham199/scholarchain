@@ -75,7 +75,11 @@ for blk in "$TMP"/ds*.txt; do
   NS="$(grep -c 'sample_path:' "$blk")"
   if [ "$NS" -gt 0 ]; then
     if grep -E '^    license_[a-z_]*:.*UNKNOWN' "$blk" >/dev/null; then fail "$ID: UNKNOWN in a license field while a sample is committed"; fi
-    [ "$ST" = "VERIFIED" ] || fail "$ID: sample committed but status is $ST"
+    # a sample needs status VERIFIED; the only exception is a dataset whose every sample is labelled SYNTHETIC in its path
+    NSYN="$(grep -E 'sample_path:' "$blk" | grep -c 'SYNTHETIC' || true)"
+    if [ "$ST" != "VERIFIED" ]; then
+      if [ "$NSYN" -eq "$NS" ]; then ok "$ID: status $ST with only SYNTHETIC samples"; else fail "$ID: sample committed but status is $ST"; fi
+    fi
     grep -E 'sample_(path|sha256|bytes):' "$blk" | sed -E 's/^ *(- )?//' | awk -F': ' '{print $1" "$2}' > "$TMP/sv.txt"
     P=""; H=""; B=""
     while read -r key val; do
@@ -110,7 +114,22 @@ done
 find datasets/samples -type f ! -name '*.meta' ! -name 'README.md' | sort > "$TMP/onDisk.txt"
 sort "$LISTED" > "$TMP/listedSorted.txt"
 if diff "$TMP/onDisk.txt" "$TMP/listedSorted.txt" >/dev/null; then ok "samples on disk match manifest list"; else fail "samples on disk differ from manifest:"; diff "$TMP/onDisk.txt" "$TMP/listedSorted.txt"; fi
-[ -z "$(find datasets/samples -type f -name '*orcid*' 2>/dev/null)" ] && ok "no ORCID file under samples/" || fail "ORCID file under samples/ (redistribution terms unknown)"
+# ORCID API output must never be committed. Under samples/ an ORCID-named file is allowed only if it is labelled SYNTHETIC in
+# its name, its .meta says "synthetic: true", and its body says it is not ORCID data.
+ORC_BAD=0
+for f in $(find datasets/samples -type f -iname '*orcid*' ! -name '*.meta' 2>/dev/null); do
+  case "$f" in *SYNTHETIC*) ;; *) fail "ORCID file under samples/ not labelled SYNTHETIC in its name: $f"; ORC_BAD=1; continue ;; esac
+  grep -q '^synthetic: true' "$f.meta" 2>/dev/null || { fail "$f.meta lacks 'synthetic: true'"; ORC_BAD=1; }
+  grep -q 'NOT ORCID DATA' "$f" || { fail "$f lacks the 'NOT ORCID DATA' label"; ORC_BAD=1; }
+done
+[ "$ORC_BAD" -eq 0 ] && ok "ORCID files under samples/ (if any) are labelled SYNTHETIC"
+# DBLP samples must parse without the DTD: no DOCTYPE and no named entity other than the five XML predefined ones.
+DTD_BAD=0
+for f in $(find datasets/samples/dblp -type f -name '*.xml' 2>/dev/null); do
+  if grep -q '<!DOCTYPE' "$f"; then fail "$f has a DOCTYPE (needs the DTD)"; DTD_BAD=1; fi
+  if grep -o -E '&[A-Za-z][A-Za-z0-9]*;' "$f" | grep -v -E '^&(amp|lt|gt|quot|apos);$' | grep -q .; then fail "$f has a DTD-defined named entity (must be numeric references)"; DTD_BAD=1; fi
+done
+[ "$DTD_BAD" -eq 0 ] && ok "DBLP sample files need no DTD (no DOCTYPE, no DTD-defined named entities)"
 
 # 5. total size
 [ "$TOTAL" -lt "$TOT_MAX" ] && ok "total committed sample bytes $TOTAL < $TOT_MAX" || fail "total sample bytes $TOTAL >= $TOT_MAX"

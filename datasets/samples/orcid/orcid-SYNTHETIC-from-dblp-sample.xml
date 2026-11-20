@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC SAMPLE. NOT ORCID DATA. Built offline from ORCID iDs and author names that appear in the dblp.org sample (CC0 1.0).
+     Record shape follows the public ORCID record-3.0 XSD; only iD and name are present. The wrapper element is ours and is not part of any ORCID file.
+     Do not treat as an ORCID record. Source: datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml -->
+<synthetic-orcid-records>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5240-5200</common:uri><common:path>0000-0001-5240-5200</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Feng</personal-details:given-names><personal-details:family-name>Lin</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5265-1831</common:uri><common:path>0000-0001-5265-1831</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Cristina Ioana</personal-details:given-names><personal-details:family-name>Muntean</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5350-7583</common:uri><common:path>0000-0001-5350-7583</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Nam</personal-details:given-names><personal-details:family-name>Bui</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5458-2286</common:uri><common:path>0000-0001-5458-2286</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Tribikram</personal-details:given-names><personal-details:family-name>Pradhan</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5521-280X</common:uri><common:path>0000-0001-5521-280X</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Aly Sabri</personal-details:given-names><personal-details:family-name>Abdalla</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5681-1695</common:uri><common:path>0000-0001-5681-1695</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Federico</personal-details:given-names><personal-details:family-name>Mason</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5768-1095</common:uri><common:path>0000-0001-5768-1095</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Xiting</personal-details:given-names><personal-details:family-name>Wang</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5814-8460</common:uri><common:path>0000-0001-5814-8460</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Qiang</personal-details:given-names><personal-details:family-name>Qu</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-5833-6832</common:uri><common:path>0000-0001-5833-6832</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Karin Anna</personal-details:given-names><personal-details:family-name>Hummel</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6116-9115</common:uri><common:path>0000-0001-6116-9115</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Xin</personal-details:given-names><personal-details:family-name>Xin</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6204-2503</common:uri><common:path>0000-0001-6204-2503</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Sandesh Dhawaskar</personal-details:given-names><personal-details:family-name>Sathyanarayana</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6236-9645</common:uri><common:path>0000-0001-6236-9645</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Niki</personal-details:given-names><personal-details:family-name>Trigoni</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6295-764X</common:uri><common:path>0000-0001-6295-764X</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Ali J. Ben</personal-details:given-names><personal-details:family-name>Ali</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6370-9373</common:uri><common:path>0000-0001-6370-9373</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Nuno</personal-details:given-names><personal-details:family-name>Pereira</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6458-6344</common:uri><common:path>0000-0001-6458-6344</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Stefano</personal-details:given-names><personal-details:family-name>Rosa</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6496-1562</common:uri><common:path>0000-0001-6496-1562</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Mohan</personal-details:given-names><personal-details:family-name>Liyanage</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6529-1644</common:uri><common:path>0000-0001-6529-1644</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Ayan</personal-details:given-names><personal-details:family-name>Banerjee</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6595-7661</common:uri><common:path>0000-0001-6595-7661</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Jing</personal-details:given-names><personal-details:family-name>Zhang</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6684-6752</common:uri><common:path>0000-0001-6684-6752</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Kaize</personal-details:given-names><personal-details:family-name>Ding</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-6976-3258</common:uri><common:path>0000-0001-6976-3258</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Cagri</personal-details:given-names><personal-details:family-name>Toraman</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-7004-0807</common:uri><common:path>0000-0001-7004-0807</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Mohand</personal-details:given-names><personal-details:family-name>Boughanem</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-7009-2420</common:uri><common:path>0000-0001-7009-2420</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Navid</personal-details:given-names><personal-details:family-name>Salehnamadi</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-7062-4861</common:uri><common:path>0000-0001-7062-4861</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Alberto</personal-details:given-names><personal-details:family-name>Testolin</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-7143-4453</common:uri><common:path>0000-0001-7143-4453</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Wenyan</personal-details:given-names><personal-details:family-name>Li</personal-details:family-name></person:name></person:person>
+</record:record>
+<record:record xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details">
+  <common:orcid-identifier><common:uri>https://orcid.org/0000-0001-7189-4724</common:uri><common:path>0000-0001-7189-4724</common:path><common:host>orcid.org</common:host></common:orcid-identifier>
+  <person:person><person:name><personal-details:given-names>Raffaele</personal-details:given-names><personal-details:family-name>Perego</personal-details:family-name></person:name></person:person>
+</record:record>
+</synthetic-orcid-records>

@@ -1,0 +1,10 @@
+sample: datasets/samples/orcid/orcid-SYNTHETIC-from-dblp-sample.xml
+retrieved_url: none (offline; built from datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml)
+retrieved_utc: 2026-11-19T22:24:03Z
+byte_cap: 0
+bytes: 16264
+records: 25
+sha256: e0f43796bd991a9d085a84757e8e17981d1dd8b32d860207228de6cbd0de88af
+description: SYNTHETIC ORCID-shaped stubs (iD and name only) from ORCID iDs and names in the DBLP sample. Not ORCID data.
+synthetic: true
+dblp_sample_sha256: fba86f7202b4d62ee5edf908a7d72a970e1316986822009e326fdd0b65a79536

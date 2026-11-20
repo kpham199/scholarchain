@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-by-dblp-doi-part6.json
+retrieved_url: https://api.openalex.org/works?filter=doi:10.1145/3397271.3402427%7C10.1145/3397271.3402428&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-19T22:21:57Z
+byte_cap: 300000
+bytes: 5833
+records: 2
+sha256: 73ad183e311ec0dbf4051876b969ba5604c02ef3736563a2783955495a450401
+description: OpenAlex /works by DOI filter, batch 6 of 6 (2 DOIs requested), per_page 100
+requested_dois: 2

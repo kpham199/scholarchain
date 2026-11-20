@@ -36,7 +36,19 @@ lazy val hadoop = (project in file("modules/hadoop"))
   .settings(
     commonSettings,
     jobAssemblySettings,
-    libraryDependencies += Dependencies.hadoopClientApi,
+    libraryDependencies ++= Seq(
+      Dependencies.hadoopClientApi,
+      Dependencies.hadoopClientRuntime,
+      Dependencies.slf4jApi,
+      Dependencies.jclOverSlf4j,
+      Dependencies.logback // Runtime scope, also on the Test classpath (logback-test.xml)
+    ),
+    // Windows-only test sources (a small Java shim). Mixed Java/Scala is sbt's default.
+    Test / unmanagedSourceDirectories ++= {
+      if (sys.props("os.name").startsWith("Windows"))
+        Seq(baseDirectory.value / "src" / "test-windows")
+      else Nil
+    },
     assembly / assemblyJarName := "scholarchain-hadoop-job.jar"
   )
 
@@ -84,11 +96,26 @@ lazy val services = (project in file("modules/services"))
     Universal / javaOptions += Packaging.dockerMemoryOption
   )
 
+// Top-level tests/ project: may depend on any module (CLAUDE.md). Only core and hadoop for now;
+// add more with `.dependsOn(..., storage, rag)` etc. `hadoop % "compile->compile;test->test"`
+// also brings the Test-scope Hadoop jars (client-runtime, slf4j) for running MapReduce there.
+// Never published, and not part of any assembly.
+lazy val tests = (project in file("tests"))
+  .dependsOn(core, hadoop % "compile->compile;test->test")
+  .settings(
+    commonSettings,
+    publish / skip := true,
+    // Provided jars do not travel across dependsOn, so the Hadoop API jar is repeated here.
+    libraryDependencies += Dependencies.hadoopClientApi
+  )
+
 lazy val allModules =
-  ScopeFilter(inProjects(core, hadoop, entityResolution, sparkAnalytics, storage, rag, services))
+  ScopeFilter(
+    inProjects(core, hadoop, entityResolution, sparkAnalytics, storage, rag, services, tests)
+  )
 
 lazy val root = (project in file("."))
-  .aggregate(core, hadoop, entityResolution, sparkAnalytics, storage, rag, services)
+  .aggregate(core, hadoop, entityResolution, sparkAnalytics, storage, rag, services, tests)
   .settings(
     name           := "scholarchain",
     publish / skip := true,

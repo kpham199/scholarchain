@@ -1,0 +1,2092 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dblp>
+<inproceedings mdate="2020-07-27" key="conf/sigir/LuoYWS20">
+<author>Kai Luo</author>
+<author>Hojin Yang</author>
+<author>Ga Wu</author>
+<author>Scott Sanner</author>
+<title>Deep Critiquing for VAE-based Recommender Systems.</title>
+<pages>1269-1278</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401091</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LuoYWS20</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/sigir/MeleMN0TF20">
+<author>Ida Mele</author>
+<author orcid="0000-0001-5265-1831">Cristina Ioana Muntean</author>
+<author orcid="0000-0003-3183-334X">Franco Maria Nardini</author>
+<author orcid="0000-0001-7189-4724">Raffaele Perego 0001</author>
+<author>Nicola Tonellotto</author>
+<author>Ophir Frieder</author>
+<title>Topic Propagation in Conversational Search.</title>
+<pages>2057-2060</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401268</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#MeleMN0TF20</url>
+</inproceedings>
+<inproceedings mdate="2021-10-14" key="conf/sigir/BhatiaPP20">
+<author>Chaitanya Bhatia</author>
+<author orcid="0000-0001-5458-2286">Tribikram Pradhan</author>
+<author>Sukomal Pal</author>
+<title>MetaGen: An academic Meta-review Generation system.</title>
+<pages>1653-1656</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401190</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BhatiaPP20</url>
+</inproceedings>
+<inproceedings mdate="2025-10-08" key="conf/sigir/ZhaoLXDS20">
+<author>Cheng Zhao</author>
+<author>Chenliang Li 0005</author>
+<author>Rong Xiao 0005</author>
+<author>Hongbo Deng</author>
+<author orcid="0000-0003-0764-4258">Aixin Sun</author>
+<title>CATN: Cross-Domain Recommendation for Cold-Start Users via Aspect Transfer Network.</title>
+<pages>229-238</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401169</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhaoLXDS20</url>
+</inproceedings>
+<inproceedings mdate="2025-02-21" key="conf/sigir/LiT20">
+<author orcid="0000-0001-7143-4453">Wenyan Li 0001</author>
+<author>Ferhan T&#252;re</author>
+<title>Auto-annotation for Voice-enabled Entertainment Systems.</title>
+<pages>1557-1560</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401241</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LiT20</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/sigir/0006RZCL020">
+<author>Jiaying Liu 0006</author>
+<author>Jing Ren 0001</author>
+<author>Wenqing Zheng</author>
+<author>Lianhua Chi</author>
+<author orcid="0000-0002-2826-6367">Ivan Lee 0001</author>
+<author>Feng Xia 0001</author>
+<title>Web of Scholars: A Scholar Knowledge Graph.</title>
+<pages>2153-2156</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401405</ee>
+<ee>https://www.wikidata.org/entity/Q130860078</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#0006RZCL020</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/sigir/LiLW020">
+<author>Dingcheng Li</author>
+<author>Xu Li 0001</author>
+<author>Jun Wang</author>
+<author>Ping Li 0001</author>
+<title>Video Recommendation with Multi-gate Mixture of Experts Soft Actor Critic.</title>
+<pages>1553-1556</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401238</ee>
+<ee>https://www.wikidata.org/entity/Q131013194</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LiLW020</url>
+</inproceedings>
+<inproceedings mdate="2021-12-09" key="conf/sigir/BiSYWWX20">
+<author>Ye Bi</author>
+<author>Liqiang Song</author>
+<author>Mengqiu Yao</author>
+<author>Zhenyu Wu</author>
+<author>Jianming Wang</author>
+<author>Jing Xiao 0006</author>
+<title>DCDIR: A Deep Cross-Domain Recommendation System for Cold Start Users in Insurance Domain.</title>
+<pages>1661-1664</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401193</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BiSYWWX20</url>
+</inproceedings>
+<inproceedings mdate="2024-02-05" key="conf/sigir/Jangra0JH20">
+<author>Anubhav Jangra</author>
+<author>Sriparna Saha 0001</author>
+<author orcid="0000-0001-7235-0665">Adam Jatowt</author>
+<author orcid="0000-0003-1838-0091">Mohammad Hasanuzzaman</author>
+<title>Multi-Modal Summary Generation using Multi-Objective Optimization.</title>
+<pages>1745-1748</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401232</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Jangra0JH20</url>
+</inproceedings>
+<inproceedings mdate="2024-09-16" key="conf/sigir/TaoWF0020">
+<author>Chongyang Tao</author>
+<author>Wei Wu 0014</author>
+<author>Yansong Feng 0002</author>
+<author>Dongyan Zhao 0001</author>
+<author>Rui Yan 0001</author>
+<title>Improving Matching Models with Hierarchical Contextualized Representations for Multi-turn Response Selection.</title>
+<pages>1865-1868</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401290</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#TaoWF0020</url>
+</inproceedings>
+<inproceedings mdate="2026-09-19" key="conf/sigir/JadidinejadMO20">
+<author>Amir Hossein Jadidinejad</author>
+<author orcid="0000-0003-3143-279X">Craig Macdonald</author>
+<author>Iadh Ounis</author>
+<title>Using Exploration to Alleviate Closed Loop Effects in Recommender Systems.</title>
+<pages>2025-2028</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401230</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#JadidinejadMO20</url>
+</inproceedings>
+<inproceedings mdate="2023-06-26" key="conf/sigir/XuLLGS20">
+<author>Xing Xu 0001</author>
+<author>Kaiyi Lin</author>
+<author>Huimin Lu 0001</author>
+<author>Lianli Gao</author>
+<author>Heng Tao Shen</author>
+<title>Correlated Features Synthesis and Alignment for Zero-shot Cross-modal Retrieval.</title>
+<pages>1419-1428</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401149</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#XuLLGS20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-21" key="conf/sigir/ZhouDW20">
+<author>Yujia Zhou 0002</author>
+<author orcid="0000-0002-9781-948X">Zhicheng Dou</author>
+<author>Ji-Rong Wen</author>
+<title>Encoding History with Context-aware Representation Learning for Personalized Search.</title>
+<pages>1111-1120</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401175</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhouDW20</url>
+</inproceedings>
+<inproceedings mdate="2024-08-04" key="conf/sigir/0003FWLC20">
+<author>Chen Qian 0003</author>
+<author>Fuli Feng</author>
+<author orcid="0000-0003-0358-3160">Lijie Wen 0001</author>
+<author>Li Lin 0011</author>
+<author>Tat-Seng Chua</author>
+<title>Enhancing Text Classification via Discovering Additional Semantic Clues from Logograms.</title>
+<pages>1201-1210</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401107</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#0003FWLC20</url>
+</inproceedings>
+<inproceedings mdate="2024-10-16" key="conf/sigir/LuR0LX20">
+<author>Junyu Lu</author>
+<author>Xiancong Ren</author>
+<author orcid="0000-0001-7705-4603">Yazhou Ren 0001</author>
+<author>Ao Liu 0008</author>
+<author>Zenglin Xu</author>
+<title>Improving Contextual Language Models for Response Retrieval in Multi-Turn Conversation.</title>
+<pages>1805-1808</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401255</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LuR0LX20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/ChenTY20">
+<author>Limin Chen</author>
+<author>Zhiwen Tang</author>
+<author>Grace Hui Yang</author>
+<title>Balancing Reinforcement Learning Training Experiences in Interactive Information Retrieval.</title>
+<pages>1525-1528</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401200</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ChenTY20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/TamannaeeAB20">
+<author>Mahtab Tamannaee</author>
+<author>Negar Arabzadeh</author>
+<author>Ebrahim Bagheri</author>
+<title>Vis-Trec: A System for the In-depth Analysis of trec_eval Results.</title>
+<pages>2181-2184</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401412</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#TamannaeeAB20</url>
+</inproceedings>
+<inproceedings mdate="2026-07-18" key="conf/sigir/ShragaRFC20">
+<author>Roee Shraga</author>
+<author orcid="0000-0002-5260-2287">Haggai Roitman</author>
+<author>Guy Feigenblat</author>
+<author>Mustafa Canim</author>
+<title>Web Table Retrieval using Multimodal Deep Learning.</title>
+<pages>1399-1408</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401120</ee>
+<ee>https://www.wikidata.org/entity/Q130891374</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ShragaRFC20</url>
+</inproceedings>
+<inproceedings mdate="2025-03-03" key="conf/sigir/BiegaPDDF20">
+<author>Asia J. Biega</author>
+<author>Peter Potash</author>
+<author>Hal Daum&#233; III</author>
+<author orcid="0000-0003-2345-1288">Fernando Diaz 0001</author>
+<author>Mich&#232;le Finck</author>
+<title>Operationalizing the Legal Principle of Data Minimization for Personalization.</title>
+<pages>399-408</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401034</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BiegaPDDF20</url>
+</inproceedings>
+<inproceedings mdate="2025-10-10" key="conf/sigir/FengHLLZO20">
+<author>Yufei Feng 0001</author>
+<author>Binbin Hu</author>
+<author>Fuyu Lv</author>
+<author>Qingwen Liu 0002</author>
+<author>Zhiqiang Zhang 0012</author>
+<author>Wenwu Ou</author>
+<title>ATBRG: Adaptive Target-Behavior Relational Graph Network for Effective Recommendation.</title>
+<pages>2231-2240</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401428</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#FengHLLZO20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-21" key="conf/sigir/BotnevikSS20">
+<author>Bjarte Botnevik</author>
+<author>Eirik Sakariassen</author>
+<author orcid="0000-0002-9777-6758">Vinay Setty</author>
+<title>BRENDA: Browser Extension for Fake News Detection.</title>
+<pages>2117-2120</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401396</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BotnevikSS20</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/sigir/WangDH0C20">
+<author>Jianling Wang</author>
+<author orcid="0000-0001-6684-6752">Kaize Ding</author>
+<author>Liangjie Hong</author>
+<author>Huan Liu 0001</author>
+<author>James Caverlee</author>
+<title>Next-item Recommendation with Sequential Hypergraphs.</title>
+<pages>1101-1110</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401133</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#WangDH0C20</url>
+</inproceedings>
+<inproceedings mdate="2026-04-21" key="conf/sigir/SunZGGTHMC20">
+<author>Jianing Sun</author>
+<author>Yingxue Zhang 0001</author>
+<author orcid="0000-0001-8616-0221">Wei Guo 0006</author>
+<author>Huifeng Guo</author>
+<author orcid="0000-0002-9224-2431">Ruiming Tang</author>
+<author orcid="0000-0002-3755-7553">Xiuqiang He 0001</author>
+<author orcid="0000-0001-7933-9813">Chen Ma 0001</author>
+<author>Mark Coates</author>
+<title>Neighbor Interaction Aware Graph Convolution Networks for Recommendation.</title>
+<pages>1289-1298</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401123</ee>
+<ee>https://www.wikidata.org/entity/Q131020107</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#SunZGGTHMC20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/SakaiZ20">
+<author>Tetsuya Sakai</author>
+<author>Zhaohao Zeng</author>
+<title>Good Evaluation Measures based on Document Preferences.</title>
+<pages>359-368</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401115</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#SakaiZ20</url>
+</inproceedings>
+<inproceedings mdate="2025-02-14" key="conf/sigir/ZhuLWZ20">
+<author>Yingying Zhu 0001</author>
+<author>Biao Li</author>
+<author>Jiong Wang</author>
+<author>Zhou Zhao 0001</author>
+<title>Regional Relation Modeling for Visual Place Recognition.</title>
+<pages>821-830</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401176</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhuLWZ20</url>
+</inproceedings>
+<inproceedings mdate="2026-04-07" key="conf/sigir/ZhangLLLBBX20">
+<author orcid="0009-0005-9431-9681">Chenbin Zhang</author>
+<author>Congjian Luo</author>
+<author>Junyu Lu</author>
+<author>Ao Liu 0008</author>
+<author>Bing Bai</author>
+<author>Kun Bai</author>
+<author>Zenglin Xu</author>
+<title>Read, Attend, and Exclude: Multi-Choice Reading Comprehension by Mimicking Human Reasoning Process.</title>
+<pages>1945-1948</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401326</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhangLLLBBX20</url>
+</inproceedings>
+<inproceedings mdate="2025-11-26" key="conf/sigir/BonabSA20">
+<author>Hamed R. Bonab</author>
+<author>Sheikh Muhammad Sarwar</author>
+<author>James Allan 0001</author>
+<title>Training Effective Neural CLIR by Bridging the Translation Gap.</title>
+<pages>9-18</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401035</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BonabSA20</url>
+</inproceedings>
+<inproceedings mdate="2024-04-15" key="conf/sigir/GaoJCQLWHW20">
+<author>Dehong Gao</author>
+<author>Linbo Jin</author>
+<author>Ben Chen</author>
+<author>Minghui Qiu</author>
+<author>Peng Li 0056</author>
+<author>Yi Wei</author>
+<author>Yi Hu</author>
+<author>Hao Wang 0005</author>
+<title>FashionBERT: Text and Image Matching with Adaptive Loss for Cross-modal Retrieval.</title>
+<pages>2251-2260</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401430</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#GaoJCQLWHW20</url>
+</inproceedings>
+<inproceedings mdate="2026-11-10" key="conf/sigir/ZhangYCHHC20">
+<author orcid="0000-0003-3226-6842">Shijie Zhang 0002</author>
+<author orcid="0000-0003-1395-261X">Hongzhi Yin</author>
+<author orcid="0000-0001-7269-146X">Tong Chen 0005</author>
+<author orcid="0000-0002-9687-1315">Quoc Viet Hung Nguyen</author>
+<author orcid="0000-0002-9738-4949">Zi Huang</author>
+<author>Lizhen Cui 0001</author>
+<title>GCN-Based User Representation Learning for Unifying Robust Recommendation and Fraudster Detection.</title>
+<pages>689-698</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401165</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhangYCHHC20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/ZhengCC20">
+<author>Jianming Zheng</author>
+<author>Fei Cai</author>
+<author>Honghui Chen</author>
+<title>Incorporating Scenario Knowledge into A Unified Fine-tuning Architecture for Event Representation.</title>
+<pages>249-258</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401173</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhengCC20</url>
+</inproceedings>
+<inproceedings mdate="2023-02-12" key="conf/sigir/BoualiliMB20">
+<author orcid="0000-0002-9985-131X">Lila Boualili</author>
+<author>Jos&#233; G. Moreno 0001</author>
+<author orcid="0000-0001-7004-0807">Mohand Boughanem</author>
+<title>MarkedBERT: Integrating Traditional IR Cues in Pre-trained Language Models for Passage Retrieval.</title>
+<pages>1977-1980</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401194</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BoualiliMB20</url>
+</inproceedings>
+<inproceedings mdate="2023-05-01" key="conf/sigir/NieZGRSJ20">
+<author>Ping Nie</author>
+<author>Yuyu Zhang</author>
+<author>Xiubo Geng</author>
+<author>Arun Ramamurthy</author>
+<author>Le Song</author>
+<author orcid="0000-0002-6657-5806">Daxin Jiang</author>
+<title>DC-BERT: Decoupling Question and Document for Efficient Contextual Encoding.</title>
+<pages>1829-1832</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401271</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#NieZGRSJ20</url>
+</inproceedings>
+<inproceedings mdate="2022-04-09" key="conf/sigir/PanCLR20">
+<author>Zhiqiang Pan</author>
+<author>Fei Cai</author>
+<author>Yanxiang Ling</author>
+<author orcid="0000-0002-1086-0202">Maarten de Rijke</author>
+<title>An Intent-guided Collaborative Machine for Session-based Recommendation.</title>
+<pages>1833-1836</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401273</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#PanCLR20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/LuoZTCD020">
+<author>Yuanfei Luo</author>
+<author>Hao Zhou</author>
+<author>Wei-Wei Tu</author>
+<author>Yuqiang Chen</author>
+<author>Wenyuan Dai</author>
+<author>Qiang Yang 0001</author>
+<title>Network On Network for Tabular Data Classification in Real-world Applications.</title>
+<pages>2317-2326</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401437</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LuoZTCD020</url>
+</inproceedings>
+<inproceedings mdate="2023-07-25" key="conf/sigir/ChakrabortyGC20">
+<author orcid="0000-0001-7425-6664">Anirban Chakraborty 0002</author>
+<author>Debasis Ganguly</author>
+<author orcid="0000-0002-9054-9747">Owen Conlan</author>
+<title>Relevance Models for Multi-Contextual Appropriateness in Point-of-Interest Recommendation.</title>
+<pages>1981-1984</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401197</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ChakrabortyGC20</url>
+</inproceedings>
+<inproceedings mdate="2025-11-26" key="conf/sigir/Montazeralghaem20">
+<author>Ali Montazeralghaem</author>
+<author>Hamed Zamani</author>
+<author>James Allan 0001</author>
+<title>A Reinforcement Learning Framework for Relevance Feedback.</title>
+<pages>59-68</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401099</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Montazeralghaem20</url>
+</inproceedings>
+<inproceedings mdate="2026-02-25" key="conf/sigir/RenLLZWDW20">
+<author orcid="0000-0002-0562-9911">Ruiyang Ren</author>
+<author>Zhaoyang Liu 0003</author>
+<author>Yaliang Li</author>
+<author>Wayne Xin Zhao</author>
+<author>Hui Wang 0072</author>
+<author>Bolin Ding</author>
+<author>Ji-Rong Wen</author>
+<title>Sequential Recommendation with Self-Attentive Multi-Adversarial Network.</title>
+<pages>89-98</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401111</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#RenLLZWDW20</url>
+</inproceedings>
+<inproceedings mdate="2022-10-02" key="conf/sigir/YilmazT20">
+<author orcid="0000-0002-1484-6029">Eyup Halit Yilmaz</author>
+<author orcid="0000-0001-6976-3258">Cagri Toraman</author>
+<title>KLOOS: KL Divergence-based Out-of-Scope Intent Detection in Human-to-Machine Conversations.</title>
+<pages>2105-2108</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401318</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#YilmazT20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/RamosE20">
+<author>Jerome Ramos</author>
+<author>Carsten Eickhoff</author>
+<title>Search Result Explanations Improve Efficiency and Trust.</title>
+<pages>1597-1600</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401279</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#RamosE20</url>
+</inproceedings>
+<inproceedings mdate="2026-03-27" key="conf/sigir/LinRCRY0RC20">
+<author orcid="0000-0002-2146-0626">Yujie Lin 0001</author>
+<author>Pengjie Ren</author>
+<author>Zhumin Chen</author>
+<author>Zhaochun Ren</author>
+<author>Dongxiao Yu</author>
+<author>Jun Ma 0001</author>
+<author orcid="0000-0002-1086-0202">Maarten de Rijke</author>
+<author>Xiuzhen Cheng</author>
+<title>Meta Matrix Factorization for Federated Rating Predictions.</title>
+<pages>981-990</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401081</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LinRCRY0RC20</url>
+</inproceedings>
+<inproceedings mdate="2023-11-12" key="conf/sigir/BenhamCCM20">
+<author>Rodger Benham</author>
+<author>Ben Carterette</author>
+<author orcid="0000-0002-1902-9087">J. Shane Culpepper</author>
+<author>Alistair Moffat</author>
+<title>Bayesian Inferential Risk Evaluation On Multiple IR Systems.</title>
+<pages>339-348</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401033</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#BenhamCCM20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/sigir/HulstHDBV20">
+<author>Johannes M. van Hulst</author>
+<author>Faegheh Hasibi</author>
+<author>Koen Dercksen</author>
+<author>Krisztian Balog</author>
+<author orcid="0000-0002-2888-4202">Arjen P. de Vries</author>
+<title>REL: An Entity Linker Standing on the Shoulders of Giants.</title>
+<pages>2197-2200</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401416</ee>
+<ee>https://www.wikidata.org/entity/Q130870093</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#HulstHDBV20</url>
+</inproceedings>
+<inproceedings mdate="2024-11-15" key="conf/sigir/YangD0W0C20">
+<author>Xun Yang 0001</author>
+<author>Jianfeng Dong</author>
+<author>Yixin Cao 0002</author>
+<author>Xun Wang 0007</author>
+<author>Meng Wang 0001</author>
+<author>Tat-Seng Chua</author>
+<title>Tree-Augmented Cross-Modal Encoding for Complex-Query Video Retrieval.</title>
+<pages>1339-1348</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401151</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#YangD0W0C20</url>
+</inproceedings>
+<inproceedings mdate="2026-11-03" key="conf/sigir/XuHHSGC20">
+<author orcid="0009-0004-8319-2681">Bingbing Xu 0001</author>
+<author>Junjie Huang 0009</author>
+<author>Liang Hou</author>
+<author>Huawei Shen</author>
+<author>Jinhua Gao</author>
+<author>Xueqi Cheng 0001</author>
+<title>Label-Consistency based Graph Neural Networks for Semi-supervised Node Classification.</title>
+<pages>1897-1900</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401308</ee>
+<ee>https://www.wikidata.org/entity/Q131021945</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#XuHHSGC20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/MengYX20">
+<author>Wenjing Meng</author>
+<author>Deqing Yang</author>
+<author>Yanghua Xiao</author>
+<title>Incorporating User Micro-behaviors and Item Knowledge into Multi-task Learning for Session-based Recommendation.</title>
+<pages>1091-1100</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401098</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#MengYX20</url>
+</inproceedings>
+<inproceedings mdate="2023-11-12" key="conf/sigir/SunBDL0L20">
+<author>Leilei Sun</author>
+<author>Yansong Bai</author>
+<author>Bowen Du 0001</author>
+<author orcid="0000-0001-9030-8495">Chuanren Liu</author>
+<author>Hui Xiong 0001</author>
+<author>Weifeng Lv</author>
+<title>Dual Sequential Network for Temporal Sets Prediction.</title>
+<pages>1439-1448</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401124</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#SunBDL0L20</url>
+</inproceedings>
+<inproceedings mdate="2020-09-24" key="conf/sigir/ZhuangGZLH20">
+<author>Honglei Zhuang</author>
+<author>Fang Guo</author>
+<author>Chao Zhang 0014</author>
+<author>Liyuan Liu</author>
+<author>Jiawei Han 0001</author>
+<title>Joint Aspect-Sentiment Analysis with Minimal User Guidance.</title>
+<pages>1241-1250</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401179</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhuangGZLH20</url>
+</inproceedings>
+<inproceedings mdate="2024-05-29" key="conf/sigir/ZhengJZY020">
+<author>Cheng Zheng 0004</author>
+<author>Jyun-Yu Jiang</author>
+<author>Yichao Zhou 0001</author>
+<author>Sean D. Young</author>
+<author orcid="0000-0002-8180-2886">Wei Wang 0010</author>
+<title>Social Media User Geolocation via Hybrid Attention.</title>
+<pages>1641-1644</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401329</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhengJZY020</url>
+</inproceedings>
+<inproceedings mdate="2025-10-14" key="conf/sigir/ZhaoYQS20">
+<author>Xiaoyan Zhao 0005</author>
+<author>Min Yang 0007</author>
+<author orcid="0000-0001-5814-8460">Qiang Qu 0001</author>
+<author orcid="0000-0002-8661-100X">Yang Sun</author>
+<title>Improving Neural Chinese Word Segmentation with Lexicon-enhanced Adaptive Attention.</title>
+<pages>1953-1956</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401328</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhaoYQS20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Voorhees20">
+<author>Ellen M. Voorhees</author>
+<title>Coopetition in IR Research.</title>
+<pages>3</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3402427</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Voorhees20</url>
+</inproceedings>
+<inproceedings mdate="2025-11-03" key="conf/sigir/ZhengSMTYDXZK20">
+<author>Da Zheng 0004</author>
+<author>Xiang Song 0003</author>
+<author>Chao Ma 0025</author>
+<author>Zeyuan Tan</author>
+<author>Zihao Ye 0001</author>
+<author>Jin Dong</author>
+<author>Hao Xiong</author>
+<author>Zheng Zhang 0001</author>
+<author orcid="0000-0003-2753-1437">George Karypis</author>
+<title>DGL-KE: Training Knowledge Graph Embeddings at Scale.</title>
+<pages>739-748</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401172</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhengSMTYDXZK20</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/sigir/VakulenkoKR20">
+<author orcid="0000-0002-5278-8886">Svitlana Vakulenko</author>
+<author orcid="0000-0002-8312-0694">Evangelos Kanoulas</author>
+<author orcid="0000-0002-1086-0202">Maarten de Rijke</author>
+<title>An Analysis of Mixed Initiative and Collaboration in Information-Seeking Dialogues.</title>
+<pages>2085-2088</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401297</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#VakulenkoKR20</url>
+</inproceedings>
+<inproceedings mdate="2023-11-12" key="conf/sigir/QiuYHC20">
+<author orcid="0000-0001-8349-6475">Ruihong Qiu</author>
+<author orcid="0000-0003-1395-261X">Hongzhi Yin</author>
+<author orcid="0000-0002-9738-4949">Zi Huang</author>
+<author orcid="0000-0001-7269-146X">Tong Chen 0005</author>
+<title>GAG: Global Attributed Graph Neural Network for Streaming Session-based Recommendation.</title>
+<pages>669-678</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401109</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#QiuYHC20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Zhu20">
+<author>Runjie Zhu</author>
+<title>Bridging East and West: An Integration of TCM and Western Medicine in Medical Text Mining.</title>
+<pages>2488</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401460</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Zhu20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-06" key="conf/sigir/JannachKKLM20">
+<author>Dietmar Jannach</author>
+<author>Surya Kallumadi</author>
+<author orcid="0000-0002-7956-505X">Tracy Holloway King</author>
+<author>Weihua Luo</author>
+<author>Shervin Malmasi</author>
+<title>ECOM'20: The SIGIR 2020 Workshop on eCommerce.</title>
+<pages>2459-2460</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401464</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#JannachKKLM20</url>
+</inproceedings>
+<inproceedings mdate="2026-08-22" key="conf/sigir/WangLTCL20">
+<author>Ze Wang</author>
+<author>Guangyan Lin</author>
+<author orcid="0000-0003-3113-6552">Huobin Tan</author>
+<author orcid="0000-0001-7471-483X">Qinghong Chen</author>
+<author orcid="0000-0003-1120-6584">Xiyang Liu 0001</author>
+<title>CKAN: Collaborative Knowledge-aware Attentive Network for Recommender Systems.</title>
+<pages>219-228</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401141</ee>
+<ee>https://www.wikidata.org/entity/Q131013902</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#WangLTCL20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Manotumruksa0MY20">
+<author>Jarana Manotumruksa</author>
+<author>Jeff Dalton 0001</author>
+<author>Edgar Meij</author>
+<author>Emine Yilmaz</author>
+<title>CrossBERT: A Triplet Neural Architecture for Ranking Entity Properties.</title>
+<pages>2049-2052</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401265</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Manotumruksa0MY20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-22" key="conf/sigir/WenZWLBLY20">
+<author>Hong Wen 0002</author>
+<author orcid="0000-0001-6595-7661">Jing Zhang 0037</author>
+<author>Yuan Wang</author>
+<author>Fuyu Lv</author>
+<author>Wentian Bao</author>
+<author>Quan Lin</author>
+<author>Keping Yang</author>
+<title>Entire Space Multi-Task Modeling via Post-Click Behavior Decomposition for Conversion Rate Prediction.</title>
+<pages>2377-2386</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401443</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#WenZWLBLY20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/sigir/RuWQZL0020">
+<author>Dongyu Ru</author>
+<author>Zhenghui Wang</author>
+<author>Lin Qiu</author>
+<author>Hao Zhou 0012</author>
+<author>Lei Li 0005</author>
+<author>Weinan Zhang 0001</author>
+<author>Yong Yu 0001</author>
+<title>QuAChIE: Question Answering based Chinese Information Extraction System.</title>
+<pages>2177-2180</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401411</ee>
+<ee>https://www.wikidata.org/entity/Q130812419</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#RuWQZL0020</url>
+</inproceedings>
+<inproceedings mdate="2026-02-04" key="conf/sigir/HuangL0FY20">
+<author orcid="0000-0003-1583-9258">Wentao Huang 0001</author>
+<author orcid="0000-0001-9646-291X">Yuchen Li 0001</author>
+<author orcid="0000-0002-4265-5289">Yuan Fang 0001</author>
+<author>Ju Fan</author>
+<author>Hongxia Yang</author>
+<title>BiANE: Bipartite Attributed Network Embedding.</title>
+<pages>149-158</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401068</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#HuangL0FY20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-21" key="conf/sigir/XinKAJ20">
+<author orcid="0000-0001-6116-9115">Xin Xin 0003</author>
+<author>Alexandros Karatzoglou</author>
+<author>Ioannis Arapakis</author>
+<author>Joemon M. Jose</author>
+<title>Self-Supervised Reinforcement Learning for Recommender Systems.</title>
+<pages>931-940</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401147</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#XinKAJ20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-06" key="conf/sigir/HasanainBSKE20">
+<author orcid="0000-0002-7466-178X">Maram Hasanain</author>
+<author>Yassmine Barkallah</author>
+<author>Reem Suwaileh</author>
+<author orcid="0000-0002-5660-4992">M&#252;cahid Kutlu</author>
+<author>Tamer Elsayed</author>
+<title>ArTest: The First Test Collection for Arabic Web Search with Relevance Rationales.</title>
+<pages>2017-2020</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401223</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#HasanainBSKE20</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/sigir/LuccheseN00T20">
+<author>Claudio Lucchese</author>
+<author orcid="0000-0003-3183-334X">Franco Maria Nardini</author>
+<author>Salvatore Orlando 0001</author>
+<author orcid="0000-0001-7189-4724">Raffaele Perego 0001</author>
+<author>Salvatore Trani</author>
+<title>Query-level Early Exit for Additive Learning-to-Rank Ensembles.</title>
+<pages>2033-2036</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401256</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LuccheseN00T20</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/sigir/MacAvaneyN0TGF20">
+<author>Sean MacAvaney</author>
+<author orcid="0000-0003-3183-334X">Franco Maria Nardini</author>
+<author orcid="0000-0001-7189-4724">Raffaele Perego 0001</author>
+<author>Nicola Tonellotto</author>
+<author>Nazli Goharian</author>
+<author>Ophir Frieder</author>
+<title>Efficient Document Re-Ranking for Transformers by Precomputing Term Representations.</title>
+<pages>49-58</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401093</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#MacAvaneyN0TGF20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Hu0GZ20">
+<author>Haoji Hu</author>
+<author>Xiangnan He 0001</author>
+<author>Jinyang Gao</author>
+<author>Zhi-Li Zhang</author>
+<title>Modeling Personalized Item Frequency Information for Next-basket Recommendation.</title>
+<pages>1071-1080</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401066</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Hu0GZ20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/SaitoMY20">
+<author>Yuta Saito</author>
+<author>Gota Morishita</author>
+<author>Shota Yasui</author>
+<title>Dual Learning Algorithm for Delayed Conversions.</title>
+<pages>1849-1852</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401282</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#SaitoMY20</url>
+</inproceedings>
+<inproceedings mdate="2022-04-09" key="conf/sigir/XieMLR20">
+<author>Xiaohui Xie</author>
+<author>Jiaxin Mao</author>
+<author>Yiqun Liu 0001</author>
+<author orcid="0000-0002-1086-0202">Maarten de Rijke</author>
+<title>Modeling User Behavior for Vertical Search: Images, Apps and Products.</title>
+<pages>2440-2443</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401423</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#XieMLR20</url>
+</inproceedings>
+<inproceedings mdate="2025-03-03" key="conf/sigir/ChenLPTX20">
+<author orcid="0000-0002-9034-9622">Fanglin Chen 0002</author>
+<author>Xiao Liu</author>
+<author>Davide Proserpio</author>
+<author>Isamar Troncoso</author>
+<author>Feiyu Xiong</author>
+<title>Studying Product Competition Using Representation Learning.</title>
+<pages>1261-1268</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401041</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ChenLPTX20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/GoyalGDC20">
+<author>Kunal Goyal</author>
+<author>Utkarsh Gupta</author>
+<author>Abir De</author>
+<author>Soumen Chakrabarti</author>
+<title>Deep Neural Matching Models for Graph Retrieval.</title>
+<pages>1701-1704</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401216</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#GoyalGDC20</url>
+</inproceedings>
+<inproceedings mdate="2020-10-25" key="conf/sigir/NarvalaMO20">
+<author orcid="0000-0002-1545-465X">Hitarth Narvala</author>
+<author>Graham McDonald</author>
+<author>Iadh Ounis</author>
+<title>Receptor: A Platform for Exploring Latent Relations in Sensitive Documents.</title>
+<pages>2161-2164</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401407</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#NarvalaMO20</url>
+</inproceedings>
+<inproceedings mdate="2026-09-19" key="conf/sigir/LiuOMM20">
+<author orcid="0000-0002-7326-2883">Siwei Liu 0001</author>
+<author>Iadh Ounis</author>
+<author orcid="0000-0003-3143-279X">Craig Macdonald</author>
+<author>Zaiqiao Meng</author>
+<title>A Heterogeneous Graph Neural Model for Cold-start Recommendation.</title>
+<pages>2029-2032</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401252</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#LiuOMM20</url>
+</inproceedings>
+<inproceedings mdate="2026-07-14" key="conf/sigir/ZhuPLC20">
+<author>Yunchang Zhu</author>
+<author>Liang Pang 0001</author>
+<author>Yanyan Lan</author>
+<author>Xueqi Cheng 0001</author>
+<title>L2R&#178;: Leveraging Ranking for Abductive Reasoning.</title>
+<pages>1961-1964</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401332</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhuPLC20</url>
+</inproceedings>
+<inproceedings mdate="2022-11-15" key="conf/sigir/ZhangMLMZM20">
+<author orcid="0000-0003-0831-7371">Fan Zhang 0053</author>
+<author>Jiaxin Mao</author>
+<author>Yiqun Liu 0001</author>
+<author>Weizhi Ma</author>
+<author>Min Zhang 0006</author>
+<author>Shaoping Ma</author>
+<title>Cascade or Recency: Constructing Better Evaluation Metrics for Session Search.</title>
+<pages>389-398</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401163</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhangMLMZM20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Xu20">
+<author>Zongben Xu</author>
+<title>On Presuppositions of Machine Learning: A Meta Theory.</title>
+<pages>4</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3402428</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Xu20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Zhai20">
+<author>ChengXiang Zhai</author>
+<title>Interactive Information Retrieval: Models, Algorithms, and Evaluation.</title>
+<pages>2444-2447</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401424</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Zhai20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-19" key="conf/sigir/DongZZFXYM20">
+<author>Xin Dong 0010</author>
+<author>Yaxin Zhu</author>
+<author>Yupeng Zhang</author>
+<author>Zuohui Fu</author>
+<author orcid="0000-0002-1456-9658">Dongkuan Xu</author>
+<author>Sen Yang 0002</author>
+<author>Gerard de Melo</author>
+<title>Leveraging Adversarial Training in Self-Learning for Cross-Lingual Text Classification.</title>
+<pages>1541-1544</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401209</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#DongZZFXYM20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Lin20">
+<author>Yanpeng Lin</author>
+<title>User Modeling Towards Stateful Learning to Rank.</title>
+<pages>2483</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401455</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Lin20</url>
+</inproceedings>
+<inproceedings mdate="2020-07-27" key="conf/sigir/Diaz20">
+<author>Juglar Diaz</author>
+<title>Spatio-temporal Conditioned Language Models.</title>
+<pages>2478</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401450</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#Diaz20</url>
+</inproceedings>
+<inproceedings mdate="2025-04-01" key="conf/sigir/ZhaoWZZLX020">
+<author>Kangzhi Zhao</author>
+<author orcid="0000-0001-5768-1095">Xiting Wang</author>
+<author>Yuren Zhang</author>
+<author>Li Zhao 0007</author>
+<author orcid="0000-0001-7765-8466">Zheng Liu 0011</author>
+<author orcid="0000-0001-9390-3097">Chunxiao Xing</author>
+<author orcid="0000-0002-8608-8482">Xing Xie 0001</author>
+<title>Leveraging Demonstrations for Reinforcement Recommendation Reasoning over Knowledge Graphs.</title>
+<pages>239-248</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401171</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#ZhaoWZZLX020</url>
+</inproceedings>
+<inproceedings mdate="2021-10-14" key="conf/sigir/0004NLC20">
+<author>Lu Gan 0004</author>
+<author orcid="0000-0002-6620-7771">Diana Nurbakova</author>
+<author>L&#233;a Laporte</author>
+<author>Sylvie Calabretto</author>
+<title>Enhancing Recommendation Diversity using Determinantal Point Processes on Knowledge Graphs.</title>
+<pages>2001-2004</pages>
+<year>2020</year>
+<booktitle>SIGIR</booktitle>
+<ee>https://doi.org/10.1145/3397271.3401213</ee>
+<crossref>conf/sigir/2020</crossref>
+<url>db/conf/sigir/sigir2020.html#0004NLC20</url>
+</inproceedings>
+<inproceedings mdate="2026-08-15" key="conf/mobisys/PowellABMBPOG20">
+<author>Keith Powell</author>
+<author orcid="0000-0001-5521-280X">Aly Sabri Abdalla</author>
+<author>Daniel Brennan</author>
+<author orcid="0000-0002-1217-7052">Vuk Marojevic</author>
+<author>R. Michael Barts</author>
+<author>Ashwin Panicker</author>
+<author>&#214;zg&#252;r &#214;zdemir</author>
+<author>Ismail G&#252;ven&#231;</author>
+<title>Software Radios for Unmanned Aerial Systems.</title>
+<pages>14-20</pages>
+<year>2020</year>
+<booktitle>OpenWireless@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396865.3398692</ee>
+<ee>https://www.wikidata.org/entity/Q131127977</ee>
+<crossref>conf/mobisys/2020openwireless</crossref>
+<url>db/conf/mobisys/openwireless2020.html#PowellABMBPOG20</url>
+</inproceedings>
+<inproceedings mdate="2022-03-23" key="conf/mobisys/ZhuSZG0M20a">
+<author orcid="0000-0002-0300-7676">Xiao Zhu 0001</author>
+<author>Jiachen Sun</author>
+<author>Xumiao Zhang</author>
+<author>Yihua Ethan Guo</author>
+<author>Feng Qian 0001</author>
+<author>Zhuoqing Morley Mao</author>
+<title>MPBond: efficient network-level collaboration among personal mobile devices.</title>
+<pages>476-477</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396600</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhuSZG0M20a</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/CasasM20">
+<author>Victor Casas</author>
+<author>Andreas Mitschele-Thiel</author>
+<title>Implementable self-organized flocking algorithm for UAVs based on the emergence of virtual roads.</title>
+<pages>3:1-3:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399702</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#CasasM20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-06" key="conf/mobisys/BansalKI20">
+<author orcid="0009-0007-2043-7081">Atul Bansal</author>
+<author orcid="0000-0002-5398-5347">Swarun Kumar</author>
+<author>Bob Iannucci</author>
+<title>Does ambient RF energy suffice to power battery-free IoT?</title>
+<pages>470-471</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396604</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#BansalKI20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/mobisys/ChoPK0SDA20">
+<author>Haehyun Cho</author>
+<author>Jinbum Park</author>
+<author>Donguk Kim 0003</author>
+<author orcid="0000-0002-4930-5556">Ziming Zhao 0001</author>
+<author>Yan Shoshitaishvili</author>
+<author>Adam Doup&#233;</author>
+<author orcid="0000-0002-4271-1666">Gail-Joon Ahn</author>
+<title>SmokeBomb: effective mitigation against cache side-channel attacks on the ARM architecture.</title>
+<pages>107-120</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388888</ee>
+<ee>https://www.wikidata.org/entity/Q130990086</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ChoPK0SDA20</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/mobisys/LeeLLSLLZRGLH20">
+<author>Jinsung Lee</author>
+<author orcid="0000-0003-3552-670X">Sungyong Lee</author>
+<author>Jongyun Lee</author>
+<author orcid="0000-0001-6204-2503">Sandesh Dhawaskar Sathyanarayana</author>
+<author>Hyoyoung Lim</author>
+<author>Jihoon Lee</author>
+<author>Xiaoqing Zhu</author>
+<author>Sangeeta Ramakrishnan</author>
+<author>Dirk Grunwald</author>
+<author orcid="0000-0001-8647-1476">Kyunghan Lee</author>
+<author>Sangtae Ha</author>
+<title>PERCEIVE: deep learning-based cellular uplink prediction using real-time scheduling patterns.</title>
+<pages>377-390</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388911</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LeeLLSLLZRGLH20</url>
+</inproceedings>
+<inproceedings mdate="2025-11-18" key="conf/mobisys/XuZL0LL20">
+<author>Mengwei Xu 0001</author>
+<author>Xiwen Zhang</author>
+<author>Yunxin Liu 0001</author>
+<author>Gang Huang 0001</author>
+<author orcid="0000-0002-7908-8484">Xuanzhe Liu</author>
+<author orcid="0000-0002-1615-6419">Felix Xiaozhu Lin</author>
+<title>Approximate query service on autonomous IoT cameras.</title>
+<pages>191-205</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388948</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#XuZL0LL20</url>
+</inproceedings>
+<inproceedings mdate="2025-05-01" key="conf/mobisys/FreistetterPH20">
+<author>Alexander Freistetter</author>
+<author orcid="0000-0003-0148-7642">Manuela Pollak</author>
+<author orcid="0000-0001-5833-6832">Karin Anna Hummel</author>
+<title>Performance of a networked human-drone team: command response and interaction effects.</title>
+<pages>6:1-6:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399703</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#FreistetterPH20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/JungRYK20">
+<author>Jinhwan Jung</author>
+<author>Jihoon Ryoo</author>
+<author>Yung Yi</author>
+<author>Song Min Kim</author>
+<title>Gateway over the air: towards pervasive internet connectivity for commodity IoT.</title>
+<pages>54-66</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388949</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#JungRYK20</url>
+</inproceedings>
+<inproceedings mdate="2020-12-17" key="conf/mobisys/NourollahiRAG20">
+<author>Marjan Nourollahi</author>
+<author>Seyed Ali Rokni</author>
+<author>Parastoo Alinia</author>
+<author>Hassan Ghasemzadeh 0001</author>
+<title>Proximity-based active learning for eating moment recognition in wearable systems.</title>
+<pages>7-12</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400011</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#NourollahiRAG20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/HuangTS20">
+<author>Tzu-Heng Huang</author>
+<author>Cheng-Hsien Tsai</author>
+<author>Man-Kwan Shan</author>
+<title>Key sensor discovery for quality audit of air sensor networks.</title>
+<pages>474-475</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396606</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#HuangTS20</url>
+</inproceedings>
+<inproceedings mdate="2020-08-20" key="conf/mobisys/WangCAAK20">
+<author>Ju Wang 0003</author>
+<author>Liqiong Chang</author>
+<author>Shourya Aggarwal</author>
+<author>Omid Abari</author>
+<author>Srinivasan Keshav</author>
+<title>Soil moisture sensing with commodity RFID systems.</title>
+<pages>273-285</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388940</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#WangCAAK20</url>
+</inproceedings>
+<inproceedings mdate="2023-06-26" key="conf/mobisys/NishiyamaYNT20">
+<author>Taiga Nishiyama</author>
+<author>Daichi Yoshikawa</author>
+<author>Nobuhiko Nishio</author>
+<author orcid="0000-0002-7753-8939">Kota Tsubouchi</author>
+<title>AirPlanes: a DIY modeling system using mobile VSLAM for indoor space.</title>
+<pages>464-465</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396599</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#NishiyamaYNT20</url>
+</inproceedings>
+<inproceedings mdate="2025-10-01" key="conf/mobisys/ZhangK20">
+<author orcid="0000-0003-4821-6559">Junbo Zhang 0001</author>
+<author orcid="0000-0002-5398-5347">Swarun Kumar</author>
+<title>NoFaceContact: stop touching your face with NFC.</title>
+<pages>468-469</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396603</ee>
+<ee>https://www.wikidata.org/entity/Q131008345</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhangK20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-21" key="conf/mobisys/RathoreZDXWL0X20">
+<author>Aditya Singh Rathore</author>
+<author>Weijin Zhu</author>
+<author>Afee Daiyan</author>
+<author>Chenhan Xu</author>
+<author>Kun Wang 0005</author>
+<author orcid="0000-0001-5240-5200">Feng Lin 0004</author>
+<author>Kui Ren 0001</author>
+<author>Wenyao Xu</author>
+<title>SonicPrint: a generally adoptable and secure fingerprint biometrics in smart devices.</title>
+<pages>121-134</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388939</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#RathoreZDXWL0X20</url>
+</inproceedings>
+<inproceedings mdate="2025-11-26" key="conf/mobisys/Wang20">
+<author>Yanzhi Wang 0001</author>
+<title>Towards Ultra-Efficient DNN Inference Acceleration on Edge Devices for Wellbeing Applications.</title>
+<pages>17</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402499</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Wang20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/Mascolo20">
+<author>Cecilia Mascolo</author>
+<title>Mobile Health Diagnostics through Audio Signals.</title>
+<pages>16</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402498</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Mascolo20</url>
+</inproceedings>
+<inproceedings mdate="2025-03-05" key="conf/mobisys/LiuHSYG20">
+<author>Yihao Liu</author>
+<author orcid="0000-0003-2569-2309">Kai Huang 0007</author>
+<author>Xingzhe Song</author>
+<author orcid="0000-0002-5517-5882">Boyuan Yang 0001</author>
+<author>Wei Gao 0006</author>
+<title>MagHacker: eavesdropping on stylus pen writing via magnetic sensing from commodity mobile devices.</title>
+<pages>148-160</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389030</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LiuHSYG20</url>
+</inproceedings>
+<inproceedings mdate="2025-12-25" key="conf/mobisys/AgarwalVS20">
+<author>Mohit Agarwal 0001</author>
+<author orcid="0000-0003-1402-046X">Shyam Krishnan Venkateswaran</author>
+<author>Raghupathy Sivakumar</author>
+<title>Human-in-the-loop RL with an EEG wearable headset: on effective use of brainwaves to accelerate learning.</title>
+<pages>25-30</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400014</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#AgarwalVS20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/mobisys/Lee0S20">
+<author>Youngmoon Lee</author>
+<author>Liang He 0002</author>
+<author>Kang G. Shin</author>
+<title>Causes and fixes of unexpected phone shutoffs.</title>
+<pages>206-219</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389024</ee>
+<ee>https://www.wikidata.org/entity/Q131116777</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#Lee0S20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-13" key="conf/mobisys/LeiTLXZ20">
+<author>Xinyu Lei</author>
+<author orcid="0000-0002-2542-4817">Guan-Hua Tu</author>
+<author orcid="0000-0002-1077-6801">Chi-Yu Li 0001</author>
+<author>Tian Xie 0001</author>
+<author>Mi Zhang 0002</author>
+<title>SecWIR: securing smart home IoT communications via wi-fi routers with embedded intelligence.</title>
+<pages>260-272</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388941</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LeiTLXZ20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/Xing20">
+<author>Guoliang Xing</author>
+<title>Tackling the Challenges of Machine Learning for Mobile Health Systems.</title>
+<pages>2</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402496</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Xing20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/Danilchenko020">
+<author>Kiril Danilchenko</author>
+<author>Michael Segal 0001</author>
+<title>Connected Ad-Hoc swarm of drones.</title>
+<pages>4:1-4:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399699</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#Danilchenko020</url>
+</inproceedings>
+<inproceedings mdate="2026-04-27" key="conf/mobisys/ZhuFLTW20">
+<author orcid="0000-0003-2932-0641">Fengyuan Zhu 0001</author>
+<author>Yuda Feng</author>
+<author>Qianru Li</author>
+<author>Xiaohua Tian</author>
+<author>Xinbing Wang</author>
+<title>DigiScatter: efficiently prototyping large-scale OFDMA backscatter networks.</title>
+<pages>42-53</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388914</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhuFLTW20</url>
+</inproceedings>
+<inproceedings mdate="2025-12-05" key="conf/mobisys/PrabhakaraSKR20a">
+<author>Akarsh Prabhakara</author>
+<author>Vaibhav Singh 0001</author>
+<author orcid="0000-0002-5398-5347">Swarun Kumar</author>
+<author>Anthony G. Rowe</author>
+<title>Osprey demo: a mmwave approach to tire wear sensing.</title>
+<pages>478-479</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396601</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#PrabhakaraSKR20a</url>
+</inproceedings>
+<inproceedings mdate="2026-11-17" key="conf/mobisys/ZhangWL0Q20">
+<author orcid="0000-0003-2371-4631">Anlan Zhang 0002</author>
+<author>Chendong Wang</author>
+<author>Xing Liu</author>
+<author>Bo Han 0001</author>
+<author>Feng Qian 0001</author>
+<title>Mobile Volumetric Video Streaming Enhanced by Super Resolution.</title>
+<pages>462-463</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396598</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhangWL0Q20</url>
+</inproceedings>
+<inproceedings mdate="2021-04-09" key="conf/mobisys/GalisteoVG20">
+<author orcid="0000-0002-5698-3603">Ander Galisteo</author>
+<author>Ambuj Varshney</author>
+<author orcid="0000-0003-3136-4176">Domenico Giustiniano</author>
+<title>Two to tango: hybrid light and backscatter networks for next billion devices.</title>
+<pages>80-93</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388918</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#GalisteoVG20</url>
+</inproceedings>
+<inproceedings mdate="2024-02-05" key="conf/mobisys/YanHVR20">
+<author orcid="0000-0003-3889-9579">Wenqing Yan</author>
+<author>Sam Hylamia</author>
+<author>Thiemo Voigt</author>
+<author>Christian Rohner</author>
+<title>PHY-IDS: a physical-layer spoofing attack detection system for wearable devices.</title>
+<pages>1-6</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400010</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#YanHVR20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-22" key="conf/mobisys/JaiswalMCRRPG20">
+<author>Dibyanshu Jaiswal</author>
+<author>Madhurima Moulick</author>
+<author>Debatri Chatterjee</author>
+<author>Rajesh Ranjan</author>
+<author>Ramesh K. Ramakrishnan</author>
+<author orcid="0000-0001-9101-8051">Arpan Pal 0001</author>
+<author>Ratna Ghosh</author>
+<title>Assessment of cognitive load from bio-potentials measured using wearable endosomatic device.</title>
+<pages>13-18</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400012</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#JaiswalMCRRPG20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/mobisys/AnL0020">
+<author orcid="0000-0003-4120-773X">Zhenlin An</author>
+<author>Qiongzheng Lin</author>
+<author>Ping Li 0020</author>
+<author>Lei Yang 0025</author>
+<title>General-purpose deep tracking platform across protocols for the internet of things.</title>
+<pages>94-106</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389029</ee>
+<ee>https://www.wikidata.org/entity/Q130974784</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#AnL0020</url>
+</inproceedings>
+<inproceedings mdate="2023-09-30" key="conf/mobisys/KassemKMB20">
+<author orcid="0000-0002-7309-4752">Mohamed M. Kassem</author>
+<author orcid="0000-0003-4468-3221">Morteza Kheirkhah</author>
+<author>Mahesh K. Marina</author>
+<author>Peter Buneman</author>
+<title>WhiteHaul: an efficient spectrum aggregation system for low-cost and high capacity backhaul over white spaces.</title>
+<pages>338-351</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388950</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#KassemKMB20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/mobisys/Kumar20">
+<author>Santosh Kumar 0001</author>
+<title>Sensitivity, Specificity, Generalizability, and Reusability Aspirations for Machine Learning (ML) Models in mHealth.</title>
+<pages>1</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402495</ee>
+<ee>https://www.wikidata.org/entity/Q130867276</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Kumar20</url>
+</inproceedings>
+<inproceedings mdate="2022-10-02" key="conf/mobisys/SalehnamadiA0M20">
+<author orcid="0000-0001-7009-2420">Navid Salehnamadi</author>
+<author>Abdulaziz Alshayban</author>
+<author>Iftekhar Ahmed 0001</author>
+<author>Sam Malek</author>
+<title>A benchmark for event-race analysis in android apps.</title>
+<pages>466-467</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396602</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#SalehnamadiA0M20</url>
+</inproceedings>
+<inproceedings mdate="2024-11-04" key="conf/mobisys/HeBBGJABCKM20">
+<author>Songtao He</author>
+<author>Favyen Bastani</author>
+<author>Arjun Balasingam</author>
+<author>Karthik Gopalakrishnan 0002</author>
+<author>Ziwen Jiang</author>
+<author>Mohammad Alizadeh</author>
+<author>Hari Balakrishnan</author>
+<author>Michael J. Cafarella</author>
+<author>Tim Kraska</author>
+<author>Sam Madden 0001</author>
+<title>BeeCluster: drone orchestration via predictive optimization.</title>
+<pages>299-311</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388912</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#HeBBGJABCKM20</url>
+</inproceedings>
+<inproceedings mdate="2025-07-04" key="conf/mobisys/TruongBRCPNNKSS20">
+<author>Hoang Truong 0002</author>
+<author orcid="0000-0001-5350-7583">Nam Bui</author>
+<author>Zohreh Raghebi</author>
+<author orcid="0000-0001-8679-8145">Marta Ceko</author>
+<author orcid="0000-0001-8316-872X">Nhat Pham</author>
+<author>Phuc Nguyen 0002</author>
+<author>Anh Nguyen 0001</author>
+<author>Taeho Kim</author>
+<author>Katrina Siegfried</author>
+<author>Evan Stene</author>
+<author orcid="0009-0008-5638-1224">Taylor Tvrdy</author>
+<author orcid="0009-0009-2031-1109">Logan Weinman</author>
+<author>Thomas H. Payne</author>
+<author>Devin Burke</author>
+<author orcid="0000-0003-4847-8356">Thang N. Dinh</author>
+<author>Sidney D'Mello</author>
+<author>Farnoush Banaei Kashani</author>
+<author>Tor D. Wager</author>
+<author>Pavel Goldstein</author>
+<author>Tam Vu 0001</author>
+<title>Painometry: wearable and objective quantification system for acute postoperative pain.</title>
+<pages>419-433</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389022</ee>
+<ee>https://www.wikidata.org/entity/Q131118800</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#TruongBRCPNNKSS20</url>
+</inproceedings>
+<inproceedings mdate="2025-09-12" key="conf/mobisys/YiZMXB20">
+<author orcid="0000-0002-0194-0163">Edgardo Barsallo Yi</author>
+<author>Heng Zhang 0016</author>
+<author>Amiya Kumar Maji</author>
+<author>Kefan Xu</author>
+<author>Saurabh Bagchi</author>
+<title>Vulcan: lessons on reliability of wearables through state-aware fuzzing.</title>
+<pages>391-403</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388916</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#YiZMXB20</url>
+</inproceedings>
+<inproceedings mdate="2021-08-10" key="conf/mobisys/ShepardBGD020">
+<author>Clayton Shepard</author>
+<author>Josh Blum</author>
+<author>Ryan E. Guerra</author>
+<author>Rahman Doost-Mohammady</author>
+<author>Lin Zhong 0001</author>
+<title>Design and Implementation of Scalable Massive-MIMO Networks.</title>
+<pages>7-13</pages>
+<year>2020</year>
+<booktitle>OpenWireless@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396865.3398691</ee>
+<crossref>conf/mobisys/2020openwireless</crossref>
+<url>db/conf/mobisys/openwireless2020.html#ShepardBGD020</url>
+</inproceedings>
+<inproceedings mdate="2021-08-10" key="conf/mobisys/QinT20">
+<author>Qiaofeng Qin</author>
+<author>Leandros Tassiulas</author>
+<title>Auction-based Network Slicing Architecture and Experimentation on SD-RANs.</title>
+<pages>1-6</pages>
+<year>2020</year>
+<booktitle>OpenWireless@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396865.3398690</ee>
+<crossref>conf/mobisys/2020openwireless</crossref>
+<url>db/conf/mobisys/openwireless2020.html#QinT20</url>
+</inproceedings>
+<inproceedings mdate="2023-09-30" key="conf/mobisys/BartoliniCMP20">
+<author>Novella Bartolini</author>
+<author orcid="0000-0003-1401-1715">Andrea Coletta</author>
+<author orcid="0000-0003-3915-6371">Gaia Maselli</author>
+<author>Mauro Piva</author>
+<title>DRUBER: a trustable decentralized drone-based delivery system.</title>
+<pages>1:1-1:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399706</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#BartoliniCMP20</url>
+</inproceedings>
+<inproceedings mdate="2023-11-27" key="conf/mobisys/ShireyRS20">
+<author>Russell Shirey</author>
+<author>Sanjay G. Rao</author>
+<author>Shreyas Sundaram</author>
+<title>Measuring fixed wing UAS networks at long range.</title>
+<pages>9:1-9:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399697</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#ShireyRS20</url>
+</inproceedings>
+<inproceedings mdate="2023-08-21" key="conf/mobisys/BanerjeeAG20">
+<author orcid="0000-0001-6529-1644">Ayan Banerjee 0001</author>
+<author>Venkata Naga Sai Apurupa Amperayani</author>
+<author>Sandeep K. S. Gupta</author>
+<title>Hand hygiene compliance checking system with explainable feedback.</title>
+<pages>34-36</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400015</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#BanerjeeAG20</url>
+</inproceedings>
+<inproceedings mdate="2022-12-20" key="conf/mobisys/TongWL20">
+<author>Shuai Tong</author>
+<author>Jiliang Wang</author>
+<author>Yunhao Liu 0001</author>
+<title>Combating packet collisions using non-stationary signal scaling in LPWANs.</title>
+<pages>234-246</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388913</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#TongWL20</url>
+</inproceedings>
+<inproceedings mdate="2025-07-04" key="conf/mobisys/JangK20">
+<author orcid="0000-0003-2070-2408">Jinsoo Jang</author>
+<author>Brent ByungHoon Kang</author>
+<title>SelMon: reinforcing mobile device security with self-protected trust anchor.</title>
+<pages>135-147</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389023</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#JangK20</url>
+</inproceedings>
+<inproceedings mdate="2024-12-23" key="conf/mobisys/ZhangGCCC0ALBCX20">
+<author>Hanbin Zhang</author>
+<author>Gabriel Guo</author>
+<author>Emery Comstock</author>
+<author>Baicheng Chen</author>
+<author>Xingyu Chen</author>
+<author>Chen Song 0001</author>
+<author>Jerry Antony Ajay</author>
+<author orcid="0000-0003-1417-2180">Jeanne Langan</author>
+<author orcid="0000-0003-1534-9961">Sutanuka Bhattacharjya</author>
+<author>Lora A. Cavuoto</author>
+<author>Wenyao Xu</author>
+<title>RehabPhone: a software-defined tool using 3D printing and smartphones for personalized home-based rehabilitation.</title>
+<pages>434-447</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389028</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhangGCCC0ALBCX20</url>
+</inproceedings>
+<inproceedings mdate="2023-11-12" key="conf/mobisys/ZhuSZG0M20">
+<author orcid="0000-0002-0300-7676">Xiao Zhu 0001</author>
+<author>Jiachen Sun</author>
+<author orcid="0000-0002-3551-4074">Xumiao Zhang</author>
+<author>Yihua Ethan Guo</author>
+<author>Feng Qian 0001</author>
+<author>Z. Morley Mao</author>
+<title>MPBond: efficient network-level collaboration among personal mobile devices.</title>
+<pages>364-376</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388943</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ZhuSZG0M20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/Sarrafzadeh20">
+<author>Majid Sarrafzadeh</author>
+<title>Olivia Health Analytic Platform.</title>
+<pages>9</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402497</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Sarrafzadeh20</url>
+</inproceedings>
+<inproceedings mdate="2026-05-26" key="conf/mobisys/ReyndersMPSCLF020">
+<author>Brecht Reynders</author>
+<author orcid="0000-0001-9906-7931">Franco Minucci</author>
+<author>Erma Perenda</author>
+<author>Hazem Sallouha</author>
+<author orcid="0000-0002-5417-6453">Roberto Calvo-Palomino</author>
+<author orcid="0000-0001-9961-4501">Yago Lizarribar 0001</author>
+<author>Markus Fuchs</author>
+<author>Matthias Sch&#228;fer 0002</author>
+<author>Markus Engel</author>
+<author>Bertold Van den Bergh</author>
+<author orcid="0000-0002-1470-2076">Sofie Pollin</author>
+<author orcid="0000-0003-3136-4176">Domenico Giustiniano</author>
+<author>G&#233;r&#244;me Bovet</author>
+<author orcid="0000-0002-2289-3722">Vincent Lenders</author>
+<title>SkySense: terrestrial and aerial spectrum use analysed using lightweight sensing technology with weather balloons.</title>
+<pages>352-363</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389026</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#ReyndersMPSCLF020</url>
+</inproceedings>
+<inproceedings mdate="2026-03-03" key="conf/mobisys/IbrahimR0LJNGBH20">
+<author orcid="0000-0002-1066-0665">Mohamed Ibrahim 0012</author>
+<author>Ali Rostami 0002</author>
+<author>Bo Yu 0007</author>
+<author>Hansi Liu</author>
+<author>Minitha Jawahar</author>
+<author>Viet Nguyen</author>
+<author>Marco Gruteser</author>
+<author>Fan Bai 0002</author>
+<author>Richard E. Howard</author>
+<title>Wi-Go: accurate and scalable vehicle positioning using WiFi fine timing measurement.</title>
+<pages>312-324</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388944</ee>
+<ee>https://www.wikidata.org/entity/Q130904759</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#IbrahimR0LJNGBH20</url>
+</inproceedings>
+<inproceedings mdate="2020-12-29" key="conf/mobisys/RossiYG20">
+<author orcid="0000-0002-0689-9024">Lorenzo A. Rossi</author>
+<author>Shengrong Yin</author>
+<author>Omprakash Gnawali</author>
+<title>Challenges in measuring partner dancing skills via wearable accelerometers.</title>
+<pages>19-24</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3400013</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#RossiYG20</url>
+</inproceedings>
+<inproceedings mdate="2026-05-02" key="conf/mobisys/MoSKDLCH20">
+<author>Fan Mo 0004</author>
+<author>Ali Shahin Shamsabadi</author>
+<author>Kleomenis Katevas</author>
+<author>Soteris Demetriou</author>
+<author>Ilias Leontiadis</author>
+<author>Andrea Cavallaro</author>
+<author>Hamed Haddadi 0001</author>
+<title>DarkneTZ: towards model privacy at the edge using trusted execution environments.</title>
+<pages>161-174</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388946</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#MoSKDLCH20</url>
+</inproceedings>
+<inproceedings mdate="2025-05-16" key="conf/mobisys/WuFTSLDXZ20">
+<author>Hao Wu 0067</author>
+<author>Jinghao Feng</author>
+<author>Xuejin Tian</author>
+<author>Edward Sun</author>
+<author>Yunxin Liu 0001</author>
+<author>Bo Dong</author>
+<author>Fengyuan Xu</author>
+<author>Sheng Zhong 0002</author>
+<title>EMO: real-time emotion recognition from single-eye images for resource-constrained eyewear devices.</title>
+<pages>448-461</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388917</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#WuFTSLDXZ20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/Doryab20">
+<author>Afsaneh Doryab</author>
+<title>A Deep Learning Framework for Prediction of Readmission Risk After Cancer Surgery from Mobile Data Streams.</title>
+<pages>18</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3402500</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#Doryab20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/BoubrimaK20">
+<author>Ahmed Boubrima</author>
+<author>Edward W. Knightly</author>
+<title>Robust mission planning of UAV networks for environmental sensing.</title>
+<pages>2:1-2:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399698</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#BoubrimaK20</url>
+</inproceedings>
+<inproceedings mdate="2023-05-22" key="conf/mobisys/Balanuta0KR20">
+<author>Artur Balanuta</author>
+<author orcid="0000-0001-6370-9373">Nuno Pereira 0001</author>
+<author orcid="0000-0002-5398-5347">Swarun Kumar</author>
+<author>Anthony G. Rowe</author>
+<title>A cloud-optimized link layer for low-power wide-area networks.</title>
+<pages>247-259</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388915</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#Balanuta0KR20</url>
+</inproceedings>
+<inproceedings mdate="2025-12-05" key="conf/mobisys/PrabhakaraSKR20">
+<author>Akarsh Prabhakara</author>
+<author>Vaibhav Singh 0001</author>
+<author orcid="0000-0002-5398-5347">Swarun Kumar</author>
+<author>Anthony G. Rowe</author>
+<title>Osprey: a mmWave approach to tire wear sensing.</title>
+<pages>28-41</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389031</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#PrabhakaraSKR20</url>
+</inproceedings>
+<inproceedings mdate="2024-02-05" key="conf/mobisys/QuMDC20">
+<author orcid="0000-0002-7936-4813">Chengyi Qu</author>
+<author>Alicia Esquivel Morel</author>
+<author>Drew Dahlquist</author>
+<author>Prasad Calyam</author>
+<title>DroneNet-Sim: a learning-based trace simulation framework for control networking in drone video analytics.</title>
+<pages>8:1-8:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399705</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#QuMDC20</url>
+</inproceedings>
+<inproceedings mdate="2020-10-25" key="conf/mobisys/MuzaffarRFLEB20">
+<author>Raheeb Muzaffar</author>
+<author>Christian Raffelsberger</author>
+<author orcid="0000-0003-4339-8103">Aymen Fakhreddine</author>
+<author>Jos&#233; L&#243;pez Luque</author>
+<author>Driton Emini</author>
+<author>Christian Bettstetter</author>
+<title>First experiments with a 5G-Connected drone.</title>
+<pages>7:1-7:5</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3400304</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#MuzaffarRFLEB20</url>
+</inproceedings>
+<inproceedings mdate="2026-02-01" key="conf/mobisys/YangCD20">
+<author>Wanzhao Yang</author>
+<author orcid="0000-0002-0117-0621">Mooi Choo Chuah</author>
+<author>Lifeifan Du</author>
+<title>M&amp;M: Deep learning aided multi-facet mental health support tool for College Students.</title>
+<pages>10-15</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3400898</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#YangCD20</url>
+</inproceedings>
+<inproceedings mdate="2023-03-15" key="conf/mobisys/LacruzGMPW20">
+<author orcid="0000-0002-6641-2003">Jesus Omar Lacruz</author>
+<author>Dolores Garc&#237;a 0001</author>
+<author>Pablo Jim&#233;nez Mateo</author>
+<author>Joan Palacios</author>
+<author>Joerg Widmer</author>
+<title>mm-FLEX: an open platform for millimeter-wave mobile full-bandwidth experimentation.</title>
+<pages>1-13</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389034</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LacruzGMPW20</url>
+</inproceedings>
+<inproceedings mdate="2025-05-01" key="conf/mobisys/PhamDRKBNTKHDV20">
+<author orcid="0000-0001-8316-872X">Nhat Pham</author>
+<author>Tuan Dinh</author>
+<author>Zohreh Raghebi</author>
+<author>Taeho Kim</author>
+<author orcid="0000-0001-5350-7583">Nam Bui</author>
+<author>Phuc Nguyen 0002</author>
+<author>Hoang Truong 0002</author>
+<author>Farnoush Banaei Kashani</author>
+<author>Ann C. Halbower</author>
+<author orcid="0000-0003-4847-8356">Thang N. Dinh</author>
+<author>Tam Vu 0001</author>
+<title>WAKE: a behind-the-ear wearable system for microsleep detection.</title>
+<pages>404-418</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389032</ee>
+<ee>https://www.wikidata.org/entity/Q131134895</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#PhamDRKBNTKHDV20</url>
+</inproceedings>
+<inproceedings mdate="2020-09-17" key="conf/mobisys/AlrumayhT20">
+<author>Abrar S. Alrumayh</author>
+<author>Chiu C. Tan 0001</author>
+<title>Supporting Home Quarantine with Smart Speakers.</title>
+<pages>3-8</pages>
+<year>2020</year>
+<booktitle>HealthDL@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396868.3400897</ee>
+<crossref>conf/mobisys/2020healthdl</crossref>
+<url>db/conf/mobisys/healthdl2020.html#AlrumayhT20</url>
+</inproceedings>
+<inproceedings mdate="2026-06-21" key="conf/mobisys/MirzamohammadiL20">
+<author>Saeed Mirzamohammadi</author>
+<author orcid="0009-0000-4407-8617">Yuxin (Myles) Liu</author>
+<author>Tianmei Ann Huang</author>
+<author>Ardalan Amiri Sani</author>
+<author>Sharad Agarwal</author>
+<author>Sung Eun (Summer) Kim</author>
+<title>Tabellion: secure legal contracts on mobile devices.</title>
+<pages>220-233</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389027</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#MirzamohammadiL20</url>
+</inproceedings>
+<inproceedings mdate="2025-02-11" key="conf/mobisys/LeeN20">
+<author orcid="0009-0004-7162-0845">Seulki Lee 0002</author>
+<author>Shahriar Nirjon</author>
+<title>Fast and scalable in-memory deep multitask learning via neural weight virtualization.</title>
+<pages>175-190</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388947</ee>
+<ee>https://www.wikidata.org/entity/Q130992583</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LeeN20</url>
+</inproceedings>
+<inproceedings mdate="2023-02-03" key="conf/mobisys/Zhao0L20">
+<author>Jia Zhao 0006</author>
+<author>Wei Gong 0001</author>
+<author>Jiangchuan Liu</author>
+<title>Towards scalable backscatter sensor mesh with decodable relay and distributed excitation.</title>
+<pages>67-79</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388942</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#Zhao0L20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/AnandC20">
+<author>Abhay Sheel Anand</author>
+<author>Bhawana Chhaglani</author>
+<title>Gauntlet: a novel precise finger and hand movements capturing wearable.</title>
+<pages>31-33</pages>
+<year>2020</year>
+<booktitle>WearSys@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396870.3401654</ee>
+<crossref>conf/mobisys/2020wearsys</crossref>
+<url>db/conf/mobisys/wearsys2020.html#AnandC20</url>
+</inproceedings>
+<inproceedings mdate="2020-10-25" key="conf/mobisys/AliHD20">
+<author orcid="0000-0001-6295-764X">Ali J. Ben Ali</author>
+<author>Zakieh Sadat Hashemifar</author>
+<author>Karthik Dantu</author>
+<title>Edge-SLAM: edge-assisted visual simultaneous localization and mapping.</title>
+<pages>325-337</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389033</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#AliHD20</url>
+</inproceedings>
+<inproceedings mdate="2025-03-03" key="conf/mobisys/FloresZMLPTYN20">
+<author>Huber Flores</author>
+<author orcid="0000-0002-6481-3559">Agustin Zuniga</author>
+<author orcid="0000-0001-9923-9879">Naser Hossein Motlagh</author>
+<author orcid="0000-0001-6496-1562">Mohan Liyanage</author>
+<author orcid="0000-0003-4053-1191">Monica Passananti</author>
+<author orcid="0000-0003-4220-3650">Sasu Tarkoma</author>
+<author>Moustafa Youssef 0001</author>
+<author orcid="0000-0001-8262-6434">Petteri Nurmi</author>
+<title>PENGUIN: aquatic plastic pollution sensing using AUVs.</title>
+<pages>5:1-5:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399704</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#FloresZMLPTYN20</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/mobisys/WangHZLZL20">
+<author>Jiliang Wang</author>
+<author>Feng Hu</author>
+<author>Ye Zhou</author>
+<author>Yunhao Liu 0001</author>
+<author>Hanyi Zhang</author>
+<author>Zhe Liu 0001</author>
+<title>BlueDoor: breaking the secure information flow via BLE vulnerability.</title>
+<pages>286-298</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3389025</ee>
+<ee>https://www.wikidata.org/entity/Q130916349</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#WangHZLZL20</url>
+</inproceedings>
+<inproceedings mdate="2020-06-09" key="conf/mobisys/NasirifarB20">
+<author>Mohammad Nasirifar</author>
+<author>Angela Demke Brown</author>
+<title>Deduplicating future data transfer using data exchanged in the past to decrease mobile bandwidth usage.</title>
+<pages>472-473</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3396605</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#NasirifarB20</url>
+</inproceedings>
+<inproceedings mdate="2025-09-12" key="conf/mobisys/YiZMB20">
+<author>Edgardo Barsallo Yi</author>
+<author>Heng Zhang 0016</author>
+<author>Amiya Kumar Maji</author>
+<author>Saurabh Bagchi</author>
+<title>Vulcan: a state-aware fuzzing tool for wear OS ecosystem.</title>
+<pages>480-481</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3397492</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#YiZMB20</url>
+</inproceedings>
+<inproceedings mdate="2022-04-09" key="conf/mobisys/VenturiniMPCTZZ20">
+<author>Federico Venturini</author>
+<author orcid="0000-0001-5681-1695">Federico Mason</author>
+<author>Francesco Pase</author>
+<author orcid="0000-0002-7915-7275">Federico Chiariotti</author>
+<author orcid="0000-0001-7062-4861">Alberto Testolin</author>
+<author orcid="0000-0003-3671-5190">Andrea Zanella</author>
+<author>Michele Zorzi</author>
+<title>Distributed reinforcement learning for flexible UAV swarm control with transfer learning capabilities.</title>
+<pages>10:1-10:6</pages>
+<year>2020</year>
+<booktitle>DroNet@MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3396864.3399701</ee>
+<crossref>conf/mobisys/2020dronet</crossref>
+<url>db/conf/mobisys/dronet2020.html#VenturiniMPCTZZ20</url>
+</inproceedings>
+<inproceedings mdate="2024-10-06" key="conf/mobisys/LuRZWCSTM20">
+<author orcid="0000-0002-3733-4480">Chris Xiaoxuan Lu</author>
+<author orcid="0000-0001-6458-6344">Stefano Rosa</author>
+<author>Peijun Zhao</author>
+<author orcid="0000-0003-0977-0426">Bing Wang 0013</author>
+<author>Changhao Chen</author>
+<author>John A. Stankovic</author>
+<author orcid="0000-0001-6236-9645">Niki Trigoni</author>
+<author>Andrew Markham</author>
+<title>See through smoke: robust indoor mapping with low-cost mmWave radar.</title>
+<pages>14-27</pages>
+<year>2020</year>
+<booktitle>MobiSys</booktitle>
+<ee>https://doi.org/10.1145/3386901.3388945</ee>
+<ee>https://www.wikidata.org/entity/Q114191858</ee>
+<crossref>conf/mobisys/2020</crossref>
+<url>db/conf/mobisys/mobisys2020.html#LuRZWCSTM20</url>
+</inproceedings>
+</dblp>

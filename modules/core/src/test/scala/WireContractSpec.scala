@@ -20,7 +20,14 @@ class WireContractSpec extends AnyFunSuite:
   private def codes[A](r: Either[List[ValidationError], A]): Set[ValidationCode] =
     r.left.getOrElse(Nil).map(_.code).toSet
 
-  private def check[A: ReadWriter](name: String, value: A, hasProvenance: Boolean = true): Unit =
+  private def check[A: ReadWriter](
+      name: String,
+      value: A,
+      hasProvenance: Boolean = true,
+      provPath: Seq[String] = Seq("provenance")
+  ): Unit =
+    def provHolder(obj: upickle.core.LinkedHashMap[String, ujson.Value]) =
+      provPath.dropRight(1).foldLeft(obj)((o, k) => o(k).obj)
     test(s"$name: frozen wire format is byte-identical") {
       assert(Wire.write(value) == frozen(name))
     }
@@ -43,13 +50,13 @@ class WireContractSpec extends AnyFunSuite:
     if hasProvenance then
       test(s"$name: rejects missing provenance") {
         val obj = ujson.read(frozen(name)).obj
-        obj.remove("provenance")
+        provHolder(obj).remove(provPath.last)
         val r = Wire.read[A](ujson.write(obj));
         assert(codes(r) == Set(ValidationCode.MissingProvenance), r.toString)
       }
       test(s"$name: rejects blank provenance fields") {
         val obj = ujson.read(frozen(name)).obj
-        obj("provenance").obj("datasetId") = ujson.Str("")
+        provHolder(obj)(provPath.last).obj("datasetId") = ujson.Str("")
         assert(codes(Wire.read[A](ujson.write(obj))).contains(ValidationCode.MissingProvenance))
       }
 
@@ -74,6 +81,20 @@ class WireContractSpec extends AnyFunSuite:
   check("answer", answer)
   check("manifest", manifest)
   check("prov", prov, hasProvenance = false)
+  // Phase 4 additions
+  check("reject", Fixtures4.reject)
+  check("exactidkey", Fixtures4.exactKey)
+  check("exactidgroup", Fixtures4.exactGroup)
+  check("matchcandidate", Fixtures4.candidate)
+  check("authorpaper", Fixtures4.authorPaper)
+  check("pairrecord", Fixtures4.pairRecord)
+  check("workdetail", Fixtures4.workDetail)
+  check("runreport", Fixtures4.runReport, provPath = Seq("manifest", "provenance"))
+  check("enrichmentlink", Fixtures4.link)
+  // Phase 5 additions
+  check("resolutiondecision", Fixtures5.exactDecision)
+  check("resolutiondecisionllm", Fixtures5.llmDecision)
+  check("resolvedcluster", Fixtures5.cluster)
 
   test("enum wire names are frozen") {
     assert(SourceType.values.map(_.wire).toList == List("dblp", "openalex", "crossref", "orcid"))

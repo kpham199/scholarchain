@@ -1,0 +1,13 @@
+sample: datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml
+retrieved_url: https://dblp.org/xml/dblp.xml.gz
+retrieved_utc: 2026-11-19T22:19:44Z
+byte_cap: 40000000
+bytes: 86443
+records: 152
+sha256: fba86f7202b4d62ee5edf908a7d72a970e1316986822009e326fdd0b65a79536
+description: rule-based subset of dblp.xml.gz: inproceedings, key conf/sigir/ or conf/mobisys/, year 2020, DOI ee, first 80 per venue in dump order, entities rewritten to numeric references, DOCTYPE dropped
+byte_cap_scope: compressed bytes requested with HTTP Range; the decompressed stream is filtered in a pipe and not stored
+final_size_budget: 500000
+range_request: bytes=0-39999999
+range_downloaded_bytes: 40000000
+range_sha256: 0da2c48d2326bc965588c5827bab124dc392de8e567e12e723a3ae04387a8610

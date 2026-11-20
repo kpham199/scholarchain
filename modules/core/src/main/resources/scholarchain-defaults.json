@@ -3,6 +3,8 @@
   "values": {
     "graph.policyVersion": "v1",
     "match.policyVersion": "v1",
-    "bridge.policyVersion": "v1"
+    "match.adjudication.promptVersion": "adj-prompt-v1",
+    "bridge.policyVersion": "v1",
+    "hadoop.policyVersion": "v1"
   }
 }

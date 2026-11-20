@@ -28,7 +28,7 @@ ds_size() { wc -c < "$1" | tr -d ' '; }
 ds_plan() {
   echo "PLAN dataset=$1"
   echo "  url        : $2"
-  echo "  byte cap   : $3 (curl --max-filesize plus head -c)"
+  echo "  byte cap   : $3 (hard cap: head -c on the stream; curl --max-filesize where the script uses it)"
   echo "  output     : $4"
   echo "  note       : $5"
   if [ "$DS_FETCH" -eq 1 ]; then echo "  mode       : FETCH"; else echo "  mode       : DRY RUN (no network). Pass --fetch to execute."; fi
@@ -73,4 +73,14 @@ ds_write_meta() {
   } > "$f.meta"
   echo "  wrote      : $f"
   sed 's/^/  meta       : /' "$f.meta"
+}
+
+# ds_dblp_dois <dblp_sample_xml> : unique, lowercased, URL-safe DOIs from <ee>https://doi.org/...</ee>, sorted.
+# DOIs with characters outside [A-Za-z0-9._()/;-] are skipped (never put into a request URL); the count goes to stderr.
+ds_dblp_dois() {
+  local all ok
+  all="$(grep -o -E '<ee[^>]*>https://doi\.org/10\.[^<]+</ee>' "$1" | sed -E 's#<ee[^>]*>https://doi\.org/##; s#</ee>##' | tr 'A-Z' 'a-z' | sort -u)"
+  ok="$(printf '%s\n' "$all" | grep -E '^10\.[0-9]{4,9}/[A-Za-z0-9._()/;-]+$' || true)"
+  echo "  dois       : $(printf '%s\n' "$all" | grep -c .) unique, $(printf '%s\n' "$ok" | grep -c .) URL-safe" >&2
+  printf '%s\n' "$ok"
 }

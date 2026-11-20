@@ -1,0 +1,11 @@
+{
+  "configVersion": 1,
+  "values": {
+    "hadoop.blocking.maxBlockSize": 200,
+    "hadoop.blocking.maxKeysPerMention": 32,
+    "hadoop.team.maxSize": 100,
+    "hadoop.input.maxRecordBytes": 1048576,
+    "hadoop.reject.maxExcerptChars": 512,
+    "hadoop.partitions": 4
+  }
+}

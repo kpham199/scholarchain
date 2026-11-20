@@ -5,23 +5,27 @@ Owner: dataset-engineer. Input data contracts for ScholarChain: what data, where
 | path | content |
 |---|---|
 | `dataset-manifest.yaml` | one entry per dataset: source, license, snapshot, size, planned S3 prefixes, samples with sha256, subset rule, linkage keys, privacy notes |
-| `schemas/` | raw schema notes per dataset (field meanings, candidate core mapping, confirmed quirks) |
-| `samples/` | small real excerpts that are committed (see `samples/README.md`) |
+| `schemas/` | raw schema notes per dataset (field meanings, candidate core mapping, confirmed quirks) and `dblp.dtd` (unmodified copy of the official DTD) |
+| `samples/` | small excerpts that are committed (see `samples/README.md`); the ORCID file is SYNTHETIC |
 | `local-untracked/` | local-only files that must NOT be committed (ORCID API record) |
 | `scripts/` | bash scripts; run from the repository root |
 
 ## Scripts (all default to a dry run)
 
 ```
-bash datasets/scripts/validate-manifest.sh            # offline manifest and sample checks
-bash datasets/scripts/sample-dblp.sh                  # prints the plan, no network
-bash datasets/scripts/sample-dblp.sh --fetch          # touches the network, bounded by byte caps
-bash datasets/scripts/sample-dblp.sh --fetch --force  # refetch although the sample exists
+bash datasets/scripts/validate-manifest.sh                  # offline manifest and sample checks
+bash datasets/scripts/sample-dblp.sh                        # prints the plan, no network
+bash datasets/scripts/sample-dblp.sh --fetch                # ONE Range request (40 MB compressed, streamed, not stored), filtered by rule
+bash datasets/scripts/sample-openalex-linked.sh --fetch     # looks up the DBLP sample's DOIs in OpenAlex, 6 requests, run after the DBLP step
+bash datasets/scripts/sample-crossref-linked.sh --fetch     # same for Crossref, 4 requests
+bash datasets/scripts/build-orcid-synthetic.sh --build      # offline: SYNTHETIC ORCID-shaped stubs from the DBLP sample
 ```
 
-Same for `sample-openalex.sh`, `sample-crossref.sh`, `sample-orcid.sh`. Each fetch is one request, capped with `curl --max-filesize` plus `head -c`, and writes a `.meta` sidecar (URL, UTC time, cap, bytes, records, sha256). After a refetch, copy the new values into the manifest and rerun the validator. Scripts never create accounts or keys, never read credentials, and never write to cloud storage.
+Add `--force` to refetch although the output exists. `sample-openalex.sh` and `sample-crossref.sh` (Phase 3, CACM 2020) and `sample-orcid.sh` (local-only demo record, API output not for commit) are kept. `dblp-filter.sh` is the offline filter used by the DBLP sampler.
+
+Every fetch is hard-capped (`head -c` on the stream, `curl --max-filesize` where used) and writes a `.meta` sidecar (URL, UTC time, cap, bytes, records, sha256). After a refetch, copy the new values into the manifest and rerun the validator. Scripts never create accounts or keys, never read credentials, send no email address (generic client name only), and never write to cloud storage. Polite-use rules for each source are cited in the manifest (`polite_use`).
 
 ## Rules
-- A dataset without a recorded license is not used. Adding a source or license needs human approval (manifest field `human_approval`, currently PENDING).
-- Full corpora are not fetched in this stage (DBLP about 1.1 GB, OpenAlex about 745 GB, ORCID about 582 GB).
+- A dataset without a recorded license is not used. Adding a source or license needs human approval (manifest field `human_approval`; the four sources were accepted at the Phase 3 gate, see `docs/agent-runs/phase-03/human-gate.md`).
+- Full corpora are not fetched in this stage (DBLP about 1.1 GB, OpenAlex about 745 GB, ORCID Public Data File about 291 GB).
 - Record and serialization contracts live in `modules/core` (domain-engineer). The schema notes here only suggest a mapping.
