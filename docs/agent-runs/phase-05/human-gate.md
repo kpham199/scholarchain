@@ -201,3 +201,5 @@ Ticked by the orchestrator on the evidence named; two ticks are the human's own 
 - [x] code review returned APPROVE (Review 6)
 
 Signed: Kalvin Pham  Date: 11/20/26
+
+Commit: 0969b83c2bf04f7276ca33982d5a79bf999477ee (phase-05 entity-resolution, 2026-11-21)
