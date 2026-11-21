@@ -203,3 +203,5 @@ Ticked by the orchestrator on the evidence named; two ticks are the human's own 
 Signed: Kalvin Pham  Date: 11/20/26
 
 Commit: 0969b83c2bf04f7276ca33982d5a79bf999477ee (phase-05 entity-resolution, 2026-11-21)
+
+**Human review of the orchestrator-drafted conditions and checklist (to be completed by the human):** the five conditions and the seven checklist ticks above were drafted by Claude Code at the human's instruction. Reviewed and accepted by: ______________________ Date: __________

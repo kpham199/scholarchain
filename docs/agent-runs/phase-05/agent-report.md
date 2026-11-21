@@ -59,3 +59,13 @@ ACCEPTED-LINKS NOTE (for Phase 6): `LocalEr` (`scholarchain.er.run.LocalEr`, `mo
 - Final code review: Review 5 CHANGES REQUESTED, six fixes, Review 6 APPROVE (`review-report.md`).
 - Excel export for labeling was produced outside the repo (`C:\Users\kalvi\labeling\`); the model labels it replaced are superseded.
 - Not done by design: no policy or threshold change (20 same-labeled conflicts are an open human decision), no live LLM adjudication, no change to the Stop hook, `CLAUDE.md` or `settings.json` (proposals from factory-engineer are pending the human).
+
+## Evaluation limits and open decisions (for the final report and the instructor email)
+
+Recorded 2026-11-21 after the human's review plan. Facts are from `evaluation-raw.txt`, `evaluation-by-stratum-raw.txt` and `human-gate.md`.
+
+1. **Usable labeled pairs: 179, against a 200-pair target.** The queue has 306 rows and the code enforces a 200-row minimum for the queue, but 127 rows were labeled `unsure` and are excluded from every metric. Only 37 of the 179 are `different`, so precision (including test precision of 1.000) rests on 13 researcher and 5 work `different` rows on the test split and its intervals are wide.
+2. **The LLM adjudication path was NOT evaluated.** Only a fake adjudicator exists. The report shows the path as "NOT EVALUATED" for both researcher and work; metrics by match path (exact_id, deterministic_bibliographic, probabilistic) are reported, the LLM path is not.
+3. **Both recall figures are reported, not one:** researcher identity decided view 0.978 and strict view 0.833; work resolution decided view 0.778 and strict view 0.333 (row view). The strict view counts conflicts and unresolved pairs as misses; the decided view leaves them out.
+4. **Open decision (not made): the 20 same-labeled conflict pairs** (8 researcher, 12 work). The matcher refuses authoritative-ID conflicts (differing ORCID iDs, differing DOIs) by design. The matcher and its thresholds are NOT to be tuned against these held-out labels to turn them into merges: that would leak evaluation labels into matching logic, which the gate's leakage item forbids. Any policy change needs a human decision and a fresh evaluation on a labeling that was not used to choose the change.
+5. The queue is stratified and the second sample was chosen partly by author overlap, so none of these numbers are population estimates.
