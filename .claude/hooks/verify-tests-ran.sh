@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # .claude/hooks/verify-tests-ran.sh
 #
-# ScholarChain test-stop hook (floor invariant: test-stop hook), two modes.
+# ScholarChain test-stop hook (floor invariant: test-stop hook), three modes.
+#
+#   run     Run by a human in a normal terminal. Runs the real 'sbt check' from the
+#           repository root and writes the marker only if sbt exits 0, the output
+#           shows sbt success and no error marker, and the source fingerprint is
+#           unchanged between start and end of the run. Same marker format as record.
 #
 #   record  PostToolUse(Bash). If the Bash command that just ran was exactly the
 #           repository test command (sbt check, optionally prefixed by
@@ -45,7 +50,11 @@ to_unix_path() {
   fi
 }
 
-payload=$(cat 2>/dev/null)
+if [ "$mode" = run ]; then
+  payload=""   # run mode is started from a terminal: do not wait for hook JSON on stdin
+else
+  payload=$(cat 2>/dev/null)
+fi
 payload=$(printf '%s' "$payload" | tr '\r\n' '  ')
 
 root="${CLAUDE_PROJECT_DIR:-}"
@@ -163,7 +172,64 @@ check)
     "  What to do instead: run exactly this from the repository root:" \
     "      $TEST_CMD" \
     "  The marker is written automatically when the hook sees that command succeed. Do not create, touch or edit $MARKER_REL. If tests fail, fix them inside your own artifacts, or state BLOCKED-ON with evidence and the required owner." \
+    "  Or run in a normal terminal: bash .claude/hooks/verify-tests-ran.sh run" \
     ${extra:+"$extra"}
+  ;;
+# ---------------------------------------------------------------------------
+run)
+  # Human-run (normal terminal) alternative to record: runs the real test command
+  # from the repository root and writes the marker only if sbt exits 0, the output
+  # shows sbt success and no error marker, and the source fingerprint is the same
+  # before and after the run. The marker is written only by this script.
+  if [ "$repo_ok" != 1 ]; then
+    echo "verify-tests-ran run: cannot open the git repository; no marker written." >&2
+    exit 1
+  fi
+  fp_before=$(fingerprint "$(changed_sources)") || fp_before=""
+  if [ -z "$fp_before" ]; then
+    echo "verify-tests-ran run: cannot compute the source fingerprint; no marker written." >&2
+    exit 1
+  fi
+  out=$(mktemp 2>/dev/null) || { echo "verify-tests-ran run: mktemp failed; no marker written." >&2; exit 1; }
+  sbt check 2>&1 </dev/null | tee "$out"
+  rc=${PIPESTATUS[0]}
+  if [ "$rc" != 0 ]; then
+    rm -f "$out"
+    echo "verify-tests-ran run: '$TEST_CMD' exited with status $rc; no marker written." >&2
+    exit 1
+  fi
+  esc=$(printf '\033')
+  ansi="(${esc}\[[0-9;]*m)*"
+  if ! grep -Eq "\[${ansi}success${ansi}\]" "$out"; then
+    rm -f "$out"
+    echo "verify-tests-ran run: sbt output shows no success line; no marker written." >&2
+    exit 1
+  fi
+  if grep -Eq "\[${ansi}error${ansi}\]|TestsFailedException|Compilation failed" "$out"; then
+    rm -f "$out"
+    echo "verify-tests-ran run: sbt output contains error markers; no marker written." >&2
+    exit 1
+  fi
+  rm -f "$out"
+  changed=$(changed_sources)
+  fp_after=$(fingerprint "$changed") || fp_after=""
+  if [ -z "$fp_after" ] || [ "$fp_after" != "$fp_before" ]; then
+    echo "verify-tests-ran run: source files changed during the run; no marker written. Run again." >&2
+    exit 1
+  fi
+  mkdir -p .claude || exit 1
+  tmp="$MARKER_REL.tmp.$$"
+  {
+    printf 'recorded-by=.claude/hooks/verify-tests-ran.sh run\n'
+    printf 'test-command=%s\n' "$TEST_CMD"
+    printf 'observed-command=%s\n' "$TEST_CMD"
+    printf 'recorded-utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    printf 'head=%s\n' "$(git rev-parse -q --verify HEAD 2>/dev/null || echo none)"
+    printf 'changed-source-files=%s\n' "$(printf '%s\n' "$changed" | grep -c .)"
+    printf 'fingerprint=%s\n' "$fp_after"
+  } > "$tmp" && mv -f "$tmp" "$MARKER_REL" || { rm -f "$tmp" 2>/dev/null; exit 1; }
+  echo "verify-tests-ran: recorded a successful '$TEST_CMD' run in $MARKER_REL"
+  exit 0
   ;;
 *)
   say_block "BLOCKED by .claude/hooks/verify-tests-ran.sh" \

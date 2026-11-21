@@ -53,6 +53,17 @@ The sbt build has these modules. An arrow means "may depend on". Any dependency 
 - Direct mutation through the AWS console, or ad-hoc CLI or SDK calls that create, change or delete infrastructure, is never an implementation path. If something exists only because someone clicked it in a console, it is a defect to be brought under Terraform.
 - Destructive AWS operations (delete, terminate, remove, bucket removal, IAM mutation, key deletion, unreviewed EMR scale changes) are denied by the harness.
 
+## Working efficiently
+
+These rules reduce cost and noise. They never replace a gate, a review, an ownership rule or a human approval.
+
+- Run `sbt check` once per batch of edits, at the end, on the final content. The definition of done above is unchanged: it must still pass, and the Stop hook still requires it for the exact current source content.
+- Read only the ranges you need. The orchestrator may delegate wide read-only exploration to read-only subagents. This moves no write and no review: owners still write their own artifacts, and reviewers still review.
+- When blocked, return `BLOCKED-ON` once, with the exact command and its output as evidence and the required owner, then make no more tool calls.
+- Each phase ends with a gate file. A new session starts from that gate file plus the phase prompt, not from the old conversation.
+- Reports use a short fixed format. This never overrides the report contract in a role's own agent file.
+- Mechanical work may use a cheaper model. This changes no ownership and no review requirement.
+
 ## Authority matrix
 
 @docs/agents.md
