@@ -200,8 +200,8 @@ Ticked by the orchestrator on the evidence named; two ticks are the human's own 
 - [x] the reviewer verified there is no data leakage from evaluation labels into matching logic (HUMAN'S ATTESTATION; evidence available to them: LeakageSpec source and compiled-class scans pass, and code-reviewer found no leakage in Reviews 5 and 6)
 - [x] code review returned APPROVE (Review 6)
 
-Signed: Kalvin Pham  Date: 11/20/26
+Signed: Kalvin Pham  Date: 11/21/26
+
+This signature covers the whole gate. The five conditions and the seven checklist ticks above were drafted by Claude Code at my instruction; I reviewed and accepted them (the human review of the gold labels and the no-leakage check are my own attestation).
 
 Commit: 0969b83c2bf04f7276ca33982d5a79bf999477ee (phase-05 entity-resolution, 2026-11-21)
-
-**Human review of the orchestrator-drafted conditions and checklist (to be completed by the human):** the five conditions and the seven checklist ticks above were drafted by Claude Code at the human's instruction. Reviewed and accepted by: ______________________ Date: __________
