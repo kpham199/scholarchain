@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part15.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:effects%20of%20personalized%20and%20aggregate%20top%20n%20recommendation%20lists%20on%20user%20preference%20ratings,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:02:27Z
+byte_cap: 60000
+bytes: 1394
+records: 0
+sha256: 705835f0ac2ad98c9dbc799a2668407b906627132764456c4abfd570b23a5355
+description: OpenAlex /works preprint probe 2: type preprint with the title words of an ISSN 1046-8188 article from part 2 (top hit only, a CANDIDATE preprint/published pair; empty results are kept as evidence)
+second_sample_part: 15

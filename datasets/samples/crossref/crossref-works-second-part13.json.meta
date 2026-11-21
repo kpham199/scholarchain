@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part13.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=abl+micro+opportunities+for+affective+ai+built+using+a+multimodal+microaggression+dataset&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:16Z
+byte_cap: 60000
+bytes: 641
+records: 1
+sha256: 820139a5fa2215705e39dfca684ccf2c64d1df78b3f0b5cbe842272dc4a92a7f
+description: Crossref /works query.bibliographic for DBLP no-DOI record 9 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 13

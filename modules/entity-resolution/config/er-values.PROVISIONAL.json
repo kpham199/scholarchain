@@ -1,0 +1,31 @@
+{
+  "configVersion": 1,
+  "values": {
+    "match.policyVersion": "v1",
+    "match.autoAcceptThreshold": 0.85,
+    "match.reviewThreshold": 0.55,
+    "match.weight.nameSimilarity": 0.30,
+    "match.weight.fullNameEqual": 0.10,
+    "match.weight.sharedCoauthors": 0.20,
+    "match.weight.coauthorJaccard": 0.10,
+    "match.weight.titleTokenJaccard": 0.05,
+    "match.weight.yearProximity": 0.05,
+    "match.weight.sameVenue": 0.10,
+    "match.weight.affiliationJaccard": 0.10,
+    "match.sharedCoauthorSaturation": 3,
+    "match.yearDecayYears": 10,
+    "match.work.autoAcceptThreshold": 0.90,
+    "match.work.reviewThreshold": 0.60,
+    "match.work.weight.title": 0.45,
+    "match.work.weight.year": 0.15,
+    "match.work.weight.firstAuthor": 0.20,
+    "match.work.weight.authorOverlap": 0.20,
+    "match.work.maxDoiGroupYearDelta": 1,
+    "match.adjudication.enabled": false,
+    "match.adjudication.bandLow": 0.60,
+    "match.adjudication.bandHigh": 0.85,
+    "match.adjudication.maxPerRun": 100,
+    "match.adjudication.promptVersion": "adj-prompt-v1",
+    "match.adjudication.modelVersion": "none, fake adjudicator only"
+  }
+}

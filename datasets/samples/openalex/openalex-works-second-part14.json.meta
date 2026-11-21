@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part14.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:a%20troubling%20analysis%20of%20reproducibility%20and%20progress%20in%20recommender%20systems%20research,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:02:24Z
+byte_cap: 60000
+bytes: 1366
+records: 0
+sha256: 3ac2c94998c103c8b0bb4e48869752668f63d32b11da1137769fe161882287ce
+description: OpenAlex /works preprint probe 1: type preprint with the title words of an ISSN 1046-8188 article from part 2 (top hit only, a CANDIDATE preprint/published pair; empty results are kept as evidence)
+second_sample_part: 14

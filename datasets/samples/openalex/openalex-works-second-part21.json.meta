@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part21.json
+retrieved_url: https://api.openalex.org/works?filter=doi:10.1109/tmc.2020.2990419%7C10.36227/techrxiv.12736283%7C10.36227/techrxiv.12736283.v1&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:05:17Z
+byte_cap: 300000
+bytes: 7322
+records: 1
+sha256: d7fc5c271bfba871783867cd8f04f2a47eb8b2034319b69fd07b1498c84498c2
+description: OpenAlex /works by DOI filter: the published article and the preprint DOIs of the Crossref has-preprint pair (3 DOIs; the Crossref answer is crossref-works-second-part16.json), per_page 100
+second_sample_part: 21

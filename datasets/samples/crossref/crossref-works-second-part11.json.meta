@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part11.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=challenges+for+using+impact+regularizers+to+avoid+negative+side+effects&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:10Z
+byte_cap: 60000
+bytes: 904
+records: 1
+sha256: d4e7baaa4ae16824c4ce475de9bc2659737a8ac22f5f575063eb831f08645cd0
+description: Crossref /works query.bibliographic for DBLP no-DOI record 7 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 11

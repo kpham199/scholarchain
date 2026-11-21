@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part17.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:meaningful%20answer%20generation%20of%20e%20commerce%20question%20answering,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:02:32Z
+byte_cap: 60000
+bytes: 1266
+records: 0
+sha256: 941166b0ba9cc908cfd5067c583b41959384afc843a977bdb0494bd55fe0544e
+description: OpenAlex /works preprint probe 4: type preprint with the title words of an ISSN 1046-8188 article from part 2 (top hit only, a CANDIDATE preprint/published pair; empty results are kept as evidence)
+second_sample_part: 17

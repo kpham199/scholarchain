@@ -101,6 +101,15 @@ for blk in "$TMP"/ds*.txt; do
           ;;
       esac
     done < "$TMP/sv.txt"
+    # added in Phase 5 (additive): the record count in the manifest equals the count in the sidecar, and no sidecar URL carries an e-mail address, mailto, key or token
+    awk '/sample_path:/{p=$NF} /sample_records:/{print p, $NF}' "$blk" | while read -r p r; do
+      if [ -f "$p.meta" ]; then
+        mr="$(grep -m1 '^records:' "$p.meta" | awk '{print $2}')"
+        [ "$mr" = "$r" ] || echo "FAIL: $ID: sample_records $r differs from sidecar records $mr for $p"
+        if grep -m1 '^retrieved_url:' "$p.meta" | grep -q -i -E 'mailto=|api_key=|apikey=|token=|@'; then echo "FAIL: $ID: sidecar retrieved_url of $p carries mailto, key, token or an e-mail address"; fi
+      fi
+    done > "$TMP/rec.txt"
+    if [ -s "$TMP/rec.txt" ]; then cat "$TMP/rec.txt"; ERR=$((ERR+$(wc -l < "$TMP/rec.txt"))); else ok "$ID: manifest record counts match sidecars; no mailto, key or e-mail address in sidecar URLs"; fi
     for k in sample_retrieved_utc sample_retrieved_url sample_byte_cap sample_records sample_query; do
       C="$(grep -c "$k:" "$blk")"; [ "$C" -ge "$NS" ] || fail "$ID: $k missing for some sample"
     done
@@ -130,6 +139,13 @@ for f in $(find datasets/samples/dblp -type f -name '*.xml' 2>/dev/null); do
   if grep -o -E '&[A-Za-z][A-Za-z0-9]*;' "$f" | grep -v -E '^&(amp|lt|gt|quot|apos);$' | grep -q .; then fail "$f has a DTD-defined named entity (must be numeric references)"; DTD_BAD=1; fi
 done
 [ "$DTD_BAD" -eq 0 ] && ok "DBLP sample files need no DTD (no DOCTYPE, no DTD-defined named entities)"
+
+# Added in Phase 5 (additive): no e-mail address in any committed sample file (OpenAlex raw affiliation strings can carry author addresses; the sampler redacts them)
+MAIL_BAD=0
+for f in $(find datasets/samples -type f ! -name README.md); do
+  if grep -q -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$f"; then fail "e-mail address found in $f"; MAIL_BAD=1; fi
+done
+[ "$MAIL_BAD" -eq 0 ] && ok "no e-mail address in any committed sample or sidecar"
 
 # 5. total size
 [ "$TOTAL" -lt "$TOT_MAX" ] && ok "total committed sample bytes $TOTAL < $TOT_MAX" || fail "total sample bytes $TOTAL >= $TOT_MAX"

@@ -1,0 +1,102 @@
+p-bad63a497fcc547b	unsure	Same paper and position but conflicting ORCIDs
+p-53a1de1d40fcba38	different	Different papers, topics, coauthors; common name
+p-0b8fb68467baa3ac	different	Different author positions and given names (Zhao vs Zheng)
+p-c3517f6ddaa7a63b	same	Same DOI, same position, identical name
+p-60e768c7c95541ce	different	Bob Zhang position 6 vs Zhao Zhang position 3
+p-6cb2f23e47535a97	same	Same title and authors, preprint versus proceedings, same position
+p-08a215e6733b7d2c	different	Different papers, no shared coauthors, common name
+p-75850619baefe85f	same	Same title, authors, position; name order variant
+p-17dae8f750c0446f	same	Same title, authors, position; name order variant
+p-66d05bd97285ea6f	same	Same title, identical name, same coauthors and position
+p-33545431b1fc17c3	same	Same title, same name, same coauthors and position
+p-f367b1c8cf7cda27	same	Same title, identical name, same coauthors and position
+p-50bf2cddea1e19f9	same	Same DOI, same position, same name
+p-61df14c63f91f101	different	Different names, different papers, no real overlap
+p-8e4453144ce63721	different	Lei Chen position 7 vs Mengyun Chen position 1
+p-b721fc08f35aa53e	same	Sole author, same title, identical name
+p-193c68b2f2b21369	same	Same name, shared coauthors Hou and Cheng, same institute
+p-fe084ef8c5a147d6	same	Same title, name order variant, same position
+p-c08fbc49a9605d53	same	Same title, name order variant, same position
+p-ec1cf020519fc406	same	Same title, name order variant, same position
+p-e3b9bc4d186dc97a	same	Same DOI, same position, name order variant
+p-267698e587aefb0f	same	Same title, name order variant, same coauthors
+p-040573dcecee74e9	same	Same title, name variant, same position
+p-421bf6644a18f8d6	same	Same title, name order variant, same position
+p-3977306065572e43	same	Same title, name order variant, same position
+p-9fcddb4d7b8e9423	same	Same title, middle initial variant, same position
+p-410312b3c8210d40	same	Same title, identical name, same position
+p-8f2ada37d8f1111e	same	Same title, hyphen variant, same position
+p-558dffd2cc5f43eb	same	Same title, name order variant, same position
+p-8c8e53b749c8a983	same	Equal ORCIDs, same paper and position
+p-2cb674ade0475c46	unsure	Rare name, IR topics, but no shared coauthors or ids
+p-9f76057fdeb020a0	unsure	Rare name, IR topics, but no shared coauthors or ids
+p-6a6d5a2660e13951	unsure	Rare name, ORCID only on right, different papers
+p-a6747756633df120	same	Same title, name order variant, same position
+p-67f710d710eb290b	same	Same title, middle initial variant, same coauthors
+p-c61f25e8f32fc5d4	same	Same title, identical name, same coauthors
+p-3ae90c53bae720cc	same	Same title, identical name, same coauthors
+p-cafda9f2bc596848	same	Same title, identical name, same coauthors
+p-b0ecd41d584932eb	same	Same title, diacritic variant, same coauthors
+p-0aa68e1c7deb4511	same	Same title, identical name, same coauthors
+p-f001bffc29bd7b05	same	Same title, identical name, same coauthors
+p-1f2855a77c354684	unsure	Same DOI and position but conflicting ORCIDs
+p-baf54fcff2e301eb	different	Different papers and topics, common name, no overlap
+p-c9cd441bafe02e48	unsure	Common name, different topics, plausible Renmin affiliation only
+p-10abb73fa5b695c0	same	Both dblp with identical disambiguation suffix 0014
+p-8ceb19c0b9d1bf12	same	Same title, identical name, same coauthor
+p-f01e2a44e40c2534	same	Same title, name variant, same coauthor
+p-e6ab5882a44b7a87	unsure	Same name, different topics, no shared coauthors
+p-553e9ea24ddd4a1a	same	Equal ORCID and shared DOI
+p-c59c64f8c6087f94	same	Equal ORCID and shared DOI
+p-253782a93e257a21	same	Same name, same MobiSys 2020 and IoT topic, CMU
+p-8037af67113a8538	same	Equal ORCID and shared DOI
+p-aa85c3f90eabaa41	same	Equal ORCID and shared DOI
+p-e6eba7e0543d2934	unsure	Shared DOI, same position, but conflicting ORCIDs
+p-4066c91743c0b705	same	Shared DOI, same position, Richard variant
+p-f6dcb95ffc395ab3	same	Shared DOI, same position, name expansion
+p-8b78c2d3723ef2ba	same	Equal ORCID and shared DOI
+p-5452ae30dc290b4b	different	Jinsung Lee vs Jihoon Lee at different positions
+p-35fbcce1ae5a4b37	unsure	Shared DOI, same position, but conflicting ORCIDs
+p-ffbcccab82dc47ab	same	Same name, same group, many shared coauthors
+p-51cb8e79e73c2415	same	Same name, same group, many shared coauthors
+p-068fe00a9aa1e1ac	same	Shared DOI, same position, name variant
+p-163f0971625e37d3	same	Shared DOI, same position, name variant
+p-346df46cb6d6891e	same	Same name, same coauthors, related Osprey papers
+p-43a10ab5b830bf7d	same	Shared DOI, same position, name variant
+p-da7da3c225fc75b2	same	Same name, same coauthors, related Osprey papers
+p-edf28d3018b19307	same	Same name, shared coauthor Kumar, CMU, same venue
+p-815c85720f2ff714	different	Different given names Wenyao vs Mengwei, different papers
+p-912f0aa0bae16288	same	Equal ORCID and shared DOI
+p-4e752a9422066f45	same	Distinctive name, same dblp profile without suffix, ORCID on one
+p-2d3ce9c696413238	same	Shared DOI, same position, name variant
+p-6a93f9442f648de9	same	Same name, same group, many shared coauthors
+p-d11d557278a3bb5c	same	Shared DOI, same position, name variant
+p-5e2b018c1c99e50a	same	Equal ORCID and shared DOI
+p-2111c8d71861325d	different	Yunhao Liu position 4 vs Zhe Liu position 6
+p-933ea1b2991ae564	same	Shared DOI, same position, identical name
+p-d5e1c98d1a0ac8dc	different	Yunxin Liu vs Yihao Liu, different papers
+p-6da03962cead129d	same	Equal ORCID and shared DOI
+p-ac8b7d3da434b8fc	same	Same name, same coauthors, related Vulcan papers
+p-883decbd7cbf1f98	same	Name variant, same coauthors, related Vulcan papers
+p-c5636204769c7e6a	same	Same name, same coauthors, related Vulcan papers
+p-d645b4ffc573cf5a	same	Shared DOI, same position, name variant
+p-693626478d98c092	same	Shared DOI, same position, identical name
+p-562d1cf49e3f7a1a	different	Common name, unrelated papers and coauthors
+p-8c97aa242c448a87	same	Shared DOI, same position, name variant
+p-510ccc3160410281	same	Shared DOI, same position, initial variant
+p-7a28baf0dd985c5e	same	Same title, same coauthors, same position
+p-359ba91b666ce0b8	same	Shared DOI, same position, initial variant
+p-d90681033ef64397	same	Shared DOI, same position, initial variant
+p-022689dc30435440	same	Same name, UMass, IR field; dblp suffix is one person
+p-423b6f62c0f26b5a	same	Equal ORCID and shared DOI
+p-498f687c1223d997	unsure	Shared DOI, same position, but conflicting ORCIDs
+p-d8cf27ecf0d5c01b	unsure	Same name, different papers, no ORCID on right
+p-1bb39ed42df09312	same	Equal ORCID across the two records
+p-624c85411ac5cbfb	same	Shared DOI, same position, name variant
+p-1f5c507a94601b1e	unsure	Same name, both summarization topics, no shared coauthors
+p-1ebe6d168e74caee	different	Dingcheng Li position 1 vs Xu Li position 2
+p-c56cf935aa641c83	different	Common name, unrelated papers, no overlap
+p-7e5f7cad9b2c2ddc	unsure	Same name, different topics, no shared coauthors
+p-56211cd71e372a22	same	Equal ORCID and shared DOI
+p-431f089510958e07	same	Both dblp with identical disambiguation suffix 0008
+p-d567fd83281182f3	same	Equal ORCID and shared coauthors

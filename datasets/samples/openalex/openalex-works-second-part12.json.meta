@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part12.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:abl%20micro%20opportunities%20for%20affective%20ai%20built%20using%20a%20multimodal%20microaggression%20dataset&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:29Z
+byte_cap: 60000
+bytes: 5819
+records: 1
+sha256: b4e21e80b6fc81616058c3458a8ca7d9cd84648b8a2fe5e04041bbd17789949f
+description: OpenAlex /works title.search for DBLP no-DOI record 9 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 12

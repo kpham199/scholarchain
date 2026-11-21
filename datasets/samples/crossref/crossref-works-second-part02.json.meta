@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part02.json
+retrieved_url: https://api.crossref.org/works?filter=issn:1046-8188,from-pub-date:2021-01-01,until-pub-date:2021-12-31&sort=issued&order=asc&rows=12&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:06:16Z
+byte_cap: 200000
+bytes: 14630
+records: 12
+sha256: 9cede953834397e25445ae42fadbf1e633b0a5b6f90ad5cb33de09a9e0ae8c47
+description: Crossref /works by journal ISSN 1046-8188 (ACM Transactions on Information Systems), from-pub-date:2021-01-01,until-pub-date:2021-12-31, sort issued ascending, first 12, no abstract
+second_sample_part: 2

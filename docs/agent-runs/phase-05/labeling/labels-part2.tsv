@@ -1,0 +1,102 @@
+p-d7f12ca33bb2fd1a	same	Distinctive full name, Georgetown IR lab, same field; ORCID on one side only
+p-d08d5820550373c4	same	Same name, shared coauthors, same venue, ISTI-CNR IR group
+p-6291cc2ac2ad898a	same	Same name, IR field, UMass link via Allan coauthor
+p-a9b7d0eadbd20141	same	Shared DOI, equal ORCID, same position
+p-b5adab24502aa6a6	same	Equal ORCID
+p-cf02f8bbbc016f64	same	Name compatible, shared coauthors Yin and Huang, recommendation topic
+p-394ca99f1d221ec8	different	Different given names Zhaoyang versus Huan
+p-42e82937e97ee6e0	same	Same distinctive name, ORCID on one side, same venue
+p-ece4360890ba1447	different	Common name, different papers, no shared coauthors, disambiguation suffix 0012
+p-db3c6f9a34306881	same	Shared DOI, equal ORCID
+p-e8006dd82213119d	same	Shared DOI, equal ORCID, same position
+p-ec1b7d754498c4b0	different	Same paper, different author position and given name (Huifeng vs Wei)
+p-ce91644193a501b1	unsure	Same paper, position and name but conflicting ORCIDs
+p-3da22abef4e0df6b	same	Shared DOI, equal ORCID
+p-8bb9f200f10129f0	different	Ze Wang versus Zhenduo Wang, unrelated papers
+p-5228c5a63360df57	same	Distinctive name, Renmin affiliation, IR topics both sides
+p-7e3efa7d86fb0e3b	same	Same name, shared coauthors Shen, Cheng, Huang, ICT group
+p-f268b037b935b6a6	same	Distinctive name, ICT CAS affiliation, same venue and field
+p-df46f0916cba8508	different	Meng Wang with dblp suffix, video retrieval vs wireless anti-jamming
+p-a6ab3214023bb0a6	same	Shared DOI, equal ORCID
+p-ece42e21e15d075f	different	Same paper, different given names Bing vs Kun, swapped positions
+p-714e72f267fd4763	unsure	Same paper and position but conflicting ORCIDs
+p-81c9a89d0c8f5971	same	Same name, shared coauthors Liu, Ma, Zhang, Chinese IR group
+p-44acfa1bc51bc297	same	Same name, shared coauthors, Tsinghua IR group
+p-c5327f3e3f98cff2	same	Same name, shared coauthors, Tsinghua IR group
+p-4b24c52ca02984e8	same	Same distinctive name, shared coauthors, Tsinghua
+p-c9059f8a11234402	same	Shared DOI, same position, name order variant, ORCID on one side
+p-8383b5d2da1c673c	same	Shared DOI, equal ORCID
+p-cbea65a8d5988ff2	different	Chenliang Li versus Yaliang Li, different papers
+p-6f8b9900c09f70ea	same	Shared DOI, equal ORCID
+p-17a54a99b2a69115	same	Shared DOI, same position
+p-3c1bcee06fabe43e	different	Common name, NLP versus edge computing, no overlap
+p-ba0567324b74c262	different	Conflicting ORCIDs, different topics and papers
+p-26056ecc526f77e6	same	Shared DOI, equal ORCID
+p-875057fcd0f6c8cc	same	Shared DOI, same position
+p-3d4a99ceaa44764f	same	Shared DOI, equal ORCID, name typo only
+p-d96276b3a28f4bf6	different	Common name, learning to rank versus MIMO CSI, no overlap
+p-b8172001531fe8ab	different	Xueqiang Chen versus Shiying Chen, unrelated papers
+p-93cdc91a1a3e127f	different	Same paper, different author positions and given names
+p-364535ccdb93e38e	different	Common name, UAV networks versus basket recommendation
+p-55d90cb4656d4faa	same	Distinctive name, summarization topic both, IIT Patna
+p-d34e94a7dfc773f7	same	Same title, name and field; preprint versus journal version
+p-9f41137fbe29964d	same	Same title and name, preprint IIT Dhanbad, same field
+p-34e25f44ea8dbdae	same	Shared DOI, equal ORCID
+p-ada1868f713ae509	different	Common name, channel estimation versus graph embedding
+p-4610d7a38dd5852c	unsure	Same name, both privacy and security topics, no overlap
+p-1917df85bba39064	different	Common name, communications versus video recommendation
+p-7117063842b41ad6	different	Wireless anti-jamming versus video retrieval, common name
+p-d6ea20b33aff573f	different	Common name, communications versus video recommendation
+p-b69f2463bf8d5421	different	Common name, UAV networks versus sequential pattern mining
+p-88cb4ed4d9b644f2	different	Common name, UAV networks versus basket recommendation
+p-356b43574da8a267	different	Nan Zhao versus Dongyan Zhao, different papers
+p-02cb4f3c2eaf9de1	different	Same paper, different given names and author positions
+p-363d5a4e73f31559	same	Same paper title, same position, Uber affiliation, name variant
+p-c9bd86eb605c21e7	same	Same name and affiliation, heavy coauthor overlap
+p-f15000c8b35b8bce	same	Same name, same group, heavy coauthor overlap
+p-3ebc47a30720d1d4	different	Anh Nguyen versus A. Tuan Nguyen, unrelated topics
+p-14af4198fbb5698a	same	Distinctive name, same institution, sensing field
+p-eb7e9f26ee93bfc4	different	Same paper, different given names, swapped positions
+p-90cb16987eec30e5	different	Common name, rehab sensing versus communications
+p-1ef0859625daaa3a	different	Common name, IoT tracking versus video recommendation
+p-57ab619482c9d2c9	different	Kai Huang versus Gang Huang
+p-25771cba3e70b5fe	same	Same name, same Colorado group, heavy coauthor overlap
+p-171abcc5340da177	same	Same name, same group, heavy coauthor overlap
+p-deacc741ca7c7798	same	Distinctive name, Padova affiliation, wireless field
+p-2bf3dc1f6f682a92	same	Shared DOI, same position and name
+p-fc5a8641d529eb05	same	Distinctive name, UMass, CLIR/IR field
+p-11672c55d8c5f5ab	different	Common name, graph embedding versus channel estimation
+p-3ba56ab36fd92cd8	different	Zhaochun Ren versus Pengjie Ren, different positions
+p-84b04d93c0a84a76	same	Distinctive name, Amsterdam and Ahold Delhaize affiliation, ORCID one side
+p-70427eded729dd6c	same	Shared DOI, same position
+p-98a1c02cba6ba666	same	Same distinctive name, shared coauthors, same venue and ISTI-CNR
+p-ca3db3fbd7b0a788	same	Same name, IR field, UMass affiliation
+p-548f05c45062a5ec	same	Same distinctive name, same venue
+p-0b7d0b04ba26771d	different	Yingxue Zhang versus Xumiao Zhang
+p-262acb49ae354c78	different	Same paper, different given names and positions
+p-8c3d0b86b0e9280f	same	Same name, shared coauthors, Tsinghua
+p-55b6b824619591e3	different	Common name, IR versus neural network verification
+p-ff893d12a6644871	different	Common name, IR versus neural network verification
+p-a797f71be7a58c9a	unsure	Same name, retrieval topic and Zhang coauthor but weak evidence
+p-24c99e742b31e127	different	Common name, graph embeddings versus multi-view clustering
+p-83bcc431a2495794	different	Common name, graph embeddings versus multi-view clustering
+p-3dc9fe0806dd2af7	different	Common name, video recommendation versus communications
+p-acd6814e808b17a8	different	Common name, video recommendation versus communications
+p-3cf3717331193a5a	different	Ping Li versus Dingcheng Li, different positions
+p-b308fc0e056b8c4c	same	Same name, UESTC, coauthors Liu and Xu overlap
+p-2613e6060e4d1b46	same	Same distinctive name, Georgetown, shared coauthors
+p-927cb9e00b5895a7	same	Same name, conversational AI field, shared coauthor Yan
+p-6413a82ffc0a0701	same	Same name, Peking University, shared coauthor Yan
+p-13ec8a2d9e20ab7c	same	Same name, shared coauthors Hou, Huang, Shen
+p-9d98634992c4c819	different	Common name, NLP versus edge computing, no overlap
+p-cf15efbae355898d	different	Common name, geolocation versus basket recommendation
+p-568d5d2471538e8d	different	Common name, geolocation versus pattern mining
+p-973e3877bc59d50c	different	Common name, geolocation versus basket recommendation
+p-47db0adee3fa3111	different	Common name, geolocation versus UAV networks
+p-8e25ec7f0f2ac3ff	same	Same distinctive name, ICT CAS affiliation
+p-b59dffe7ef3fad58	same	Shared DOI, same position and name
+p-034a7b0dc8bd8cae	different	Common name, scholar graph versus hierarchical RL recommendation
+p-e83d808058883695	different	Different affiliations, Federation University versus Tencent topic
+p-b95757c27771cc47	different	Common name, ByteDance QA versus 4Paradigm tabular
+p-8e25737df4a81378	unsure	Same name, both ML, SJTU plausible but no direct overlap
+p-7edb379901085cfa	same	Same name, Peking University, shared coauthor Yan

@@ -21,6 +21,17 @@ bash datasets/scripts/sample-crossref-linked.sh --fetch     # same for Crossref,
 bash datasets/scripts/build-orcid-synthetic.sh --build      # offline: SYNTHETIC ORCID-shaped stubs from the DBLP sample
 ```
 
+Second sample (Phase 5: AAAI and WCNC 2021, journal articles of ACM TOIS and IEEE TMC 2021, works without DOI links, a preprint/published pair). Run in this order, each is a dry run without `--fetch`:
+
+```
+bash datasets/scripts/sample-dblp-second.sh --fetch         # ONE Range request (the same 40 MB prefix); DBLP_PREFIX_GZ=<file> re-uses a prefix file already on disk, no network
+bash datasets/scripts/sample-openalex-second.sh --fetch     # 19 requests, 2 s apart, anonymous; e-mail addresses in raw affiliation strings are redacted
+bash datasets/scripts/sample-crossref-second.sh --fetch     # 16 requests, 2 s apart, public pool, no mailto
+bash datasets/scripts/sample-openalex-second.sh --fetch     # again: 2 more requests (counterparts of the Crossref side)
+```
+
+`dblp-filter-second.sh` is the offline filter used by the second DBLP sampler. The first-sample scripts are unchanged.
+
 Add `--force` to refetch although the output exists. `sample-openalex.sh` and `sample-crossref.sh` (Phase 3, CACM 2020) and `sample-orcid.sh` (local-only demo record, API output not for commit) are kept. `dblp-filter.sh` is the offline filter used by the DBLP sampler.
 
 Every fetch is hard-capped (`head -c` on the stream, `curl --max-filesize` where used) and writes a `.meta` sidecar (URL, UTC time, cap, bytes, records, sha256). After a refetch, copy the new values into the manifest and rerun the validator. Scripts never create accounts or keys, never read credentials, send no email address (generic client name only), and never write to cloud storage. Polite-use rules for each source are cited in the manifest (`polite_use`).

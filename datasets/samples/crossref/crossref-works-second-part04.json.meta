@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part04.json
+retrieved_url: https://api.crossref.org/works?filter=doi:10.1109/tmc.2020.3048826,doi:10.1109/tmc.2021.3065672,doi:10.1109/tmc.2021.3108067,doi:10.1109/tmc.2021.3108750,doi:10.1145/3447678&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:06:22Z
+byte_cap: 200000
+bytes: 6629
+records: 5
+sha256: cbf5f307b0a8e7c46c340d42162b671d31fdd8b18b531eaac26de173b66bc127
+description: Crossref /works by DOI filter: 5 journal DOIs returned by OpenAlex (second sample parts 2 and 3) that the ISSN answers do not hold, rows 100, no abstract
+second_sample_part: 4

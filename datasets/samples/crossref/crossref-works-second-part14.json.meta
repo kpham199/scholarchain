@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part14.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=semi+supervised+few+shot+learning+with+prototypical+random+walks&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:19Z
+byte_cap: 60000
+bytes: 2006
+records: 1
+sha256: cc85aef91c273ef23599952987432a7f60bfb9cef7c14995f03b761bfef8b6d2
+description: Crossref /works query.bibliographic for DBLP no-DOI record 10 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 14

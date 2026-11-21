@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part13.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:semi%20supervised%20few%20shot%20learning%20with%20prototypical%20random%20walks&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:32Z
+byte_cap: 60000
+bytes: 8748
+records: 1
+sha256: 44d026429a7f7ddaa16dd511941438aee598369885869641d923bc9e5cfcacc2
+description: OpenAlex /works title.search for DBLP no-DOI record 10 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 13

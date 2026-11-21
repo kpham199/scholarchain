@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part10.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:challenges%20for%20using%20impact%20regularizers%20to%20avoid%20negative%20side%20effects&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:23Z
+byte_cap: 60000
+bytes: 5834
+records: 1
+sha256: 4bde79386fb01e2eb16b85e6dcee8c2e7fb3786057e1f0ab8095486350933ecb
+description: OpenAlex /works title.search for DBLP no-DOI record 7 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 10

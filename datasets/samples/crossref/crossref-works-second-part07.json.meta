@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part07.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=ai+nlm+exploration+of+the+acronym+identification+shared+task+at+sdu+aaai+21&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:03:58Z
+byte_cap: 60000
+bytes: 1441
+records: 1
+sha256: eb4191324ab70baabb8d324378fc9cfac2bafb76cdb6ac5b3bdbe4923af3bd2a
+description: Crossref /works query.bibliographic for DBLP no-DOI record 3 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 7

@@ -1,0 +1,632 @@
+{
+  "queue": "review-queue-v2",
+  "replaces": "review-queue-v1",
+  "csvSha256": "8ae582256fabb33f4dd5436a4715082e1bd514b979b2cdc4c2d91667038a15d2",
+  "mdSha256": "4495b55baa850b2971228f403c4f21623abe8efc31e1bb505a52d59c5925e9d6",
+  "seed": 20261120,
+  "splitSeed": 20261121,
+  "splitClustering": "50/50, clustered by connected components of exact-identifier work groups over the labeled rows (unchanged from the first queue)",
+  "splitCheck": {
+    "clusters": 61,
+    "largestClusterRows": 25,
+    "largestClusterShare": 0.08169934640522876
+  },
+  "strataGroups": {
+    "anchoredPositivesHeldOut": [
+      "orcid_anchored_positive",
+      "work_exact_identifier_positive"
+    ],
+    "hardCases": [
+      "homonym_different_orcid",
+      "orcid_equal_but_names_or_positions_disagree",
+      "homonym_dblp_suffix",
+      "homonym_different_affiliation",
+      "work_preprint_published_different_doi",
+      "work_title_variant_different_doi",
+      "work_no_doi",
+      "researcher_no_doi_work",
+      "researcher_cross_year"
+    ],
+    "otherStandardAndControls": [
+      "researcher_probabilistic_name_variant",
+      "researcher_probabilistic_cross_paper",
+      "researcher_hard_negative_same_paper",
+      "researcher_deterministic_bibliographic",
+      "researcher_easy_negative",
+      "work_easy_negative"
+    ]
+  },
+  "groupRows": {
+    "anchoredPositivesHeldOut": 45,
+    "hardCases": 181,
+    "otherStandardAndControls": 80
+  },
+  "entityTypeCounts": {
+    "researcher": 242,
+    "work": 64
+  },
+  "thinStrata": [
+    "orcid_equal_but_names_or_positions_disagree",
+    "work_title_variant_different_doi"
+  ],
+  "heldOutNote": "Anchored positives (same ORCID iD on both sides; same exact work identifier) are reported separately and are not part of the standard hard-case measure.",
+  "candidateFileNote": "Sample files that hold title-search or relation candidates are not links and are never used as a label or a feature; the sampling category used to build the second sample is likewise never a label or a feature.",
+  "seedsNote": "Row selection is deterministic for the seed.",
+  "generatedOn": "2026-11-20",
+  "codeVersion": "203525176368-dirty",
+  "policyVersion": "v1",
+  "featureVersion": "er-features-v1",
+  "inputSampleSha256": "84e86909c70ef12f6100ac5c1f46bb774aec42110e1ca9c27fd9bdb726db00d2",
+  "inputSampleFiles": [
+    {
+      "name": "README.md",
+      "sha256": "f9c5db1e59a5288acc8362f4a5c51be7290a43529ace0eafa42933cc6c476b71"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part1.json",
+      "sha256": "ab39c46bad8d02773e75e7ab3b353280bb4603bf7808a7e5ac1138129ef6e01d"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part1.json.meta",
+      "sha256": "43faf672dfd62fc908874679214d598ec20b4ccab285ca820bea5dbb7802794e"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part2.json",
+      "sha256": "ec873906989480843faac09b35f76d8ad60c4ce0e7fa40c30d727cc1f7be7b54"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part2.json.meta",
+      "sha256": "349109c9d4a13dec151b08d7998c44fdff8fa1254b027a8a4c1889693e696491"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part3.json",
+      "sha256": "93872b613645a47f4300e32b909088f0cb16312aa75e3b21f2d517e95f1f1bda"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part3.json.meta",
+      "sha256": "252c0b7dba0169a08f5e93aee2ff366f803a22fe439bd15ef5021ef07f5cf8f6"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part4.json",
+      "sha256": "7bc06682b46bd1ba0c66705ed971b0ee23527a4936ab343c2d68a1acfe5680e5"
+    },
+    {
+      "name": "crossref/crossref-works-by-dblp-doi-part4.json.meta",
+      "sha256": "6d1b828bc27f580752482ff65e2b12f4d95f57140748f4a93b5a1bcec53456d4"
+    },
+    {
+      "name": "crossref/crossref-works-sample.json",
+      "sha256": "aec70a4e061b1de09cfb5b8684cb402dca475ecc090365972bac399fac038778"
+    },
+    {
+      "name": "crossref/crossref-works-sample.json.meta",
+      "sha256": "84b29c8b341df9eb9908f7c1bbeffcb2252052dfd619d5a669f372e8716ddd8d"
+    },
+    {
+      "name": "crossref/crossref-works-second-part01.json",
+      "sha256": "d7dd4a002271451aee4c9543dd29ed670df01884dd431099311dd46f1014160f"
+    },
+    {
+      "name": "crossref/crossref-works-second-part01.json.meta",
+      "sha256": "b7cbba13caa2f993aef175e09cf82e7355c77470e670b86f13fb6d8c86562d0d"
+    },
+    {
+      "name": "crossref/crossref-works-second-part02.json",
+      "sha256": "9cede953834397e25445ae42fadbf1e633b0a5b6f90ad5cb33de09a9e0ae8c47"
+    },
+    {
+      "name": "crossref/crossref-works-second-part02.json.meta",
+      "sha256": "02fbd8006ee40b352737abd4c9f5d9330d1cb9c4ff2973ff8828cac371bdd69c"
+    },
+    {
+      "name": "crossref/crossref-works-second-part03.json",
+      "sha256": "367a18bb3db6fa76ed6deedd7d141c26b888560aa69323e7e5228881d11d674e"
+    },
+    {
+      "name": "crossref/crossref-works-second-part03.json.meta",
+      "sha256": "f107dbdcf432abcd6c795f66a0f084480d34a7dfc477fabc57aa0d78c078df52"
+    },
+    {
+      "name": "crossref/crossref-works-second-part04.json",
+      "sha256": "cbf5f307b0a8e7c46c340d42162b671d31fdd8b18b531eaac26de173b66bc127"
+    },
+    {
+      "name": "crossref/crossref-works-second-part04.json.meta",
+      "sha256": "54eb92d22378185c5c6eb172987173146cd16e495b2040481d34b5f38e421e35"
+    },
+    {
+      "name": "crossref/crossref-works-second-part05.json",
+      "sha256": "08fbde7af848742ed6070b4dc444438a1558f88c0243cc31a1de7481675a47c0"
+    },
+    {
+      "name": "crossref/crossref-works-second-part05.json.meta",
+      "sha256": "626de92ec67bb20c7a98dfb2f4c6c57175b54ad485958291d22f37148c4eb49f"
+    },
+    {
+      "name": "crossref/crossref-works-second-part06.json",
+      "sha256": "aa1c1c54108369983272b35f1a6541cdc8eab50c13290e1493376d6607a82652"
+    },
+    {
+      "name": "crossref/crossref-works-second-part06.json.meta",
+      "sha256": "871100d53a0dedd90b53f9565ceeefbcbe2a097739128015a0d11a8ed5f388da"
+    },
+    {
+      "name": "crossref/crossref-works-second-part07.json",
+      "sha256": "eb4191324ab70baabb8d324378fc9cfac2bafb76cdb6ac5b3bdbe4923af3bd2a"
+    },
+    {
+      "name": "crossref/crossref-works-second-part07.json.meta",
+      "sha256": "ee7634caf89ef298b74b17e0fd8b95c53a17808e1439da9521612172af733983"
+    },
+    {
+      "name": "crossref/crossref-works-second-part08.json",
+      "sha256": "540a01c58a6a26ad93aaa4c03fc5fdb622bb90878b142a14554753da4894aa4d"
+    },
+    {
+      "name": "crossref/crossref-works-second-part08.json.meta",
+      "sha256": "3cae2ec79deabc11eb689e573bbd1c9f8cec25422eb157dcc2a6975d63e4450f"
+    },
+    {
+      "name": "crossref/crossref-works-second-part09.json",
+      "sha256": "e33ba711545d6ca17ccc7fc6efb73165105029e709dbecfede2f42d38e931aa4"
+    },
+    {
+      "name": "crossref/crossref-works-second-part09.json.meta",
+      "sha256": "725a1d16076b593a65bb3e237ed6c7840ddb13d94bee51a00deddcb7412820f9"
+    },
+    {
+      "name": "crossref/crossref-works-second-part10.json",
+      "sha256": "38e527c33abfab05bb7864681015db455a1b9e886af409943fc81572188c1b72"
+    },
+    {
+      "name": "crossref/crossref-works-second-part10.json.meta",
+      "sha256": "8fbb676f88373a17bef1d1732875f04b0ce48ad53f0403f281b0988aa7b90204"
+    },
+    {
+      "name": "crossref/crossref-works-second-part11.json",
+      "sha256": "d4e7baaa4ae16824c4ce475de9bc2659737a8ac22f5f575063eb831f08645cd0"
+    },
+    {
+      "name": "crossref/crossref-works-second-part11.json.meta",
+      "sha256": "b1252ab3f700b8a144951e55ee2088fecc7109d22834991602ba3d909600f0ee"
+    },
+    {
+      "name": "crossref/crossref-works-second-part12.json",
+      "sha256": "dc6b2c005d0630c3c79639abdaf059a7de3efdafb81df66f07b886b818b911bd"
+    },
+    {
+      "name": "crossref/crossref-works-second-part12.json.meta",
+      "sha256": "b63d5c7b152bc9d814f1ff892e449d46f73979923d96f57e142f2d5fbf1b8240"
+    },
+    {
+      "name": "crossref/crossref-works-second-part13.json",
+      "sha256": "820139a5fa2215705e39dfca684ccf2c64d1df78b3f0b5cbe842272dc4a92a7f"
+    },
+    {
+      "name": "crossref/crossref-works-second-part13.json.meta",
+      "sha256": "b0b58e8703b2fde031bbaa464e3840a5a52b44ca9a98f4ea399f31bcf820ee75"
+    },
+    {
+      "name": "crossref/crossref-works-second-part14.json",
+      "sha256": "cc85aef91c273ef23599952987432a7f60bfb9cef7c14995f03b761bfef8b6d2"
+    },
+    {
+      "name": "crossref/crossref-works-second-part14.json.meta",
+      "sha256": "b771cf53c2cc579dd6267291084284d7a5aa9d157854f89f31f7f1574b7c4fdd"
+    },
+    {
+      "name": "crossref/crossref-works-second-part15.json",
+      "sha256": "f23337f7dfa0a1c1065e62d0909b05148841eb06ae919023926251a80ad2ffef"
+    },
+    {
+      "name": "crossref/crossref-works-second-part15.json.meta",
+      "sha256": "0c65cdc5490af8dfdd64a7c00ad482c0391111bdc0819754ff5887472a9aecf1"
+    },
+    {
+      "name": "crossref/crossref-works-second-part16.json",
+      "sha256": "b68621a6def888caf098b6689fd94a50e181c8d136076f480b9c555c33e03621"
+    },
+    {
+      "name": "crossref/crossref-works-second-part16.json.meta",
+      "sha256": "d6b1a4d873f14fbef94645e2496f01d6264e2b7c1d3e020a6ce8485112f74e12"
+    },
+    {
+      "name": "dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml",
+      "sha256": "fba86f7202b4d62ee5edf908a7d72a970e1316986822009e326fdd0b65a79536"
+    },
+    {
+      "name": "dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml.meta",
+      "sha256": "86b2a6efb902138bf81b3b13e04daab7cd6ae86d4a196c9b881224e2e4f4c335"
+    },
+    {
+      "name": "dblp/dblp-second-aaai-wcnc-2021-sample.xml",
+      "sha256": "bef89d8d5f8357e4cc6b705bede6faa279322e94a1d9b752ec5aaad63d0a957c"
+    },
+    {
+      "name": "dblp/dblp-second-aaai-wcnc-2021-sample.xml.meta",
+      "sha256": "d7c767abf901f084206962efad9fc43d2b8415ba4b1e48036c0a36c72892c434"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part1.json",
+      "sha256": "668d0c5dcdd6cdb8f27c22bfd43933b03d0e694f1a6aa75b46b73f664c9d1543"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part1.json.meta",
+      "sha256": "47d08de9ef283b0fe3c94aee924a65a23896719f7f1546f64973cb36db1b8c3c"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part2.json",
+      "sha256": "7f70986cf95281be414c7a70481c9772956955d1d2154490d1ec20c4849c6a03"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part2.json.meta",
+      "sha256": "f9c8ecbf7a3a99a06cc8d8ce560a767a55e4f305bdfc46f3a13d18dbef8f344f"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part3.json",
+      "sha256": "b89850d46707554b82185e6e91c720bd23412c30ec7bb0d92e9b12571ff41495"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part3.json.meta",
+      "sha256": "aae13ab3deedf6a1be2f009e27fab7f5f59a54873e93bd64b081c6d2e1b42b02"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part4.json",
+      "sha256": "b748d5d288b1e9aad3712554766adc504ba1d0c5482c1b70c59de5a530bd624d"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part4.json.meta",
+      "sha256": "86af4cb2dabb17eed0cd5eb89ba3926d1f028209fc408e1493cbea52fcafcf5f"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part5.json",
+      "sha256": "7cb28bb4e2f457092853864459b22b4420b9d92f92a713b15f2a217e85c2921e"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part5.json.meta",
+      "sha256": "f09a52f209967150eb5f175d36f2f2471e3dd4113938d98b43711dde5b4756fb"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part6.json",
+      "sha256": "73ad183e311ec0dbf4051876b969ba5604c02ef3736563a2783955495a450401"
+    },
+    {
+      "name": "openalex/openalex-works-by-dblp-doi-part6.json.meta",
+      "sha256": "379cf42a5d68e59cf11e105ccce6711a7fd1df5bf43e9fdba3bd818e4c03d9de"
+    },
+    {
+      "name": "openalex/openalex-works-sample.json",
+      "sha256": "8335499316c6fb929725af585f1c4ee55094763f88b486b1800312861ead812f"
+    },
+    {
+      "name": "openalex/openalex-works-sample.json.meta",
+      "sha256": "01f32524854e7df671fbe74dc93cdc71351ae389adbd0f10fb47151df74abd97"
+    },
+    {
+      "name": "openalex/openalex-works-second-part01.json",
+      "sha256": "82a6ce7493cfe550dca8b91c953160a8024418b05d16417be1291aad04290401"
+    },
+    {
+      "name": "openalex/openalex-works-second-part01.json.meta",
+      "sha256": "6d2c71775e1609eaf20aa5c80b83182bdedf44bc407d0e3193589c04ed687edd"
+    },
+    {
+      "name": "openalex/openalex-works-second-part02.json",
+      "sha256": "756b71ec4e320d132da38893f7e86920a9e7f6bb02212e88cded2d3460047932"
+    },
+    {
+      "name": "openalex/openalex-works-second-part02.json.meta",
+      "sha256": "ef6fcbe6cdfe9c1f99fba21635f3b01f3bbdb8b0c63c07b6c3cf7d009a639e06"
+    },
+    {
+      "name": "openalex/openalex-works-second-part03.json",
+      "sha256": "571eb82a9001252f79e6f884f1a3ba7ebc107cb6cd1da779d005407bf82e8a31"
+    },
+    {
+      "name": "openalex/openalex-works-second-part03.json.meta",
+      "sha256": "442c739948c540e7bde91ff4caa2742959ebf36cfd60ab70abd2b10eb93a7267"
+    },
+    {
+      "name": "openalex/openalex-works-second-part04.json",
+      "sha256": "319139d55aa5c1065cb2d002f2924e23b1cdc64260772652d095a284f1aac6cc"
+    },
+    {
+      "name": "openalex/openalex-works-second-part04.json.meta",
+      "sha256": "d1e060a2fdc5646ff930e97c3e39a6f285a4c76186c30b0fda22e6145146e5db"
+    },
+    {
+      "name": "openalex/openalex-works-second-part05.json",
+      "sha256": "6c3924abaafe8154fb796cf1f6bb1f822f7893612bfe3e49dbfc2e672c931e49"
+    },
+    {
+      "name": "openalex/openalex-works-second-part05.json.meta",
+      "sha256": "f2d86da3775b24b599af8cd81baf2c4e5bbbc6fba659b28925ed30543acda321"
+    },
+    {
+      "name": "openalex/openalex-works-second-part06.json",
+      "sha256": "938a9380d923b6ef5e27b0bd75c6e543fdac239d6a578548113f9f0cbbb24df4"
+    },
+    {
+      "name": "openalex/openalex-works-second-part06.json.meta",
+      "sha256": "1604d01b827af2c25171d2aee6b1bc975058dd23d316a8f2b4532543c89a750d"
+    },
+    {
+      "name": "openalex/openalex-works-second-part07.json",
+      "sha256": "6aa77d1daf427f7e1ecce2b7c502c9416b251343e142edd79fa93778d446ec91"
+    },
+    {
+      "name": "openalex/openalex-works-second-part07.json.meta",
+      "sha256": "ddec5ecd2a2f1343a85e344bcf6e7ad72b81c8c890fcce9bfb8f6eed909d3b45"
+    },
+    {
+      "name": "openalex/openalex-works-second-part08.json",
+      "sha256": "e87b9849ced95ae3f4cc89f399adc473c934a2a5eacb45067ac2106ab978ed6f"
+    },
+    {
+      "name": "openalex/openalex-works-second-part08.json.meta",
+      "sha256": "8acb3a90289bad751f10129679eb7fc53eda65a3a61f551e8e1e9999171845e5"
+    },
+    {
+      "name": "openalex/openalex-works-second-part09.json",
+      "sha256": "0c102caec39f763bef9b635bbe15722600d2a75a9c96a32d0c73b007209048ab"
+    },
+    {
+      "name": "openalex/openalex-works-second-part09.json.meta",
+      "sha256": "e1c655913a7b287e5845f44c9068924aa29ef0adb57617e10e353358811d6454"
+    },
+    {
+      "name": "openalex/openalex-works-second-part10.json",
+      "sha256": "4bde79386fb01e2eb16b85e6dcee8c2e7fb3786057e1f0ab8095486350933ecb"
+    },
+    {
+      "name": "openalex/openalex-works-second-part10.json.meta",
+      "sha256": "4e5dcc09185f5c93e5d46a05fc7e3978e12ddd5e98886e56604a6a2457f8f943"
+    },
+    {
+      "name": "openalex/openalex-works-second-part11.json",
+      "sha256": "7184bbe70a7434b13c7eef0cffb7abc741edf0198c5c7e64d7788e32484d6c1b"
+    },
+    {
+      "name": "openalex/openalex-works-second-part11.json.meta",
+      "sha256": "21fa9fd964a97d8c56301dac563001ef7b56f97138f81f1b8faaffc6151d974b"
+    },
+    {
+      "name": "openalex/openalex-works-second-part12.json",
+      "sha256": "b4e21e80b6fc81616058c3458a8ca7d9cd84648b8a2fe5e04041bbd17789949f"
+    },
+    {
+      "name": "openalex/openalex-works-second-part12.json.meta",
+      "sha256": "682fb003555c941ca12e8698e809710e04f4f810c1fb50076814f40f74252b52"
+    },
+    {
+      "name": "openalex/openalex-works-second-part13.json",
+      "sha256": "44d026429a7f7ddaa16dd511941438aee598369885869641d923bc9e5cfcacc2"
+    },
+    {
+      "name": "openalex/openalex-works-second-part13.json.meta",
+      "sha256": "7b0e45fe578d68be33ca7ef3351ee51e7d64bddc6f41b87101e7647a41786054"
+    },
+    {
+      "name": "openalex/openalex-works-second-part14.json",
+      "sha256": "3ac2c94998c103c8b0bb4e48869752668f63d32b11da1137769fe161882287ce"
+    },
+    {
+      "name": "openalex/openalex-works-second-part14.json.meta",
+      "sha256": "66048e9c0b6e9c73b1dd52b3d056ad12fbc3714760d2d15914c79a8894577145"
+    },
+    {
+      "name": "openalex/openalex-works-second-part15.json",
+      "sha256": "705835f0ac2ad98c9dbc799a2668407b906627132764456c4abfd570b23a5355"
+    },
+    {
+      "name": "openalex/openalex-works-second-part15.json.meta",
+      "sha256": "2b054dd39ba51654a531a93be37901ef220b240552895f57e98fb93de1dd4a11"
+    },
+    {
+      "name": "openalex/openalex-works-second-part16.json",
+      "sha256": "4aa76182559b1d3c5b19cd49bd943f502421d98b4dba93d3e53a46ba00d1ae4a"
+    },
+    {
+      "name": "openalex/openalex-works-second-part16.json.meta",
+      "sha256": "5f1752f599edf47fe657de6786e480e0bfe3c7de92fda3a73d5e2c4a3695177c"
+    },
+    {
+      "name": "openalex/openalex-works-second-part17.json",
+      "sha256": "941166b0ba9cc908cfd5067c583b41959384afc843a977bdb0494bd55fe0544e"
+    },
+    {
+      "name": "openalex/openalex-works-second-part17.json.meta",
+      "sha256": "d96cd6fb3c094f6df828a02c839fa424262b56719dd21ec3b622393741a9902d"
+    },
+    {
+      "name": "openalex/openalex-works-second-part18.json",
+      "sha256": "26f0a26d84575a387dee1fa3afd28e893bfc08e7bbcd47b1339a1e199674b943"
+    },
+    {
+      "name": "openalex/openalex-works-second-part18.json.meta",
+      "sha256": "2c1161d79b57c748eb070bdfc4e3d6e5916635820e2d126823b874cf561878d2"
+    },
+    {
+      "name": "openalex/openalex-works-second-part19.json",
+      "sha256": "3151204b52b31ea034534824dbef2764c817239451372c1ea45213d930e2140a"
+    },
+    {
+      "name": "openalex/openalex-works-second-part19.json.meta",
+      "sha256": "ae8f00c67d116ff1c2db5e109a9a61105b4b772a753c7ae68b43c2cdad3788f4"
+    },
+    {
+      "name": "openalex/openalex-works-second-part20.json",
+      "sha256": "fd273607743376bec6ed898732a1ea8963a28f2f1883f685394cab5e068e303b"
+    },
+    {
+      "name": "openalex/openalex-works-second-part20.json.meta",
+      "sha256": "d1cf8eadeb9e1bb55be6212d3237b9849507c98d3e216a1e4610ec7f6426f650"
+    },
+    {
+      "name": "openalex/openalex-works-second-part21.json",
+      "sha256": "d7fc5c271bfba871783867cd8f04f2a47eb8b2034319b69fd07b1498c84498c2"
+    },
+    {
+      "name": "openalex/openalex-works-second-part21.json.meta",
+      "sha256": "736383e5665f6684d64d85b3323769af3c215402427d6095f4f2353cbc3e20a0"
+    },
+    {
+      "name": "orcid/orcid-SYNTHETIC-from-dblp-sample.xml",
+      "sha256": "e0f43796bd991a9d085a84757e8e17981d1dd8b32d860207228de6cbd0de88af"
+    },
+    {
+      "name": "orcid/orcid-SYNTHETIC-from-dblp-sample.xml.meta",
+      "sha256": "5b93856fedec162d73dff8424df0a042ad8a7ddd3132753d6f124418b7eecbcc"
+    }
+  ],
+  "inputRunDirs": [
+    "run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate",
+    "run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work",
+    "run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention",
+    "run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup"
+  ],
+  "rows": 306,
+  "logicalUnits": 239,
+  "researcherRows": 242,
+  "workRows": 64,
+  "strata": {
+    "orcid_anchored_positive": {
+      "entityType": "researcher",
+      "target": 30,
+      "availableRows": 386,
+      "availableUnits": 283,
+      "selectedRows": 30,
+      "selectedUnits": 30
+    },
+    "work_exact_identifier_positive": {
+      "entityType": "work",
+      "target": 15,
+      "availableRows": 562,
+      "availableUnits": 202,
+      "selectedRows": 15,
+      "selectedUnits": 15
+    },
+    "homonym_different_orcid": {
+      "entityType": "researcher",
+      "target": 20,
+      "availableRows": 32,
+      "availableUnits": 23,
+      "selectedRows": 20,
+      "selectedUnits": 20
+    },
+    "orcid_equal_but_names_or_positions_disagree": {
+      "entityType": "researcher",
+      "target": 10,
+      "availableRows": 2,
+      "availableUnits": 2,
+      "selectedRows": 2,
+      "selectedUnits": 2
+    },
+    "homonym_dblp_suffix": {
+      "entityType": "researcher",
+      "target": 25,
+      "availableRows": 198,
+      "availableUnits": 59,
+      "selectedRows": 25,
+      "selectedUnits": 25
+    },
+    "homonym_different_affiliation": {
+      "entityType": "researcher",
+      "target": 25,
+      "availableRows": 49,
+      "availableUnits": 22,
+      "selectedRows": 25,
+      "selectedUnits": 22
+    },
+    "researcher_no_doi_work": {
+      "entityType": "researcher",
+      "target": 30,
+      "availableRows": 30,
+      "availableUnits": 28,
+      "selectedRows": 30,
+      "selectedUnits": 28
+    },
+    "researcher_cross_year": {
+      "entityType": "researcher",
+      "target": 40,
+      "availableRows": 183,
+      "availableUnits": 44,
+      "selectedRows": 40,
+      "selectedUnits": 40
+    },
+    "work_preprint_published_different_doi": {
+      "entityType": "work",
+      "target": 15,
+      "availableRows": 15,
+      "availableUnits": 6,
+      "selectedRows": 15,
+      "selectedUnits": 6
+    },
+    "work_title_variant_different_doi": {
+      "entityType": "work",
+      "target": 10,
+      "availableRows": 9,
+      "availableUnits": 1,
+      "selectedRows": 9,
+      "selectedUnits": 1
+    },
+    "work_no_doi": {
+      "entityType": "work",
+      "target": 15,
+      "availableRows": 20,
+      "availableUnits": 16,
+      "selectedRows": 15,
+      "selectedUnits": 15
+    },
+    "researcher_probabilistic_name_variant": {
+      "entityType": "researcher",
+      "target": 15,
+      "availableRows": 41,
+      "availableUnits": 22,
+      "selectedRows": 15,
+      "selectedUnits": 15
+    },
+    "researcher_probabilistic_cross_paper": {
+      "entityType": "researcher",
+      "target": 20,
+      "availableRows": 481,
+      "availableUnits": 94,
+      "selectedRows": 20,
+      "selectedUnits": 20
+    },
+    "researcher_hard_negative_same_paper": {
+      "entityType": "researcher",
+      "target": 15,
+      "availableRows": 252,
+      "availableUnits": 44,
+      "selectedRows": 15,
+      "selectedUnits": 15
+    },
+    "researcher_deterministic_bibliographic": {
+      "entityType": "researcher",
+      "target": 10,
+      "availableRows": 2373,
+      "availableUnits": 928,
+      "selectedRows": 10,
+      "selectedUnits": 10
+    },
+    "researcher_easy_negative": {
+      "entityType": "researcher",
+      "target": 10,
+      "availableRows": 13627,
+      "availableUnits": 1731,
+      "selectedRows": 10,
+      "selectedUnits": 10
+    },
+    "work_easy_negative": {
+      "entityType": "work",
+      "target": 10,
+      "availableRows": 40,
+      "availableUnits": 40,
+      "selectedRows": 10,
+      "selectedUnits": 10
+    }
+  },
+  "humanColumns": "human_label, human_reviewer and reviewed_on are written empty; only the human fills them",
+  "note": "Matcher output was used only to choose near-threshold pairs; no matcher score, path, decision or stratum is written next to any pair."
+}

@@ -1,0 +1,40 @@
+p-53a1de1d40fcba38	different	Different papers, no shared coauthors, unrelated affiliation; common name only
+p-66d05bd97285ea6f	same	Same paper, same author position, same coauthors, same name
+p-33545431b1fc17c3	same	Same paper, same position, same coauthors, name variant only hyphen
+p-50bf2cddea1e19f9	same	Shared DOI, same author position, same name with dblp suffix
+p-8f2ada37d8f1111e	same	Same paper, same position, same coauthors, same name
+p-9f76057fdeb020a0	unsure	Different papers, no shared coauthors; both IR but nothing decisive
+p-e6ab5882a44b7a87	unsure	Different papers, no shared coauthors or topic; name only matches
+p-253782a93e257a21	unsure	Different papers, no shared coauthors; same venue and name only
+p-aa85c3f90eabaa41	same	Shared DOI and ORCID, same position
+p-e6eba7e0543d2934	unsure	Same DOI and position but conflicting ORCIDs
+p-346df46cb6d6891e	same	Osprey paper and demo, same coauthors, same rare name
+p-edf28d3018b19307	same	Same venue, shared coauthor Kumar, CMU affiliation, compatible names
+p-2d3ce9c696413238	same	Shared DOI, same position, compatible name
+p-d5e1c98d1a0ac8dc	different	Names differ (Yunxin vs Yihao), different papers
+p-883decbd7cbf1f98	same	Same paper (Vulcan), same position, name variant, shared coauthors
+p-1bb39ed42df09312	same	Same ORCID on both records
+p-431f089510958e07	same	Same dblp disambiguated name, shared coauthors Lu and Xu, same venue
+p-394ca99f1d221ec8	different	Different names (Zhaoyang vs Huan Liu), different papers
+p-a6ab3214023bb0a6	same	Shared DOI and ORCID, same paper
+p-ece42e21e15d075f	different	Same paper, distinct authors Bing Bai and Kun Bai at different positions
+p-44acfa1bc51bc297	same	Same name, shared coauthors Mao, Ma, Zhang, Tsinghua affiliation
+p-84b04d93c0a84a76	same	Rare name, same UvA and Ahold Delhaize affiliation, same field
+p-0b7d0b04ba26771d	different	Names differ (Yingxue vs Xumiao Zhang), different papers
+p-47db0adee3fa3111	different	Common name, different affiliations, topics and coauthors
+p-e83d808058883695	different	Different affiliations (Federation University vs Tencent), unrelated topics, no coauthors
+p-11d589f9f47d329e	same	Same name, both Shandong University, related recommender and QA work
+p-3b93eaf8aa55ea30	same	Same name, Tsinghua, shared coauthors across related papers
+p-991241d6584cdb9f	unsure	Common name, dialogue topics overlap but no coauthors or affiliation on left
+p-253f1de6dc843c2c	same	Same ORCID and openalex author ID
+p-10958c9611346e34	different	Different ORCIDs, different affiliations and fields
+p-dc8da2196ea061a1	different	Different ORCIDs, different affiliations, no shared coauthors
+p-64b1ee05238e1cc9	different	Different ORCIDs despite overlapping Boulder coauthors
+p-e0ed42d459443b1f	same	Same ORCID and openalex author ID, same affiliation
+p-5e0b8a9b5f18fbc8	different	Different ORCIDs, different affiliations, different papers
+p-f8f34e96cad5e760	same	Identical title, venue family, year, single author
+p-a17748e41f9fc68e	same	Identical title, year, same two authors
+p-23ce8498809bd1c1	different	Different titles and different DOIs at same conference
+p-b22294fc08deaa0c	same	Same title, journal version and TechRxiv preprint, same first author
+p-eb757afbad6ad287	different	Different titles and DOIs; likely distinct sibling papers
+p-197bbef0adda10ef	same	Shared DOI, identical title and authors

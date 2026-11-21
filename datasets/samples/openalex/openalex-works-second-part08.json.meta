@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part08.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:dual%20reinforcement%20based%20specification%20generation%20for%20image%20de%20rendering&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:18Z
+byte_cap: 60000
+bytes: 7968
+records: 1
+sha256: e87b9849ced95ae3f4cc89f399adc473c934a2a5eacb45067ac2106ab978ed6f
+description: OpenAlex /works title.search for DBLP no-DOI record 5 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 8

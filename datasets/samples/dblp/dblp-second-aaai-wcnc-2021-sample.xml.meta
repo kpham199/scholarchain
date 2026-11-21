@@ -1,0 +1,14 @@
+sample: datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml
+retrieved_url: https://dblp.org/xml/dblp.xml.gz
+retrieved_utc: 2026-11-20T19:09:49Z
+byte_cap: 40000000
+bytes: 20478
+records: 38
+sha256: bef89d8d5f8357e4cc6b705bede6faa279322e94a1d9b752ec5aaad63d0a957c
+description: rule-based subset of dblp.xml.gz (second sample): inproceedings, key conf/aaai/ or conf/wcnc/, year 2021; per venue first 10 with DOI and a first-sample author, first 4 with DOI and none, first 10 without DOI; entities rewritten to numeric references, DOCTYPE dropped
+byte_cap_scope: compressed bytes requested with HTTP Range; the decompressed stream is filtered in a pipe and not stored
+final_size_budget: 500000
+range_request: bytes=0-39999999
+range_downloaded_bytes: 40000000
+range_sha256: 0da2c48d2326bc965588c5827bab124dc392de8e567e12e723a3ae04387a8610
+transfer_utc: 2026-11-20T18:49:53Z (the 40000000-byte Range request was run by hand with curl into a scratch file; this script re-used that file via DBLP_PREFIX_GZ, so retrieved_utc above is the filter time)

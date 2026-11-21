@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part01.json
+retrieved_url: https://api.openalex.org/works?filter=doi:10.1109/wcnc49053.2021.9417242%7C10.1109/wcnc49053.2021.9417259%7C10.1109/wcnc49053.2021.9417263%7C10.1109/wcnc49053.2021.9417270%7C10.1109/wcnc49053.2021.9417293%7C10.1109/wcnc49053.2021.9417364%7C10.1109/wcnc49053.2021.9417381%7C10.1109/wcnc49053.2021.9417471%7C10.1109/wcnc49053.2021.9417495%7C10.1109/wcnc49053.2021.9417500%7C10.1109/wcnc49053.2021.9417523%7C10.1109/wcnc49053.2021.9417526%7C10.1109/wcnc49053.2021.9417543%7C10.1109/wcncw49093.2021.9419987%7C10.1609/aaai.v35i10.17097%7C10.1609/aaai.v35i11.17231%7C10.1609/aaai.v35i13.17388%7C10.1609/aaai.v35i17.17728%7C10.1609/aaai.v35i17.17771%7C10.1609/aaai.v35i17.17792%7C10.1609/aaai.v35i3.16316%7C10.1609/aaai.v35i4.16380%7C10.1609/aaai.v35i4.16449%7C10.1609/aaai.v35i5.16580%7C10.1609/aaai.v35i5.16581%7C10.1609/aaai.v35i5.16583%7C10.1609/aaai.v35i8.16867%7C10.1609/aaai.v35i9.16946&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:09:51Z
+byte_cap: 300000
+bytes: 206754
+records: 28
+sha256: 82a6ce7493cfe550dca8b91c953160a8024418b05d16417be1291aad04290401
+description: OpenAlex /works by DOI filter: the 28 DOIs of the second DBLP sample (aaai and wcnc 2021), per_page 100
+second_sample_part: 1

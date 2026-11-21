@@ -59,3 +59,9 @@ Not seen in the committed sample (so not confirmed from data): `journal`, `volum
 
 ## Linkage keys
 `dblp_key` (record), DOI (derived from `ee` when it starts with `https://doi.org/`; compare lowercased), `orcid` attribute (author-level, optional), author name string with homonym suffix. In the committed samples all 152 DBLP DOIs resolve in OpenAlex and in Crossref (see `datasets/samples/README.md`).
+
+## Second sample (Phase 5, 2026-11-20)
+- 38 more `inproceedings` of 2021 (24 `conf/aaai/`, 14 `conf/wcnc/`) from the SAME 40000000-byte prefix. 10 AAAI records have no DOI in any `ee` (workshop papers whose `ee` is a CEUR-WS or PMLR link, type `oa`). `ee` elements can carry a `type="oa"` attribute.
+- `booktitle` is not only `AAAI`: workshop records use values such as `SafeAI@AAAI`, `SDU@AAAI` and `AffCon@AAAI` under the same `conf/aaai/` key family and a different `crossref` key (for example `conf/aaai/2021safeai`).
+- 57 author elements carry a homonym suffix; 18 carry an `orcid` attribute.
+- Reachability is unchanged: no `journals/` record is in the prefix, so there is no DBLP journal article in either sample.

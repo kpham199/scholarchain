@@ -1,0 +1,7 @@
+# Pin LF line endings for hash-recorded gold-set artifacts so that a Windows
+# checkout with core.autocrlf cannot change their bytes. The sha256 of
+# review-queue-v2.csv is recorded in its meta file and asserted in QueueSpec;
+# the generated review view (.md) and the meta (.json) are also hash-recorded.
+*.csv text eol=lf
+modules/entity-resolution/gold/*.md text eol=lf
+modules/entity-resolution/gold/*.json text eol=lf

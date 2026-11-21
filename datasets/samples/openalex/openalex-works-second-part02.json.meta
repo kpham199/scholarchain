@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part02.json
+retrieved_url: https://api.openalex.org/works?filter=primary_location.source.issn:1046-8188,publication_year:2021&sort=publication_date:asc&per_page=12&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:06:02Z
+byte_cap: 300000
+bytes: 87768
+records: 12
+sha256: 756b71ec4e320d132da38893f7e86920a9e7f6bb02212e88cded2d3460047932
+description: OpenAlex /works by journal ISSN 1046-8188 (ACM Transactions on Information Systems), publication_year 2021, publication_date ascending, first 12
+second_sample_part: 2

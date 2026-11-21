@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part06.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=ai+blueprint+for+deep+neural+networks&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:03:55Z
+byte_cap: 60000
+bytes: 507
+records: 1
+sha256: aa1c1c54108369983272b35f1a6541cdc8eab50c13290e1493376d6607a82652
+description: Crossref /works query.bibliographic for DBLP no-DOI record 2 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 6

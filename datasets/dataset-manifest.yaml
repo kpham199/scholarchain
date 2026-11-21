@@ -3,12 +3,12 @@
 # UNKNOWN means "could not be verified"; each UNKNOWN has a sibling <key>_note field.
 # Flat "key: value" scalars on one line each, so datasets/scripts/validate-manifest.sh can check them with grep/awk.
 schema_version: 1
-manifest_date: 2026-11-19
-provenance_note: "Created by dataset-engineer on 2026-11-19 (Phase 3 step 1), revised 2026-11-19 (Phase 4 step 1: linked DBLP/OpenAlex/Crossref samples, ORCID switched to the Public Data File). Pages and HTTP headers were fetched with curl on 2026-11-19; samples were produced by datasets/scripts/sample-*.sh --fetch and datasets/scripts/build-orcid-synthetic.sh --build. Git commit of the producing code: UNKNOWN (see manifest_commit_note)."
+manifest_date: 2026-11-20
+provenance_note: "Created by dataset-engineer on 2026-11-19 (Phase 3 step 1), revised 2026-11-19 (Phase 4 step 1: linked DBLP/OpenAlex/Crossref samples, ORCID switched to the Public Data File). Pages and HTTP headers were fetched with curl on 2026-11-19; samples were produced by datasets/scripts/sample-*.sh --fetch and datasets/scripts/build-orcid-synthetic.sh --build. Git commit of the producing code: UNKNOWN (see manifest_commit_note). Revised 2026-11-20 (Phase 5, second sample: datasets/scripts/sample-dblp-second.sh, sample-openalex-second.sh, sample-crossref-second.sh and dblp-filter-second.sh; 38 DBLP inproceedings of AAAI and WCNC 2021, 60 OpenAlex and 63 Crossref records in 21 and 16 request files; the first sample is unchanged). Polite-use pages re-read 2026-11-20."
 manifest_commit: UNKNOWN
-manifest_commit_note: "The Phase 3 manifest was committed in 7475698. This Phase 4 revision is uncommitted at authoring time; the orchestrator records the commit hash when it commits."
+manifest_commit_note: "The Phase 3 manifest was committed in 7475698. This Phase 4 revision is uncommitted at authoring time; the orchestrator records the commit hash when it commits. The Phase 5 second-sample revision (2026-11-20) is also uncommitted at authoring time."
 human_approval: ACCEPTED-AT-PHASE-4-GATE
-human_approval_note: "(a) The Phase 3 gate acceptance still stands: docs/agent-runs/phase-03/human-gate.md, ACCEPT WITH CONDITIONS, signed 2026-11-19; its disclosure 1 counts that acceptance as approval of the four sources (DBLP, OpenAlex, Crossref, ORCID). (b) Phase 4 gate acceptance dated 2026-11-20: docs/agent-runs/phase-04/human-gate.md, ACCEPT WITH CONDITIONS (signed by the human). It covers the linked DBLP (SIGIR and MobiSys 2020), OpenAlex and Crossref samples, the SYNTHETIC ORCID sample, the committed datasets/schemas/dblp.dtd (its own CC0 status is not stated outright in its header; the human may still drop it) and the ORCID switch to the Public Data File. (c) Phase 4 conditions: a second scoped real sample will be added later as Phase 5 work (different year and venues, journal articles, works without DOI links); the ORCID API output terms stay UNKNOWN (api_output_terms in the orcid entry; API output is not used and not committed); ORCID stays UNVERIFIED (synthetic sample only). (d) The venue and year choice of the FIRST sample (SIGIR and MobiSys, 2020) is now confirmed by the human; the second sample's choices are NOT yet approved."
+human_approval_note: "(a) The Phase 3 gate acceptance still stands: docs/agent-runs/phase-03/human-gate.md, ACCEPT WITH CONDITIONS, signed 2026-11-19; its disclosure 1 counts that acceptance as approval of the four sources (DBLP, OpenAlex, Crossref, ORCID). (b) Phase 4 gate acceptance dated 2026-11-20: docs/agent-runs/phase-04/human-gate.md, ACCEPT WITH CONDITIONS (signed by the human). It covers the linked DBLP (SIGIR and MobiSys 2020), OpenAlex and Crossref samples, the SYNTHETIC ORCID sample, the committed datasets/schemas/dblp.dtd (its own CC0 status is not stated outright in its header; the human may still drop it) and the ORCID switch to the Public Data File. (c) Phase 4 conditions: a second scoped real sample will be added later as Phase 5 work (different year and venues, journal articles, works without DOI links); the ORCID API output terms stay UNKNOWN (api_output_terms in the orcid entry; API output is not used and not committed); ORCID stays UNVERIFIED (synthetic sample only). (d) The venue and year choice of the FIRST sample (SIGIR and MobiSys, 2020) is now confirmed by the human; the second sample's choices are NOT yet approved. (e) Phase 5 second sample (2026-11-20): the human approved a scoped second sample as Phase 5 work (Phase 4 gate, Answers recorded 2026-11-20, PROVISIONAL) with no DBLP transfer beyond the same 40 MB prefix. The concrete choices made by dataset-engineer (AAAI and WCNC 2021 for DBLP; ACM Transactions on Information Systems and IEEE Transactions on Mobile Computing 2021 for the journal articles) are NOT yet approved by the human; they are reported in the Phase 5 run record. No new data source or license was added (DBLP, OpenAlex and Crossref were already approved)."
 byte_budget_per_sample: 500000
 byte_budget_total: 2000000
 bucket_placeholder: "${SCHOLARCHAIN_DATA_BUCKET}"
@@ -17,7 +17,7 @@ bucket_note: "Placeholder only. No bucket or account exists or is named here."
 datasets:
   - id: dblp
     status: VERIFIED
-    status_note: "Phase 4 sample fetched through one bounded Range request and filtered by an explicit rule; license read from the official README and DTD header. Full dump not downloaded. Journal articles are NOT in the sample (see sample_origin_note and subset_rule_note)."
+    status_note: "Phase 4 sample fetched through one bounded Range request and filtered by an explicit rule; Phase 5 second sample filtered from the same 40 MB prefix (one more 40000000-byte Range transfer, identical bytes: same range_sha256). License read from the official README and DTD header. Full dump not downloaded. Journal articles are NOT in either sample (see sample_origin_note and subset_rule_note)."
     role: primary
     source_name: "dblp computer science bibliography (Schloss Dagstuhl - Leibniz Center for Informatics)"
     source_url: https://dblp.org/xml/dblp.xml.gz
@@ -54,20 +54,31 @@ datasets:
         sample_final_size_budget: 500000
         sample_query: "HTTP Range bytes=0-39999999 of dblp.xml.gz (range_sha256 0da2c48d2326bc965588c5827bab124dc392de8e567e12e723a3ae04387a8610), gunzip in a pipe, filter by subset_rule, DTD entities to numeric references, DOCTYPE dropped"
         sample_origin_note: "Real dblp data (152 inproceedings: 80 conf/sigir, 72 conf/mobisys, all year 2020, all with a DOI). A rule-selected subset of the first 40 MB of the compressed dump, not random. Contains NO journal articles: in the dump, journals/ records are not within any bounded prefix we could reach (see subset_rule_note). 164 author elements carry an orcid attribute."
+      - sample_path: datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml
+        sample_sha256: bef89d8d5f8357e4cc6b705bede6faa279322e94a1d9b752ec5aaad63d0a957c
+        sample_bytes: 20478
+        sample_records: 38
+        sample_retrieved_utc: 2026-11-20T18:49:53Z
+        sample_retrieved_url: "https://dblp.org/xml/dblp.xml.gz"
+        sample_byte_cap: 40000000
+        sample_query: "HTTP Range bytes=0-39999999 of dblp.xml.gz (the same 40000000-byte prefix as the first sample: range_sha256 0da2c48d2326bc965588c5827bab124dc392de8e567e12e723a3ae04387a8610 is identical to the first sample's), gunzip, filter by subset_rule_second, DTD entities to numeric references, DOCTYPE dropped"
+        sample_origin_note: "Real dblp data: 38 inproceedings of year 2021 (24 conf/aaai, 14 conf/wcnc). 28 have a DOI ee (20 whose author list shares a name with the first sample, 8 controls without such an author) and 10 have none (all AAAI workshop records with a CEUR-WS or PMLR ee). A rule-selected subset of the first 40 MB of the compressed dump, not random. Contains NO journal articles. 18 author elements carry an orcid attribute. The transfer (one curl Range request, 40000000 bytes) was made by hand at 2026-11-20T18:49:53Z into a scratch file and the sampler script re-used that file (DBLP_PREFIX_GZ); the .meta retrieved_utc is the time of the filter step."
     subset_rule: "inproceedings records whose key starts with conf/sigir/ or conf/mobisys/, <year> equal to 2020, having an <ee> DOI URL (https://doi.org/10...), at most 80 per venue, the first ones in dump order, taken from the first 40000000 compressed bytes of dblp.xml.gz (HTTP Range bytes=0-39999999); only complete records; implemented in datasets/scripts/dblp-filter.sh and run by datasets/scripts/sample-dblp.sh"
     subset_rule_note: "Why not articles: dblp.xml.gz is one gzip stream, so a Range request can only read a prefix. In the first 40 MB compressed (about 370000 top-level records counted by key family) the key families seen were reference/, ms/, data/, dblpnote/, series/ and conf/ (285297 inproceedings under conf/) and only 3 article records (dblpnote/); no journals/ key. Where journals/ starts is UNKNOWN (reaching it would mean streaming a large part of the 1.1 GB file). The per-record, per-venue and search endpoints on dblp.org, dblp.uni-trier.de and dblp.dagstuhl.de return a bot-challenge page (HTTP 202, observed 2026-11-19) and are not used. sparql.dblp.org is reachable but its usage terms were not verified and it returns RDF, not dblp.xml; not used. The venue and year choice is for the human to confirm."
+    subset_rule_second: "Second sample (Phase 5): inproceedings records of the same 40000000-byte prefix, in dump order, whose key starts with conf/aaai/ or conf/wcnc/ and whose <year> is 2021. Per venue: A. the first 10 that have an <ee> DOI URL and at least one author whose name (homonym suffix removed, exact string after entity decoding) also occurs in the first sample (cross-year author candidates; a SAMPLING criterion only, no match policy); B. the first 4 that have a DOI ee and no such author (controls); C. the first 10 that have no DOI ee at all (works without a DOI link; only AAAI has such records). Only complete records. Implemented in datasets/scripts/dblp-filter-second.sh and run by datasets/scripts/sample-dblp-second.sh. Chosen by evidence from a scratch count over the prefix (not committed): among 2018-2022 records outside the first sample venues, AAAI 2021 had the most author mentions shared with the first sample (196 of 8244), WCNC 2021 had 19 of 1704 and is a wireless and mobile networking venue (the community of MobiSys); the venue list was not otherwise tuned."
+    subset_rule_second_note: "Distribution seen in the prefix (scratch count, not committed): 3343 (venue, year) groups; conf/ keys only. SIGIR, MobiSys and the same-community venues have most author overlap but are excluded because the second sample must use different venues. No journals/ key is in the prefix, so the second sample has no DBLP journal articles; the journal articles come from OpenAlex and Crossref only and have no DBLP counterpart. That absence is a property of the sampling, not of dblp."
     schema_ref: datasets/schemas/dblp.md
     linkage_keys: "dblp record key (key attribute); DOI parsed from ee https://doi.org/...; author orcid attribute (optional); author name with homonym suffix"
     update_method: "Manual, scripted re-fetch of dblp.xml.gz; mdate attribute supports incremental diffs. Frequency of dblp releases: UNKNOWN (several rebuilds per day were observed on 2026-11-19 but no cadence is stated on fetched pages)."
-    limitations: "Sample is a rule-selected subset of two conference venues in one year, inproceedings only. Full dump is about 1.1 GB compressed. Entity handling: see schema notes. The dblp.org robots.txt asks for Crawl-delay 4 and disallows some paths; we use only the dump download. dblp search API and per-record URLs sit behind a bot challenge and are not used."
-    privacy_notes: "Author names and optional ORCID iDs of real people are present (public bibliographic data, CC0). 164 ORCID attributes in the sample. Do not enrich with emails or other personal data."
+    limitations: "Sample is a rule-selected subset of two conference venues in one year, inproceedings only. Full dump is about 1.1 GB compressed. Entity handling: see schema notes. The dblp.org robots.txt asks for Crawl-delay 4 and disallows some paths; we use only the dump download. dblp search API and per-record URLs sit behind a bot challenge and are not used. Second sample (Phase 5): 38 inproceedings of two further venues in 2021 from the same prefix; 10 of them are AAAI workshop papers without a DOI link (CEUR-WS or PMLR ee). Records were partly selected by author-name overlap with the first sample, so the second sample over-represents cross-year authors compared with a random draw (8 control records per sample are random-by-dump-order only). The robots.txt line Disallow: /*.xml could be read as covering the /xml/ download path; the dump is the official bulk download documented at https://dblp.org/xml/ and was used for Phase 3 and 4 as well, with one request and no crawling; flagged for the human."
+    privacy_notes: "Author names and optional ORCID iDs of real people are present (public bibliographic data, CC0). 164 ORCID attributes in the sample. Do not enrich with emails or other personal data. 18 ORCID attributes in the second sample."
     validation_commands:
       - "bash datasets/scripts/validate-manifest.sh"
       - "bash datasets/scripts/sample-dblp.sh"
 
   - id: openalex
     status: VERIFIED
-    status_note: "Phase 4 samples fetched anonymously by DOI list; CC0 statement read from the official docs. Snapshot not downloaded."
+    status_note: "Phase 4 and Phase 5 samples fetched anonymously (by DOI list, by journal ISSN, by title); CC0 statement read from the official docs. Snapshot not downloaded."
     role: enrichment
     source_name: "OpenAlex (OurResearch)"
     source_url: https://api.openalex.org/works
@@ -82,7 +93,7 @@ datasets:
     snapshot_evidence_url: https://docs.openalex.org/download-all-data/openalex-snapshot
     snapshot_retrieved: 2026-11-19
     snapshot_note: "The API is live and changes continuously; the samples are only reproducible by their recorded retrieval time and sha256. Snapshot release identifier for a full load: UNKNOWN until chosen."
-    polite_use: "Rules read 2026-11-19 at https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication: without an API key the limit is 10 requests per second per IP (a free key raises it to 30), at most 100 OR values per filter, per_page max 100, plus a daily budget; a key needs a verified email address, so none is created. The sampler stays keyless, sends 6 requests spaced 2 s apart, and sends no email."
+    polite_use: "Rules read 2026-11-19 at https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication: without an API key the limit is 10 requests per second per IP (a free key raises it to 30), at most 100 OR values per filter, per_page max 100, plus a daily budget; a key needs a verified email address, so none is created. The sampler stays keyless, sends 6 requests spaced 2 s apart, and sends no email. Re-read 2026-11-20 at the same page: no key 10 requests per second per IP (a free key 30); hard limits OR values per filter 100, per_page maximum 100; 429 for an exceeded per-second limit, exceeded daily budget (the API notice in each response says USD 0.10 per IP per day without a key; list calls cost USD 0.0001 per the page) or a new account pace; keyless cursor paging past the first page is not allowed. Phase 5 second sample: 29 requests sent to api.openalex.org (21 kept, 8 repeated after a script bug, a size trim or the e-mail redaction), sequential, spaced 2 s apart, at most 28 DOIs per filter, per_page at most 100, no key, no email; plus 5 scratch probes (3 /sources lookups and 2 works probes cut at 400000 bytes) that are not committed. No 429 or 403 was received (every request returned HTTP 200)."
     format: "JSON (API); snapshot JSON Lines or Parquet in public S3 bucket 'openalex' under data/"
     size_estimate: "about 745 GB compressed JSON Lines for the snapshot, works alone about 615 GB (snapshot docs, retrieved 2026-11-19)"
     size_evidence_url: https://docs.openalex.org/download-all-data/openalex-snapshot
@@ -154,20 +165,209 @@ datasets:
         sample_byte_cap: 200000
         sample_query: "works of ISSN 0001-0782 published in 2020, oldest first, 25 per page, selected fields"
         sample_origin_note: "Phase 3 sample kept on purpose: the only journal-article-shaped records (Communications of the ACM, 2020) while the DBLP sample has no articles. Does NOT overlap the DBLP sample (0 shared DOIs)."
-    subset_rule: "Phase 4 samples: every DOI of the DBLP sample looked up by the OpenAlex works filter doi:, 30 DOIs per request, ascending DOI order (datasets/scripts/sample-openalex-linked.sh). Plus the kept Phase 3 CACM sample. Full runs: restrict to the DBLP subset by DOI; UNKNOWN until decided."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part01.json
+        sample_sha256: 82a6ce7493cfe550dca8b91c953160a8024418b05d16417be1291aad04290401
+        sample_bytes: 206754
+        sample_records: 28
+        sample_retrieved_utc: 2026-11-20T19:09:51Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=doi:<28 DOIs of the second DBLP sample joined by |, full URL in the .meta sidecar>&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 300000
+        sample_query: "works by DOI: the 28 DOIs of the second DBLP sample, selected fields (same fields as the first sample)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. All 28 requested DOIs were found (28 records)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part02.json
+        sample_sha256: 756b71ec4e320d132da38893f7e86920a9e7f6bb02212e88cded2d3460047932
+        sample_bytes: 87768
+        sample_records: 12
+        sample_retrieved_utc: 2026-11-20T19:06:02Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=primary_location.source.issn:1046-8188,publication_year:2021&sort=publication_date:asc&per_page=12&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 300000
+        sample_query: "journal articles: primary_location.source.issn 1046-8188 (ACM Transactions on Information Systems), publication_year 2021, oldest first, 12 works"
+        sample_origin_note: "Real OpenAlex data. Journal articles with NO DBLP counterpart in the sample (journals/ is not reachable in the approved 40 MB prefix). Chosen by evidence: in a scratch probe (not committed) of the 2021 works of this ISSN, with the response cut at 400000 bytes, 46 of 507 distinct author names also appeared in the first sample."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part03.json
+        sample_sha256: 571eb82a9001252f79e6f884f1a3ba7ebc107cb6cd1da779d005407bf82e8a31
+        sample_bytes: 32296
+        sample_records: 4
+        sample_retrieved_utc: 2026-11-20T19:13:49Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=primary_location.source.issn:1536-1233,publication_year:2021&sort=publication_date:asc&per_page=4&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 300000
+        sample_query: "journal articles: primary_location.source.issn 1536-1233 (IEEE Transactions on Mobile Computing), publication_year 2021, oldest first, 4 works"
+        sample_origin_note: "Real OpenAlex data. Journal articles with no DBLP counterpart. Same research community as MobiSys in the first sample, but few shared author names (7 of 457 distinct names in a scratch probe cut at 400000 bytes); acts partly as a control. Privacy: 30 author e-mail addresses in raw affiliation strings were replaced by [email removed] after download (the sha256 before redaction is in the .meta sidecar); the sample is therefore not byte-identical to the API answer."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part04.json
+        sample_sha256: 319139d55aa5c1065cb2d002f2924e23b1cdc64260772652d095a284f1aac6cc
+        sample_bytes: 4965
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:06Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:negative%20side%20effects%20and%20ai%20agent%20indicators%20experiments%20in%20safelife&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 1 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3135096453, type conference-paper, doi none, title 'Negative Side Effects and AI Agent Indicators: Experiments in SafeLife'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part05.json
+        sample_sha256: 6c3924abaafe8154fb796cf1f6bb1f822f7893612bfe3e49dbfc2e672c931e49
+        sample_bytes: 3251
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:09Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:ai%20blueprint%20for%20deep%20neural%20networks&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 2 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3135547550, type conference-paper, doi none, title 'AI-Blueprint for Deep Neural Networks.'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part06.json
+        sample_sha256: 938a9380d923b6ef5e27b0bd75c6e543fdac239d6a578548113f9f0cbbb24df4
+        sample_bytes: 5212
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:12Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:ai%20nlm%20exploration%20of%20the%20acronym%20identification%20shared%20task%20at%20sdu%20aaai%2021&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 3 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3145907134, type conference-paper, doi none, title 'AI-NLM exploration of the Acronym Identification Shared Task at SDU@AA'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part07.json
+        sample_sha256: 6aa77d1daf427f7e1ecce2b7c502c9416b251343e142edd79fa93778d446ec91
+        sample_bytes: 6007
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:15Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:on%20generating%20extended%20summaries%20of%20long%20documents&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 4 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3116972344, type preprint, doi 10.48550/arxiv.2012.14136, title 'On Generating Extended Summaries of Long Documents'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part08.json
+        sample_sha256: e87b9849ced95ae3f4cc89f399adc473c934a2a5eacb45067ac2106ab978ed6f
+        sample_bytes: 7968
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:18Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:dual%20reinforcement%20based%20specification%20generation%20for%20image%20de%20rendering&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 5 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3135809295, type preprint, doi 10.48550/arxiv.2103.01867, title 'Dual Reinforcement-Based Specification Generation for Image De-Renderi'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part09.json
+        sample_sha256: 0c102caec39f763bef9b635bbe15722600d2a75a9c96a32d0c73b007209048ab
+        sample_bytes: 4131
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:20Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:named%20entity%20recognition%20from%20synthesis%20procedural%20text%20in%20materials%20science%20domain%20with%20attention%20based&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 6 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3142507075, type conference-paper, doi none, title 'Named Entity Recognition from Synthesis Procedural Text in Materials S'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part10.json
+        sample_sha256: 4bde79386fb01e2eb16b85e6dcee8c2e7fb3786057e1f0ab8095486350933ecb
+        sample_bytes: 5834
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:23Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:challenges%20for%20using%20impact%20regularizers%20to%20avoid%20negative%20side%20effects&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 7 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3134887068, type preprint, doi 10.3929/ethz-b-000529308, title 'Challenges for Using Impact Regularizers to Avoid Negative Side Effect'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part11.json
+        sample_sha256: 7184bbe70a7434b13c7eef0cffb7abc741edf0198c5c7e64d7788e32484d6c1b
+        sample_bytes: 3261
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:26Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:towards%20an%20artificial%20intuition%20conversational%20markers%20of%20anti%20social%20dynamics&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 8 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3184647325, type conference-paper, doi none, title 'Towards an artificial intuition: Conversational markers of (anti)socia'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part12.json
+        sample_sha256: b4e21e80b6fc81616058c3458a8ca7d9cd84648b8a2fe5e04041bbd17789949f
+        sample_bytes: 5819
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:29Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:abl%20micro%20opportunities%20for%20affective%20ai%20built%20using%20a%20multimodal%20microaggression%20dataset&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 9 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3186479535, type conference-paper, doi none, title 'ABL-MICRO: Opportunities for Affective AI Built Using a Multimodal Mic'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part13.json
+        sample_sha256: 44d026429a7f7ddaa16dd511941438aee598369885869641d923bc9e5cfcacc2
+        sample_bytes: 8748
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:01:32Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:semi%20supervised%20few%20shot%20learning%20with%20prototypical%20random%20walks&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "title.search lookup for DBLP no-DOI record 10 of 10 (top hit only)"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. The hit is a CANDIDATE counterpart found by title words, not a verified match (no DOI link exists in DBLP for this record): top hit W3006076421, type preprint, doi 10.48550/arxiv.1903.02164, title 'Semi-Supervised Few-Shot Learning with Prototypical Random Walks'."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part14.json
+        sample_sha256: 3ac2c94998c103c8b0bb4e48869752668f63d32b11da1137769fe161882287ce
+        sample_bytes: 1366
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:24Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:a%20troubling%20analysis%20of%20reproducibility%20and%20progress%20in%20recommender%20systems%20research,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 1: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part15.json
+        sample_sha256: 705835f0ac2ad98c9dbc799a2668407b906627132764456c4abfd570b23a5355
+        sample_bytes: 1394
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:27Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:effects%20of%20personalized%20and%20aggregate%20top%20n%20recommendation%20lists%20on%20user%20preference%20ratings,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 2: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part16.json
+        sample_sha256: 4aa76182559b1d3c5b19cd49bd943f502421d98b4dba93d3e53a46ba00d1ae4a
+        sample_bytes: 1362
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:30Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:multilingual%20review%20aware%20deep%20recommender%20system%20via%20aspect%20based%20sentiment%20analysis,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 3: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part17.json
+        sample_sha256: 941166b0ba9cc908cfd5067c583b41959384afc843a977bdb0494bd55fe0544e
+        sample_bytes: 1266
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:32Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:meaningful%20answer%20generation%20of%20e%20commerce%20question%20answering,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 4: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part18.json
+        sample_sha256: 26f0a26d84575a387dee1fa3afd28e893bfc08e7bbcd47b1339a1e199674b943
+        sample_bytes: 1390
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:35Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:learning%20to%20respond%20with%20your%20favorite%20stickers%20a%20framework%20of%20unifying%20multi%20modality%20and,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 5: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part19.json
+        sample_sha256: 3151204b52b31ea034534824dbef2764c817239451372c1ea45213d930e2140a
+        sample_bytes: 1202
+        sample_records: 0
+        sample_retrieved_utc: 2026-11-20T19:02:38Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=title.search:unbiased%20learning%20to%20rank%20online%20or%20offline,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 60000
+        sample_query: "preprint probe 6: type preprint with the title words of an ISSN 1046-8188 article of part 2 (top hit only)"
+        sample_origin_note: "Real OpenAlex answer, one anonymous request: no result. An empty answer is kept as evidence that OpenAlex holds no separate preprint-typed record for this title (OpenAlex merges versions into one work)."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part20.json
+        sample_sha256: fd273607743376bec6ed898732a1ea8963a28f2f1883f685394cab5e068e303b
+        sample_bytes: 64181
+        sample_records: 5
+        sample_retrieved_utc: 2026-11-20T19:13:55Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=doi:<5 DOIs joined by |, full URL in the .meta sidecar>&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 300000
+        sample_query: "works by DOI: 5 journal DOIs held by the Crossref ISSN answers (crossref second parts 2 and 3) and not by the OpenAlex ISSN answers"
+        sample_origin_note: "Real OpenAlex data, one anonymous request: fills the OpenAlex side for works that Crossref returned by ISSN (all 5 found). Needed so that a work missing from one source is a property of the source and not of the sampling. Privacy: 42 author e-mail addresses in raw affiliation strings were replaced by [email removed] after download (the sha256 before redaction is in the .meta sidecar); the sample is therefore not byte-identical to the API answer."
+      - sample_path: datasets/samples/openalex/openalex-works-second-part21.json
+        sample_sha256: d7fc5c271bfba871783867cd8f04f2a47eb8b2034319b69fd07b1498c84498c2
+        sample_bytes: 7322
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:05:17Z
+        sample_retrieved_url: "https://api.openalex.org/works?filter=doi:10.1109/tmc.2020.2990419%7C10.36227/techrxiv.12736283%7C10.36227/techrxiv.12736283.v1&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language"
+        sample_byte_cap: 300000
+        sample_query: "works by DOI: the published TMC article 10.1109/tmc.2020.2990419 and its two TechRxiv preprint DOIs named by Crossref relation has-preprint"
+        sample_origin_note: "Real OpenAlex data, one anonymous request. Only the published article was found (1 of 3 DOIs): the two preprint DOIs 10.36227/techrxiv.12736283(.v1) exist as separate Crossref records but not as OpenAlex works (OpenAlex merges versions). Preprint/published pair visible in Crossref only."
+    subset_rule: "Phase 4 samples: every DOI of the DBLP sample looked up by the OpenAlex works filter doi:, 30 DOIs per request, ascending DOI order (datasets/scripts/sample-openalex-linked.sh). Plus the kept Phase 3 CACM sample. Full runs: restrict to the DBLP subset by DOI; UNKNOWN until decided. Phase 5 second sample (datasets/scripts/sample-openalex-second.sh): (1) the 28 DOIs of the second DBLP sample by DOI filter; (2) ISSN 1046-8188 (ACM Transactions on Information Systems) 2021, publication_date ascending, 12 works; (3) ISSN 1536-1233 (IEEE Transactions on Mobile Computing) 2021, publication_date ascending, 4 works; (4) one title.search request per DBLP second-sample record without a DOI (top hit only, a CANDIDATE counterpart); (5) six preprint probes (type preprint, title words of the first six TOIS titles with at least five plain words; all six answered with 0 records); (6) by DOI the 5 journal DOIs that Crossref returned by ISSN and OpenAlex did not; (7) by DOI the published TMC article 10.1109/tmc.2020.2990419 and its two TechRxiv preprint DOIs from the Crossref has-preprint relation (only the published one exists in OpenAlex). Run order: openalex script, crossref script, openalex script again (steps 6 and 7 need the Crossref files). ISSNs verified in OpenAlex /sources records of 2026-11-20 (ISSN-L 1046-8188 with print and online 1558-2868; ISSN-L 1536-1233 with 1558-0660 and 2161-9875)."
     subset_rule_note: "Full-run subset not decided."
     schema_ref: datasets/schemas/openalex.md
     linkage_keys: "OpenAlex work id W..., author id A..., institution id I...; DOI (as URL); ORCID (as URL); ROR"
     update_method: "API call for samples; S3 snapshot sync (no AWS account needed per docs) for full loads. Snapshot cadence: UNKNOWN (not read)."
-    limitations: "Anonymous calls share a small free daily budget per IP (meta.notice in each response). Never create or store API keys in this repository. author.id can be null. Two earlier attempts with 76 and 38 DOIs per request were refused by the byte cap (responses were larger than 450000 and 300000 bytes) and wrote nothing."
-    privacy_notes: "Author names and ORCID iDs of real people appear in the samples (CC0 public metadata); 524 distinct ORCID iDs in the DBLP-linked samples. No emails."
+    limitations: "Anonymous calls share a small free daily budget per IP (meta.notice in each response). Never create or store API keys in this repository. author.id can be null. Two earlier attempts with 76 and 38 DOIs per request were refused by the byte cap (responses were larger than 450000 and 300000 bytes) and wrote nothing. Phase 5: title.search hits are candidates, not verified matches; 10 of 10 top hits for the DBLP no-DOI records have a title equal to the DBLP title after normalisation (6 with no DOI, 4 typed preprint with an arXiv or ETH DOI) but no human has adjudicated them. OpenAlex merges versions, so the preprint probes found no separate preprint records (6 of 6 empty). Records are about 6.5 to 13 KB each because referenced_works is selected; this limited the second sample to about 60 works."
+    privacy_notes: "Author names and ORCID iDs of real people appear in the samples (CC0 public metadata); 524 distinct ORCID iDs in the DBLP-linked samples. No emails. 213 distinct ORCID iDs in the second-sample OpenAlex files (all files, including candidate hits). Raw affiliation strings of journal articles in parts 3 and 20 carried 72 author e-mail addresses (30 in part 3, 42 in part 20); the sampler replaces them by [email removed] and records sha256_before_redaction in the .meta; a validator check now fails if any e-mail address is found in a committed sample."
     validation_commands:
       - "bash datasets/scripts/validate-manifest.sh"
       - "bash datasets/scripts/sample-openalex-linked.sh"
 
   - id: crossref
     status: VERIFIED
-    status_note: "Phase 4 samples fetched anonymously by DOI list. License status is a statement on the REST API docs, not a formal license text (see risks)."
+    status_note: "Phase 4 and Phase 5 samples fetched anonymously (by DOI list, by journal ISSN and date, by bibliographic query). License status is a statement on the REST API docs, not a formal license text (see risks)."
     role: enrichment
     source_name: "Crossref REST API"
     source_url: https://api.crossref.org/works
@@ -182,7 +382,7 @@ datasets:
     snapshot_evidence_url: https://api.crossref.org/works?rows=1
     snapshot_retrieved: 2026-11-19
     snapshot_note: "Live API; reproducible only by recorded retrieval time and sha256. The annual public data file location and size are UNKNOWN (page https://www.crossref.org/learn/public-data-file/ returned 404; the access page lists 'Public data files and snapshots' but it was not read)."
-    polite_use: "Rules read 2026-11-19 at https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/ (page last updated 2025-10-16): public pool 5 requests per second and 1 concurrent request; polite pool (mailto parameter or agent header with an email) 10 per second and 3 concurrent; Crossref recommends polite and says blocked users get HTTP 403. We use the PUBLIC pool because we put no personal email into requests and the page offers no generic-contact option; 4 sequential requests spaced 2 s apart, identifying client name scholarchain-dataset-sampler/0.1 without contact details."
+    polite_use: "Rules read 2026-11-19 at https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/ (page last updated 2025-10-16): public pool 5 requests per second and 1 concurrent request; polite pool (mailto parameter or agent header with an email) 10 per second and 3 concurrent; Crossref recommends polite and says blocked users get HTTP 403. We use the PUBLIC pool because we put no personal email into requests and the page offers no generic-contact option; 4 sequential requests spaced 2 s apart, identifying client name scholarchain-dataset-sampler/0.1 without contact details. Re-read 2026-11-20 at the same page (page text still says last updated 2025-October-16): public pool limits are 5 requests per second and 1 concurrent request in the rate-limit table, 429 when exceeded, 403 for blocked users. Phase 5 second sample: 20 requests sent to api.crossref.org (16 kept, 4 repeated after a size trim) plus 2 scratch probes (relation.type has-preprint for each of the two journals; not committed), all sequential and spaced 2 s apart, no mailto, no email, abstracts and references not selected. No 429 or 403 was received (every request returned HTTP 200)."
     format: "JSON (REST API)"
     size_estimate: UNKNOWN
     size_estimate_note: "No size for a full Crossref dump was read from an official page. The docs only say an annual public data file exists."
@@ -236,13 +436,157 @@ datasets:
         sample_byte_cap: 200000
         sample_query: "works of ISSN 0001-0782 published 2020-01 to 2020-03, oldest first, 25 rows, selected fields without abstract (this Phase 3 sample keeps the reference list)"
         sample_origin_note: "Phase 3 sample kept on purpose: journal-article-shaped records (Communications of the ACM) while the DBLP sample has no articles. Does NOT overlap the DBLP sample."
-    subset_rule: "Phase 4 samples: every DOI of the DBLP sample looked up by the Crossref works filter doi:, 38 DOIs per request, ascending DOI order (datasets/scripts/sample-crossref-linked.sh). Reference lists are not selected (size budget). Plus the kept Phase 3 CACM sample."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part01.json
+        sample_sha256: d7dd4a002271451aee4c9543dd29ed670df01884dd431099311dd46f1014160f
+        sample_bytes: 31457
+        sample_records: 28
+        sample_retrieved_utc: 2026-11-20T19:09:56Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=doi:<28 DOIs of the second DBLP sample joined by ,doi:, full URL in the .meta sidecar>&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "works by DOI: the 28 DOIs of the second DBLP sample, selected fields (no abstract, no references)"
+        sample_origin_note: "Real Crossref data, one anonymous public-pool request. All 28 requested DOIs were found (28 records)."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part02.json
+        sample_sha256: 9cede953834397e25445ae42fadbf1e633b0a5b6f90ad5cb33de09a9e0ae8c47
+        sample_bytes: 14630
+        sample_records: 12
+        sample_retrieved_utc: 2026-11-20T19:06:16Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=issn:1046-8188,from-pub-date:2021-01-01,until-pub-date:2021-12-31&sort=issued&order=asc&rows=12&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "journal articles: ISSN 1046-8188, from-pub-date 2021-01-01 until 2021-12-31, sort issued ascending, 12 works"
+        sample_origin_note: "Real Crossref data, selected by Crossref filters (independent of the OpenAlex ISSN answer). Crossref has ORCIDs for some of these authors (the first sample had none)."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part03.json
+        sample_sha256: 367a18bb3db6fa76ed6deedd7d141c26b888560aa69323e7e5228881d11d674e
+        sample_bytes: 4836
+        sample_records: 4
+        sample_retrieved_utc: 2026-11-20T19:06:18Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=issn:1536-1233,from-pub-date:2021-01-01,until-pub-date:2021-12-31&sort=issued&order=asc&rows=4&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "journal articles: ISSN 1536-1233, from-pub-date 2021-01-01 until 2021-12-31, sort issued ascending, 4 works"
+        sample_origin_note: "Real Crossref data, selected by Crossref filters. Note: Crossref and OpenAlex disagree on which works come first by date, so the two ISSN answers overlap only partly (see part 4 and the OpenAlex parts 20)."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part04.json
+        sample_sha256: cbf5f307b0a8e7c46c340d42162b671d31fdd8b18b531eaac26de173b66bc127
+        sample_bytes: 6629
+        sample_records: 5
+        sample_retrieved_utc: 2026-11-20T19:06:22Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=doi:<5 DOIs joined by ,doi:, full URL in the .meta sidecar>&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "works by DOI: 5 journal DOIs returned by the OpenAlex ISSN answers (openalex second parts 2 and 3) and not by the Crossref ISSN answers"
+        sample_origin_note: "Real Crossref data, one anonymous request: fills the Crossref side for works that OpenAlex returned by ISSN (all 5 found)."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part05.json
+        sample_sha256: 08fbde7af848742ed6070b4dc444438a1558f88c0243cc31a1de7481675a47c0
+        sample_bytes: 1054
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:03:52Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=negative+side+effects+and+ai+agent+indicators+experiments+in+safelife&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 1 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1609/aaai.12028, type journal-article, title 'Avoiding Negative Side Effects due to Incomplete Knowledge of AI Syste'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part06.json
+        sample_sha256: aa1c1c54108369983272b35f1a6541cdc8eab50c13290e1493376d6607a82652
+        sample_bytes: 507
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:03:55Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=ai+blueprint+for+deep+neural+networks&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 2 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1515/9781501520679-004, type book-chapter, title 'Chapter 3: Deep Learning and Neural Networks'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part07.json
+        sample_sha256: eb4191324ab70baabb8d324378fc9cfac2bafb76cdb6ac5b3bdbe4923af3bd2a
+        sample_bytes: 1441
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:03:58Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=ai+nlm+exploration+of+the+acronym+identification+shared+task+at+sdu+aaai+21&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 3 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1609/aaaiss.v9i1.42900, type journal-article, title 'AI Dependency Syndrome: Exploration and Identification via Blockchain-'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part08.json
+        sample_sha256: 540a01c58a6a26ad93aaa4c03fc5fdb622bb90878b142a14554753da4894aa4d
+        sample_bytes: 992
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:01Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=on+generating+extended+summaries+of+long+documents&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 4 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1109/ijcnn52387.2021.9533999, type proceedings-article, title 'Generating Diverse Extended Summaries of Scientific Articles'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part09.json
+        sample_sha256: e33ba711545d6ca17ccc7fc6efb73165105029e709dbecfede2f42d38e931aa4
+        sample_bytes: 493
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:04Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=dual+reinforcement+based+specification+generation+for+image+de+rendering&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 5 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1007/978-0-387-32668-9_4, type book-chapter, title 'Rendering Techniques'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part10.json
+        sample_sha256: 38e527c33abfab05bb7864681015db455a1b9e886af409943fc81572188c1b72
+        sample_bytes: 734
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:07Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=named+entity+recognition+from+synthesis+procedural+text+in+materials+science+domain+with+attention+based&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 6 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.32657/10356/171105, type dissertation, title 'Deep learning-based text augmentation for named entity recognition'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part11.json
+        sample_sha256: d4e7baaa4ae16824c4ce475de9bc2659737a8ac22f5f575063eb831f08645cd0
+        sample_bytes: 904
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:10Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=challenges+for+using+impact+regularizers+to+avoid+negative+side+effects&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 7 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.21203/rs.3.rs-2386625/v1, type posted-content, title 'Regularizers to the Rescue: Fighting Overfitting in DeepLearning-based'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part12.json
+        sample_sha256: dc6b2c005d0630c3c79639abdaf059a7de3efdafb81df66f07b886b818b911bd
+        sample_bytes: 785
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:13Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=towards+an+artificial+intuition+conversational+markers+of+anti+social+dynamics&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 8 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.2139/ssrn.3427647, type posted-content, title 'Analysis of Human Intuition Towards Artificial Intuition Synthesis for'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part13.json
+        sample_sha256: 820139a5fa2215705e39dfca684ccf2c64d1df78b3f0b5cbe842272dc4a92a7f
+        sample_bytes: 641
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:16Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=abl+micro+opportunities+for+affective+ai+built+using+a+multimodal+microaggression+dataset&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 9 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.1037/t46963-000, type dataset, title 'Microaggression Questionnaire'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part14.json
+        sample_sha256: cc85aef91c273ef23599952987432a7f60bfb9cef7c14995f03b761bfef8b6d2
+        sample_bytes: 2006
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:19Z
+        sample_retrieved_url: "https://api.crossref.org/works?query.bibliographic=semi+supervised+few+shot+learning+with+prototypical+random+walks&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 60000
+        sample_query: "query.bibliographic lookup for DBLP no-DOI record 10 of 10 (top hit only)"
+        sample_origin_note: "Real Crossref data, one anonymous request. The hit is the top-ranked CANDIDATE for the title words, and in the audit of this run its title differs from the DBLP title (a non-match); no DOI link exists in DBLP for this record: top hit DOI 10.3390/sym14071489, type journal-article, title 'Few-Shot Learning for Fault Diagnosis: Semi-Supervised Prototypical Ne'."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part15.json
+        sample_sha256: f23337f7dfa0a1c1065e62d0909b05148841eb06ae919023926251a80ad2ffef
+        sample_bytes: 1510
+        sample_records: 1
+        sample_retrieved_utc: 2026-11-20T19:04:22Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=issn:1536-1233,from-pub-date:2021-01-01,until-pub-date:2021-12-31,relation.type:has-preprint&rows=5&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject,relation"
+        sample_byte_cap: 60000
+        sample_query: "relation probe: ISSN 1536-1233, 2021, relation.type has-preprint (the published side of a preprint/published pair)"
+        sample_origin_note: "Real Crossref data, one anonymous request; the answer total-results is 1: the published article 10.1109/tmc.2020.2990419 (issued 2021), which names two TechRxiv preprint DOIs in its has-preprint relation. A scratch probe of ISSN 1046-8188 returned 0 such works."
+      - sample_path: datasets/samples/crossref/crossref-works-second-part16.json
+        sample_sha256: b68621a6def888caf098b6689fd94a50e181c8d136076f480b9c555c33e03621
+        sample_bytes: 2425
+        sample_records: 3
+        sample_retrieved_utc: 2026-11-20T19:04:25Z
+        sample_retrieved_url: "https://api.crossref.org/works?filter=doi:10.1109/tmc.2020.2990419,doi:10.36227/techrxiv.12736283,doi:10.36227/techrxiv.12736283.v1&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject"
+        sample_byte_cap: 200000
+        sample_query: "works by DOI: the published article 10.1109/tmc.2020.2990419 and its preprint DOIs 10.36227/techrxiv.12736283 and 10.36227/techrxiv.12736283.v1"
+        sample_origin_note: "Real Crossref data, one anonymous request: a preprint/published pair held as THREE separate Crossref records (2 posted-content, 1 journal-article) with different DOIs. Ground truth of the relation comes from the Crossref has-preprint assertion, which is a source assertion, not a matcher result."
+    subset_rule: "Phase 4 samples: every DOI of the DBLP sample looked up by the Crossref works filter doi:, 38 DOIs per request, ascending DOI order (datasets/scripts/sample-crossref-linked.sh). Reference lists are not selected (size budget). Plus the kept Phase 3 CACM sample. Phase 5 second sample (datasets/scripts/sample-crossref-second.sh): (1) the 28 DOIs of the second DBLP sample by DOI filter; (2) ISSN 1046-8188 with from-pub-date 2021-01-01 and until-pub-date 2021-12-31, sort issued ascending, 12 works; (3) ISSN 1536-1233 same dates, 4 works; (4) by DOI the 5 journal DOIs that the OpenAlex ISSN answers hold and the Crossref ISSN answers do not; (5) one query.bibliographic request per DBLP second-sample record without a DOI (top hit only; none of the 10 hits has the DBLP title); (6) the has-preprint relation probe for ISSN 1536-1233 in 2021 (one match, 10.1109/tmc.2020.2990419) and a DOI lookup of that article and its two TechRxiv preprint DOIs."
     subset_rule_note: "Full-run subset not decided."
     schema_ref: datasets/schemas/crossref.md
     linkage_keys: "DOI (case-insensitive, keep original case in raw); ISSN; author ORCID when deposited"
     update_method: "REST API by DOI or filter; docs say to back off on HTTP 429 and recommend the public data file for bulk."
-    limitations: "Many reference entries have only unstructured text without DOI. Affiliation lists often empty. In the DBLP-linked samples no author carries an ORCID (0 occurrences). Earlier attempts with 76 and 38 DOIs per request (with reference lists) were refused by the byte cap and wrote nothing."
-    privacy_notes: "Author names of real people appear (public bibliographic metadata). No ORCID present in any Crossref sample."
+    limitations: "Many reference entries have only unstructured text without DOI. Affiliation lists often empty. In the DBLP-linked samples no author carries an ORCID (0 occurrences). Earlier attempts with 76 and 38 DOIs per request (with reference lists) were refused by the byte cap and wrote nothing. Phase 5: Crossref carries ORCIDs for some journal authors (13 author mentions, 10 distinct iDs in the second sample), unlike the first sample. Records for CEUR-WS and similar workshop papers are absent (no DOI), so the title queries return unrelated top hits. Years of title-query hits are arbitrary (2015 to 2026) and those hits are candidates only."
+    privacy_notes: "Author names of real people appear (public bibliographic metadata). No ORCID in any Crossref sample of the first sample; 13 ORCID mentions with 10 distinct iDs in the second-sample files."
     validation_commands:
       - "bash datasets/scripts/validate-manifest.sh"
       - "bash datasets/scripts/sample-crossref-linked.sh"

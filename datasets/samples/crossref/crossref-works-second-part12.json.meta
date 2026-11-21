@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part12.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=towards+an+artificial+intuition+conversational+markers+of+anti+social+dynamics&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:13Z
+byte_cap: 60000
+bytes: 785
+records: 1
+sha256: dc6b2c005d0630c3c79639abdaf059a7de3efdafb81df66f07b886b818b911bd
+description: Crossref /works query.bibliographic for DBLP no-DOI record 8 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 12

@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part07.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:on%20generating%20extended%20summaries%20of%20long%20documents&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:15Z
+byte_cap: 60000
+bytes: 6007
+records: 1
+sha256: 6aa77d1daf427f7e1ecce2b7c502c9416b251343e142edd79fa93778d446ec91
+description: OpenAlex /works title.search for DBLP no-DOI record 4 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 7

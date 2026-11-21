@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part03.json
+retrieved_url: https://api.crossref.org/works?filter=issn:1536-1233,from-pub-date:2021-01-01,until-pub-date:2021-12-31&sort=issued&order=asc&rows=4&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:06:18Z
+byte_cap: 200000
+bytes: 4836
+records: 4
+sha256: 367a18bb3db6fa76ed6deedd7d141c26b888560aa69323e7e5228881d11d674e
+description: Crossref /works by journal ISSN 1536-1233 (IEEE Transactions on Mobile Computing), from-pub-date:2021-01-01,until-pub-date:2021-12-31, sort issued ascending, first 4, no abstract
+second_sample_part: 3

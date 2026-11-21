@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part16.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:multilingual%20review%20aware%20deep%20recommender%20system%20via%20aspect%20based%20sentiment%20analysis,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:02:30Z
+byte_cap: 60000
+bytes: 1362
+records: 0
+sha256: 4aa76182559b1d3c5b19cd49bd943f502421d98b4dba93d3e53a46ba00d1ae4a
+description: OpenAlex /works preprint probe 3: type preprint with the title words of an ISSN 1046-8188 article from part 2 (top hit only, a CANDIDATE preprint/published pair; empty results are kept as evidence)
+second_sample_part: 16

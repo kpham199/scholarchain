@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part16.json
+retrieved_url: https://api.crossref.org/works?filter=doi:10.1109/tmc.2020.2990419,doi:10.36227/techrxiv.12736283,doi:10.36227/techrxiv.12736283.v1&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:25Z
+byte_cap: 200000
+bytes: 2425
+records: 3
+sha256: b68621a6def888caf098b6689fd94a50e181c8d136076f480b9c555c33e03621
+description: Crossref /works by DOI filter: the published article and the preprint DOIs named in its has-preprint relation (3 DOIs), no abstract
+second_sample_part: 16

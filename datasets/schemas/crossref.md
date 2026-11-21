@@ -37,3 +37,11 @@ In the sample query `total-results` was 75 and 25 items were returned (rows=25).
 
 ## Full-corpus facts
 The docs (retrieved 2026-11-19) say an annual public data file contains all the data and that Metadata Plus subscribers get monthly snapshots. The size and download location of the public data file are UNKNOWN (the page we tried, https://www.crossref.org/learn/public-data-file/, returned 404). Not used in Phase 3.
+
+## Quirks seen in the second sample (Phase 5, 2026-11-20)
+- `type` values: `proceedings-article`, `journal-article` and `posted-content` (TechRxiv preprints with their own DOIs, one with a `.v1` suffix and one without, for the same preprint).
+- The published article names its preprints in `relation["has-preprint"]` (filter `relation.type:has-preprint`); the relation field is selected only in the relation probe file.
+- Author `ORCID` is present for some journal authors (13 mentions, 10 distinct iDs in the second sample) as `http://orcid.org/...` URLs, unlike the first sample where it was absent.
+- CEUR-WS and similar workshop papers without a DOI are not in Crossref; a `query.bibliographic` title query then returns an unrelated top hit (10 of 10 in the sample), so a top hit is never evidence of a match.
+- `issued` can be year-only or year-month, so `sort=issued` order differs from OpenAlex `publication_date` order for the same journal and year.
+- Two records had no `author` list at all.

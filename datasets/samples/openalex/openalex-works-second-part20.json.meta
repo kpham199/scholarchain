@@ -1,0 +1,11 @@
+sample: datasets/samples/openalex/openalex-works-second-part20.json
+retrieved_url: https://api.openalex.org/works?filter=doi:10.1109/tmc.2021.3064063%7C10.1109/tmc.2021.3066438%7C10.1109/tmc.2021.3068632%7C10.1109/tmc.2021.3110718%7C10.1145/3448127&per_page=100&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:13:55Z
+byte_cap: 300000
+bytes: 64181
+records: 5
+sha256: fd273607743376bec6ed898732a1ea8963a28f2f1883f685394cab5e068e303b
+description: OpenAlex /works by DOI filter: 5 journal DOIs held by the Crossref ISSN answers (crossref second sample parts 2 and 3) and not by the OpenAlex ISSN answers, per_page 100
+second_sample_part: 20
+email_redaction: 42 e-mail addresses in raw affiliation strings replaced by [email removed] (sed, applied after download)
+sha256_before_redaction: 11e27f7baa1fafde9e5fca97dd0817086384262ef2c147291a3cd088eaadeaf0

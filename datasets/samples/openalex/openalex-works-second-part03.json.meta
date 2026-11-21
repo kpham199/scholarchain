@@ -1,0 +1,11 @@
+sample: datasets/samples/openalex/openalex-works-second-part03.json
+retrieved_url: https://api.openalex.org/works?filter=primary_location.source.issn:1536-1233,publication_year:2021&sort=publication_date:asc&per_page=4&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:13:49Z
+byte_cap: 300000
+bytes: 32296
+records: 4
+sha256: 571eb82a9001252f79e6f884f1a3ba7ebc107cb6cd1da779d005407bf82e8a31
+description: OpenAlex /works by journal ISSN 1536-1233 (IEEE Transactions on Mobile Computing), publication_year 2021, publication_date ascending, first 4
+second_sample_part: 3
+email_redaction: 30 e-mail addresses in raw affiliation strings replaced by [email removed] (sed, applied after download)
+sha256_before_redaction: ba9ea0997c9f047e790e0775d0eab4e12999673ac86599e7647fc2e6b10c85bb

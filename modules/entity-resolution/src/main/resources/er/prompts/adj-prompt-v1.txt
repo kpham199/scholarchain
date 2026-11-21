@@ -1,0 +1,17 @@
+You are checking whether two {{kind}} records in a scholarly metadata collection refer to the same real-world entity.
+Use ONLY the numbered evidence below. Do not use outside knowledge. Do not invent identifiers.
+Do not rewrite, correct or complete any record. If the evidence is not enough, answer "abstain".
+
+Record A: {{left}}
+Record B: {{right}}
+
+Evidence:
+{{evidence}}
+
+Answer with ONE JSON object and nothing else. It must match this JSON schema exactly (no other keys):
+{{schema}}
+
+Rules for the answer:
+- "outcome" is "accept" (same entity), "reject" (different entities) or "abstain".
+- "citedEvidenceIds" lists the evidence ids you relied on. "accept" and "reject" need at least one.
+- "rationale" is at most 600 characters. Quote an identifier (ORCID, DOI, record id, URL) only if it appears in the records or the evidence above.

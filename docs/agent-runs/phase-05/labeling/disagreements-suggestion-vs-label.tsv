@@ -1,0 +1,8 @@
+pair_id	kind	suggestion	label	labeler_reason	left	right
+p-040573dcecee74e9	researcher	different	same	Same title, name variant, same position	David S. Rosenberg	Rosenberg, David
+p-df46f0916cba8508	researcher	same	different	Meng Wang with dblp suffix, video retrieval vs wireless anti-jamming	Meng Wang 0001	Meng Wang
+p-3d4a99ceaa44764f	researcher	different	same	Shared DOI, equal ORCID, name typo only	Omprakash Gnawali	Omprakash Gnawail
+p-7117063842b41ad6	researcher	same	different	Wireless anti-jamming versus video retrieval, common name	Meng Wang	Meng Wang
+p-1d855ad739ced80c	researcher	different	same	Same ORCID; name differs by typo only.	Omprakash Gnawali	Omprakash Gnawail
+p-b22294fc08deaa0c	work	different	same	Same title; preprint and published version, matching first author.	A Fuzzy Logic-Based On-Demand Charging Algorithm for Wireless Rechargeable Sensor Networks With Multiple Chargers	A Fuzzy Logic-Based On-Demand Charging Algorithm for Wireless Rechargeable Sensor Networks With Multiple Chargers
+p-10f1b61cc31709ab	work	different	same	Same title; preprint version and journal paper.	A Fuzzy Logic-Based On-Demand Charging Algorithm for Wireless Rechargeable Sensor Networks With Multiple Chargers	A Fuzzy Logic-Based On-Demand Charging Algorithm for Wireless Rechargeable Sensor Networks With Multiple Chargers

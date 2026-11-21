@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part05.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=negative+side+effects+and+ai+agent+indicators+experiments+in+safelife&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:03:52Z
+byte_cap: 60000
+bytes: 1054
+records: 1
+sha256: 08fbde7af848742ed6070b4dc444438a1558f88c0243cc31a1de7481675a47c0
+description: Crossref /works query.bibliographic for DBLP no-DOI record 1 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 5

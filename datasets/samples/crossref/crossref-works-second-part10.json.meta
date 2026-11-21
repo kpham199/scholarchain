@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part10.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=named+entity+recognition+from+synthesis+procedural+text+in+materials+science+domain+with+attention+based&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:07Z
+byte_cap: 60000
+bytes: 734
+records: 1
+sha256: 38e527c33abfab05bb7864681015db455a1b9e886af409943fc81572188c1b72
+description: Crossref /works query.bibliographic for DBLP no-DOI record 6 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 10

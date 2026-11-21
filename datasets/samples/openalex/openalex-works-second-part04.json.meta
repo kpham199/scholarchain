@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part04.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:negative%20side%20effects%20and%20ai%20agent%20indicators%20experiments%20in%20safelife&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:01:06Z
+byte_cap: 60000
+bytes: 4965
+records: 1
+sha256: 319139d55aa5c1065cb2d002f2924e23b1cdc64260772652d095a284f1aac6cc
+description: OpenAlex /works title.search for DBLP no-DOI record 1 of 10 (top hit only, a CANDIDATE counterpart, not a verified match)
+second_sample_part: 4

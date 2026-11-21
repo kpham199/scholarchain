@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dblp>
+<inproceedings mdate="2025-05-21" key="conf/wcnc/SongY21">
+<author>Nuan Song</author>
+<author>Tao Yang 0045</author>
+<title>Machine Learning Enhanced CSI Acquisition and Training Strategy for FDD Massive MIMO.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417500</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#SongY21</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/wcnc/IbrahimNB21">
+<author orcid="0000-0002-9170-3240">Emad Ibrahim</author>
+<author>Rickard Nilsson</author>
+<author orcid="0000-0001-8647-436X">Jaap van de Beek</author>
+<title>Intelligent Reflecting Surfaces for MIMO Communications in LoS Environments.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417270</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#IbrahimNB21</url>
+</inproceedings>
+<inproceedings mdate="2025-11-15" key="conf/wcnc/LuanZ0CW21">
+<author>Hang Luan</author>
+<author>Xuefei Zhang 0003</author>
+<author>Jian Zhang 0059</author>
+<author>Qimei Cui</author>
+<author orcid="0000-0002-4098-7319">Shuo Wang 0027</author>
+<title>A Charging Strategy with Battery Swapping Station in Car-Sharing System Using Deep Q-network.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417381</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#LuanZ0CW21</url>
+</inproceedings>
+<inproceedings mdate="2024-10-06" key="conf/wcnc/KumarSB21">
+<author orcid="0000-0002-9116-1015">Deepak Kumar</author>
+<author>Praveen Kumar Singya</author>
+<author orcid="0000-0001-5148-6643">Vimal Bhatia</author>
+<title>Performance Analysis of Hybrid Two-Way Relay Network with NLPA and Hardware Impairments.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417364</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#KumarSB21</url>
+</inproceedings>
+<inproceedings mdate="2021-05-06" key="conf/wcnc/WangCWD21">
+<author>Ximing Wang</author>
+<author>Xueqiang Chen</author>
+<author>Meng Wang</author>
+<author>Shihua Dong</author>
+<title>Decentralized Reinforcement Learning Based Anti-Jamming Communication for Self-Organizing Networks.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417495</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#WangCWD21</url>
+</inproceedings>
+<inproceedings mdate="2025-03-28" key="conf/wcnc/WangZCLCN21">
+<author>Wei Wang 0369</author>
+<author>Nan Zhao 0001</author>
+<author>Li Chen 0015</author>
+<author>Xin Liu 0009</author>
+<author>Yunfei Chen 0001</author>
+<author>Dusit Niyato</author>
+<title>Time-Efficient Uplink Data Collection for UAV-assisted NOMA networks.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417543</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#WangZCLCN21</url>
+</inproceedings>
+<inproceedings mdate="2026-08-16" key="conf/wcnc/Zhao0Q21">
+<author>Siqiang Zhao</author>
+<author orcid="0000-0003-3815-1456">Yuan Fang 0002</author>
+<author>Ling Qiu 0003</author>
+<title>Deep Learning-Based channel estimation with SRGAN in OFDM Systems.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417242</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#Zhao0Q21</url>
+</inproceedings>
+<inproceedings mdate="2025-11-24" key="conf/wcnc/HuangLH21">
+<author>Weishan Huang</author>
+<author>Xinyu Lei</author>
+<author>Hongyu Huang 0001</author>
+<title>PTA-SC: Privacy-Preserving Task Allocation for Spatial Crowdsourcing.</title>
+<pages>1-7</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417293</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#HuangLH21</url>
+</inproceedings>
+<inproceedings mdate="2021-07-22" key="conf/wcnc/TongWZZDL021">
+<author>Jiajie Tong</author>
+<author>Xianbin Wang 0003</author>
+<author>Qifan Zhang</author>
+<author>Huazi Zhang</author>
+<author>Shengchen Dai</author>
+<author>Rong Li 0001</author>
+<author>Jun Wang 0062</author>
+<title>Toward Terabits-per-second Communications: A High-Throughput Implementation of GN-Coset Codes.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417471</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#TongWZZDL021</url>
+</inproceedings>
+<inproceedings mdate="2021-05-06" key="conf/wcnc/Alexandropoulos21">
+<author>George C. Alexandropoulos</author>
+<author>Ioanna Vinieratou</author>
+<author>Mattia Rebato</author>
+<author>Luca Rose</author>
+<author>Michele Zorzi</author>
+<title>Uplink Beam Management for Millimeter Wave Cellular MIMO Systems with Hybrid Beamforming.</title>
+<pages>1-7</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417259</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#Alexandropoulos21</url>
+</inproceedings>
+<inproceedings mdate="2021-05-06" key="conf/wcnc/WangCL0S21">
+<author>Zhenduo Wang</author>
+<author>Xingyu Chen</author>
+<author>Chengyun Liu</author>
+<author>Xiaoyan Ning 0001</author>
+<author>Zhiguo Sun</author>
+<title>BER Performance Analysis of Hybrid Carrier Framework with IQ Imbalance Compensation.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417263</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#WangCL0S21</url>
+</inproceedings>
+<inproceedings mdate="2026-02-26" key="conf/wcnc/SunLT21">
+<author>Yang Sun</author>
+<author>Na Li 0001</author>
+<author orcid="0000-0001-9518-1622">Xiaofeng Tao 0001</author>
+<title>Privacy Preserved Secure Offloading in the Multi-access Edge Computing Network.</title>
+<pages>1-6</pages>
+<year>2021</year>
+<booktitle>WCNC Workshops</booktitle>
+<ee>https://doi.org/10.1109/WCNCW49093.2021.9419987</ee>
+<crossref>conf/wcnc/2021w</crossref>
+<url>db/conf/wcnc/wcncw2021.html#SunLT21</url>
+</inproceedings>
+<inproceedings mdate="2021-07-22" key="conf/wcnc/WangTZDLW21">
+<author>Xianbin Wang 0003</author>
+<author>Jiajie Tong</author>
+<author>Huazi Zhang</author>
+<author>Shengchen Dai</author>
+<author>Rong Li 0001</author>
+<author>Jun Wang 0062</author>
+<title>Toward Terabits-per-second Communications: Low-Complexity Parallel Decoding of GN-coset Codes.</title>
+<pages>1-5</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417523</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#WangTZDLW21</url>
+</inproceedings>
+<inproceedings mdate="2024-05-07" key="conf/wcnc/SmaouiHG21">
+<author>Nour Smaoui</author>
+<author>Milad Heydariaan</author>
+<author orcid="0000-0003-2649-6035">Omprakash Gnawali</author>
+<title>Single-Antenna AoA Estimation with UWB Radios.</title>
+<pages>1-7</pages>
+<year>2021</year>
+<booktitle>WCNC</booktitle>
+<ee>https://doi.org/10.1109/WCNC49053.2021.9417526</ee>
+<crossref>conf/wcnc/2021</crossref>
+<url>db/conf/wcnc/wcnc2021.html#SmaouiHG21</url>
+</inproceedings>
+<inproceedings mdate="2025-01-19" key="conf/aaai/BjorckRSBDFG21">
+<author>Johan Bjorck</author>
+<author>Brendan H. Rappazzo</author>
+<author>Qinru Shi</author>
+<author>Carrie Brown-Lima</author>
+<author orcid="0000-0003-4158-9467">Jennifer Dean</author>
+<author>Angela Fuller</author>
+<author>Carla P. Gomes</author>
+<title>Accelerating Ecological Sciences from Above: Spatial Contrastive Learning for Remote Sensing.</title>
+<pages>14711-14720</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i17.17728</ee>
+<ee>https://www.wikidata.org/entity/Q124800770</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#BjorckRSBDFG21</url>
+</inproceedings>
+<inproceedings mdate="2026-05-06" key="conf/aaai/ChenGLWNZCDHWWY21">
+<author>Mengyun Chen</author>
+<author>Kai-Xin Gao</author>
+<author>Xiaolei Liu</author>
+<author>Zidong Wang 0010</author>
+<author>Ningxi Ni</author>
+<author>Qian Zhang 0001</author>
+<author>Lei Chen 0002</author>
+<author>Chao Ding</author>
+<author>Zheng-Hai Huang</author>
+<author>Min Wang 0037</author>
+<author>Shuangling Wang</author>
+<author>Fan Yu 0004</author>
+<author>Xinyuan Zhao</author>
+<author>Dachuan Xu 0001</author>
+<title>THOR, Trace-based Hardware-driven Layer-Oriented Natural Gradient Descent Computation.</title>
+<pages>7046-7054</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i8.16867</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#ChenGLWNZCDHWWY21</url>
+</inproceedings>
+<inproceedings mdate="2023-09-04" key="conf/aaai/LiuCYS21">
+<author>Wenshuang Liu</author>
+<author>Wenting Chen</author>
+<author>Zhanjia Yang</author>
+<author>Linlin Shen</author>
+<title>Translate the Facial Regions You Like Using Self-Adaptive Region Translation.</title>
+<pages>2180-2188</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i3.16316</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#LiuCYS21</url>
+</inproceedings>
+<inproceedings mdate="2023-09-04" key="conf/aaai/NguyenJYH21">
+<author>Tuan A. Nguyen</author>
+<author>Hyewon Jeong</author>
+<author>Eunho Yang</author>
+<author>Sung Ju Hwang</author>
+<title>Clinical Risk Prediction with Temporal Probabilistic Asymmetric Multi-Task Learning.</title>
+<pages>9081-9091</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i10.17097</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#NguyenJYH21</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/aaai/0001000FZ021">
+<author orcid="0000-0001-9554-2379">Jie Wen 0001</author>
+<author orcid="0000-0003-1470-6998">Zheng Zhang 0006</author>
+<author>Zhao Zhang 0001</author>
+<author>Lei Zhu 0002</author>
+<author>Lunke Fei</author>
+<author>Bob Zhang 0001</author>
+<author>Yong Xu 0001</author>
+<title>Unified Tensor Framework for Incomplete Multi-view Clustering and Missing-view Inferring.</title>
+<pages>10273-10281</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i11.17231</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#0001000FZ021</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/BurdenHh21">
+<author>John Burden</author>
+<author>Jos&#233; Hern&#225;ndez-Orallo</author>
+<author>Se&#225;n &#211; h&#201;igeartaigh</author>
+<title>Negative Side Effects and AI Agent Indicators: Experiments in SafeLife.</title>
+<year>2021</year>
+<booktitle>SafeAI@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2808/Paper_24.pdf</ee>
+<crossref>conf/aaai/2021safeai</crossref>
+<url>db/conf/aaai/safeai2021.html#BurdenHh21</url>
+</inproceedings>
+<inproceedings mdate="2024-01-29" key="conf/aaai/XuLCWCZ21">
+<author>Dongkuan Xu</author>
+<author>Junjie Liang</author>
+<author>Wei Cheng 0002</author>
+<author>Hua Wei 0001</author>
+<author>Haifeng Chen</author>
+<author>Xiang Zhang 0001</author>
+<title>Transformer-Style Relational Reasoning with Dynamic Memory Updating for Temporal Network Modeling.</title>
+<pages>4546-4554</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i5.16583</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#XuLCWCZ21</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/aaai/WuZ21">
+<author orcid="0000-0002-8517-4100">Yiting Wu</author>
+<author orcid="0000-0003-1938-2902">Min Zhang 0002</author>
+<title>Tightening Robustness Verification of Convolutional Neural Networks with Fine-Grained Linear Approximation.</title>
+<pages>11674-11681</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i13.17388</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#WuZ21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/WozniakPC21">
+<author>Ernest Wozniak</author>
+<author>Henrik J. Putzer</author>
+<author>Carmen C&#226;rlan</author>
+<title>AI-Blueprint for Deep Neural Networks.</title>
+<year>2021</year>
+<booktitle>SafeAI@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2808/Paper_22.pdf</ee>
+<crossref>conf/aaai/2021safeai</crossref>
+<url>db/conf/aaai/safeai2021.html#WozniakPC21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/RogersRD21">
+<author>Willie Rogers</author>
+<author>Alastair R. Rae</author>
+<author>Dina Demner-Fushman</author>
+<title>AI-NLM exploration of the Acronym Identification Shared Task at SDU@AAAI-21.</title>
+<year>2021</year>
+<booktitle>SDU@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2831/paper29.pdf</ee>
+<crossref>conf/aaai/2021sdu</crossref>
+<url>db/conf/aaai/sdu2021.html#RogersRD21</url>
+</inproceedings>
+<inproceedings mdate="2024-10-06" key="conf/aaai/SotudehCG21">
+<author>Sajad Sotudeh</author>
+<author orcid="0000-0002-8954-2724">Arman Cohan</author>
+<author>Nazli Goharian</author>
+<title>On Generating Extended Summaries of Long Documents.</title>
+<year>2021</year>
+<booktitle>SDU@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2831/paper22.pdf</ee>
+<crossref>conf/aaai/2021sdu</crossref>
+<url>db/conf/aaai/sdu2021.html#SotudehCG21</url>
+</inproceedings>
+<inproceedings mdate="2023-09-04" key="conf/aaai/XieZW0L21">
+<author>Ruobing Xie</author>
+<author>Shaoliang Zhang</author>
+<author>Rui Wang 0068</author>
+<author>Feng Xia 0006</author>
+<author>Leyu Lin</author>
+<title>Hierarchical Reinforcement Learning for Integrated Recommendation.</title>
+<pages>4521-4528</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i5.16580</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#XieZW0L21</url>
+</inproceedings>
+<inproceedings mdate="2026-07-15" key="conf/aaai/HouY0SCW21">
+<author>Liang Hou</author>
+<author>Zehuan Yuan</author>
+<author orcid="0000-0003-0502-168X">Lei Huang 0015</author>
+<author>Huawei Shen</author>
+<author>Xueqi Cheng 0001</author>
+<author>Changhu Wang</author>
+<title>Slimmable Generative Adversarial Networks.</title>
+<pages>7746-7753</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i9.16946</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#HouY0SCW21</url>
+</inproceedings>
+<inproceedings mdate="2026-03-24" key="conf/aaai/XinLXLGDX21">
+<author>Haoran Xin 0001</author>
+<author orcid="0000-0002-3602-0391">Xinjiang Lu</author>
+<author orcid="0000-0003-4246-5386">Tong Xu 0001</author>
+<author>Hao Liu 0026</author>
+<author>Jingjing Gu</author>
+<author>Dejing Dou</author>
+<author>Hui Xiong 0001</author>
+<title>Out-of-Town Recommendation with Travel Intention Modeling.</title>
+<pages>4529-4536</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i5.16581</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#XinLXLGDX21</url>
+</inproceedings>
+<inproceedings mdate="2026-09-19" key="conf/aaai/00010LLSF21">
+<author>Weizhe Chen 0001</author>
+<author>Weinan Zhang 0001</author>
+<author>Duo Liu 0001</author>
+<author>Weiping Li</author>
+<author>Xiaojun Shi</author>
+<author>Fei Fang 0001</author>
+<title>Data-Driven Multimodal Patrol Planning for Anti-poaching.</title>
+<pages>15270-15277</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i17.17792</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#00010LLSF21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/PasunuruRMB21">
+<author>Ramakanth Pasunuru</author>
+<author>David S. Rosenberg</author>
+<author>Gideon Mann</author>
+<author>Mohit Bansal</author>
+<title>Dual Reinforcement-Based Specification Generation for Image De-Rendering.</title>
+<year>2021</year>
+<booktitle>SDU@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2831/paper12.pdf</ee>
+<crossref>conf/aaai/2021sdu</crossref>
+<url>db/conf/aaai/sdu2021.html#PasunuruRMB21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/YangH21">
+<author>Huichen Yang</author>
+<author>William H. Hsu</author>
+<title>Named Entity Recognition from Synthesis Procedural Text in Materials Science Domain with Attention-Based Approach.</title>
+<year>2021</year>
+<booktitle>SDU@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2831/paper15.pdf</ee>
+<crossref>conf/aaai/2021sdu</crossref>
+<url>db/conf/aaai/sdu2021.html#YangH21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/LindnerMM21">
+<author>David Lindner</author>
+<author>Kyle Matoba</author>
+<author>Alexander Meulemans</author>
+<title>Challenges for Using Impact Regularizers to Avoid Negative Side Effects.</title>
+<year>2021</year>
+<booktitle>SafeAI@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2808/Paper_20.pdf</ee>
+<crossref>conf/aaai/2021safeai</crossref>
+<url>db/conf/aaai/safeai2021.html#LindnerMM21</url>
+</inproceedings>
+<inproceedings mdate="2024-08-15" key="conf/aaai/YanW21">
+<author>Rui Yan 0001</author>
+<author>Wei Wu 0014</author>
+<title>Empowering Conversational AI is a Trip to Mars: Progress and Future of Open Domain Human-Computer Dialogues.</title>
+<pages>15078-15086</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i17.17771</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#YanW21</url>
+</inproceedings>
+<inproceedings mdate="2024-02-27" key="conf/aaai/WangCZMLX21">
+<author>Jinpeng Wang 0002</author>
+<author>Bin Chen 0011</author>
+<author>Qiang Zhang 0026</author>
+<author>Zaiqiao Meng</author>
+<author>Shangsong Liang</author>
+<author>Shutao Xia</author>
+<title>Weakly Supervised Deep Hyperspherical Quantization for Image Retrieval.</title>
+<pages>2755-2763</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i4.16380</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#WangCZMLX21</url>
+</inproceedings>
+<inproceedings mdate="2021-07-06" key="conf/aaai/Danescu-Niculescu-Mizil21">
+<author>Cristian Danescu-Niculescu-Mizil</author>
+<title>Towards an artificial intuition: Conversational markers of (anti)social dynamics.</title>
+<year>2021</year>
+<booktitle>AffCon@AAAI</booktitle>
+<crossref>conf/aaai/2021affcon</crossref>
+<url>db/conf/aaai/affcon2021.html#Danescu-Niculescu-Mizil21</url>
+</inproceedings>
+<inproceedings mdate="2026-05-12" key="conf/aaai/ZhangHX21">
+<author>Peng-Fei Zhang 0001</author>
+<author orcid="0000-0002-9738-4949">Zi Huang</author>
+<author>Xin-Shun Xu</author>
+<title>Proactive Privacy-preserving Learning for Retrieval.</title>
+<pages>3369-3376</pages>
+<year>2021</year>
+<booktitle>AAAI</booktitle>
+<ee type="oa">https://doi.org/10.1609/aaai.v35i4.16449</ee>
+<crossref>conf/aaai/2021</crossref>
+<url>db/conf/aaai/aaai2021.html#ZhangHX21</url>
+</inproceedings>
+<inproceedings mdate="2023-03-10" key="conf/aaai/WashingtonMAK21">
+<author>Gloria J. Washington</author>
+<author>Gishawn Mance</author>
+<author>Saurav K. Aryal</author>
+<author>Mikel Kengni</author>
+<title>ABL-MICRO: Opportunities for Affective AI Built Using a Multimodal Microaggression Dataset.</title>
+<pages>23-29</pages>
+<year>2021</year>
+<booktitle>AffCon@AAAI</booktitle>
+<ee type="oa">https://ceur-ws.org/Vol-2897/AffconAAAI-21_paper3.pdf</ee>
+<crossref>conf/aaai/2021affcon</crossref>
+<url>db/conf/aaai/affcon2021.html#WashingtonMAK21</url>
+</inproceedings>
+<inproceedings mdate="2026-06-23" key="conf/aaai/AyyadLMAE21">
+<author>Ahmed Ayyad</author>
+<author>Yuchen Li 0010</author>
+<author>Raden Muaz</author>
+<author>Shadi Albarqouni</author>
+<author>Mohamed Elhoseiny 0001</author>
+<title>Semi-Supervised Few-Shot Learning with Prototypical Random Walks.</title>
+<pages>45-57</pages>
+<year>2021</year>
+<booktitle>MetaDL@AAAI</booktitle>
+<ee type="oa">https://proceedings.mlr.press/v140/ayyad21a.html</ee>
+<crossref>conf/aaai/2021metadl</crossref>
+<url>db/conf/aaai/metadl2021.html#AyyadLMAE21</url>
+</inproceedings>
+</dblp>

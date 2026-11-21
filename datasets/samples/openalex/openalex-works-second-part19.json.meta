@@ -1,0 +1,9 @@
+sample: datasets/samples/openalex/openalex-works-second-part19.json
+retrieved_url: https://api.openalex.org/works?filter=title.search:unbiased%20learning%20to%20rank%20online%20or%20offline,type:preprint&per_page=1&select=id,doi,ids,title,publication_year,publication_date,type,authorships,primary_location,referenced_works,cited_by_count,language
+retrieved_utc: 2026-11-20T19:02:38Z
+byte_cap: 60000
+bytes: 1202
+records: 0
+sha256: 3151204b52b31ea034534824dbef2764c817239451372c1ea45213d930e2140a
+description: OpenAlex /works preprint probe 6: type preprint with the title words of an ISSN 1046-8188 article from part 2 (top hit only, a CANDIDATE preprint/published pair; empty results are kept as evidence)
+second_sample_part: 19

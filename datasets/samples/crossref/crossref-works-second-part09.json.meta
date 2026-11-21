@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part09.json
+retrieved_url: https://api.crossref.org/works?query.bibliographic=dual+reinforcement+based+specification+generation+for+image+de+rendering&rows=1&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:04:04Z
+byte_cap: 60000
+bytes: 493
+records: 1
+sha256: e33ba711545d6ca17ccc7fc6efb73165105029e709dbecfede2f42d38e931aa4
+description: Crossref /works query.bibliographic for DBLP no-DOI record 5 of 10 (top hit only, a CANDIDATE counterpart, not a verified match), no abstract
+second_sample_part: 9

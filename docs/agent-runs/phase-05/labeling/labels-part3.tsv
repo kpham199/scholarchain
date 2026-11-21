@@ -1,0 +1,102 @@
+p-11d589f9f47d329e	same	Rare name, same Shandong affiliation, same IR field.
+p-f08dac3b4e1cd7db	same	Same name, Peking affiliation, shared coauthor Zhao, same field.
+p-3f1b03f36d1c1cd4	same	Distinctive name, identical Klagenfurt affiliation, same recommender field.
+p-0b5b9c3ea6562e6a	different	Utah learning-to-rank versus Nokia wireless; no overlap.
+p-bd21db97fba0e740	same	Same paper by shared DOI, same author position and name.
+p-3b93eaf8aa55ea30	same	Same name, Tsinghua, three shared coauthors, same IR topic.
+p-ac692041d02e1654	same	Same name, Tsinghua, shared coauthor Mao, same IR topic.
+p-4203c2f07cb31965	different	Same paper, different author positions with different names (Weizhi vs Shaoping Ma).
+p-5b24834b0c0fb99a	different	Tsinghua IR paper versus robustness verification paper; no overlap.
+p-5b3cf51fdf2e191d	same	Same name, Tsinghua, three shared coauthors, same IR topic.
+p-138b18833c5fe7ce	different	Tsinghua IR versus Shanghai verification paper; no overlap.
+p-991241d6584cdb9f	unsure	Same name and dialog topic area, but no overlap or affiliation on left.
+p-6b8358c54e02a257	unsure	Same name, data mining plausible, but only one weak coauthor overlap.
+p-6d442c37158889f6	same	Same title and author; preprint DOI and its version.
+p-997b8a74907250e3	same	Same title, name, and IIT Dhanbad affiliation.
+p-428ad092078e67f2	different	Few-shot learning versus network embedding; no overlap, differing affiliations.
+p-253f1de6dc843c2c	same	Identical ORCID and name.
+p-b7e5b602a05cd516	different	Different ORCIDs, unrelated topics and affiliations.
+p-1443ea951893b9ed	unsure	Different ORCIDs but same lab, same Vulcan paper family, same position.
+p-04101266e8701a2c	same	Identical ORCID and name, same author ID.
+p-10958c9611346e34	different	Different ORCIDs, unrelated topics and affiliations.
+p-1d855ad739ced80c	same	Same ORCID; name differs by typo only.
+p-dc8da2196ea061a1	different	Different ORCIDs, different affiliations and topics.
+p-64b1ee05238e1cc9	unsure	Different ORCIDs but same lab, many shared coauthors.
+p-1fee7a3e619b9fb3	different	UCLA geolocation versus UTS pattern mining; no overlap.
+p-d23f8424dcd8d2d0	different	Different ORCIDs, unrelated affiliations and topics.
+p-968a14da351cdf0e	different	Different ORCIDs, unrelated topics and affiliations.
+p-76216e5be5a0c598	same	Identical ORCID and name, same affiliation.
+p-e0ed42d459443b1f	same	Identical ORCID and name, same affiliation.
+p-6d3a802d80797eb2	different	Baidu versus Huawei, unrelated topics, common name.
+p-d865fd88561ba61f	different	Different ORCIDs despite shared Tsinghua group.
+p-26d5717a7789ea60	different	Different ORCIDs, unrelated affiliations and topics.
+p-5e0b8a9b5f18fbc8	different	Different ORCIDs, unrelated topics and affiliations.
+p-e2476a9d0378a0bf	same	Identical ORCID and name.
+p-91197dd2484dea0b	same	Identical ORCID and name, same affiliation.
+p-a2c2826e5fe73594	different	Different ORCIDs, unrelated affiliations and topics.
+p-813e48168d89f3a7	different	Different ORCIDs, unrelated topics and affiliations.
+p-7f083f44d62ea073	same	Identical ORCID and name, same Huawei group.
+p-9a639d5b17cb99d0	same	Same title and authors; arXiv versus AAAI version.
+p-39b3f5fed0d009ed	same	Identical title, venue, authors, year.
+p-f8f34e96cad5e760	same	Identical title, author, year.
+p-0ff0d41ff00daadb	same	Same title, authors, year.
+p-499135c2253d08c1	same	Same title and authors; arXiv DOI on OpenAlex.
+p-e5b70f85b6dc8c3e	same	Same title, authors, year.
+p-9c7a933aa011bcc0	different	Different titles and authors.
+p-f9b9c832c313d6af	same	Same title and authors; arXiv versus AAAI.
+p-4de714f49652548d	same	Same title, authors, year.
+p-b562ade7bf7828e9	different	Different titles; crossref has no authors, different year.
+p-40f14addb872d5f6	different	Different titles and authors.
+p-499ac3414a71b9e9	same	Same title and authors, year.
+p-a17748e41f9fc68e	same	Same title, authors, year.
+p-e414d608ccf539c4	same	Shared DOI.
+p-296906e4d445c2d3	same	Shared DOI.
+p-6e7fc1457d722296	different	Different titles, authors, DOIs.
+p-ea362cf5722c6f18	same	Shared DOI.
+p-ec6276e21facd074	different	Paper and demo have different titles and DOIs.
+p-18835f134f000ea9	different	Main paper DOI versus demo DOI and title.
+p-71e1676d2b7cb2eb	different	Demo DOI versus main paper DOI and title.
+p-72cafb93e6358671	different	Different titles, authors, DOIs.
+p-af438cb507d8bf0f	same	Shared DOI.
+p-3ccc65e66c06eb1d	same	Shared DOI.
+p-45dc8c287b8e8a23	same	Shared DOI.
+p-11eb26a427709c06	unsure	Identical titles but different DOIs and separate dblp entries.
+p-63e602a777f79b4c	unsure	Identical titles, DOIs differ across two MPBond items.
+p-0eade1e0b5930bac	unsure	Identical titles, DOIs differ across two MPBond items.
+p-21be2c4728935853	same	Shared DOI.
+p-2367784ca75536ed	different	Different titles and authors.
+p-73491c597ae684be	different	Different titles, authors, DOIs.
+p-198fd9aa1d0c7d8f	same	Shared DOI.
+p-cb14c382e29bad35	different	Different titles and DOIs; related companion papers.
+p-62dc446adb00e985	different	Different titles and DOIs.
+p-5a1240ad0015e337	different	Different titles and DOIs.
+p-93d4d845bd4ff10d	different	Unrelated titles and authors.
+p-23ce8498809bd1c1	different	Different titles and DOIs.
+p-21ea52d4460aff58	different	Different titles and DOIs.
+p-2230748025d9a4ee	same	Shared DOI.
+p-b22294fc08deaa0c	same	Same title; preprint and published version, matching first author.
+p-10f1b61cc31709ab	same	Same title; preprint version and journal paper.
+p-3bfc3e9685a3633a	same	Shared DOI.
+p-cb32ac09315304c1	different	Different titles and DOIs.
+p-eb757afbad6ad287	different	Different titles and DOIs.
+p-0aae6ecef0fcb836	different	Different titles and DOIs.
+p-35d0356b49a0382a	different	Different DOIs, author counts; distinct Vulcan papers.
+p-2a45bc1d9cd5d6e3	unsure	Identical titles, different DOIs, same authors.
+p-4f2c24dd5bbebf3c	same	Shared DOI.
+p-29fdf052e76ecb1b	different	Different titles and authors.
+p-2a774288a8d6cb6b	same	Shared DOI.
+p-e31b26fc88569d5f	different	Different titles, authors, DOIs.
+p-430925afaa8c8a13	same	Shared DOI.
+p-87fc45cbeecc6706	different	Different titles and authors.
+p-e5b6f47e99557eee	same	Shared DOI.
+p-197bbef0adda10ef	same	Shared DOI.
+p-9672033c045ff8a7	different	Different titles; chapter has no authors.
+p-855b15414ed4a7c3	same	Same title and author; preprint and its version.
+p-482604c290aa1f54	same	Same title; preprint versus published, author overlap.
+p-8fa5544f07bd8d98	same	Same title; preprint version versus published.
+p-20db19dbe0584fb8	different	Different titles and authors.
+p-6e3659cc69633061	different	Different titles, authors, DOIs.
+p-bf6ebd26bd38c588	unsure	Identical titles, different DOIs, same authors.
+p-9a2cf0303f636f8a	different	Paper versus demo title and different DOIs.
+p-763f5f3656ad40f9	different	Different titles and authors.
+p-ae01933295b06f3b	different	Different titles and DOIs.

@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part01.json
+retrieved_url: https://api.crossref.org/works?filter=doi:10.1109/wcnc49053.2021.9417242,doi:10.1109/wcnc49053.2021.9417259,doi:10.1109/wcnc49053.2021.9417263,doi:10.1109/wcnc49053.2021.9417270,doi:10.1109/wcnc49053.2021.9417293,doi:10.1109/wcnc49053.2021.9417364,doi:10.1109/wcnc49053.2021.9417381,doi:10.1109/wcnc49053.2021.9417471,doi:10.1109/wcnc49053.2021.9417495,doi:10.1109/wcnc49053.2021.9417500,doi:10.1109/wcnc49053.2021.9417523,doi:10.1109/wcnc49053.2021.9417526,doi:10.1109/wcnc49053.2021.9417543,doi:10.1109/wcncw49093.2021.9419987,doi:10.1609/aaai.v35i10.17097,doi:10.1609/aaai.v35i11.17231,doi:10.1609/aaai.v35i13.17388,doi:10.1609/aaai.v35i17.17728,doi:10.1609/aaai.v35i17.17771,doi:10.1609/aaai.v35i17.17792,doi:10.1609/aaai.v35i3.16316,doi:10.1609/aaai.v35i4.16380,doi:10.1609/aaai.v35i4.16449,doi:10.1609/aaai.v35i5.16580,doi:10.1609/aaai.v35i5.16581,doi:10.1609/aaai.v35i5.16583,doi:10.1609/aaai.v35i8.16867,doi:10.1609/aaai.v35i9.16946&rows=100&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject
+retrieved_utc: 2026-11-20T19:09:56Z
+byte_cap: 200000
+bytes: 31457
+records: 28
+sha256: d7dd4a002271451aee4c9543dd29ed670df01884dd431099311dd46f1014160f
+description: Crossref /works by DOI filter: the 28 DOIs of the second DBLP sample (aaai and wcnc 2021), rows 100, no abstract
+second_sample_part: 1

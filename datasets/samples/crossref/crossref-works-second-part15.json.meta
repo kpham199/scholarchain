@@ -1,0 +1,9 @@
+sample: datasets/samples/crossref/crossref-works-second-part15.json
+retrieved_url: https://api.crossref.org/works?filter=issn:1536-1233,from-pub-date:2021-01-01,until-pub-date:2021-12-31,relation.type:has-preprint&rows=5&select=DOI,title,type,author,container-title,ISSN,issued,publisher,references-count,is-referenced-by-count,URL,subject,relation
+retrieved_utc: 2026-11-20T19:04:22Z
+byte_cap: 60000
+bytes: 1510
+records: 1
+sha256: f23337f7dfa0a1c1065e62d0909b05148841eb06ae919023926251a80ad2ffef
+description: Crossref /works by journal ISSN 1536-1233, from-pub-date:2021-01-01,until-pub-date:2021-12-31, relation.type has-preprint (the published side of a preprint/published pair), no abstract, relation field selected
+second_sample_part: 15

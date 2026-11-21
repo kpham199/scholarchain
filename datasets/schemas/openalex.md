@@ -35,3 +35,11 @@ Sources
 
 ## Full-corpus facts (cited, not downloaded)
 The snapshot page (retrieved 2026-11-19) states about 745 GB compressed JSON Lines (works alone about 615 GB) and about 626 million records per format as of the September 2026 release. The snapshot lives in the public S3 bucket `openalex` under `data/`. We do not download it in Phase 3.
+
+## Quirks seen in the second sample (Phase 5, 2026-11-20)
+- `type` takes the values `article`, `conference-paper` and `preprint` in the second sample. A preprint-typed record can be the arXiv or repository copy of a conference paper whose DBLP record has no DOI (the DOI is then an arXiv DOI such as `10.48550/arxiv.2012.14136`, or a repository DOI): the same title can therefore appear with a different DOI or with none.
+- Workshop papers without any DOI (CEUR-WS) exist as OpenAlex works with `doi: null` and type `conference-paper`.
+- OpenAlex merges preprint and published versions into one work, so a separate preprint record was not found for any of six probed journal titles.
+- `authorships[].raw_affiliation_strings` and `affiliations[].raw_affiliation_string` can contain author e-mail addresses (72 in two second-sample files). The committed samples have them replaced by `[email removed]`; see the `.meta` sidecar.
+- `authorships[].author.orcid` is present for most authors of the journal articles (204 of 236 mentions in the non-candidate second-sample files).
+- Records are 6 to 13 KB each with `referenced_works`.
