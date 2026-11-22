@@ -50,6 +50,19 @@ object Main:
     val List(lo, hi) = ids.sorted(using IdOrder)
     (lo, hi)
 
+  /** Provenance of the configuration file (`--config-file`): its path as given and the SHA-256 of
+    * its bytes. Only the graph.* and bridge.* values are used by this job (and recorded as
+    * effective values); the match.* values of the file belong to entity resolution and are neither
+    * used nor recorded here.
+    */
+  def configParams(configFile: Option[String]): Map[String, String] = configFile match
+    case None    => Map("config.file" -> "(none)", "config.file.sha256" -> "(none)")
+    case Some(f) =>
+      Map(
+        "config.file"        -> f,
+        "config.file.sha256" -> Hashing.sha256Hex(Files.readAllBytes(Paths.get(f)))
+      )
+
   def loadPolicy(configFile: Option[String]): PolicySettings =
     val defaults = new String(
       getClass.getResourceAsStream("/scholarchain-defaults.json").readAllBytes(),
@@ -115,7 +128,8 @@ object Main:
         out,
         one("--code-version"),
         opt("--nonce").getOrElse(RunManifest.freshNonce()),
-        if local then "local" else "cluster"
+        if local then "local" else "cluster",
+        configParams(opt("--config-file"))
       )
       println(s"run ${r.runId} written to ${r.outputDir}")
       r.counters.foreach((k, v) => println(s"COUNTER $k = $v"))

@@ -36,9 +36,6 @@ final class IdValidUdf(kind: String)
         case other        => throw new IllegalArgumentException(s"unknown id kind $other")
       java.lang.Boolean.valueOf(ok)
 
-object WindowLabel:
-  def of(w: TimeWindow): String = s"${w.startYear}-${w.endYear}"
-
 /** The windows of a run: the configured window first, then one window per calendar year inside it.
   * Stated explicitly in the run manifest. Inclusion rule for every window: a canonical work belongs
   * to a window when its canonical year (the year of the preferred source record, see [[Canonical]])
@@ -65,12 +62,15 @@ object CoauthorGraph:
 
   /** Pair candidates mapped to canonical researchers and canonical works, deduplicated.
     *
-    * Steps and counters: (1) both mention refs map to a canonical researcher (else the pair is
-    * rejected as `mentionUnmapped`); (2) pairs whose two sides resolved to the SAME researcher are
-    * dropped (`selfAfterResolution`); (3) the order is re-canonicalized (a < b); (4) the work maps
-    * to its canonical work, whose year is used; (5) exact duplicates (a, b, canonical work) from
+    * Steps and counters: (1) both mention refs map to a canonical researcher (else the run fails,
+    * `violation.pair.mentionUnmapped`); (2) pairs whose two sides resolved to the SAME researcher
+    * are dropped (`selfAfterResolution`); (3) the order is re-canonicalized (a < b); (4) the work
+    * maps to its canonical work, whose year is used (else the run fails,
+    * `violation.pair.canonicalWorkMissing`); (5) exact duplicates (a, b, canonical work) from
     * several source records of one work are merged (`duplicatesMerged`). Shuffles: two mention
-    * joins and the work join (hash joins on the key), one distinct on (a, b, work).
+    * joins and the work join (hash joins on the key), one distinct on (a, b, work). Policy: a
+    * violation fails the run, nothing is dropped silently (a dropped pair would understate C_r,
+    * W_r, components and communities while the run reports success).
     */
   def pairWork(in: Inputs.Frames, canon: Canonical, c: Counters, ck: Checkpointer): DataFrame =
     val ck0 = (df: DataFrame) => ck(df, 0)
@@ -89,8 +89,12 @@ object CoauthorGraph:
         "left"
       )
       .pipe(ck0)
-    val unmapped = mapped.where(col("ca").isNull || col("cb").isNull)
-    c.count("violation.pair.mentionUnmapped", unmapped)
+    val unmapped  = mapped.where(col("ca").isNull || col("cb").isNull)
+    val nUnmapped = c.count("violation.pair.mentionUnmapped", unmapped)
+    require(
+      nUnmapped == 0L,
+      s"$nUnmapped coauthor pair record(s) name a mention that maps to no canonical researcher (violation.pair.mentionUnmapped)"
+    )
     val ok    = mapped.where(col("ca").isNotNull && col("cb").isNotNull)
     val selfs = ok.where(col("ca") === col("cb"))
     c.count("pair.selfAfterResolution.dropped", selfs)
@@ -110,8 +114,12 @@ object CoauthorGraph:
       )
       .withColumn("workId", coalesce(col("canonWorkId"), col("sourceWorkId")))
       .join(canon.work.select(col("workId"), col("year")), Seq("workId"), "left")
-    val noWork = withWork.where(col("year").isNull)
-    c.count("violation.pair.canonicalWorkMissing", noWork)
+    val noWork  = withWork.where(col("year").isNull)
+    val nNoWork = c.count("violation.pair.canonicalWorkMissing", noWork)
+    require(
+      nNoWork == 0L,
+      s"$nNoWork coauthor pair record(s) have no canonical work with a year (violation.pair.canonicalWorkMissing)"
+    )
     c.add(
       "pair.sourceYearDiffersFromCanonicalYear",
       withWork.where(col("year").isNotNull && col("year") =!= col("sourceYear")).count()
@@ -160,11 +168,19 @@ object CoauthorGraph:
       .withColumn("weight", col("jointPublicationCount").cast("double"))
       .pipe(ck0)
     c.add(s"window.$l.edges", edges.count())
-    c.add(s"violation.window.$l.edgeIdFailed", edges.where(col("edgeId").isNull).count())
-    c.add(
-      s"violation.window.$l.edgeEndpointNotInWindowNodes",
+    // a null edge ID would be exported as the Neptune idColumn: fail instead
+    val nNoId = c.count(s"violation.window.$l.edgeIdFailed", edges.where(col("edgeId").isNull))
+    require(
+      nNoId == 0L,
+      s"$nNoId coauthor edge(s) of window $l have no core edge ID (violation.window.$l.edgeIdFailed)"
+    )
+    val nOutside =
       edges.join(nodes.withColumnRenamed("researcherId", "a"), Seq("a"), "left_anti").count() +
         edges.join(nodes.withColumnRenamed("researcherId", "b"), Seq("b"), "left_anti").count()
+    c.add(s"violation.window.$l.edgeEndpointNotInWindowNodes", nOutside)
+    require(
+      nOutside == 0L,
+      s"$nOutside coauthor edge endpoint(s) of window $l are not window nodes (violation.window.$l.edgeEndpointNotInWindowNodes)"
     )
     c.add(
       s"window.$l.worksWithTeamOver1ButNoPairs",

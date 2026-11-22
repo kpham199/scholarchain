@@ -150,3 +150,80 @@ Decision: ACCEPT WITH CONDITIONS
 Conditions: as listed under Decision above.
 
 The decision text and the ticks were recorded by Claude Code at the human's instruction. The signature is the human's.
+
+## Amendment 2026-11-22
+
+Drafted by Claude Code (the orchestrator) from `gate-amendment-DRAFT.md`, which the human signed. The 2026-11-21 text above is left as it was. This section records which of its claims are now backed by filed evidence, which are not, and which are out of date. "Filed" means a file in `docs/agent-runs/phase-06/`. "Agent report" means an agent's own words, copied verbatim; it is not a raw log.
+
+**Housekeeping.** After commit `70a2612`, the attribution line above ("The decision text and the ticks were recorded by Claude Code …") was deleted in the working tree at 2026-11-22 02:12:45. Neither the orchestrator nor any agent made that deletion. At the human's instruction the orchestrator restored it from the committed version.
+
+### Evidence filed on 2026-11-22
+
+- Verbatim agent and review reports:
+  - `agent-report.md`
+  - `repair-01.md`, `repair-01-final-message.md`
+  - `build-engineer-report.md`
+  - `review-round1.md`, `review-round2.md`, `review-build.md`
+  - `storage-signoff.md`
+  - `review-report.md` (the independent re-review of the committed Phase 6, verdict REQUEST_CHANGES with one major finding, F-A)
+  - `review-report-contract.md` (the review of the pre-Phase-7 contract work, verdict APPROVE)
+- `prompt.md`: the Phase 6 prompt, extracted verbatim from the session transcript.
+- `commit.txt`; `deviations.md`; `decisions-2026-11-22.md` (the human's decisions of that day, verbatim).
+- Raw `sbt` logs in `logs/`, each byte-identical to its source (`cmp`):
+  - `check-final.log`: 20:33, pre-repair.
+  - `check-2026-11-21-2237-build-engineer.log` and `quick-2026-11-21-2238-build-engineer.log`: 22:37 and 22:38.
+  - `check-contract.log`: 2026-11-22 01:07, failed at formatting.
+  - `check-contract-2.log`: 2026-11-22 02:01, pass on the pre-Phase-7 changes.
+
+### Claim by claim
+
+1. **`sbt check` passed at 20:33, 931 s (Tests section).** BACKED.
+   - `logs/check-final.log`, lines 1774-1799: 931 s, 0 failed, hook recorded, `rc=0`.
+   - What links this log to the pre-repair tree is its time and its 27 Spark tests. The tree was uncommitted then, so no commit hash links it.
+2. **Passed again on the repaired content at 22:11, 799 s.** UNBACKED by any raw log.
+   - Only spark-engineer's own report says it: `repair-01.md`, lines 7 and 42 ("Total time: 799 s (0:13:19.0), completed Nov 21, 2026, 10:10:53 PM").
+   - The orchestrator's sighting of a passing hook check at 22:11 is in the session transcript only.
+   - No log of this run exists.
+3. **After the build change, passed at 22:37, 1088 s, 0 failed, 1 pending.** BACKED.
+   - `logs/check-2026-11-21-2237-build-engineer.log`, lines 1063-1087: totals 332, 89 (1 pending), 128, 65, 44; 1088 s; hook recorded.
+   - The same log backs the "44 Spark tests" figure.
+4. **"`sbt check` passed on the final content" (checklist).** PARTLY BACKED.
+   - The 22:37 run (item 3) is the last run before commits `bc08968` and `9879a20`.
+   - The orchestrator knows of no source change between that run and the commits. That is an inference from the session record, not something proved: the run was on an uncommitted tree.
+   - `logs/check-contract-2.log` is a pass on later, different content (the pre-Phase-7 changes). It is not evidence for the Phase 6 commits.
+5. **Human decisions "confirmed by the human in this session"** (window 2020/2021 with yearly slices, maxHops 3, minScore 0.0, policy v1, the P–W definitions, EMR 8.2). UNBACKED in the repository.
+   - The human's own words for these exist only in the session transcript (`~/.claude/projects/C--Users-kalvi-scholarchain/5e811d18-1009-4671-9ed3-3b37f080a0a9.jsonl`).
+   - `prerequisites.md` section 3 lists the same values, but as proposals. `prompt.md` contains none of them.
+6. **"The orchestrator checked this file, and a test loads it through `ConfigLoader`" (`spark-values.PROVISIONAL.json`).** PARTLY BACKED.
+   - The orchestrator's check is in the session transcript only.
+   - The test (`the shipped provisional configuration loads through the core loader`) appears as passing in `logs/check-contract-2.log` line 990, on the pre-Phase-7 content.
+   - It is not named in the 20:33 log, because it was added in the repair, and there is no log of the 22:11 run. The 22:37 log's Spark total (44) includes it; the orchestrator did not check that log line by line for its name.
+7. **All real-data numbers** (inputs, the per-window table, rounds, table counts). UNBACKED in the repository.
+   - The run 3 record (`modules/spark/target/real-run-3/run-26de72d1…/`) is git-ignored and not filed. It was produced from uncommitted code (`be035fa-dirty`), so it cannot be regenerated from a commit as recorded.
+   - code-reviewer cross-checked the numbers against that record and found them equal (`review-report.md`, Summary). That is a reviewer's statement.
+   - `agent-report.md` shows the same input and table counts from earlier runs 1 and 2. Its community and bridge numbers are stale.
+8. **Root cause: "crc32 activation parity caused perpetual label swaps".** UNVERIFIED.
+   - This is spark-engineer's diagnosis (`repair-01-final-message.md`), judged sound by reasoning in `review-round2.md`.
+   - No test has been run that fails with crc32. `review-report.md` lists it as UNVERIFIED.
+   - `CommunityConvergenceSpec` passes with xxhash64 (`logs/check-contract-2.log`, line 997).
+9. **"The convergence flags … are carried into summaries."** FALSE as committed in `bc08968`.
+   - The summaries table had no flag columns, only a text caveat when communities did not converge (`review-report.md`, F-E).
+   - The pre-Phase-7 changes add both flags to the summaries table and to the S3 Vectors metadata, with a test (`review-report-contract.md`, row F-E; passing in `logs/check-contract-2.log`).
+   - No real-data run shows the flags yet.
+10. **"The Phase 3 core contracts are unchanged" (line 13 and the checklist).** TRUE for the Phase 6 commits, FALSE after the pre-Phase-7 changes.
+    - `git diff --stat 1b89fda 70a2612 -- modules/core` is empty.
+    - The pre-Phase-7 changes:
+      - modify `Ids.scala`: typed ID readers reject JSON `null`; the wire format of written records is unchanged;
+      - add the load-manifest contract and graph IDs (`review-report-contract.md`, F10).
+11. **"EMR 8.2 (Spark 4.1.3)".** UNVERIFIED. No AWS source is filed. It must be confirmed in the EMR Release Guide before any deployment.
+12. **"team 613".** UNBACKED. No filed record contains it. The section above already says run 3 does not confirm it.
+13. **"These were delivered as returned messages and are filed by the orchestrator with the phase evidence" (Evidence section).** FALSE at commit `70a2612`, because nothing was filed then (`review-report.md`, F-A). The reports are filed as of this amendment.
+
+### Signature (from the human-signed `gate-amendment-DRAFT.md`)
+
+Name: Kalvin Pham
+Date: 11/22/2026
+Decision: APPROVE WITH CONDITIONS
+Conditions: none are written in the signed draft.
+
+Amendment drafted by Claude Code (orchestrator), 2026-11-22. The signature above is the human's, copied from the signed draft.

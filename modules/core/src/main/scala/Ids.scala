@@ -115,12 +115,23 @@ object Ids:
   private def bad(path: String, msg: String): Left[List[ValidationError], Nothing] =
     Left(List(ValidationError(path, ValidationCode.MalformedId, msg)))
 
-  private def rw[T](
+  /** String-backed codec for a typed ID. The reader runs `parse` on every value INCLUDING JSON
+    * `null` (uPickle's `bimap` reader skips `null` and would decode it as a null ID), so `null` is
+    * rejected with the parser's error. `Option[ID]` fields are unaffected: their reader maps `null`
+    * to `None` before this reader is reached. The writer is exactly the former `bimap` writer, so
+    * the wire format does not change.
+    */
+  private[core] def strictStringRW[T](
       parse: String => Either[List[ValidationError], T],
       show: T => String
   ): ReadWriter[T] =
-    readwriter[String]
-      .bimap[T](show, s => parse(s).fold(es => throw new ContractViolation(es), identity))
+    val decode: String => T = s => parse(s).fold(es => throw new ContractViolation(es), identity)
+    ReadWriter.join(reader[String].mapNulls(decode), readwriter[String].bimap[T](show, decode))
+
+  private def rw[T](
+      parse: String => Either[List[ValidationError], T],
+      show: T => String
+  ): ReadWriter[T] = strictStringRW(parse, show)
 
   private val Hex64 = "[0-9a-f]{64}"
 

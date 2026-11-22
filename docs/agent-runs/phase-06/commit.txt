@@ -1,0 +1,10 @@
+Phase 6 commits on main (hashes from `git rev-parse`, observed 2026-11-22; pushed to origin/main):
+
+bc08968f0062eeb0f9f7005d3b4bd52513032181  phase-06: Spark temporal coauthorship graph and analytics (jobs 1-11), human-signed gate
+9879a20ffd6ed912033dee1bf460fefede8245b1  build: add `quick` alias; run each test once in `check`
+70a2612536bb367c1e9b386e2bd0b04787598545  phase-06 gate: record the human's decision (ACCEPT WITH CONDITIONS) and ticks
+
+Preceding commit included in Phase 6 work (human-ratified allowlist):
+be035fa97b3907a6834daa1de074d9d672211252  factory: allow routine sbt, read-only git branch and ls/pwd/wc commands (human-ratified)
+
+The evidence files filed on 2026-11-22 (review-*.md, storage-signoff.md, agent-report.md, repair-01*.md, build-engineer-report.md, deviations.md, this file) are not yet committed.

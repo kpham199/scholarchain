@@ -54,7 +54,8 @@ object Schemas:
       s("workId"),
       i("position"),
       s("researcherId"),
-      i("year")
+      i("year"),
+      provenance
     )
   )
   val pair = StructType(
@@ -65,7 +66,8 @@ object Schemas:
       s("workId"),
       i("year"),
       s("mentionRefA"),
-      s("mentionRefB")
+      s("mentionRefB"),
+      provenance
     )
   )
   val work = StructType(

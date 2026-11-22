@@ -1,7 +1,8 @@
 package scholarchain.spark
 
-import org.apache.spark.sql.DataFrame
+import org.apache.spark.sql.{DataFrame, Row}
 import org.apache.spark.sql.functions.*
+import org.apache.spark.sql.types.{StringType, StructField, StructType}
 import org.scalatest.funsuite.AnyFunSuite
 import scholarchain.spark.TestKit.*
 
@@ -122,7 +123,32 @@ class GraphAlgosSpec extends AnyFunSuite:
     ("E", "F", 1.0)
   )
 
-  test("communities: two triangles joined by one edge split into the two triangles") {
+  /** A hand-written community partition (`id, communityId`), independent of label propagation. */
+  private def partition(m: Map[String, String]): DataFrame =
+    val rows = new java.util.ArrayList[Row]()
+    m.toList.sorted.foreach((id, c) => rows.add(Row(id, c)))
+    TestKit.spark.createDataFrame(
+      rows,
+      StructType(Seq(StructField("id", StringType), StructField("communityId", StringType)))
+    )
+
+  /** The two triangles as two communities, {A, B, C} and {D, E, F}. */
+  private def triangles: DataFrame = partition(
+    Map(
+      "A" -> "com:A",
+      "B" -> "com:A",
+      "C" -> "com:A",
+      "D" -> "com:D",
+      "E" -> "com:D",
+      "F" -> "com:D"
+    )
+  )
+
+  // REGRESSION TEST: two triangles joined by one edge have two label propagation fixpoints (the
+  // two triangles, or one community). Which one is reached depends on the activation hash
+  // (xxhash64 of id and round), so this pins the current behaviour and cannot be derived by hand.
+  // The statistics, modularity and bridge tests below use a hand-built partition instead.
+  test("communities (regression test, hash dependent): two triangles split into the triangles") {
     val (n, e)     = graph(twoTriangles)
     val (comm, in) = GraphAlgos.communities(n, e, checkpointer(), 50)
     assert(in.converged)
@@ -131,8 +157,12 @@ class GraphAlgosSpec extends AnyFunSuite:
     assert(m("D") == m("E") && m("E") == m("F"), s"right triangle not together: $m")
     assert(m("A") != m("D"), s"the triangles must be separate communities: $m")
     assert(m("A") == "com:A" && m("D") == "com:D")
-    val st   = GraphAlgos.communityStats(comm, e)
-    val rows = st.collect().map(r => r.getAs[String]("communityId") -> r).toMap
+  }
+
+  test("community statistics and modularity on a hand-built partition of the two triangles") {
+    val (_, e) = graph(twoTriangles)
+    val st     = GraphAlgos.communityStats(triangles, e)
+    val rows   = st.collect().map(r => r.getAs[String]("communityId") -> r).toMap
     assert(rows.keySet == Set("com:A", "com:D"))
     rows.values.foreach { r =>
       assert(r.getAs[Long]("size") == 3L)
@@ -154,10 +184,10 @@ class GraphAlgosSpec extends AnyFunSuite:
   }
 
   test("bridge measures: cross-community degree and participation coefficient") {
-    val (n, e)    = graph(twoTriangles)
-    val (comm, _) = GraphAlgos.communities(n, e, checkpointer(), 50)
-    val br        = GraphAlgos.bridges(n, e, comm, 0.0)
-    val rows      = br.collect().map(r => r.getAs[String]("id") -> r).toMap
+    val (n, e) = graph(twoTriangles)
+    val comm   = triangles
+    val br     = GraphAlgos.bridges(n, e, comm, 0.0)
+    val rows   = br.collect().map(r => r.getAs[String]("id") -> r).toMap
     // C: neighbours A, B (own community) and D (other): k = 3, P = 1 - (2^2 + 1^2) / 3^2 = 4/9
     assert(rows("C").getAs[Long]("crossCommunityDegree") == 1L)
     assert(math.abs(rows("C").getAs[Double]("participationCoefficient") - 4.0 / 9.0) < 1e-12)
@@ -175,6 +205,20 @@ class GraphAlgosSpec extends AnyFunSuite:
       .map(r => r.getString(0) -> r.getAs[Boolean]("isBridge"))
       .toMap
     assert(strict.values.forall(!_))
+  }
+
+  test("bridge measures: outside a fixpoint a node with P = 0 can be a bridge") {
+    // a partition that is not a label propagation fixpoint: A's only neighbour B is elsewhere.
+    // P(A) = 1 - (1/1)^2 = 0, crossCommunityDegree(A) = 1, so with minScore 0.0 A is a bridge
+    val (n, e) = graph(List(("A", "B", 1.0)))
+    val rows   = GraphAlgos
+      .bridges(n, e, partition(Map("A" -> "com:A", "B" -> "com:B")), 0.0)
+      .collect()
+      .map(r => r.getAs[String]("id") -> r)
+      .toMap
+    assert(rows("A").getAs[Double]("participationCoefficient") == 0.0)
+    assert(rows("A").getAs[Long]("crossCommunityDegree") == 1L)
+    assert(rows("A").getAs[Boolean]("isBridge"))
   }
 
   private val square = List(
@@ -310,6 +354,47 @@ class GraphAlgosSpec extends AnyFunSuite:
     assert(status.head().getString(2) == "truncated_within_max_hops")
     val (_, ok, _) = runCut(100, edges, "T")
     assert(ok.head().getString(2) == "found")
+    // revisit: A-B, A-X, B-X, X-T. Cap 1 keeps B at hop 1 and cuts X (B < X), but X is visited. At
+    // hop 2 B's neighbours A and X are both visited, so X is NOT reached again at distance 2 and
+    // the longer path A-B-X-T (3 hops) is never reported; the search ends truncated.
+    val revisit     = List(("A", "B", 1.0), ("A", "X", 1.0), ("B", "X", 1.0), ("T", "X", 1.0))
+    val (rp, rs, _) = runCut(1, revisit, "T")
+    assert(rp.count() == 0L, s"a cut node was revisited: ${rp.collect().toList}")
+    assert(rs.head().getString(2) == "truncated_within_max_hops")
+    // without the cap the shortest path A-X-T (2 hops) is found
+    val (fp, fs, _) = runCut(100, revisit, "T")
+    assert(fs.head().getString(2) == "found" && fs.head().getInt(3) == 2)
+    assert(fp.select("nodes").head().getSeq[String](0) == Seq("A", "X", "T"))
+  }
+
+  /** Edges with test edge IDs and supporting works, and display names, for path evidence. */
+  private def evidenceInputs(edges: List[(String, String, Double)]): (DataFrame, DataFrame) =
+    val (n, e) = graph(edges)
+    (
+      e.withColumn("edgeId", concat(lit("cae:"), col("a"), col("b")))
+        .withColumn("workIds", array(concat(lit("w-"), col("a"), col("b")))),
+      n.select(col("id").as("researcherId"), concat(lit("Name "), col("id")).as("displayName"))
+    )
+
+  test("path summary: a found_truncated path is not called a shortest path") {
+    val (edges, names)                              = evidenceInputs(cutGraph)
+    def summary(frontierCap: Int): (String, String) =
+      val (paths, status, _) = runCut(frontierCap, cutGraph, "T")
+
+      val ev = Summaries.withPathStatus(Summaries.enrichPaths(paths, edges, names), status)
+      val r  = ev.head()
+      val s  = Summaries.pathSummaries("2020-2021", ev).head()
+      (r.getAs[String]("status"), s.getAs[String]("text"))
+    val (truncStatus, truncText) = summary(1)
+    assert(truncStatus == "found_truncated")
+    assert(
+      truncText.startsWith("A path (search truncated; may not be shortest) in window 2020-2021"),
+      truncText
+    )
+    assert(!truncText.contains("Shortest"), truncText)
+    val (plainStatus, plainText) = summary(100)
+    assert(plainStatus == "found")
+    assert(plainText.startsWith("Shortest path in window 2020-2021 from Name A"), plainText)
   }
 
   test("paths: pathCountCapped says that the per-node path cap dropped paths") {

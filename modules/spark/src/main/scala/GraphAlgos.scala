@@ -4,6 +4,7 @@ import org.apache.spark.sql.{Column, DataFrame, SparkSession}
 import org.apache.spark.sql.expressions.Window
 import org.apache.spark.sql.functions.*
 import org.apache.spark.sql.types.*
+import scholarchain.core.GraphIds
 
 /** Truncates the lineage of iterative algorithms. Every `every` rounds the DataFrame is written to
   * Parquet under the checkpoint directory (a shared file system path on a cluster) and read back;
@@ -67,7 +68,8 @@ object GraphAlgos:
   /** Min-label propagation. Each node starts with its own id as label; each round it takes the
     * smallest label among itself and its neighbours; it stops when no label changes. Rounds needed
     * are bounded by the diameter of the largest component. Result: `id, componentId, componentSize`
-    * with `componentId = "cc:" + smallest member id` (stable for a given graph).
+    * with `componentId = "cc:" + smallest member id` (core [[GraphIds.ComponentId]]; the Spark
+    * string minimum is the unsigned byte order of core `IdOrder`).
     */
   def components(
       nodes: DataFrame,
@@ -102,7 +104,11 @@ object GraphAlgos:
     val sized = labels.groupBy("label").agg(count(lit(1)).cast("long").as("componentSize"))
     val out   = labels
       .join(sized, Seq("label"))
-      .select(col("id"), concat(lit("cc:"), col("label")).as("componentId"), col("componentSize"))
+      .select(
+        col("id"),
+        concat(lit(GraphIds.ComponentId.Prefix), col("label")).as("componentId"),
+        col("componentSize")
+      )
     sym.unpersist()
     (out, IterInfo(round, done))
 
@@ -168,7 +174,8 @@ object GraphAlgos:
     * need many rounds, and different algorithms give different partitions; the modularity of the
     * result is reported per window.
     *
-    * Result: `id, communityId` with `communityId = "com:" + smallest member id`.
+    * Result: `id, communityId` with `communityId = "com:" + smallest member id` (core
+    * [[GraphIds.CommunityId]]).
     */
   def communities(
       nodes: DataFrame,
@@ -222,7 +229,7 @@ object GraphAlgos:
     val anchor = labels.groupBy("label").agg(min(col("id")).as("anchor"))
     val out    = labels
       .join(anchor, Seq("label"))
-      .select(col("id"), concat(lit("com:"), col("anchor")).as("communityId"))
+      .select(col("id"), concat(lit(GraphIds.CommunityId.Prefix), col("anchor")).as("communityId"))
     sym.unpersist()
     (out, IterInfo(round, fixed))
 
@@ -344,6 +351,20 @@ object GraphAlgos:
       )
 
   // ------------------------------------------------------------------ bounded shortest paths
+
+  /** Core [[GraphIds.PathId]] of a node sequence, computed in Spark: `pth:` + the lower-case hex
+    * SHA-256 of the core `Hashing.digestParts` stream of the parts "scholarchain-path-v1" and the
+    * nodes in order, each part written as its UTF-8 byte length, `:`, its UTF-8 bytes and `|`. Byte
+    * identical to `PathId.of` (compared with it in the tests), and defined for any strings.
+    */
+  def pathId(nodes: Column): Column =
+    val tag  = "scholarchain-path-v1"
+    val head = s"${tag.getBytes(java.nio.charset.StandardCharsets.UTF_8).length}:$tag|"
+    val part = (x: Column) => concat(octet_length(x).cast("string"), lit(":"), x, lit("|"))
+    concat(
+      lit(GraphIds.PathId.Prefix),
+      sha2(concat(lit(head), array_join(transform(nodes, part), "")), 256)
+    )
 
   /** Bounds of a path search. */
   final case class PathBounds(maxHops: Int, maxPathsPerNode: Int, maxFrontierPerPair: Int)
@@ -484,7 +505,7 @@ object GraphAlgos:
       .select(
         col("src"),
         col("dst"),
-        sha2(concat_ws(">", col("path")), 256).as("pathId"),
+        pathId(col("path")).as("pathId"),
         col("hops"),
         col("path").as("nodes")
       )

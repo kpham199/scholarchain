@@ -5,6 +5,7 @@ import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.functions.*
 import org.scalatest.funsuite.AnyFunSuite
 import scholarchain.core.*
+import scholarchain.core.GraphIds.*
 import scholarchain.core.Ids.*
 import scholarchain.spark.TestKit.*
 
@@ -15,6 +16,9 @@ import scholarchain.spark.TestKit.*
 class PipelineSpec extends AnyFunSuite:
 
   private val prov = Provenance("dblp", "v-test", "abcdef1", Map("job" -> "fixture"), "fixture")
+  // the Hadoop teams-and-pairs job (authorPaper, pair) has its own code version
+  private val teamsProv = prov.copy(codeVersion = "1234567")
+
   private def wid(s: String) =
     WorkId.parse(s).fold(e => throw new AssertionError(e.toString), identity)
   private def mref(w: String, pos: Int) =
@@ -97,11 +101,14 @@ class PipelineSpec extends AnyFunSuite:
       dupMention: Boolean = false,
       dupWork: Boolean = false,
       badSchemaPair: Boolean = false,
-      badIdPair: Boolean = false
+      badIdPair: Boolean = false,
+      teamsVersion: String = "v-test",
+      unmappedPair: Boolean = false
   )
 
   private def writeFixture(root: File, opts: FixtureOpts = FixtureOpts()): InputPaths =
     val workProv       = prov.copy(datasetVersion = opts.workVersion)
+    val teamsP         = teamsProv.copy(datasetVersion = opts.teamsVersion)
     def d(n: String)   = new File(root, n)
     def rid(s: String) =
       ResearcherId.parse(s).fold(e => throw new AssertionError(e.toString), identity)
@@ -147,7 +154,7 @@ class PipelineSpec extends AnyFunSuite:
           rid(provisional(m)),
           years(m.work),
           m.source,
-          prov
+          teamsP
         )
       ) :+ AuthorPaperRecord(
         1,
@@ -157,7 +164,7 @@ class PipelineSpec extends AnyFunSuite:
         rid(ResearcherId.fromIdentity(SourceType.Dblp, "ghost", "Ghost").value),
         2020,
         SourceType.Dblp,
-        prov
+        teamsP
       )
     )
     def m(w: String, pos: Int) = mentions.find(x => x.work == w && x.pos == pos).get
@@ -174,8 +181,19 @@ class PipelineSpec extends AnyFunSuite:
         pairRecord(m(w6, 0), m(w6, 1)),
         pairRecord(m(w7, 0), m(w7, 1)),
         pairRecord(m(w8, 0), m(w8, 1))
-      )
+      ).map(_.copy(provenance = teamsP))
     )
+    // a pair whose second mention (w2 position 7) does not exist: it maps to no researcher
+    if opts.unmappedPair then
+      writeLinesGz(
+        d("pair"),
+        "part-00001.gz",
+        List(
+          Wire.write(
+            pairRecord(m(w2, 0), m(w2, 1)).copy(mentionRefB = mref(w2, 7), provenance = teamsP)
+          )
+        )
+      )
     // deliberate input defects (separate part file, so the valid file is untouched)
     if opts.badSchemaPair then
       writeLinesGz(
@@ -302,6 +320,9 @@ class PipelineSpec extends AnyFunSuite:
   private val policy = PolicySettings(TimeWindow(2020, 2021), "v1", 0.85, 0.55, "v1", 3, 0.0, "v1")
   private val nonce  = "11111111-2222-4333-8444-555555555555"
 
+  // what Main records when no --config-file is given
+  private val noConfigFile = Main.configParams(None)
+
   /** Everything a test needs to look at or repeat a run. */
   private case class Ctx(
       result: RunResult,
@@ -315,7 +336,8 @@ class PipelineSpec extends AnyFunSuite:
       extraPairs: Seq[(String, String)] = Seq.empty,
       opts: FixtureOpts = FixtureOpts(),
       tweak: JobParams => JobParams = identity,
-      mode: String = "local"
+      mode: String = "local",
+      pol: PolicySettings = policy
   ): Ctx =
     val root   = tempDir("pipeline-fixture")
     val in     = writeFixture(new File(root, "in"), opts)
@@ -325,7 +347,8 @@ class PipelineSpec extends AnyFunSuite:
         .copy(partitions = 2, buckets = 2, extraPathPairs = extraPairs.toList)
     )
     val out = new File(root, "out").toURI.toString.stripSuffix("/")
-    Ctx(Pipeline.run(spark, in, policy, params, out, "abcdef1", nonce, mode), in, out, params, root)
+    val r   = Pipeline.run(spark, in, pol, params, out, "abcdef1", nonce, mode, noConfigFile)
+    Ctx(r, in, out, params, root)
 
   // One shared run for the read-only assertions. Label propagation is limited to ONE round, so
   // the fixture run cannot converge and the non-convergence flag can be checked downstream.
@@ -638,6 +661,8 @@ class PipelineSpec extends AnyFunSuite:
     assert(d2("limitations").arr.exists(_.str.contains("no cluster run was made")))
     assert(d2("execution")("spark.master").str.startsWith("local"))
     assert(d2("execution")("spark.sql.shuffle.partitions").str == "2")
+    // converged everywhere: the P = 0 sentence may say that such a node is never a bridge
+    assert(d2("limitations").arr.exists(_.str.contains("is never a bridge")))
   }
 
   test("an existing output directory is never overwritten (the failure comes from the export)") {
@@ -645,9 +670,9 @@ class PipelineSpec extends AnyFunSuite:
     val before = dirDigest(first.result.outputDir)
     // same inputs, same output root, same nonce (so the same run directory), but a DIFFERENT
     // checkpoint directory: the failure cannot be a checkpoint clash
-    val params2 = first.params.copy(checkpointDir = new File(first.root, "ckpt2").toURI.toString)
-    val e       = intercept[Exception](
-      Pipeline.run(spark, first.in, policy, params2, first.out, "abcdef1", nonce, "local")
+    val p2 = first.params.copy(checkpointDir = new File(first.root, "ckpt2").toURI.toString)
+    val e  = intercept[Exception](
+      Pipeline.run(spark, first.in, policy, p2, first.out, "abcdef1", nonce, "local", noConfigFile)
     )
     val text = Iterator
       .iterate[Throwable](e)(_.getCause)
@@ -665,7 +690,9 @@ class PipelineSpec extends AnyFunSuite:
 
   test("label propagation non-convergence is visible in the data, the summaries and the manifest") {
     // lpaMaxRounds = 1 on the shared fixture run: it cannot converge
-    for t <- List("communities", "community_stats", "bridge_measures", "researcher_metrics") do
+    val flagged =
+      List("communities", "community_stats", "bridge_measures", "researcher_metrics", "summaries")
+    for t <- flagged do
       val d = table(t)
       assert(d.where(col("communitiesConverged")).count() == 0L, s"$t claims convergence")
       assert(d.select("communityRounds").distinct().collect().map(_.getInt(0)).toList == List(1))
@@ -692,31 +719,45 @@ class PipelineSpec extends AnyFunSuite:
     assert(!conv("communities")("converged").bool && conv("communities")("rounds").num == 1.0)
     assert(conv("components")("converged").bool && conv("kcore")("converged").bool)
     assert(details("limitations").arr.exists(_.str.contains("did NOT converge")))
-    // numbers and booleans in the manifests are JSON numbers and booleans, not strings
-    val nep = ujson.read(readText(result.outputDir, "load-manifests/neptune.json"))
-    assert(nep("vertices")(0)("rows").num == 8.0 && nep("edges")(0)("directed").bool)
+    // the P = 0 sentence is conditional on convergence: here P = 0 does not rule out a bridge
+    val lim = details("limitations").arr.map(_.str).toList
+    assert(lim.exists(_.contains("can have all its neighbours in another community")), lim)
+    assert(!lim.exists(_.contains("is never a bridge")), lim)
+    // numbers in the run details are JSON numbers, not strings
     assert(
       details("tables")(0)("rows").num > 0.0 && details("execution")("jobPartitions").num == 2.0
     )
-    List("neptune", "dynamodb", "s3").foreach { t =>
-      assert(
-        readText(result.outputDir, s"load-manifests/$t.json").contains("communitiesConverged"),
-        t
-      )
+    // the dependency note reaches every manifest, and S3 Vectors carries the flags as metadata
+    List("neptune", "dynamodb", "s3vectors", "s3").foreach { t =>
+      assert(manifestOf(t).notes.exists(_.contains("communitiesConverged")), t)
     }
+    val vec = manifestOf("s3vectors").tables.head.s3vectors.get
+    assert(Set("communitiesConverged", "communityRounds").subsetOf(vec.metadataColumns.toSet))
   }
 
-  test("the run records its Spark environment and writes checkpoints under the run nonce") {
-    val p = Wire
+  test("deferred limitations (checkpoint cleanup, integer-weight ties) are stated in the run") {
+    val lim = ujson.read(readText(result.outputDir, "run-details.json"))("limitations").arr
+    assert(lim.exists(_.str.startsWith("Checkpoints are not cleaned up")))
+    assert(lim.exists(_.str.contains("integer joint-publication counts")))
+  }
+
+  private def runParams: Map[String, String] =
+    Wire
       .read[RunReport](readText(result.outputDir, "_RUN.json"))
       .fold(es => throw new AssertionError(es.toString), identity)
       .manifest
       .provenance
       .parameters
       .values
+
+  test("the run records its Spark environment and writes checkpoints under the run nonce") {
+    val p = runParams
     assert(p("execution.mode") == "local" && p("spark.master").startsWith("local"))
     assert(p("spark.version").nonEmpty && p("spark.sql.shuffle.partitions") == "2")
-    assert(p("hadoop.codeVersion") == "abcdef1" && p("er.codeVersion") == "abcdef1")
+    assert(p("hadoop.codeVersion") == "1234567,abcdef1" && p("er.codeVersion") == "abcdef1")
+    // the code versions of both Hadoop jobs are recorded separately
+    assert(p("hadoop.ingest.codeVersion") == "abcdef1")
+    assert(p("hadoop.teams.codeVersion") == "1234567")
     assert(p("job.componentsMaxRounds") == "200" && p("job.lpaMaxRounds") == "1")
     assert(new File(new File(ctx.root, "ckpt"), nonce).isDirectory)
   }
@@ -737,6 +778,39 @@ class PipelineSpec extends AnyFunSuite:
       Pipeline.checkProvenance(h, e ++ List(("dblp", "v1", "c2", "p2")))
     )
     intercept[IllegalArgumentException](Pipeline.checkProvenance(Nil, e))
+    // exact comparison: Hadoop version v1 does not match dblp=v10 (a substring check accepted it)
+    val ten = List(("crossref+dblp", "crossref=Cv; dblp=v10", "c2", "p1"))
+    intercept[IllegalArgumentException](Pipeline.checkProvenance(both, ten))
+    // a version value may itself contain "; " (the real source versions do)
+    val semi  = List(("crossref+dblp", "crossref=Live API; probe 1; dblp=v1", "c2", "p1"))
+    val semiH = List(("crossref", "Live API; probe 1", "c9"), ("dblp", "v1", "c1"))
+    assert(Pipeline.checkProvenance(semiH, semi).hadoopCodeVersions == "c1,c9")
+    assert(
+      Pipeline.parseCompositeVersion("crossref+dblp", "crossref=Cv; dblp=v1") ==
+        Map("crossref" -> "Cv", "dblp" -> "v1")
+    )
+    intercept[IllegalArgumentException](
+      Pipeline.parseCompositeVersion("crossref+dblp", "dblp=v1; crossref=Cv")
+    )
+  }
+
+  test("the teams-and-pairs inputs are provenance checked too") {
+    val ex =
+      intercept[IllegalArgumentException](runPipeline(opts = FixtureOpts(teamsVersion = "v-other")))
+    assert(ex.getMessage.contains("inconsistent input provenance"), ex.getMessage)
+  }
+
+  test("a coauthor pair whose mention maps to no researcher fails the run (no silent drop)") {
+    val ex =
+      intercept[IllegalArgumentException](runPipeline(opts = FixtureOpts(unmappedPair = true)))
+    assert(ex.getMessage.contains("violation.pair.mentionUnmapped"), ex.getMessage)
+  }
+
+  test("a coauthor edge without a core edge ID fails the run instead of being exported") {
+    // a blank graph policy version makes the core edge ID formula reject every edge
+    val ex =
+      intercept[IllegalArgumentException](runPipeline(pol = policy.copy(graphPolicyVersion = " ")))
+    assert(ex.getMessage.contains("edgeIdFailed"), ex.getMessage)
   }
 
   test("a run whose Hadoop work records have another dataset version fails before computing") {
@@ -787,13 +861,29 @@ class PipelineSpec extends AnyFunSuite:
     intercept[IllegalArgumentException](Main.parsePathPair(a))
   }
 
-  test("the shipped provisional configuration loads through the core loader") {
-    val f = List(
+  private def provisionalConfig: File =
+    List(
       "config/spark-values.PROVISIONAL.json",
       "modules/spark/config/spark-values.PROVISIONAL.json"
     ).map(new File(_))
       .find(_.isFile)
       .getOrElse(throw new AssertionError("spark-values.PROVISIONAL.json not found"))
+
+  test("the configuration file path and SHA-256 are recorded; the match.* values are not") {
+    val f     = provisionalConfig
+    val bytes = java.nio.file.Files.readAllBytes(f.toPath)
+    val ps    = Main.configParams(Some(f.getPath))
+    assert(ps("config.file") == f.getPath)
+    assert(ps("config.file.sha256") == Hashing.sha256Hex(bytes))
+    assert(ps("config.file.sha256").matches("[0-9a-f]{64}"))
+    // the fixture run had no configuration file, and says so
+    val p = runParams
+    assert(p("config.file") == "(none)" && p("config.file.sha256") == "(none)")
+    assert(!p.keys.exists(_.startsWith("match.")), p.keys.toList.sorted)
+  }
+
+  test("the shipped provisional configuration loads through the core loader") {
+    val f   = provisionalConfig
     val pol = Main.loadPolicy(Some(f.getPath))
     assert(pol.graphWindow == TimeWindow(2020, 2021))
     assert(pol.bridgeMaxHops == 3 && pol.bridgeMinScore == 0.0)
@@ -814,4 +904,155 @@ class PipelineSpec extends AnyFunSuite:
     val info = Export.windowTable(spark, df, dir, "t", List("key"), 4)
     assert(info.rows == 1010L && info.partitions == 2L)
     assert(info.files > 2L, s"one file per window: ${info.files}")
+  }
+
+  // ---------------------------------------------------------------- core load-manifest contract
+
+  private def manifestOf(target: String): LoadManifest =
+    LoadManifest
+      .read(readText(result.outputDir, s"load-manifests/$target.json"))
+      .fold(es => throw new AssertionError(s"$target: $es"), identity)
+
+  test("load manifests are written and read back through the core contract") {
+    val targets = List("neptune", "dynamodb", "s3vectors", "s3")
+    targets.foreach { t =>
+      assert(!readText(result.outputDir, s"load-manifests/$t.json").contains("spark-load-v1"), t)
+      val m = manifestOf(t) // LoadManifest.read validates the whole contract
+      assert(m.manifestFormat == LoadManifest.FormatName, t)
+      assert(m.formatVersion == LoadManifest.CurrentVersion && m.target.wire == t, t)
+      assert(m.runId.value == result.runId, t)
+      assert(m.outputRoot == result.outputDir && m.outputRoot.startsWith("file:"), m.outputRoot)
+      assert(m.runRecordPath == "_RUN.json")
+      assert(new File(new java.net.URI(s"${m.outputRoot}/${m.runRecordPath}")).isFile)
+      assert(m.provenance.codeVersion == "abcdef1" && m.provenance.datasetId == "dblp", t)
+      assert(m.provenance.parameters.values("graph.windows") == "2020-2021,2020-2020,2021-2021")
+      m.tables.foreach { e =>
+        val info = result.tables.find(_.name == e.table).get
+        assert(new File(new java.net.URI(LoadManifest.resolve(m, e))).isDirectory, e.path)
+        assert(e.path == e.table && e.schemaVersion == ExportSchemaVersion.Current, e.table)
+        assert(e.columns.contains(ColumnSpec("schemaVersion", ColumnType.IntType, false)), e.table)
+        assert(e.fingerprint.algorithm == FingerprintAlgorithm.SparkMurmur3RowHashSum)
+        assert(e.rows == info.rows && e.fingerprint.value == info.fingerprint.toString, e.table)
+        if info.rows > 0L then
+          val written = spark.read.parquet(info.path).columns.toSet
+          assert(e.columns.map(_.name).toSet == written, e.table)
+      }
+    }
+    assert(manifestOf("s3").tables.map(_.table).toSet == result.tables.map(_.name).toSet)
+    // window-keyed tables are perWindow with their window column, in every manifest
+    val perWindow =
+      Set("researcher_metrics", "communities", "components", "community_stats", "path_evidence")
+    for t <- targets; e <- manifestOf(t).tables if perWindow.contains(e.table) do
+      assert(e.cardinality == TableCardinality.PerWindow, s"$t ${e.table}")
+      assert(e.windowColumn.contains("window"), s"$t ${e.table}")
+    val nep = manifestOf("neptune").tables.map(e => e.table -> e).toMap
+    assert(nep("researcher_metrics").neptune.get.element == NeptuneElement.VertexProperties)
+    assert(nep("nodes_researcher").rows == 8L)
+    val co = nep("edges_coauthored")
+    assert(co.cardinality == TableCardinality.Global && co.neptune.get.directed.contains(false))
+    assert(co.neptune.get.idColumn.contains("edgeId"))
+    val dyn = manifestOf("dynamodb").tables.map(e => e.table -> e).toMap
+    assert(dyn("researcher_metrics").dynamodb.get.sortKey.contains("window"))
+    // column types come from the Spark schema
+    val cols = nep("researcher_metrics").columns.map(c => c.name -> c).toMap
+    assert(cols("m_work_ids").`type` == ColumnType.StringArray && !cols("researcherId").nullable)
+    assert(cols("window") == ColumnSpec("window", ColumnType.StringType, false))
+    assert(cols("p_r").`type` == ColumnType.LongType && cols("isBridge").nullable)
+    // every exported row carries the export schema version
+    result.tables.filter(_.rows > 0L).foreach { t =>
+      val v = spark.read.parquet(t.path).select("schemaVersion").distinct().collect()
+      assert(v.map(_.getInt(0)).toList == List(ExportSchemaVersion.Current), t.name)
+    }
+  }
+
+  test("an exported column whose Spark type has no load-manifest column type fails the export") {
+    val df  = spark.range(3).select(lit("w").as("window"), struct(col("id")).as("s"))
+    val dir = new File(tempDir("export-type"), "t").toURI.toString.stripSuffix("/")
+    val ex  = intercept[IllegalStateException](
+      Export.windowTable(spark, df, dir, "t", List("window"), 1)
+    )
+    assert(ex.getMessage.contains("no load-manifest column type"), ex.getMessage)
+  }
+
+  test("Spark-computed component, community, path and summary IDs equal the core functions") {
+    def rid(s: String): ResearcherId =
+      ResearcherId.parse(s).fold(e => throw new AssertionError(e.toString), identity)
+    def members(t: String, idCol: String): Map[(String, String), List[String]] =
+      table(t)
+        .select("window", idCol, "researcherId")
+        .collect()
+        .toList
+        .map(r => ((r.getString(0), r.getString(1)), r.getString(2)))
+        .groupMap(_._1)(_._2)
+    val comps = members("components", "componentId")
+    assert(comps.nonEmpty)
+    comps.foreach { case ((w, id), ms) =>
+      assert(ComponentId.of(rid(ms.min(using IdOrder))).value == id, s"$w $id")
+    }
+    val comms = members("communities", "communityId")
+    assert(comms.nonEmpty)
+    comms.foreach { case ((w, id), ms) =>
+      assert(CommunityId.of(rid(ms.min(using IdOrder))).value == id, s"$w $id")
+    }
+    val paths = table("path_evidence").select("pathId", "nodes").collect()
+    assert(paths.nonEmpty)
+    paths.foreach { r =>
+      val expected = PathId.of(r.getSeq[String](1).toList.map(rid)).map(_.value)
+      assert(expected == Right(r.getString(0)), r.getString(0))
+    }
+    val sums = table("summaries").select("summaryId", "kind", "window", "entityId").collect()
+    assert(sums.exists(_.getString(0).startsWith(s"sum:path:$Full:pth:")))
+    sums.foreach { r =>
+      val kind = SummaryKind.values.find(_.wire == r.getString(1)).get
+      val w    = WindowLabel.parse(r.getString(2)).toOption.get
+      assert(SummaryId.of(kind, w, r.getString(3)).map(_.value) == Right(r.getString(0)))
+    }
+  }
+
+  test("every evidence ID of the fixture run is accepted by the core evidence-ID parser") {
+    def ids(t: String, c: String): List[String] =
+      table(t).select(explode(col(c))).collect().map(_.getString(0)).toList
+    val all = ids("summaries", "evidenceIds") ++ ids("path_evidence", "nodes") ++
+      ids("path_evidence", "edgeIds") ++ ids("path_evidence", "evidenceWorkIds")
+    assert(all.nonEmpty)
+    val bad = all.distinct.filter(s => EvidenceId.parse(s).isLeft)
+    assert(bad.isEmpty, s"evidence IDs rejected by core: $bad")
+    val kinds = all.flatMap(s => EvidenceId.kindOf(s).toOption).toSet
+    val cited = Set(
+      EvidenceKind.Researcher,
+      EvidenceKind.Work,
+      EvidenceKind.CoauthorEdge,
+      EvidenceKind.Component,
+      EvidenceKind.Community,
+      EvidenceKind.Path
+    )
+    assert(cited.subsetOf(kinds), kinds)
+  }
+
+  test("table fingerprints follow the core definition, and the sum wraps around on overflow") {
+    val t      = result.tables.find(_.name == "researcher_metrics").get
+    val hashes = spark.read
+      .parquet(t.path)
+      .select(hash(t.columns.map(c => col(s"`${c.name}`"))*))
+      .collect()
+      .map(_.getInt(0).toLong)
+    assert(hashes.length.toLong == t.rows)
+    assert(t.fingerprint == hashes.foldLeft(0L)(_ + _)) // Long addition wraps around
+    // Long.MaxValue + 1 wraps to Long.MinValue, where Spark's ANSI sum would throw
+    import org.apache.spark.sql.Row
+    import org.apache.spark.sql.types.*
+    val rows = new java.util.ArrayList[Row]()
+    List("up" -> Long.MaxValue, "up" -> 1L, "down" -> Long.MinValue, "down" -> -1L)
+      .foreach((k, v) => rows.add(Row(k, v)))
+    val df = spark.createDataFrame(
+      rows,
+      StructType(Seq(StructField("k", StringType), StructField("v", LongType)))
+    )
+    val sums = df
+      .groupBy("k")
+      .agg(Export.wrappingSum(col("v")))
+      .collect()
+      .map(r => r.getString(0) -> Export.wrappedLong(r, 1))
+      .toMap
+    assert(sums == Map("up" -> Long.MinValue, "down" -> Long.MaxValue))
   }

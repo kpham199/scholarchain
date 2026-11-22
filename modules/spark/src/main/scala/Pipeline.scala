@@ -244,14 +244,16 @@ object Pipeline:
       GraphAlgos.PathBounds(pol.bridgeMaxHops, p.maxPathsPerNode, p.maxFrontierPerPair),
       ck
     )
-    val enriched = Summaries.enrichPaths(rawPaths, edges, canon.researcher).pipe(ck0)
+    val statusP  = pstat.pipe(ck0)
+    val enriched = Summaries
+      .withPathStatus(Summaries.enrichPaths(rawPaths, edges, canon.researcher), statusP)
+      .pipe(ck0)
     pcs.foreach((k, v) => c.add(s"window.$l.paths.$k", v))
     c.add(s"window.$l.paths.rows", enriched.count())
-    val statusP = pstat.pipe(ck0)
     statusP
       .groupBy("status")
       .count()
-      .collect() // at most four rows: one count per status value
+      .collect() // at most six rows: one count per status value
       .foreach(r => c.add(s"window.$l.paths.pairs.${r.getString(0)}", r.getLong(1)))
 
     val summaries = Summaries.build(
@@ -287,7 +289,7 @@ object Pipeline:
       withLpa(br),
       enriched,
       statusP,
-      summaries,
+      withLpa(summaries),
       Map(
         "nodes"                    -> nNodes.toDouble,
         "edges"                    -> nEdges.toDouble,
@@ -318,22 +320,52 @@ object Pipeline:
       hadoopCodeVersions: String
   )
 
-  /** Checks that the Hadoop work records and the entity resolution output describe the same
-    * dataset, and that both cluster files come from one entity resolution run. `hadoop` are the
-    * distinct (datasetId, datasetVersion, codeVersion) of the work records, `er` the distinct
-    * (datasetId, datasetVersion, codeVersion, policyVersion) of the cluster files. A Hadoop (id,
-    * version) is consistent when the ER pair is equal to it, or when the ER dataset ID is a `+`
-    * joined list that contains the ID and the ER version contains `id=version` (the form the entity
-    * resolution job writes for several sources). Anything else throws.
+  /** Parses the composite dataset version the entity resolution job writes for several sources:
+    * dataset ID `d1+d2+...+dn` and version `d1=v1; d2=v2; ...; dn=vn`, in the order of the ID. Each
+    * value runs up to the separator `; <next ID>=` (a value may itself contain `;`), the last one
+    * to the end. Exact: the version must start with `d1=` and hold every separator in order, else
+    * this throws.
+    */
+  def parseCompositeVersion(id: String, version: String): Map[String, String] =
+    val ids = id.split("\\+", -1).toList
+    require(
+      ids.size >= 2 && ids.forall(_.nonEmpty) && ids.distinct.size == ids.size,
+      s"'$id' is not a composite dataset ID (two or more distinct IDs joined by +)"
+    )
+    @annotation.tailrec
+    def go(rest: String, todo: List[String], acc: Map[String, String]): Map[String, String] =
+      todo match
+        case d :: Nil =>
+          require(rest.startsWith(s"$d="), s"composite dataset version '$version' lacks '$d='")
+          acc.updated(d, rest.drop(d.length + 1))
+        case d :: (next :: more) =>
+          require(rest.startsWith(s"$d="), s"composite dataset version '$version' lacks '$d='")
+          val body = rest.drop(d.length + 1)
+          val cut  = body.indexOf(s"; $next=")
+          require(cut >= 0, s"composite dataset version '$version' lacks '; $next='")
+          go(body.drop(cut + 2), next :: more, acc.updated(d, body.take(cut)))
+        case Nil => acc
+    go(version, ids, Map.empty)
+
+  /** Checks that the Hadoop records and the entity resolution output describe the same dataset, and
+    * that both cluster files come from one entity resolution run.
+    *
+    * `hadoop` are the distinct (datasetId, datasetVersion, codeVersion) of the Hadoop records
+    * (ingest job: work; teams job: authorPaper, pair), `er` the distinct (datasetId,
+    * datasetVersion, codeVersion, policyVersion) of the cluster files.
+    *
+    * A Hadoop (id, version) is consistent when the ER ID is the same single ID and the ER version
+    * is `version` or `id=version`, or when the ER ID is a composite one (joined by `+`) and
+    * [[parseCompositeVersion]] gives exactly `version` for `id`. Anything else throws.
     */
   def checkProvenance(
       hadoop: List[(String, String, String)],
       er: List[(String, String, String, String)]
   ): InputProvenance =
-    require(hadoop.nonEmpty, "the work records carry no provenance")
+    require(hadoop.nonEmpty, "the Hadoop records carry no provenance")
     require(
       hadoop.forall((d, v, k) => d != null && v != null && k != null),
-      "a work record has incomplete provenance (datasetId, datasetVersion or codeVersion is null)"
+      "a Hadoop record (work, authorPaper or pair) has incomplete provenance (datasetId, datasetVersion or codeVersion is null)"
     )
     require(
       er.length == 1,
@@ -344,12 +376,14 @@ object Pipeline:
       eid != null && ever != null && ecode != null,
       "the cluster files have incomplete provenance"
     )
+    val composite = if eid.contains("+") then Some(parseCompositeVersion(eid, ever)) else None
     hadoop.foreach { (d, v, _) =>
-      val ok = (eid == d && ever == v) ||
-        (eid.split("\\+").contains(d) && ever.contains(s"$d=$v"))
+      val ok = composite match
+        case Some(versions) => versions.get(d).contains(v)
+        case None           => eid == d && (ever == v || ever == s"$d=$v")
       require(
         ok,
-        s"inconsistent input provenance: Hadoop work records are from $d version '$v', " +
+        s"inconsistent input provenance: Hadoop records are from $d version '$v', " +
           s"the entity resolution output is from $eid version '$ever'"
       )
     }
@@ -357,7 +391,8 @@ object Pipeline:
 
   /** Run all jobs and export. `runNonce` is stored in the manifest; pass a fixed UUID v4 for a
     * reproducible run ID, [[RunManifest.freshNonce]] otherwise. `codeVersion` is the git commit (7
-    * to 40 hex digits, optional `-dirty`).
+    * to 40 hex digits, optional `-dirty`). `configParams` (the configuration file and its SHA-256,
+    * [[Main.configParams]]) are recorded in the provenance parameters.
     */
   def run(
       spark: SparkSession,
@@ -367,9 +402,14 @@ object Pipeline:
       outRoot: String,
       codeVersion: String,
       runNonce: String,
-      mode: String
+      mode: String,
+      configParams: Map[String, String] = Map.empty
   ): RunResult =
     require(mode == "local" || mode == "cluster", s"mode must be local or cluster, was $mode")
+    require(
+      configParams.keys.forall(_.startsWith("config.file")),
+      s"configParams must only hold config.file* keys: ${configParams.keys.toList.sorted}"
+    )
     val c      = new Counters
     val frames = Inputs.load(spark, in)
     frames.all.foreach((k, df) => c.add(s"input.$k.rows", df.count()))
@@ -427,18 +467,34 @@ object Pipeline:
       "member"     -> "work"
     )
 
-    // ---- provenance: the Hadoop work records and both cluster files must describe one dataset
+    // ---- provenance: the Hadoop records of both jobs (ingest: work; teams: authorPaper, pair) and
+    // both cluster files must describe one dataset
     val provCols = Seq(
       col("provenance.datasetId").as("d"),
       col("provenance.datasetVersion").as("v"),
       col("provenance.codeVersion").as("code")
     )
-    val hadoopProv = frames.work
-      .select(provCols*)
-      .distinct()
-      .collect() // a handful of distinct provenance rows
-      .toList
-      .map(r => (r.getString(0), r.getString(1), r.getString(2)))
+    val hadoopProvByInput = List(
+      "work"        -> frames.work,
+      "authorPaper" -> frames.authorPaper,
+      "pair"        -> frames.pair
+    ).map { (k, df) =>
+      k -> df
+        .select(provCols*)
+        .distinct()
+        .collect() // a handful of distinct provenance rows
+        .toList
+        .map(r => (r.getString(0), r.getString(1), r.getString(2)))
+    }
+    val hadoopProv = hadoopProvByInput.flatMap(_._2).distinct
+
+    def hadoopCodes(inputs: String*): String =
+      hadoopProvByInput
+        .filter((k, _) => inputs.contains(k))
+        .flatMap(_._2.map(_._3))
+        .distinct
+        .sorted
+        .mkString(",")
     val erRows = frames.researcherCluster
       .select(provCols :+ col("policyVersion").as("policy")*)
       .unionByName(frames.workCluster.select(provCols :+ col("policyVersion").as("policy")*))
@@ -463,6 +519,8 @@ object Pipeline:
       "input.datasetId"              -> er.datasetId,
       "input.datasetVersion"         -> er.datasetVersion,
       "hadoop.codeVersion"           -> er.hadoopCodeVersions,
+      "hadoop.ingest.codeVersion"    -> hadoopCodes("work"),
+      "hadoop.teams.codeVersion"     -> hadoopCodes("authorPaper", "pair"),
       "er.codeVersion"               -> er.codeVersion,
       "er.policyVersion"             -> er.policyVersion,
       "execution.mode"               -> mode,
@@ -488,7 +546,7 @@ object Pipeline:
       "job.summaryTopCollaborators"  -> p.summaryTopCollaborators.toString,
       "job.summaryTopMembers"        -> p.summaryTopMembers.toString,
       "config.status"                -> "PROVISIONAL (human ratifies at the Phase 6 gate)"
-    ) ++ in.all.map((k, v) => s"input.$k.path" -> v)
+    ) ++ in.all.map((k, v) => s"input.$k.path" -> v) ++ configParams
     val prov     = Provenance(er.datasetId, er.datasetVersion, codeVersion, params, outRoot)
     val manifest = RunManifest.create(runNonce, JobName, prov) match
       case Right(m) => m
@@ -567,6 +625,9 @@ object Pipeline:
         List("toWindow")
       )
 
+    // ---- load manifests (core contract), validated before any run file is written
+    val manifests = LoadManifests.build(manifest.runId, runDir, manifest.provenance, tables.toList)
+
     // ---- run files
     val cs            = c.result
     val counterValues = cs
@@ -641,7 +702,7 @@ object Pipeline:
       "algorithms" -> ujson.Obj(
         "convergence" -> convergence,
         "components" -> "min-label propagation, DataFrame joins, checkpointed; the run fails when it hits job.componentsMaxRounds",
-        "communities" -> "weighted label propagation, deterministic, pseudo random half of the nodes moves per round, stops at a fixpoint or at job.lpaMaxRounds; modularity reported per window; communitiesConverged and communityRounds are columns of communities, community_stats, bridge_measures and researcher_metrics",
+        "communities" -> "weighted label propagation, deterministic, pseudo random half of the nodes moves per round, stops at a fixpoint or at job.lpaMaxRounds; modularity reported per window; communitiesConverged and communityRounds are columns of communities, community_stats, bridge_measures, researcher_metrics and summaries",
         "kcore" -> "exact peeling, one degree aggregation per round; the run fails when it hits job.kcoreMaxRounds",
         "bridges" -> "crossCommunityDegree and participationCoefficient (exact), isBridge = crossCommunityDegree >= 1 and participationCoefficient >= bridge.minScore",
         "paths" -> s"multi-pair BFS, all shortest paths capped, at most ${pol.bridgeMaxHops} hops (bridge.maxHops)"
@@ -652,7 +713,13 @@ object Pipeline:
           (if unconverged.isEmpty then ""
            else
              s" Label propagation did NOT converge in window(s) ${unconverged.mkString(", ")}: the community assignment, the community statistics, the bridge measures and the community and researcher summaries of those windows are not a fixpoint."),
-        "isBridge with bridge.minScore 0.0 only requires crossCommunityDegree >= 1 (the participation coefficient is always >= 0); a node with P = 0 has no neighbour outside its community and is never a bridge.",
+        "isBridge with bridge.minScore 0.0 only requires crossCommunityDegree >= 1 (the participation coefficient is always >= 0). P = 0 means that all neighbours share one community." +
+          (if unconverged.isEmpty then
+             " Label propagation converged in every window, so that community is the node's own (a fixpoint): a node with P = 0 has no cross-community neighbour and is never a bridge."
+           else
+             s" Label propagation did not converge in window(s) ${unconverged.mkString(", ")}: there a node with P = 0 can have all its neighbours in another community and then is flagged isBridge."),
+        "Checkpoints are not cleaned up: the per-nonce checkpoint directory is never deleted by the job, and superseded persisted frames of label propagation are not unpersisted (known limitation; a cleanup policy is deferred to the cluster run).",
+        "Label propagation compares summed edge weights exactly: its tie rule is deterministic only because the weights are integer joint-publication counts (known limitation).",
         "C_r and W_r exclude collaborators on works above the Hadoop team size limit (no pair records).",
         "Symbols P_r, C_r, T_r, A_r, M_r, W_r are defined in Metrics.scala; the brief did not define them.",
         "The Phase 4 output has no Topic records and no work_topic links: the Topic table is empty.",
@@ -660,9 +727,7 @@ object Pipeline:
       )
     )
     Export.writeText(spark, s"$runDir/run-details.json", ujson.write(details, indent = 2))
-    LoadManifests.build(manifest.runId.value, runDir, tables.toList).foreach { (f, txt) =>
-      Export.writeText(spark, s"$runDir/load-manifests/$f", txt)
-    }
+    manifests.foreach((f, txt) => Export.writeText(spark, s"$runDir/load-manifests/$f", txt))
 
     RunResult(
       manifest.runId.value,

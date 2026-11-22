@@ -3,15 +3,26 @@ package scholarchain.spark
 import org.apache.spark.sql.{Column, DataFrame}
 import org.apache.spark.sql.expressions.Window
 import org.apache.spark.sql.functions.*
+import scholarchain.core.{GraphIds, SummaryKind}
 
 /** Path evidence and semantic-context summaries (jobs 5 and 10).
   *
   * Every summary text is a fixed template filled with values computed by the jobs or copied from
   * source records (names, work IDs, counts). No model writes any text. Each summary carries the IDs
-  * of everything it states in `evidenceIds` (researcher, edge, work, component, community IDs), so
-  * a runtime claim built on a summary can cite them.
+  * of everything it states in `evidenceIds` (researcher, edge, work, component, community and path
+  * IDs, all parseable by core `GraphIds.EvidenceId`), so a runtime claim built on a summary can
+  * cite them. Summary IDs are core [[GraphIds.SummaryId]]s: `sum:<kind>:<window>:<entity ID>`.
   */
 object Summaries:
+
+  private def idPrefix(kind: SummaryKind, windowLabel: String): Column =
+    lit(s"${GraphIds.SummaryId.Prefix}${kind.wire}:$windowLabel:")
+
+  /** Joins the pair status (`status`, `pathCountCapped`) of `status(src, dst, ...)` to the path
+    * evidence, so that a path of a `found_truncated` pair is not presented as a shortest path.
+    */
+  def withPathStatus(paths: DataFrame, status: DataFrame): DataFrame =
+    paths.join(status.select("src", "dst", "status", "pathCountCapped"), Seq("src", "dst"))
 
   /** Adds per-hop evidence to the found paths: `nodeNames`, `edgeIds`, `edgeWeights` (joint
     * publication counts) and `evidenceWorkIds` (the smallest supporting work ID of each hop).
@@ -94,7 +105,7 @@ object Summaries:
       edges: DataFrame,
       commStats: DataFrame,
       comm: DataFrame,
-      paths: DataFrame, // enriched
+      paths: DataFrame, // enriched, with the pair status (withPathStatus)
       topCollaborators: Int,
       topMembers: Int,
       lpaConverged: Boolean,
@@ -152,8 +163,7 @@ object Summaries:
       .join(nm, Seq("researcherId"), "left")
       .join(collab, metrics("researcherId") === collab("rid"), "left")
       .select(
-        concat(lit("sum:researcher:"), lit(windowLabel), lit(":"), col("researcherId"))
-          .as("summaryId"),
+        concat(idPrefix(SummaryKind.Researcher, windowLabel), col("researcherId")).as("summaryId"),
         lit("researcher").as("kind"),
         col("researcherId").as("entityId"),
         concat(
@@ -243,8 +253,7 @@ object Summaries:
     val cs = commStats
       .join(top, Seq("communityId"), "left")
       .select(
-        concat(lit("sum:community:"), lit(windowLabel), lit(":"), col("communityId"))
-          .as("summaryId"),
+        concat(idPrefix(SummaryKind.Community, windowLabel), col("communityId")).as("summaryId"),
         lit("community").as("kind"),
         col("communityId").as("entityId"),
         concat(
@@ -275,13 +284,24 @@ object Summaries:
         ).as("evidenceIds")
       )
 
-    // ---------------------------------------------------------------- paths
-    val ps = paths.select(
-      concat(lit("sum:path:"), lit(windowLabel), lit(":"), col("pathId")).as("summaryId"),
+    rs.unionByName(cs).unionByName(pathSummaries(windowLabel, paths))
+
+  /** Path summaries (`summaryId, kind, entityId, text, evidenceIds`) from enriched paths that carry
+    * the pair status ([[withPathStatus]]). A path of a `found_truncated` pair is "A path (search
+    * truncated; may not be shortest)", because its hop count is only an upper bound; every other
+    * found path is a shortest path.
+    */
+  def pathSummaries(windowLabel: String, paths: DataFrame): DataFrame =
+    val opening = when(
+      col("status") === "found_truncated",
+      lit("A path (search truncated; may not be shortest) in window ")
+    ).otherwise(lit("Shortest path in window "))
+    paths.select(
+      concat(idPrefix(SummaryKind.Path, windowLabel), col("pathId")).as("summaryId"),
       lit("path").as("kind"),
       col("pathId").as("entityId"),
       concat(
-        lit("Shortest path in window "),
+        opening,
         lit(windowLabel),
         lit(" from "),
         col("nodeNames")(0),
@@ -309,7 +329,8 @@ object Summaries:
         lit(".")
       ).as("text"),
       array_sort(
-        array_distinct(concat(col("nodes"), col("edgeIds"), col("evidenceWorkIds")))
+        array_distinct(
+          concat(array(col("pathId")), col("nodes"), col("edgeIds"), col("evidenceWorkIds"))
+        )
       ).as("evidenceIds")
     )
-    rs.unionByName(cs).unionByName(ps)
