@@ -1,10 +1,8 @@
-# Phase 6 human gate: Spark temporal coauthorship graph and analytics (DRAFT, not signed)
+# Phase 6 human gate: Spark temporal coauthorship graph and analytics (signed)
 
-Drafted by Claude Code (documentation-engineer, orchestrated session); reviewed and edited by the orchestrator; not valid until signed by the human.
-
-Reviewer: (human)
+Reviewer: Kalvin Pham
 Date prepared: 2026-11-21
-Status: DRAFT. Nothing below is ticked or signed. All parameter values are PROVISIONAL.
+Status: SIGNED 2026-11-21: ACCEPT WITH CONDITIONS. All parameter values remain PROVISIONAL.
 
 ## Decision requested
 
@@ -15,6 +13,12 @@ I am asked to accept the Phase 6 deliverables:
 - The Phase 3 core contracts are unchanged.
 
 Decision: ACCEPT WITH CONDITIONS
+
+Conditions (recorded 2026-11-21 at the human's instruction):
+1. storage-engineer's four load-manifest conditions (code-review F4) are met before Phase 7 starts.
+2. spark-engineer fixes N1 to N5 together with the F4 adaptation.
+3. The EMR run stays deferred until the human approves its size and cost, and an AWS account and an infra-engineer script exist.
+4. All parameter values stay PROVISIONAL.
 
 ## Evidence
 
@@ -128,17 +132,21 @@ The bounded EMR Spark run was NOT made, and it is deferred. It needs three thing
 5. C_r and W_r exclude collaborators on works above the Hadoop team-size limit, because those works have no pair records. One work with a team over 1 has no pairs in each of the 2020-2021 and 2021-2021 windows (counters `worksWithTeamOver1ButNoPairs`).
 6. The topic table is empty because Phase 4 produced no topic records or work_topic links.
 
-## Gate checklist (unticked; the human ticks)
+## Gate checklist (ticked at the human's instruction)
 
-- [ ] Spark jobs 1 to 11 are implemented in `modules/spark/**` only, and the Phase 3 core contracts are unchanged
-- [ ] The run record has provenance (inputs, code versions, parameters, output location)
-- [ ] The graph and bridge values above are approved (PROVISIONAL)
-- [ ] The limitations of community detection and bridges are accepted
-- [ ] code review returned APPROVE (round 2), with N1 to N5 as follow-ups
-- [ ] The storage-engineer conditions are accepted as Phase 7 entry conditions
-- [ ] `sbt check` passed on the final content
-- [ ] The deferral of the EMR run is accepted
+- [x] Spark jobs 1 to 11 are implemented in `modules/spark/**` only, and the Phase 3 core contracts are unchanged
+- [x] The run record has provenance (inputs, code versions, parameters, output location)
+- [x] The graph and bridge values above are approved (PROVISIONAL)
+- [x] The limitations of community detection and bridges are accepted
+- [x] code review returned APPROVE (round 2), with N1 to N5 as follow-ups
+- [x] The storage-engineer conditions are accepted as Phase 7 entry conditions
+- [x] `sbt check` passed on the final content
+- [x] The deferral of the EMR run is accepted
 
 ## Signature
 
 Name: Kalvin Pham, Date: 11/21/2026
+Decision: ACCEPT WITH CONDITIONS
+Conditions: as listed under Decision above.
+
+The decision text and the ticks were recorded by Claude Code at the human's instruction. The signature is the human's.
