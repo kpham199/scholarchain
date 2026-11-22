@@ -129,13 +129,20 @@ lazy val root = (project in file("."))
   )
 
 // fmt: rewrite formatting. check: the repository definition of done (never weaken it).
-// check = format checks, compile of every module incl. tests, all tests, contract tests, then
-// markTestRun last. It needs no Docker and no AWS.
+// check = format checks, compile of every module incl. tests, contract tests, then markTestRun,
+// whose dependency `(Test / test).all(allModules)` runs every test of every module exactly once.
+// There is no standalone `test` step: a separate alias command would re-run every suite. A
+// failing test fails markTestRun, so it fails check. It needs no Docker and no AWS.
 addCommandAlias("fmt", "scalafmtAll; scalafmtSbt")
 addCommandAlias(
   "check",
-  "scalafmtCheckAll; scalafmtSbtCheck; Test/compile; test; contractTest; markTestRun"
+  "scalafmtCheckAll; scalafmtSbtCheck; Test/compile; contractTest; markTestRun"
 )
+// quick: fast local iteration only. NOT the definition of done and never runs markTestRun.
+// testQuick reruns only failed tests and tests whose dependencies changed. Formatting is not
+// checked. `sbt check` is still required: the Stop hook only accepts a successful `sbt check`.
+// Module-scoped form: sbt "sparkAnalytics/testQuick" (or "core/testQuick", etc.).
+addCommandAlias("quick", "Test/compile; testQuick")
 // packageJobs: fat jars for the Hadoop and Spark jobs (Provided dependencies excluded).
 addCommandAlias("packageJobs", "hadoop/assembly; sparkAnalytics/assembly")
 // dockerLocal: builds the services image into the local Docker daemon. Needs Docker; not part of check.
