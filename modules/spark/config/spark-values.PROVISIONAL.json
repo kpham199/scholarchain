@@ -1,0 +1,14 @@
+{
+  "configVersion": 1,
+  "values": {
+    "graph.windowStartYear": 2020,
+    "graph.windowEndYear": 2021,
+    "graph.policyVersion": "v1",
+    "bridge.maxHops": 3,
+    "bridge.minScore": 0.0,
+    "bridge.policyVersion": "v1",
+    "match.autoAcceptThreshold": 0.85,
+    "match.reviewThreshold": 0.55,
+    "match.policyVersion": "v1"
+  }
+}
