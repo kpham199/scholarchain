@@ -1,0 +1,71 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 7 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagContextSpec.scala:166:19 
+[error] 166 |    val forged = d.copy(fields = d.fields.map(f => f.copy(derived = true)))
+[error]     |                 ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.RenderedDoc) from class AdversarialRagContextSpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:262:8 
+[error] 262 |      d.copy(subjectKey = researcherSid + " "),
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:263:8 
+[error] 263 |      d.copy(subjectKey = sid(SummaryKind.Researcher, window, r1.value)),
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:264:8 
+[error] 264 |      d.copy(subjectKey = sid(SummaryKind.Researcher, TimeWindow(2018, 2019), r2.value)),
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:265:8 
+[error] 265 |      d.copy(subjectKey = sid(SummaryKind.Community, window, com)),
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:266:8 
+[error] 266 |      d.copy(subjectKey = "rag:v1:researcher:" + researcherSid),
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala:267:8 
+[error] 267 |      d.copy(subjectKey = "")
+[error]     |      ^^^^^^
+[error]     |method copy cannot be accessed as a member of (d : scholarchain.rag.EmbeddableDoc) from class AdversarialRagKeySpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagPermissionSpec.scala:250:37 
+[error] 250 |    assert(VectorDocPlanner.plan(doc.copy(permission = dblpOnly), settings, ev, planRunId).isLeft)
+[error]     |                                 ^^^^^^^^
+[error]     |method copy cannot be accessed as a member of (doc : scholarchain.rag.EmbeddableDoc) from class AdversarialRagPermissionSpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagPermissionSpec.scala:252:37 
+[error] 252 |    assert(VectorDocPlanner.plan(doc.copy(textSources = Nil), settings, ev, planRunId).isLeft)
+[error]     |                                 ^^^^^^^^
+[error]     |method copy cannot be accessed as a member of (doc : scholarchain.rag.EmbeddableDoc) from class AdversarialRagPermissionSpec.
+[error]     |  private[rag] method copy can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialRagPermissionSpec.scala:288:19 
+[error] 288 |    val rendered = RenderedDoc(
+[error]     |                   ^^^^^^^^^^^
+[error]     |constructor RenderedDoc cannot be accessed as a member of scholarchain.rag.RenderedDoc from class AdversarialRagPermissionSpec.
+[error]     |  private[rag] constructor RenderedDoc can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\RagAdv.scala:195:4 
+[error] 195 |    EmbeddableDoc(
+[error]     |    ^^^^^^^^^^^^^
+[error]     |constructor EmbeddableDoc cannot be accessed as a member of scholarchain.rag.EmbeddableDoc from object RagAdv.
+[error]     |  private[rag] constructor EmbeddableDoc can only be accessed from package scholarchain.rag in package scholarchain.
+[error] -- [E173] Reference Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\RagAdv.scala:209:4 
+[error] 209 |    EmbeddableDoc(
+[error]     |    ^^^^^^^^^^^^^
+[error]     |constructor EmbeddableDoc cannot be accessed as a member of scholarchain.rag.EmbeddableDoc from object RagAdv.
+[error]     |  private[rag] constructor EmbeddableDoc can only be accessed from package scholarchain.rag in package scholarchain.
+[error] 12 errors found
+[error] (tests / Test / compileIncremental) Compilation failed
+[error] Total time: 17 s, completed Nov 22, 2026, 9:38:24 PM

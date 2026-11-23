@@ -1,0 +1,107 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 6 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed)
+[info] - denied text, and a basis for another source or text type, are refused
+[info] - under the real manifest no source permits abstract text; crossref is denied by its own words *** FAILED ***
+[info]   Permitted(PermissionBasis(Abstract, "text-permission-policy-v1", "datasets/dataset-manifest.yaml", "2026-11-20", List(SourceGrant("dblp", List(), List())))) was not instance of scholarchain.rag.TextPermission.Unknown (ChunkingSpec.scala:53)
+[info] - a Chunk cannot be constructed or copied around the permission gate (F4)
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - '@' in the policy version is refused, so the docType join cannot collide (F8) *** FAILED ***
+[info]   java.lang.IllegalArgumentException: requirement failed: '@' is reserved in the chunk docType join
+[info]   at scala.Predef$.require(Predef.scala:337)
+[info]   at scholarchain.rag.Chunker$.docTypePart(Chunking.scala:165)
+[info]   at scholarchain.rag.Chunk$.split(Chunking.scala:123)
+[info]   at scholarchain.rag.Chunk$.fromSource(Chunking.scala:117)
+[info]   at scholarchain.rag.Chunker$.chunk(Chunking.scala:175)
+[info]   at scholarchain.rag.ChunkingSpec.testFun$proxy7$1(ChunkingSpec.scala:117)
+[info]   at scholarchain.rag.ChunkingSpec.$init$$$anonfun$7(ChunkingSpec.scala:115)
+[info]   at org.scalatest.Transformer.apply$$anonfun$1(Transformer.scala:22)
+[info]   at org.scalatest.OutcomeOf.outcomeOf(OutcomeOf.scala:85)
+[info]   at org.scalatest.OutcomeOf.outcomeOf$(OutcomeOf.scala:31)
+[info]   ...
+[info] - chunk provenance records the source, hash, permission basis, policy and input run
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - a count rag derives from the rows it was given is labelled derived and is no graph fact (F5) *** FAILED ***
+[info]   List(GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "displayName", Some("Alice Example"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "publications", Some("2"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "distinctCoauthors", Some("2"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "weightedDegree", Some("3"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "teamSizeSum", Some("5"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "meanTeamSize", Some("2.5"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "maxTeamSize", Some("3, works work:dblp:conf/example/Paper2"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "work:dblp:conf/example/Paper2"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "componentId", Some("cc:rid:orcid:0000-0002-1825-0097"), Some("2020-2021"), List("cc:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "componentSize", Some("3"), Some("2020-2021"), List("cc:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "coreness", Some("1"), Some("2020-2021"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "communityId", Some("com:rid:orcid:0000-0002-1825-0097"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "communitySize", Some("3"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "crossCommunityDegree", Some("0"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "neighbourCommunities", Some("1"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "participationCoefficient", Some("0"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "isBridge", Some("no"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "communitiesConverged", Some("yes (4 rounds)"), Some("2020-2021"), List("com:rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "derived.coauthorEdgeRows", Some("1, listed 1 by joint works then ID"), Some("2020-2021"), List("cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"), "graph:researcher_metrics"), GraphFact("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "coauthor.1", Some("Ada Example [rid:orcid:0000-0002-1825-0097], joint works 2, years 2020-2021, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362"), Some("2020-2021"), List("cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "work:dblp:conf/example/Paper1", "work:dblp:conf/example/Paper2"), "graph:researcher_metrics")) was not empty, but SemanticContextSpec.this.facts.exists(((_$5: scholarchain.rag.GraphFact) => _$5.attribute.startsWith("derived."))) was true (SemanticContextSpec.scala:71)
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - ordering is total: ties are merged or refused, never left to input order (F6) *** FAILED ***
+[info]   2 did not equal 1 (SemanticContextSpec.scala:100)
+[info] - a fact or description without evidence or step is refused
+[info] RetrievalSmokeSpec:
+[info] - end to end: plan, write, query, re-check every hit, build the semantic context
+[info] - filters narrow by entity, window and kind; the store applies them and rag re-checks
+[info] - Phase 7 summary vectors in the same index neither overwrite nor are overwritten (F2)
+[info] - a hit whose key disagrees with its metadata is rejected and recorded (F7)
+[info] - a tampered text or doc record in S3 is rejected and recorded
+[info] - abstract chunks: synthetic permitted text is retrievable with its permission basis *** FAILED ***
+[info]   scala.List.apply[java.lang.String]("crossref", "dblp", "openalex", "orcid").forall(((s: java.lang.String) => scholarchain.rag.TextPolicy.decide(scholarchain.rag.RagFixtures.manifest, scala.List.apply[java.lang.String](s), scholarchain.rag.TextType.Abstract).isInstanceOf[scholarchain.rag.TextPermission.Permitted].unary_!)) was false (RetrievalSmokeSpec.scala:236)
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs, distance and provenance
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result
+[info] - a key outside the rag namespace is rejected, even with valid metadata (F2)
+[info] - the vector key must match its metadata: entity, window and kind (F7)
+[info] - text must be at the derived S3 key and hash to textSha256
+[info] - the doc record must be at its derived key, hash correctly and repeat the metadata
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - every document records its input run, template ID and version, parameters and sources (F3)
+[info] - same input gives byte-identical output whatever the input list order
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented
+[info] - source text cannot add a line: control characters in names and titles are flattened
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] PermissionSpec:
+[info] - the manifest is read verbatim: four sources, license fields only, valid
+[info] - every quoted ground and limit of policy v1 is present in the manifest field it names
+[info] - bibliographic metadata: Permitted for each source, with source IDs and the fields it rests on
+[info] - abstracts: LIMITED. crossref Denied by its own field, the others Unknown, mixtures refused *** FAILED ***
+[info]   Permitted(PermissionBasis(Abstract, "text-permission-policy-v1", "datasets/dataset-manifest.yaml", "2026-11-20", List(SourceGrant("dblp", List(), List())))) was not instance of scholarchain.rag.TextPermission.Unknown (PermissionSpec.scala:66)
+[info] - Unknown stays refused: unlisted sources, no sources, and a manifest that lost its words
+[info] OutsideRagSpec:
+[info] - callers outside rag cannot construct or copy a Chunk, a PermissionBasis or policy rules
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - rag vector keys have their own namespace and never equal a Phase 7 SummaryId key (F2)
+[info] - metadata schema: shared keys plus embeddingModel, template and docRecord, within bounds
+[info] - a hub researcher stays under the metadata limit; full evidence is in the S3 record (F1) *** FAILED ***
+[info]   metadata too large (VectorDocsSpec.scala:17)
+[info] - provenance is carried from render through plan into the record (F3)
+[info] - text permission comes from the manifest: unknown sources and wrong bases are refused
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - storage's own metadata check still applies; the cap is bounded
+[info] - document content IDs change with text, template version and input run only
+[info] Run completed in 2 seconds, 731 milliseconds.
+[info] Total number of tests run: 61
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 54, failed 7, canceled 0, ignored 0, pending 0
+[info] *** 7 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.rag.ChunkingSpec
+[error] 	scholarchain.rag.SemanticContextSpec
+[error] 	scholarchain.rag.RetrievalSmokeSpec
+[error] 	scholarchain.rag.PermissionSpec
+[error] 	scholarchain.rag.VectorDocsSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 18 s, completed Nov 22, 2026, 8:25:57 PM

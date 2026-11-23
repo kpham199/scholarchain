@@ -1,0 +1,22 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 8 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[info] scalafmt: Reformatted 4 Scala sources
+[success] Total time: 7 s, completed Nov 22, 2026, 9:51:20 PM
+[success] Total time: 0 s, completed Nov 22, 2026, 9:51:20 PM
+[info] compiling 8 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\RagAdv.scala:260:27 
+[error] 260 |      peer: ResearcherId = null,
+[error]     |                           ^^^^
+[error]     |Found:    Null
+[error]     |Required: scholarchain.core.Ids.ResearcherId
+[error]     |Note that implicit conversions were not tried because the result of an implicit conversion
+[error]     |must be more specific than scholarchain.core.Ids.ResearcherId
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] one error found
+[error] (tests / Test / compileIncremental) Compilation failed
+[error] Total time: 14 s, completed Nov 22, 2026, 9:51:34 PM

@@ -1,0 +1,108 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 6 Scala sources (C:\Users\kalvi\scholarchain\modules\rag)...
+[info] scalafmt: Reformatted 5 Scala sources
+[success] Total time: 6 s, completed Nov 22, 2026, 9:24:56 PM
+[info] scalafmt: Formatting 9 Scala sources (C:\Users\kalvi\scholarchain\modules\rag)...
+[info] scalafmt: Reformatted 5 Scala sources
+[success] Total time: 1 s, completed Nov 22, 2026, 9:24:58 PM
+[info] compiling 6 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 12 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed)
+[info] - denied text, and a basis for another source or text type, are refused
+[info] - under the real manifest no source permits abstract text; crossref is denied by its own words
+[info] - a Chunk cannot be constructed or copied around the permission gate (F4)
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - '@' in the policy version is refused, so the docType join cannot collide (F8)
+[info] - chunk provenance records the source, hash, permission basis, policy and input run
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] - text of only no-break spaces or format characters is refused as blank (TE-9)
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - a count rag derives from the rows it was given is labelled derived and is no graph fact (F5)
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - ordering is total: ties are merged or refused, never left to input order (F6)
+[info] - a fact or description without evidence or step is refused
+[info] - every window label is validated, so None and Some("") never tie in the order (TE-8)
+[info] - a description distance must be finite and >= 0; JSON never carries "NaN" (TE-5)
+[info] RetrievalSmokeSpec:
+[info] - end to end: plan, write, query, re-check every hit, build the semantic context
+[info] - filters narrow by entity, window and kind; the store applies them and rag re-checks
+[info] - Phase 7 summary vectors in the same index neither overwrite nor are overwritten (F2)
+[info] - a hit whose key disagrees with its metadata is rejected and recorded (F7)
+[info] - a tampered text or doc record in S3 is rejected and recorded
+[info] - abstract chunks: synthetic permitted text is retrievable with its permission basis
+[info] - a duplicate hit (same key twice) yields one description and a recorded rejection (TE-4)
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs, distance and provenance
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result
+[info] - a key outside the rag namespace is rejected, even with valid metadata (F2)
+[info] - the vector key must match its metadata: entity, window and kind (F7)
+[info] - text must be at the derived S3 key and hash to textSha256
+[info] - the doc record must be at its derived key, hash correctly and repeat the metadata
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] - an abstract-chunk key must be the ChunkId of its text and recorded provenance (TE-2)
+[info] - a NaN, infinite or negative distance is rejected and recorded (TE-5)
+[info] - metadata outside the rag schema is rejected and recorded (TE-6)
+[info] - a record with duplicate evidence IDs (inflated evidenceTotal) is rejected (TE-7)
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - every document records its input run, template ID and version, parameters and sources (F3)
+[info] - same input gives byte-identical output whatever the input list order
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented
+[info] - source text cannot add a line: control characters in names and titles are flattened
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] PermissionSpec:
+[info] - the manifest is read verbatim: four sources, license fields only, valid
+[info] - every quoted ground and limit of policy v1 is present in the manifest field it names
+[info] - bibliographic metadata: Permitted for each source, with source IDs and the fields it rests on
+[info] - abstracts: LIMITED. crossref Denied by its own field, the others Unknown, mixtures refused
+[info] - Unknown stays refused: unlisted sources, no sources, and a manifest that lost its words
+[info] - revocation (policy v2): no quoted field of the committed manifest contains a revocation phrase
+[info] - revocation (policy v2): a quoted field that also revokes or prohibits fails closed (TE-3)
+[info] GateTypesSpec:
+[info] - controls: the gated constructors type-check inside rag
+[info] - no Mirror is synthesized for the gate types, even inside rag (TE-1)
+[info] - value semantics are kept: equal inputs give equal bases, chunks and documents
+[info] - a document whose text, sources or basis changed after the gate cannot be planned (N1)
+[info] OutsideRagSpec:
+[info] - callers outside rag cannot construct or copy a Chunk, a PermissionBasis or policy rules
+[info] - no Mirror: PermissionBasis, Chunk and the policy rules cannot be built via fromProduct (TE-1)
+[info] - RenderedDoc and EmbeddableDoc: no apply, new, copy or Mirror outside rag (N1)
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - rag vector keys have their own namespace and never equal a Phase 7 SummaryId key (F2)
+[info] - metadata schema: shared keys plus embeddingModel, template and docRecord, within bounds
+[info] - a hub researcher stays under the metadata limit; full evidence is in the S3 record (F1)
+[info] - provenance is carried from render through plan into the record (F3)
+[info] - text permission comes from the manifest: unknown sources and wrong bases are refused
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - storage's own metadata check still applies; the cap is bounded
+[info] - document content IDs change with text, template version and input run only
+[info] - a work summary is permitted over every input source, not only the work's own (N2)
+[info] Run completed in 2 seconds, 994 milliseconds.
+[info] Total number of tests run: 78
+[info] Suites: completed 9, aborted 0
+[info] Tests: succeeded 78, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 28 s, completed Nov 22, 2026, 9:25:26 PM

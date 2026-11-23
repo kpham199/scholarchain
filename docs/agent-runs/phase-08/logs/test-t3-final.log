@@ -1,0 +1,110 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 2 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 5 s, completed Nov 22, 2026, 9:53:45 PM
+[success] Total time: 0 s, completed Nov 22, 2026, 9:53:45 PM
+[info] compiling 2 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AdversarialRagEvidenceCapSpec:
+[info] - 10,000 uncited evidence IDs: metadata keeps the default cap with cited IDs first, the record holds all, retrieval accepts the round trip
+[info] - duplicate evidence IDs (repeated in a row and across rows) are counted once in metadata, record and evidenceTotal
+[info] - the cap is honoured at exactly Max (256) and refused outside 1..Max
+[info] - fewer IDs than the cap: all of them are in metadata and in the record
+[info] - evidence IDs that contain separators (',', '[', ']', '#', '/', '@', ':') survive plan, record and retrieval intact
+[info] - evidence IDs with whitespace, control characters, lookalike colons or unknown prefixes are refused on the public path
+[info] - maximal-length evidence IDs: the default cap stays within the metadata limit; Max is refused cleanly, not thrown
+[info] - selection is a function of the evidence SET and the text: input order and duplicates do not change it
+[info] - metadata evidence over Max, or not a subset of the record, is rejected at retrieval
+[info] AdversarialRagPermissionSpec:
+[info] - positive control: the committed manifest permits bibliographic metadata for each real source and all together
+[info] - abstract text of every real source is refused: crossref Denied, the others Unknown, and every combination
+[info] - abstract text of every real source is refused at the chunk gate
+[info] - every quoted license field altered (removed, homoglyph, case, word order) revokes the grant for that source
+[info] - a quote moved to a different license field does not grant
+[info] - fields the policy does not quote can change without affecting the decision (no overreach)
+[info] - fixed (TE-3): unspecified, safe outcome asserted: a field that keeps the quote but adds a revocation is not Permitted
+[info] - a source missing from the manifest is Unknown, alone or mixed with permitted sources
+[info] - mixed permitted, unknown and denied sources: Denied dominates, then Unknown, in every order
+[info] - lookalike source IDs (case, homoglyph, whitespace, zero-width) are never Permitted
+[info] - a malformed manifest refuses everything: duplicate source, unknown field, blank path or date, bad source ID
+[info] - a basis cannot be built, copied or derived outside rag (type-check)
+[info] - a borrowed basis cannot cover another source, another text type, or a chunk of bibliographic text
+[info] - a rendered document is refused when any text source is not permitted
+[info] - fixed (TE-1): a PermissionBasis cannot be fabricated outside rag through a Mirror (type-check)
+[info] AdversarialRagRetrievalSpec:
+[info] - each filterable or checked metadata field edited after planning (record unchanged) is rejected
+[info] - each required metadata key removed is rejected
+[info] - oversized metadata values are rejected without throwing
+[info] - an extra unknown metadata key never reaches the description or the context
+[info] - fixed (TE-6): unspecified, safe outcome asserted: metadata outside the 10-key rag schema is rejected and recorded
+[info] - a doc record whose bytes do not hash to the SHA-256 in its key is rejected
+[info] - a record stored for a different vector (correctly hashed at this vector's location) is rejected
+[info] - each record field that disagrees with the metadata is rejected
+[info] - an unreadable, wrong-format or truncated record is rejected and recorded, never thrown
+[info] - fixed (TE-7): unspecified, safe outcome asserted: a record with duplicate evidence IDs (inflated evidenceTotal) is rejected
+[info] - text whose bytes do not hash to textSha256, or that is missing, is rejected
+[info] - a store that ignores the filter cannot widen the result: every off-filter hit is rejected and recorded
+[info] - fixed (TE-4): unspecified, safe outcome asserted: a duplicate hit (same key twice) yields one description and a recorded rejection
+[info] - ties and store order: shuffled store output with tied distances gives an identical result
+[info] - a hit with no distance ranks after every hit with a distance
+[info] - fixed (TE-5): unspecified, safe outcome asserted: a hit with a NaN, infinite or negative distance is rejected and recorded
+[info] - fixed (TE-5): a context built from accepted hits keeps distance a finite number or null (NaN is rendered as the string "NaN")
+[info] - more hits than topK: at most topK are checked, and every checked hit is either used or recorded
+[info] - a store failure fails the retrieval instead of returning partial context
+[info] - an embedder that is not the configured model, or returns a bad vector, is refused before any query
+[info] AdversarialRagContextSpec:
+[info] - positive control: rendered documents give a valid context
+[info] - derived fields of every template never appear as graph facts
+[info] - conflicting facts (same subject, window, attribute, step) are refused: value, evidence, or missing vs present
+[info] - conflicting descriptions (same step and key) are refused: text, distance, entity, provenance
+[info] - exact duplicates are merged, including duplicates whose evidence differs only in order or repetition
+[info] - ordering is total: any permutation of facts and descriptions (with duplicates) gives byte-identical JSON
+[info] - facts that differ only in tie-prone fields (subject bytes, value None vs Some, step) sort deterministically
+[info] - fixed (TE-8): unspecified, safe outcome asserted: a fact with an empty or malformed window label is refused, so order stays total
+[info] - facts or descriptions without parseable evidence or without a retrieval step are refused
+[info] - description text cannot inject facts, descriptions, keys or provenance into the context JSON
+[info] - fact and description IDs are numbered after ordering, so they are stable across permutations
+[info] AdversarialRagChunkingSpec:
+[info] - '@' in the policy version is refused at the gate, and docTypePart refuses it directly
+[info] - policy versions with other separators chunk, and give IDs disjoint from every other version
+[info] - whitespace or control characters in the version, source version or work ID are refused
+[info] - source versions that look like a join ('@', ':') do not collide with each other
+[info] - empty, null, whitespace-only and control-only text is refused as blank, never chunked
+[info] - fixed (TE-9): unspecified, safe outcome asserted: text of only no-break spaces or zero-width/format characters is refused as blank
+[info] - huge text (1,000,000 code points of words) terminates and keeps every invariant
+[info] - a single 300,000-code-point token is cut hard into full-size chunks
+[info] - supplementary characters are never split: odd maxChars over emoji and CJK extension text
+[info] - invalid policy parameters are refused (maxChars < 1, overlap < 0, overlap >= maxChars)
+[info] - seeded fuzz: random texts and policies terminate and keep every invariant
+[info] - chunk IDs are unique across policy versions and across works for the same text
+[info] - FINDING rag-engineer: chunk IDs are unique across policies that share a version name but differ in parameters (F9, deferred) !!! IGNORED !!!
+[info] - a source that is not an input of the run, or a work ID of the wrong kind, is refused
+[info] - a chunk cannot be constructed or copied outside rag (type-check)
+[info] - fixed (TE-1): a Chunk cannot be fabricated outside rag through a Mirror (type-check)
+[info] AdversarialRagKeySpec:
+[info] - positive control: a well-formed rag key of every kind parses and the honest hit is accepted
+[info] - lookalike rag keys (version, segments, separators, case, whitespace, Unicode) are refused by RagKeys.errors
+[info] - lookalike rag keys with a fully consistent forged store state are rejected and recorded by retrieval
+[info] - a Phase 7 bare sum: key with rag-shaped metadata never appears in rag results and is recorded
+[info] - a Phase 7 sum: key with Phase 7 metadata (no rag fields) is rejected and recorded
+[info] - a rag key whose subject disagrees with consistently forged metadata and record is rejected (entity, window, kind)
+[info] - a work-summary key whose subject is another work than its consistently forged entity is rejected
+[info] - fixed (TE-2): an abstract-chunk key that is not the ChunkId of its work, text and provenance is rejected (F7 for chunks)
+[info] - abstract-chunk keys with malformed ChunkIds (case, length, prefix) are rejected
+[info] - a document's subject key cannot be replaced outside rag; the public path derives it from the rows and refuses bad rows (type-check, N1)
+[info] AdversarialRagDocSealSpec:
+[info] - positive control: both guarded types are final, and the public path type-checks
+[info] - an EmbeddableDoc cannot be copied, constructed, applied or Mirror-built outside rag (N1)
+[info] - a RenderedDoc cannot be copied, constructed, applied or Mirror-built outside rag (N1)
+[info] - N1: a legitimately built work summary is planned with exactly its rendered text; no public means re-texts it
+[info] - FINDING rag-engineer: a planned vector cannot be re-texted outside rag (PlannedVector copy or apply, type-check) !!! IGNORED !!!
+[info] Run completed in 5 seconds, 167 milliseconds.
+[info] Total number of tests run: 84
+[info] Suites: completed 7, aborted 0
+[info] Tests: succeeded 84, failed 0, canceled 0, ignored 2, pending 0
+[info] All tests passed.
+[success] Total time: 21 s, completed Nov 22, 2026, 9:54:06 PM

@@ -1,0 +1,104 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 5 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\classes ...
+[warn] -- [E121] Pattern Match Warning: C:\Users\kalvi\scholarchain\modules\rag\src\main\scala\Retrieval.scala:89:13 
+[warn] 89 |        case other                    => no(s"embedding model $other is not ${ev.label}")
+[warn]    |             ^^^^^
+[warn]    |Unreachable case except for null (if this is intentional, consider writing case null => instead).
+[warn] one warning found
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed) *** FAILED ***
+[info]   Right(List(Chunk("chk:7717700d7b711ffa13a75641514fcb9064f502eef9ae496369763d25ab828545", "Graph retrieval combines structured", ChunkProvenance("work:dblp:conf/example/Paper1", "2026-11-01", "abstract", 0, 0, 35, "cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9", "assumed", Map("chunk.policyVersion" -> "chunk-policy-v1", "chunk.maxChars" -> "40", "chunk.overlapChars" -> "0", "chunk.normalization" -> "whitespace-collapse-v1"))), Chunk("chk:feafa9fadcbdd210d685165f129414231db99b65c4e64ae9221690ea375f13f0", "facts with text. Each chunk is bounded,", ChunkProvenance("work:dblp:conf/example/Paper1", "2026-11-01", "abstract", 1, 36, 75, "cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9", "assumed", Map("chunk.policyVersion" -> "chunk-policy-v1", "chunk.maxChars" -> "40", "chunk.overlapChars" -> "0", "chunk.normalization" -> "whitespace-collapse-v1"))), Chunk("chk:f0513dc38c2c7e35318f28b5e49eb8f7412af88cc34c60a5e780dd18368881d0", "stable and traceable to its work, its", ChunkProvenance("work:dblp:conf/example/Paper1", "2026-11-01", "abstract", 2, 76, 113, "cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9", "assumed", Map("chunk.policyVersion" -> "chunk-policy-v1", "chunk.maxChars" -> "40", "chunk.overlapChars" -> "0", "chunk.normalization" -> "whitespace-collapse-v1"))), Chunk("chk:612edb221e476d4184802df99293b2ab086e081ac4996c7a6d71ac6b896d8f92", "source version and its policy.", ChunkProvenance("work:dblp:conf/example/Paper1", "2026-11-01", "abstract", 3, 114, 144, "cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9", "assumed", Map("chunk.policyVersion" -> "chunk-policy-v1", "chunk.maxChars" -> "40", "chunk.overlapChars" -> "0", "chunk.normalization" -> "whitespace-collapse-v1"))))) did not equal Left(PermissionUnknown("work:dblp:conf/example/Paper1")) (ChunkingSpec.scala:23)
+[info]   Analysis:
+[info]   Right(value: List(head: Chunk(chk:7717700d7b711ffa13a75641514fcb9064f502eef9ae496369763d25ab828545,Graph retrieval combines structured,ChunkProvenance(work:dblp:conf/example/Paper1,2026-11-01,abstract,0,0,35,cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9,assumed,Map(chunk.policyVersion -> chunk-policy-v1, chunk.maxChars -> 40, chunk.overlapChars -> 0, chunk.normalization -> whitespace-collapse-v1))) -> , next: List(Chunk(chk:feafa9fadcbdd210d685165f129414231db99b65c4e64ae9221690ea375f13f0,facts with text. Each chunk is bounded,,ChunkProvenance(work:dblp:conf/example/Paper1,2026-11-01,abstract,1,36,75,cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9,assumed,Map(chunk.policyVersion -> chunk-policy-v1, chunk.maxChars -> 40, chunk.overlapChars -> 0, chunk.normalization -> whitespace-collapse-v1))), Chunk(chk:f0513dc38c2c7e35318f28b5e49eb8f7412af88cc34c60a5e780dd18368881d0,stable and traceable to its work, its,ChunkProvenance(work:dblp:conf/example/Paper1,2026-11-01,abstract,2,76,113,cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9,assumed,Map(chunk.policyVersion -> chunk-policy-v1, chunk.maxChars -> 40, chunk.overlapChars -> 0, chunk.normalization -> whitespace-collapse-v1))), Chunk(chk:612edb221e476d4184802df99293b2ab086e081ac4996c7a6d71ac6b896d8f92,source version and its policy.,ChunkProvenance(work:dblp:conf/example/Paper1,2026-11-01,abstract,3,114,144,cd7fa7ec7263c92f2e7faee77a3c07f567e02f166fb3df190c6ef2a2f8fecfc9,assumed,Map(chunk.policyVersion -> chunk-policy-v1, chunk.maxChars -> 40, chunk.overlapChars -> 0, chunk.normalization -> whitespace-collapse-v1)))) -> , workId: -> work:dblp:conf/example/Paper1))
+[info] - denied text and a blank permission basis are refused
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - chunk provenance records the source hash, permission basis and policy
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - a fact or description without evidence or step is refused
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs and distance *** FAILED ***
+[info]   HitRejection(researcher-profile-v1,sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453,window None is not 2020-2021) (RetrievalSpec.scala:85)
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result
+[info] - text must be at the derived S3 key and hash to textSha256 *** FAILED ***
+[info]   {
+[info]     val h$1: scholarchain.storage.VectorHit = RetrievalSpec.this.hit(RetrievalSpec.this.hit$default$1, RetrievalSpec.this.hit$default$2, RetrievalSpec.this.hit$default$3)
+[info]     val fetch$1: scala.Function1[scala.Predef.String, scala.util.Right[scala.Nothing, scala.Option[scala.Array[scala.Byte]]]] = RetrievalSpec.this.fetchFrom(scala.Predef.Map.empty[java.lang.String, scala.Array[scala.Byte]])
+[info]     val query$1: scholarchain.rag.SemanticQuery @scala.annotation.unchecked.uncheckedVariance = RetrievalSpec.this.accept$default$2
+[info]     RetrievalSpec.this.accept(h$1, query$1, fetch = fetch$1)
+[info]   }.left.exists(((_$2: scholarchain.rag.HitRejection) => _$2.reason.==("text object missing"))) was false (RetrievalSpec.scala:114)
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - same input gives byte-identical output whatever the input list order
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed *** FAILED ***
+[info]   "...archer profile name [0] [rid:sc:552a8e38787..." did not equal "...archer profile name [not recorded] [rid:sc:552a8e38787..." (RenderSpec.scala:70)
+[info]   Analysis:
+[info]   "...archer profile name [0] [rid:sc:552a8e38787..." -> "...archer profile name [not recorded] [rid:sc:552a8e38787..."
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path *** FAILED ***
+[info]   "collaboration path pth:fe0705f37da13be981fd8df5b15d956ffde733a1cf537adf3a6bf9ced7648d9d, window 2020-2021
+[info]   search status: found; shortest path
+[info]   from: ada example [rid:orcid:0000-0002-1825-0097]
+[info]   to: bob example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba]
+[info]   hops: 2
+[info]   weakest hop, joint works: 1
+[info]   path count capped: no
+[info]   hop 1: ada example [rid:orcid:0000-0002-1825-0097] - alice example [rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453], joint works 2, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362, first supporting work work:dblp:conf/example/paper1
+[info]   hop 2: alice example [rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453] - bob example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], joint works 1, edge cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be, first supporting work work:dblp:conf/example/paper2
+[info]   " contained "shortest path" (RenderSpec.scala:134)
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat *** FAILED ***
+[info]   List("Community profile com:rid:orcid:0000-0002-1825-0097, window 2020-2021", "Members: 3", "Internal collaboration edges: 2", "Internal joint-work weight: 3", "Cross-community edges: 0", "Cross-community joint-work weight: 0", "Community assignment converged: no: did not converge after 10 rounds; community values are provisional", "Members listed: 3 of 3 member rows, by weighted degree then ID", "Member 1 by weighted degree: Alice Example [rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453], weighted degree 3", "Member 2 by weighted degree: Ada Example [rid:orcid:0000-0002-1825-0097], weighted degree 2", "Member 3 by weighted degree: Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], weighted degree 0") did not contain "Member 3 by weighted degree: Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], weighted degree not recorded" (RenderSpec.scala:174)
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented *** FAILED ***
+[info]   "...ee on year: no
+[info]   DOI: [0]
+[info]   Venue: Example Conf..." did not equal "...ee on year: no
+[info]   DOI: [not recorded]
+[info]   Venue: Example Conf..." (RenderSpec.scala:201)
+[info]   Analysis:
+[info]   "...ee on year: no
+[info] DOI: [0]
+[info] Venue: Example Conf..." -> "...ee on year: no
+[info] DOI: [not recorded]
+[info] Venue: Example Conf..."
+[info] - source text cannot add a line: control characters in names and titles are flattened *** FAILED ***
+[info]   2 did not equal 1 (RenderSpec.scala:208)
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - metadata schema: shared keys plus embeddingModel and template, within the Phase 7 bounds *** FAILED ***
+[info]   Set("textSha256", "textKey", "template", "kind", "embeddingModel", "runId", "evidenceIds", "entityId") did not equal HashSet("textSha256", "window", "textKey", "template", "kind", "embeddingModel", "runId", "evidenceIds", "entityId") (VectorDocsSpec.scala:90)
+[info]   Analysis:
+[info]   HashMap$HashKeySet(missingInLeft: ["window"])
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - metadata above the UNVERIFIED size bound is refused by storage's own check
+[info] - document content IDs change with text, template version and input run only
+[info] Run completed in 2 seconds, 393 milliseconds.
+[info] Total number of tests run: 36
+[info] Suites: completed 5, aborted 0
+[info] Tests: succeeded 27, failed 9, canceled 0, ignored 0, pending 0
+[info] *** 9 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.rag.ChunkingSpec
+[error] 	scholarchain.rag.RetrievalSpec
+[error] 	scholarchain.rag.RenderSpec
+[error] 	scholarchain.rag.VectorDocsSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 17 s, completed Nov 22, 2026, 11:01:25 AM

@@ -1,0 +1,104 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 2 Scala sources (C:\Users\kalvi\scholarchain\modules\rag)...
+[success] Total time: 5 s, completed Nov 22, 2026, 10:59:02 AM
+[info] compiling 6 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed)
+[info] - denied text and a blank permission basis are refused
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - chunk provenance records the source hash, permission basis and policy
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - a fact or description without evidence or step is refused
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs and distance
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result
+[info] - text must be at the derived S3 key and hash to textSha256
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - same input gives byte-identical output whatever the input list order *** FAILED ***
+[info]   RenderedDoc(ResearcherProfile, "sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", Some("2020-2021"), "researcher-profile-tpl-v1", Map("template.topCoauthors" -> "5", "template.topMembers" -> "5", "template.maxAuthors" -> "10"), List(Field("displayName", "Name", Some("Alice Example"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("publications", "Publications in window (p_r)", Some("2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("distinctCoauthors", "Distinct coauthors (c_r)", Some("2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("weightedDegree", "Weighted degree, sum of joint works (w_r)", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("teamSizeSum", "Sum of team sizes (t_r)", Some("5"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("meanTeamSize", "Mean team size (a_r)", Some("2.5"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("maxTeamSize", "Maximum team size (m_r)", Some("3, works work:dblp:conf/example/Paper2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "work:dblp:conf/example/Paper2")), Field("componentId", "Connected component", Some("cc:rid:orcid:0000-0002-1825-0097"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cc:rid:orcid:0000-0002-1825-0097")), Field("componentSize", "Component size", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cc:rid:orcid:0000-0002-1825-0097")), Field("coreness", "Coreness (k-core)", Some("1"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("communityId", "Community (label propagation)", Some("com:rid:orcid:0000-0002-1825-0097"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("communitySize", "Community size", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("crossCommunityDegree", "Neighbours in other communities", Some("0"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("neighbourCommunities", "Distinct neighbour communities", Some("1"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("participationCoefficient", "Participation coefficient", Some("0"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("isBridge", "Bridge (bridge.minScore policy)", Some("no"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("communitiesConverged", "Community assignment converged", Some("yes (4 rounds)"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("coauthorEdges", "Coauthor edges in window", Some("2, listed 2 by joint works then ID"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be")), Field("coauthor.1", "Coauthor 1", Some("Ada Example [rid:orcid:0000-0002-1825-0097], joint works 2, years 2020-2021, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:orcid:0000-0002-1825-0097", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "work:dblp:conf/example/Paper1", "work:dblp:conf/example/Paper2")), Field("coauthor.2", "Coauthor 2", Some("Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], joint works 1, years 2021-2021, edge cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "work:dblp:conf/example/Paper2"))), "Researcher profile Alice Example [rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453], window 2020-2021
+[info]   Name: Alice Example
+[info]   Publications in window (p_r): 2
+[info]   Distinct coauthors (c_r): 2
+[info]   Weighted degree, sum of joint works (w_r): 3
+[info]   Sum of team sizes (t_r): 5
+[info]   Mean team size (a_r): 2.5
+[info]   Maximum team size (m_r): 3, works work:dblp:conf/example/Paper2
+[info]   Connected component: cc:rid:orcid:0000-0002-1825-0097
+[info]   Component size: 3
+[info]   Coreness (k-core): 1
+[info]   Community (label propagation): com:rid:orcid:0000-0002-1825-0097
+[info]   Community size: 3
+[info]   Neighbours in other communities: 0
+[info]   Distinct neighbour communities: 1
+[info]   Participation coefficient: 0
+[info]   Bridge (bridge.minScore policy): no
+[info]   Community assignment converged: yes (4 rounds)
+[info]   Coauthor edges in window: 2, listed 2 by joint works then ID
+[info]   Coauthor 1: Ada Example [rid:orcid:0000-0002-1825-0097], joint works 2, years 2020-2021, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362
+[info]   Coauthor 2: Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], joint works 1, years 2021-2021, edge cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be
+[info]   ", List("cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "cc:rid:orcid:0000-0002-1825-0097", "com:rid:orcid:0000-0002-1825-0097", "rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba", "work:dblp:conf/example/Paper1", "work:dblp:conf/example/Paper2")) did not equal RenderedDoc(ResearcherProfile, "sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", Some("2020-2021"), "researcher-profile-tpl-v1", Map("template.topCoauthors" -> "5", "template.topMembers" -> "5", "template.maxAuthors" -> "10"), List(Field("displayName", "Name", Some("Alice Example"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("publications", "Publications in window (p_r)", Some("2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("distinctCoauthors", "Distinct coauthors (c_r)", Some("2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("weightedDegree", "Weighted degree, sum of joint works (w_r)", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("teamSizeSum", "Sum of team sizes (t_r)", Some("5"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("meanTeamSize", "Mean team size (a_r)", Some("2.5"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("maxTeamSize", "Maximum team size (m_r)", Some("3, works work:dblp:conf/example/Paper2"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "work:dblp:conf/example/Paper2")), Field("componentId", "Connected component", Some("cc:rid:orcid:0000-0002-1825-0097"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cc:rid:orcid:0000-0002-1825-0097")), Field("componentSize", "Component size", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cc:rid:orcid:0000-0002-1825-0097")), Field("coreness", "Coreness (k-core)", Some("1"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")), Field("communityId", "Community (label propagation)", Some("com:rid:orcid:0000-0002-1825-0097"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("communitySize", "Community size", Some("3"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("crossCommunityDegree", "Neighbours in other communities", Some("0"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("neighbourCommunities", "Distinct neighbour communities", Some("1"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("participationCoefficient", "Participation coefficient", Some("0"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("isBridge", "Bridge (bridge.minScore policy)", Some("no"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("communitiesConverged", "Community assignment converged", Some("yes (4 rounds)"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "com:rid:orcid:0000-0002-1825-0097")), Field("coauthorEdges", "Coauthor edges in window", Some("2, listed 2 by joint works then ID"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362")), Field("coauthor.1", "Coauthor 1", Some("Ada Example [rid:orcid:0000-0002-1825-0097], joint works 2, years 2020-2021, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:orcid:0000-0002-1825-0097", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "work:dblp:conf/example/Paper1", "work:dblp:conf/example/Paper2")), Field("coauthor.2", "Coauthor 2", Some("Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], joint works 1, years 2021-2021, edge cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "work:dblp:conf/example/Paper2"))), "Researcher profile Alice Example [rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453], window 2020-2021
+[info]   Name: Alice Example
+[info]   Publications in window (p_r): 2
+[info]   Distinct coauthors (c_r): 2
+[info]   Weighted degree, sum of joint works (w_r): 3
+[info]   Sum of team sizes (t_r): 5
+[info]   Mean team size (a_r): 2.5
+[info]   Maximum team size (m_r): 3, works work:dblp:conf/example/Paper2
+[info]   Connected component: cc:rid:orcid:0000-0002-1825-0097
+[info]   Component size: 3
+[info]   Coreness (k-core): 1
+[info]   Community (label propagation): com:rid:orcid:0000-0002-1825-0097
+[info]   Community size: 3
+[info]   Neighbours in other communities: 0
+[info]   Distinct neighbour communities: 1
+[info]   Participation coefficient: 0
+[info]   Bridge (bridge.minScore policy): no
+[info]   Community assignment converged: yes (4 rounds)
+[info]   Coauthor edges in window: 2, listed 2 by joint works then ID
+[info]   Coauthor 1: Ada Example [rid:orcid:0000-0002-1825-0097], joint works 2, years 2020-2021, edge cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362
+[info]   Coauthor 2: Bob Example [rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba], joint works 1, years 2021-2021, edge cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be
+[info]   ", List("cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "cc:rid:orcid:0000-0002-1825-0097", "com:rid:orcid:0000-0002-1825-0097", "rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba", "work:dblp:conf/example/Paper1", "work:dblp:conf/example/Paper2")) (RenderSpec.scala:49)
+[info]   Analysis:
+[info]   RenderedDoc(fields: List(17: Field("coauthorEdges", "Coauthor edges in window", Some("2, listed 2 by joint works then ID"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be")) -> Field("coauthorEdges", "Coauthor edges in window", Some("2, listed 2 by joint works then ID"), List("rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362"))))
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented
+[info] - source text cannot add a line: control characters in names and titles are flattened
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - metadata schema: shared keys plus embeddingModel and template, within the Phase 7 bounds
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - metadata above the UNVERIFIED size bound is refused by storage's own check
+[info] - document content IDs change with text, template version and input run only
+[info] Run completed in 2 seconds, 717 milliseconds.
+[info] Total number of tests run: 36
+[info] Suites: completed 5, aborted 0
+[info] Tests: succeeded 35, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.rag.RenderSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 21 s, completed Nov 22, 2026, 10:59:23 AM

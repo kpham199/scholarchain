@@ -1,0 +1,63 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 5 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\classes ...
+[warn] -- [E121] Pattern Match Warning: C:\Users\kalvi\scholarchain\modules\rag\src\main\scala\Retrieval.scala:89:13 
+[warn] 89 |        case other                    => no(s"embedding model $other is not ${ev.label}")
+[warn]    |             ^^^^^
+[warn]    |Unreachable case except for null (if this is intentional, consider writing case null => instead).
+[warn] one warning found
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed)
+[info] - denied text and a blank permission basis are refused
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - chunk provenance records the source hash, permission basis and policy
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - a fact or description without evidence or step is refused
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs and distance
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result *** FAILED ***
+[info]   rejected(RetrievalSpec.this.hit(md.+[scholarchain.storage.MetaValue](scala.Predef.ArrowAssoc[java.lang.String](scholarchain.rag.RagVectorMetadata.EmbeddingModel).->[scholarchain.storage.MetaValue]((scholarchain.storage.MetaValue.MStr.apply("other@v1"): scholarchain.storage.MetaValue))), RetrievalSpec.this.hit$default$2, RetrievalSpec.this.hit$default$3), rejected$default$2).isLeft was false (RetrievalSpec.scala:94)
+[info] - text must be at the derived S3 key and hash to textSha256
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - same input gives byte-identical output whatever the input list order
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented
+[info] - source text cannot add a line: control characters in names and titles are flattened
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - metadata schema: shared keys plus embeddingModel and template, within the Phase 7 bounds
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - metadata above the UNVERIFIED size bound is refused by storage's own check
+[info] - document content IDs change with text, template version and input run only
+[info] Run completed in 2 seconds, 234 milliseconds.
+[info] Total number of tests run: 36
+[info] Suites: completed 5, aborted 0
+[info] Tests: succeeded 35, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.rag.RetrievalSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 17 s, completed Nov 22, 2026, 11:02:10 AM

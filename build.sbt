@@ -113,7 +113,8 @@ lazy val tests = (project in file("tests"))
   .dependsOn(
     core,
     hadoop  % "compile->compile;test->test",
-    storage % "compile->compile;test->test"
+    storage % "compile->compile;test->test",
+    rag
   )
   .settings(
     commonSettings,
