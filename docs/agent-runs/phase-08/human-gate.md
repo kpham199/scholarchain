@@ -34,7 +34,7 @@ Conditions (recorded 2026-11-22 at the human's instruction, following the recomm
 6. The deferred limitations stay recorded as known gaps.
 7. `deviations.md` D-4 is extended to list `step1-rag-engineer.md` and `review-report.md` as transcribed.
 
-Accepted commit: (not yet committed; fill in after the commit)
+Accepted commit: ea4fa33e879f56db271108131ed5b64b2aed93d4
 
 ## Evidence
 
