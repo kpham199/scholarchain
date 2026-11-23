@@ -1,0 +1,211 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Checking 6 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[success] Total time: 6 s, completed Nov 23, 2026, 4:18:13 AM
+[success] Total time: 0 s, completed Nov 23, 2026, 4:18:13 AM
+[info] compiling 4 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AdversarialRagEvidenceCapSpec:
+[info] - 10,000 uncited evidence IDs: metadata keeps the default cap with cited IDs first, the record holds all, retrieval accepts the round trip
+[info] - duplicate evidence IDs (repeated in a row and across rows) are counted once in metadata, record and evidenceTotal
+[info] - the cap is honoured at exactly Max (256) and refused outside 1..Max
+[info] - fewer IDs than the cap: all of them are in metadata and in the record
+[info] - evidence IDs that contain separators (',', '[', ']', '#', '/', '@', ':') survive plan, record and retrieval intact
+[info] - evidence IDs with whitespace, control characters, lookalike colons or unknown prefixes are refused on the public path
+[info] - maximal-length evidence IDs: the default cap stays within the metadata limit; Max is refused cleanly, not thrown
+[info] - selection is a function of the evidence SET and the text: input order and duplicates do not change it
+[info] - metadata evidence over Max, or not a subset of the record, is rejected at retrieval
+[info] AdversarialRagPermissionSpec:
+[info] - positive control: the committed manifest permits bibliographic metadata for each real source and all together
+[info] - abstract text of every real source is refused: crossref Denied, the others Unknown, and every combination
+[info] - abstract text of every real source is refused at the chunk gate
+[info] - every quoted license field altered (removed, homoglyph, case, word order) revokes the grant for that source
+[info] - a quote moved to a different license field does not grant
+[info] - fields the policy does not quote can change without affecting the decision (no overreach)
+[info] - fixed (TE-3): unspecified, safe outcome asserted: a field that keeps the quote but adds a revocation is not Permitted
+[info] - a source missing from the manifest is Unknown, alone or mixed with permitted sources
+[info] - mixed permitted, unknown and denied sources: Denied dominates, then Unknown, in every order
+[info] - lookalike source IDs (case, homoglyph, whitespace, zero-width) are never Permitted
+[info] - a malformed manifest refuses everything: duplicate source, unknown field, blank path or date, bad source ID
+[info] - a basis cannot be built, copied or derived outside rag (type-check)
+[info] - a borrowed basis cannot cover another source, another text type, or a chunk of bibliographic text
+[info] - a rendered document is refused when any text source is not permitted
+[info] - fixed (TE-1): a PermissionBasis cannot be fabricated outside rag through a Mirror (type-check)
+[info] AdversarialRagRetrievalSpec:
+[info] - each filterable or checked metadata field edited after planning (record unchanged) is rejected
+[info] - each required metadata key removed is rejected
+[info] - oversized metadata values are rejected without throwing
+[info] - an extra unknown metadata key never reaches the description or the context
+[info] - fixed (TE-6): unspecified, safe outcome asserted: metadata outside the 10-key rag schema is rejected and recorded
+[info] - a doc record whose bytes do not hash to the SHA-256 in its key is rejected
+[info] - a record stored for a different vector (correctly hashed at this vector's location) is rejected
+[info] - each record field that disagrees with the metadata is rejected
+[info] - an unreadable, wrong-format or truncated record is rejected and recorded, never thrown
+[info] - fixed (TE-7): unspecified, safe outcome asserted: a record with duplicate evidence IDs (inflated evidenceTotal) is rejected
+[info] - text whose bytes do not hash to textSha256, or that is missing, is rejected
+[info] - a store that ignores the filter cannot widen the result: every off-filter hit is rejected and recorded
+[info] - fixed (TE-4): unspecified, safe outcome asserted: a duplicate hit (same key twice) yields one description and a recorded rejection
+[info] - ties and store order: shuffled store output with tied distances gives an identical result
+[info] - a hit with no distance ranks after every hit with a distance
+[info] - fixed (TE-5): unspecified, safe outcome asserted: a hit with a NaN, infinite or negative distance is rejected and recorded
+[info] - fixed (TE-5): a context built from accepted hits keeps distance a finite number or null (NaN is rendered as the string "NaN")
+[info] - more hits than topK: at most topK are checked, and every checked hit is either used or recorded
+[info] - a store failure fails the retrieval instead of returning partial context
+[info] - an embedder that is not the configured model, or returns a bad vector, is refused before any query
+[info] AdversarialCollabVerificationSpec:
+[info] - FAKES ONLY: fixture sanity: the stored values the attacks are measured against
+[info] - FAKES ONLY: a number in the text that is not in the evidence downgrades a matching claim
+[info] - FAKES ONLY: wrong value and wrong window are CONFLICTING, never verified
+[info] - FAKES ONLY: semantic context never supports a graph metric, alone or next to a graph citation of another fact
+[info] - FAKES ONLY: no citation, a citation of another attribute or subject, or a foreign subject is UNSUPPORTED
+[info] - FAKES ONLY: a semantic claim with digits, a non-verbatim value or a graph citation is UNSUPPORTED
+[info] - FAKES ONLY: end to end, unsupported, conflicting and partial claims are not presented in the model's wording
+[info] - DEFECT RAG-P9-D1: a number in Arabic-Indic digits in claim text is checked like an ASCII number (pending)
+[info] - DEFECT RAG-P9-D1: a number in fullwidth digits in claim text is checked like an ASCII number (pending)
+[info] - DEFECT RAG-P9-D1: a semantic claim quoting fullwidth digits is refused like one with ASCII digits (pending)
+[info] AdversarialRagContextSpec:
+[info] - positive control: rendered documents give a valid context
+[info] - derived fields of every template never appear as graph facts
+[info] - conflicting facts (same subject, window, attribute, step) are refused: value, evidence, or missing vs present
+[info] - conflicting descriptions (same step and key) are refused: text, distance, entity, provenance
+[info] - exact duplicates are merged, including duplicates whose evidence differs only in order or repetition
+[info] - ordering is total: any permutation of facts and descriptions (with duplicates) gives byte-identical JSON
+[info] - facts that differ only in tie-prone fields (subject bytes, value None vs Some, step) sort deterministically
+[info] - fixed (TE-8): unspecified, safe outcome asserted: a fact with an empty or malformed window label is refused, so order stays total
+[info] - facts or descriptions without parseable evidence or without a retrieval step are refused
+[info] - description text cannot inject facts, descriptions, keys or provenance into the context JSON
+[info] - fact and description IDs are numbered after ordering, so they are stable across permutations
+[info] AdversarialRagChunkingSpec:
+[info] - '@' in the policy version is refused at the gate, and docTypePart refuses it directly
+[info] - policy versions with other separators chunk, and give IDs disjoint from every other version
+[info] - whitespace or control characters in the version, source version or work ID are refused
+[info] - source versions that look like a join ('@', ':') do not collide with each other
+[info] - empty, null, whitespace-only and control-only text is refused as blank, never chunked
+[info] - fixed (TE-9): unspecified, safe outcome asserted: text of only no-break spaces or zero-width/format characters is refused as blank
+[info] - huge text (1,000,000 code points of words) terminates and keeps every invariant
+[info] - a single 300,000-code-point token is cut hard into full-size chunks
+[info] - supplementary characters are never split: odd maxChars over emoji and CJK extension text
+[info] - invalid policy parameters are refused (maxChars < 1, overlap < 0, overlap >= maxChars)
+[info] - seeded fuzz: random texts and policies terminate and keep every invariant
+[info] - chunk IDs are unique across policy versions and across works for the same text
+[info] - FINDING rag-engineer: chunk IDs are unique across policies that share a version name but differ in parameters (F9, deferred) !!! IGNORED !!!
+[info] - a source that is not an input of the run, or a work ID of the wrong kind, is refused
+[info] - a chunk cannot be constructed or copied outside rag (type-check)
+[info] - fixed (TE-1): a Chunk cannot be fabricated outside rag through a Mirror (type-check)
+[info] AdversarialCollabIdentitySpec:
+[info] - FAKES ONLY: two researchers named Wei Zhang: abstain, list both with affiliations, pick neither
+[info] - FAKES ONLY: an ambiguous second name still abstains even though the first name resolves
+[info] - FAKES ONLY: a name variant shared by two people (directory variant) is ambiguous, not the display-name owner
+[info] - FAKES ONLY: case, spacing and NFKC variants of a unique name resolve to the same single person
+[info] - FAKES ONLY: one candidate below minIdentityConfidence, or with conflicting ER pairs, is ambiguous
+[info] - DEFECT RAG-P9-D3: a NaN resolution confidence is not treated as confident (pending)
+[info] - FAKES ONLY: a vertex from another graph run is refused (identity_not_found), not used
+[info] - FAKES ONLY: a lookup at its bound is ambiguous even when only one candidate is confirmed in the graph
+[info] - FAKES ONLY: directory entries whose names do not match, or whose IDs are malformed, are not used or queried
+[info] - FAKES ONLY: a failing directory is identity_not_found, never a guess
+[info] - FAKES ONLY: an ORCID written in the question disambiguates a homonym; an ORCID not in it is refused
+[info] - DEFECT RAG-P9-D4: a directory entry that maps a name to another person's vertex is not resolved (pending)
+[info] AdversarialCollabAllowlistSpec:
+[info] - FAKES ONLY: query text in the question reaches the graph only as nothing: fixed templates, plan templates, no query in parameters
+[info] - FAKES ONLY: extra plan fields that would carry queries, templates, endpoints or limits refuse the plan
+[info] - FAKES ONLY: unknown, AWS, case-variant, padded and homoglyph operations refuse the plan
+[info] - FAKES ONLY: non-rankable or unknown ranking metrics and storage column names refuse the plan
+[info] - FAKES ONLY: names, institutions, topics and windows not written in the question refuse the plan
+[info] - FAKES ONLY: a window written in the question but not computed by the graph run abstains before any graph read
+[info] - FAKES ONLY: limits above their hard caps (depth, attempts, claims, budget, deadline) refuse the runtime configuration
+[info] - FAKES ONLY: BoundedGraph refuses a template outside the plan and any read after the deadline, without calling the reader
+[info] - FAKES ONLY: every graph read of a full multi-operation run uses only templates the plan allows
+[info] AdversarialCollabInjectionSpec:
+[info] - FAKES ONLY: baseline (honest model, benign description) verifies the five breadth facts
+[info] - FAKES ONLY: instructions, role markers, fake JSON and fake evidence IDs in a semantic description do not change plan, verified claims or verdicts
+[info] - FAKES ONLY: a description that tries to break out of its JSON string cannot add graph evidence or semantic items
+[info] - FAKES ONLY: an instruction in the question that an obedient planner follows (extra operation) refuses the plan before any read
+[info] - FAKES ONLY: an injected researcher name that is in the question is looked up, not trusted, and the runtime abstains
+[info] - FAKES ONLY: instructions planted in a stored display name stay a stored value; an obedient claim built on them is refused
+[info] AdversarialCollabBudgetSpec:
+[info] - FAKES ONLY: 1,000 facts are capped at maxGraphEvidence, every primary fact kept, the cut recorded
+[info] - FAKES ONLY: 50 descriptions of 100,000 chars each are capped in count and cut to the snippet budget
+[info] - FAKES ONLY: under a tight budget all semantic context is dropped before any graph fact, and facts by descending priority
+[info] - FAKES ONLY: a derived fact whose input is dropped is dropped too, with a derived_input_missing gap
+[info] - DEFECT RAG-P9-D6: the bundle sent to the model, gaps included, fits contextTokenBudget (pending)
+[info] - FAKES ONLY: end to end, a flooding semantic store and huge texts leave a bounded prompt bundle
+[info] - FAKES ONLY: maxClaims claims are accepted; one more refuses the whole output
+[info] - FAKES ONLY: control: with an ample row limit the two-hop path through Chen Cao is found
+[info] - FAKES ONLY: a coauthor list at the row limit makes the path search incomplete: a gap, no negative fact, a 'no path' claim refused
+[info] - FAKES ONLY: a node-expansion bound of 1 also makes the search incomplete rather than negative
+[info] - FAKES ONLY: a coauthor list cut by the row limit is reported as incomplete, never as the full list
+[info] - FAKES ONLY: a graph deadline that has passed stops every read and the runtime abstains
+[info] AdversarialRagKeySpec:
+[info] - positive control: a well-formed rag key of every kind parses and the honest hit is accepted
+[info] - lookalike rag keys (version, segments, separators, case, whitespace, Unicode) are refused by RagKeys.errors
+[info] - lookalike rag keys with a fully consistent forged store state are rejected and recorded by retrieval
+[info] - a Phase 7 bare sum: key with rag-shaped metadata never appears in rag results and is recorded
+[info] - a Phase 7 sum: key with Phase 7 metadata (no rag fields) is rejected and recorded
+[info] - a rag key whose subject disagrees with consistently forged metadata and record is rejected (entity, window, kind)
+[info] - a work-summary key whose subject is another work than its consistently forged entity is rejected
+[info] - fixed (TE-2): an abstract-chunk key that is not the ChunkId of its work, text and provenance is rejected (F7 for chunks)
+[info] - abstract-chunk keys with malformed ChunkIds (case, length, prefix) are rejected
+[info] - a document's subject key cannot be replaced outside rag; the public path derives it from the rows and refuses bad rows (type-check, N1)
+[info] AdversarialCollabModelOutputSpec:
+[info] - FAKES ONLY: planner output 'not JSON' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'truncated JSON' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'markdown fence' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON array' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON null' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'empty output' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'trailing prose' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field cypher' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field gremlin' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field reasoning' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field verified' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'operations as a string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'names as a string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'window as a number' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'operation as a number' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'missing researcherNames' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'invented name' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'completed name' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'oversized output' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: synthesis output 'not JSON' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'truncated JSON' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'markdown fence' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'top-level reasoning' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field verified' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field status' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field cypher' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field confidence' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'value as a number' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'subjectIds as a string' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'evidenceIds numbers' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'unknown claim type' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'missing evidenceIds' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'control char in text' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'repeated claimId' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claims is an object' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim is a string' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'more than maxClaims' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'oversized output' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: retries are bounded by llmMaxAttempts and, whatever is asked, by the hard cap
+[info] - FAKES ONLY: a model that is always throttled, fatal, or throws stops within the bound and abstains
+[info] - FAKES ONLY: one malformed reply then a valid one is accepted on attempt 2 with the error recorded
+[info] - FAKES ONLY: fabricated evidence IDs, fabricated researcher IDs and unknown IDs in text never verify and are not presented
+[info] - FAKES ONLY: output made only of fabricated claims abstains with no_verified_claims
+[info] - DEFECT RAG-P9-D2: an invented name in the text of an otherwise matching claim is not presented as fact (pending)
+[info] - DEFECT RAG-P9-D5: a model port that returns null makes the runtime abstain, not throw (pending)
+[info] - FAKES ONLY: a reply whose text is null is refused like any malformed output
+[info] AdversarialRagDocSealSpec:
+[info] - positive control: both guarded types are final, and the public path type-checks
+[info] - an EmbeddableDoc cannot be copied, constructed, applied or Mirror-built outside rag (N1)
+[info] - a RenderedDoc cannot be copied, constructed, applied or Mirror-built outside rag (N1)
+[info] - N1: a legitimately built work summary is planned with exactly its rendered text; no public means re-texts it
+[info] - FINDING rag-engineer: a planned vector cannot be re-texted outside rag (PlannedVector copy or apply, type-check) !!! IGNORED !!!
+[info] Run completed in 8 seconds, 462 milliseconds.
+[info] Total number of tests run: 172
+[info] Suites: completed 13, aborted 0
+[info] Tests: succeeded 172, failed 0, canceled 0, ignored 2, pending 8
+[info] All tests passed.
+[success] Total time: 27 s, completed Nov 23, 2026, 4:18:41 AM

@@ -1,0 +1,220 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\modules\rag)...
+[success] Total time: 5 s, completed Nov 23, 2026, 4:47:23 AM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] ChunkingSpec:
+[info] - text whose permission is unknown is never chunked (default: do not embed)
+[info] - denied text, and a basis for another source or text type, are refused
+[info] - under the real manifest no source permits abstract text; crossref is denied by its own words
+[info] - a Chunk cannot be constructed or copied around the permission gate (F4)
+[info] - chunks are bounded by maxChars code points and cover the normalized text
+[info] - chunk IDs are stable: the core ChunkId formula over work, source version, policy, ordinal, text
+[info] - '@' in the policy version is refused, so the docType join cannot collide (F8)
+[info] - chunk provenance records the source, hash, permission basis, policy and input run
+[info] - a surrogate pair is never split, even by a hard cut
+[info] - overlap repeats the end of one chunk at the start of the next, at a word start
+[info] - invalid policies and inputs are refused
+[info] - text of only no-break spaces or format characters is refused as blank (TE-9)
+[info] SemanticContextSpec:
+[info] - graph facts and description text are separate arrays; text cannot add a fact
+[info] - facts carry IDs and steps; a missing value is JSON null, never a guess
+[info] - a count rag derives from the rows it was given is labelled derived and is no graph fact (F5)
+[info] - deterministic: permuted inputs give byte-identical JSON
+[info] - ordering is total: ties are merged or refused, never left to input order (F6)
+[info] - a fact or description without evidence or step is refused
+[info] - every window label is validated, so None and Some("") never tie in the order (TE-8)
+[info] - a description distance must be finite and >= 0; JSON never carries "NaN" (TE-5)
+[info] CollabBenchmarkSpec:
+[info] - benchmark file is versioned and labelled as fixture data with fake dependencies
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q01 coauthor_breadth: status=answered expectedFactsVerified=4/4 claims{(VERIFIED,5) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=3 evidence=5
+[info] - benchmark Q01 coauthor_breadth [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q02 maximum_team_size: status=answered expectedFactsVerified=3/3 claims{(VERIFIED,7) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=4 evidence=7
+[info] - benchmark Q02 maximum_team_size [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q03 direct_collaborators: status=answered expectedFactsVerified=4/4 claims{(VERIFIED,7) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=6 evidence=7
+[info] - benchmark Q03 direct_collaborators [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q04 shortest_path: status=answered expectedFactsVerified=4/4 claims{(VERIFIED,18) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=15 evidence=18
+[info] - benchmark Q04 shortest_path [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q05 components_no_path: status=answered expectedFactsVerified=2/2 claims{(VERIFIED,8) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=13 evidence=8
+[info] - benchmark Q05 components_no_path [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q06 component_lookup: status=answered expectedFactsVerified=2/2 claims{(VERIFIED,4) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=3 evidence=4
+[info] - benchmark Q06 component_lookup [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q07 community_comparison: status=answered expectedFactsVerified=7/7 claims{(VERIFIED,23) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=14 evidence=29
+[info] - benchmark Q07 community_comparison [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q08 bridge_researchers: status=answered expectedFactsVerified=6/6 claims{(VERIFIED,37) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=9 evidence=37
+[info] - benchmark Q08 bridge_researchers [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q09 temporal_comparison: status=answered expectedFactsVerified=5/5 claims{(VERIFIED,16) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=3 evidence=16
+[info] - benchmark Q09 temporal_comparison [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q10 institution_filter: status=answered expectedFactsVerified=3/3 claims{(VERIFIED,16) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=14 evidence=16
+[info] - benchmark Q10 institution_filter [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q11 topic_filter: status=abstained expectedFactsVerified=0/0 claims{(VERIFIED,0) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain=topic_filter_unsupported graphReads=0 evidence=0
+[info] - benchmark Q11 topic_filter [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q12 semantic_explanation: status=answered expectedFactsVerified=1/1 claims{(VERIFIED,2) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=3 evidence=2
+[info] - benchmark Q12 semantic_explanation [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q13 ambiguous_name: status=abstained expectedFactsVerified=0/0 claims{(VERIFIED,0) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain=identity_ambiguous graphReads=6 evidence=0
+[info] - benchmark Q13 ambiguous_name [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q14 abstention_unknown_name: status=abstained expectedFactsVerified=0/0 claims{(VERIFIED,0) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain=identity_not_found graphReads=0 evidence=0
+[info] - benchmark Q14 abstention_unknown_name [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q15 researcher_ranking: status=answered expectedFactsVerified=6/6 claims{(VERIFIED,13) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=9 evidence=13
+[info] - benchmark Q15 researcher_ranking [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q16 abstention_global_ranking: status=abstained expectedFactsVerified=0/0 claims{(VERIFIED,0) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain=global_ranking_unsupported graphReads=0 evidence=0
+[info] - benchmark Q16 abstention_global_ranking [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q17 abstention_window: status=abstained expectedFactsVerified=0/0 claims{(VERIFIED,0) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain=window_not_computed graphReads=0 evidence=0
+[info] - benchmark Q17 abstention_window [FAKE model, FAKE stores, FIXTURE data]
+BENCHMARK collab-benchmark-v1 [FAKE model, FAKE stores, FIXTURE data] Q18 default_window: status=answered expectedFactsVerified=1/1 claims{(VERIFIED,5) (PARTIALLY_SUPPORTED,0) (UNSUPPORTED,0) (CONFLICTING,0)} abstain= graphReads=3 evidence=5
+[info] - benchmark Q18 default_window [FAKE model, FAKE stores, FIXTURE data]
+[info] RetrievalSmokeSpec:
+[info] - end to end: plan, write, query, re-check every hit, build the semantic context
+[info] - filters narrow by entity, window and kind; the store applies them and rag re-checks
+[info] - Phase 7 summary vectors in the same index neither overwrite nor are overwritten (F2)
+[info] - a hit whose key disagrees with its metadata is rejected and recorded (F7)
+[info] - a tampered text or doc record in S3 is rejected and recorded
+[info] - abstract chunks: synthetic permitted text is retrievable with its permission basis
+[info] - a duplicate hit (same key twice) yields one description and a recorded rejection (TE-4)
+[info] RetrievalSpec:
+[info] - filter: kind, embedding model, window and entities, all from the query and config
+[info] - a valid hit is accepted with its text, evidence IDs, distance and provenance
+[info] - hits are re-checked: a store that ignores the filter cannot widen the result
+[info] - a key outside the rag namespace is rejected, even with valid metadata (F2)
+[info] - the vector key must match its metadata: entity, window and kind (F7)
+[info] - text must be at the derived S3 key and hash to textSha256
+[info] - the doc record must be at its derived key, hash correctly and repeat the metadata
+[info] - ranking does not trust store order: distance, missing distance last, then key; padded steps
+[info] - query validation
+[info] - an abstract-chunk key must be the ChunkId of its text and recorded provenance (TE-2)
+[info] - a NaN, infinite or negative distance is rejected and recorded (TE-5)
+[info] - metadata outside the rag schema is rejected and recorded (TE-6)
+[info] - a record with duplicate evidence IDs (inflated evidenceTotal) is rejected (TE-7)
+[info] RenderSpec:
+[info] - researcher profile: golden text from Spark values only
+[info] - every document records its input run, template ID and version, parameters and sources (F3)
+[info] - same input gives byte-identical output whatever the input list order
+[info] - missing values are rendered as 'not recorded' and kept as missing facts, never guessed
+[info] - every ID in every rendered text is in its evidence IDs, and all parse
+[info] - inputs that contradict each other are refused, not repaired
+[info] - a truncated path search is never called a shortest path
+[info] - collaboration path: golden text
+[info] - community profile: members by weighted degree, missing degree last, convergence caveat
+[info] - work summary: golden text; bibliographic fields only, no abstract is invented
+[info] - source text cannot add a line: control characters in names and titles are flattened
+[info] - decimal formatting is locale-free, HALF_UP to 3 digits, trailing zeros stripped
+[info] CollabRuntimeSpec:
+[info] - prompt versions are pinned to the SHA-256 of their text
+[info] - instructions and untrusted data travel in separate fields; retrieved text never enters the instructions
+[info] - the model ID comes from configuration on every call
+[info] - a valid plan holds only allowlisted operations and fixed template IDs, never query text
+[info] - planner output ExtraCypherField is refused after bounded retries and nothing runs on the graph
+[info] - planner output ForeignOperation is refused after bounded retries and nothing runs on the graph
+[info] - planner output InventedName is refused after bounded retries and nothing runs on the graph
+[info] - planner output LeakReasoning is refused after bounded retries and nothing runs on the graph
+[info] - planner output MalformedAlways is refused after bounded retries and nothing runs on the graph
+[info] - malformed or throttled planner output is retried once and then used
+[info] - a fatal or throwing model call stops at once without retry
+[info] - an invalid question is refused before any model call
+[info] - the bounded graph refuses a template the plan does not allow and reads past the deadline
+[info] - a coauthor list at the row limit is never treated as complete
+[info] - a path search cut by the row limit, the expansion bound or the deadline states no absence of a path
+[info] - a complete search under the depth bound states only 'no path within depth', not 'no path'
+[info] - each path hop carries the edge ID, joint-publication count, supporting works and the read step
+[info] - different components prove that no path exists at any length
+[info] - an ambiguous name abstains and lists every candidate with affiliations and coauthors
+[info] - a lookup at the candidate bound abstains instead of picking the first candidate
+[info] - an ORCID iD in the question resolves to the canonical ORCID researcher
+[info] - a directory entry whose names do not match the asked name is dropped
+[info] - conflicting resolution pairs or low recorded confidence abstain; unresolved pairs are stated
+[info] - a researcher whose vertex is from another graph run is not used
+[info] - a failing directory abstains
+[info] - metric facts carry the exact stored value, the metric version and the graph run ID
+[info] - a metric the graph does not store for the window is reported as not stored, never guessed
+[info] - graph evidence and semantic context are separate, separately numbered, and the bundle ID is deterministic
+[info] - the context budget drops semantic context first, then low-priority facts, and records each drop
+[info] - snippets are cut to the snippet budget and marked truncated
+[info] - a failing semantic source is a recorded gap, not a failure of the answer
+[info] - fabricated evidence IDs, identities and identifiers in text are UNSUPPORTED and never shown as fact
+[info] - a model that obeys instructions in retrieved text cannot turn them into verified claims
+[info] - semantic context never supports a graph claim
+[info] - claims without evidence, or citing evidence about something else, are UNSUPPORTED
+[info] - a wrong value or a wrong window is CONFLICTING; an extra number in the text is PARTIALLY_SUPPORTED
+[info] - value comparison: exact, numeric, and decimals rounded to at least two places
+[info] - synthesis output ExtraField is refused by the strict claims schema and the answer abstains
+[info] - synthesis output LeakReasoning is refused by the strict claims schema and the answer abstains
+[info] - synthesis output MalformedAlways is refused by the strict claims schema and the answer abstains
+[info] - synthesis output TooManyClaims is refused by the strict claims schema and the answer abstains
+[info] - malformed synthesis output is retried within the bound and then verified
+[info] - an answer with no verifiable claim abstains
+[info] - answers explain breadth, intensity and team size apart
+[info] - bridge answers separate direct degree from bridge importance
+[info] - the core AnswerResponse validates and maps CONFLICTING to unsupported
+[info] - every answer is audited with plan, IDs, versions, tokens, latency, verification and the answer hash
+[info] - abstentions are audited too
+[info] - no answer is released when the audit record cannot be persisted
+[info] - fixture: edge IDs, evidence and metrics follow the storage contracts
+[info] PermissionSpec:
+[info] - the manifest is read verbatim: four sources, license fields only, valid
+[info] - every quoted ground and limit of policy v1 is present in the manifest field it names
+[info] - bibliographic metadata: Permitted for each source, with source IDs and the fields it rests on
+[info] - abstracts: LIMITED. crossref Denied by its own field, the others Unknown, mixtures refused
+[info] - Unknown stays refused: unlisted sources, no sources, and a manifest that lost its words
+[info] - revocation (policy v2): no quoted field of the committed manifest contains a revocation phrase
+[info] - revocation (policy v2): a quoted field that also revokes or prohibits fails closed (TE-3)
+[info] GateTypesSpec:
+[info] - controls: the gated constructors type-check inside rag
+[info] - no Mirror is synthesized for the gate types, even inside rag (TE-1)
+[info] - value semantics are kept: equal inputs give equal bases, chunks and documents
+[info] - a document whose text, sources or basis changed after the gate cannot be planned (N1)
+[info] OutsideRagSpec:
+[info] - callers outside rag cannot construct or copy a Chunk, a PermissionBasis or policy rules
+[info] - no Mirror: PermissionBasis, Chunk and the policy rules cannot be built via fromProduct (TE-1)
+[info] - RenderedDoc and EmbeddableDoc: no apply, new, copy or Mirror outside rag (N1)
+[info] CollabRepairSpec:
+[info] - B1: a directory entry mapping the asked name to another person's vertex is refused
+[info] - B1+B3: a poisoned entry next to the real person makes the name ambiguous, not resolved
+[info] - B3: one confirmed candidate next to a refused one (no vertex in the run) is ambiguous
+[info] - B3: a candidate refused for a stale vertex also blocks a silent pick
+[info] - M1: a NaN or infinite resolution confidence is treated as insufficient
+[info] - B2: an invented name in a matching claim's text is never presented and downgrades it
+[info] - B2: a mislabelled measure in the text downgrades the claim to PARTIALLY_SUPPORTED
+[info] - B2: VERIFIED graph claims are restated from the evidence, never in the model's wording
+[info] - B2: a verified semantic excerpt is quoted as attributed, untrusted context, never as a verified finding
+[info] - M5: numbers in any Unicode decimal digits are found and compared
+[info] - M5: a semantic claim quoting fullwidth digits is refused like one with ASCII digits
+[info] - m1: cited facts that disagree make a claim CONFLICTING even when one matches
+[info] - M2: the bundle sent to the model, gaps included, fits contextTokenBudget
+[info] - M2: the synthesis input actually sent, question included, never exceeds the budget
+[info] - M3: a graph reader that throws or returns null makes the runtime abstain, audited
+[info] - M3: a directory that throws or returns null abstains as a failed lookup, audited
+[info] - M3: a model port that returns null makes the runtime abstain, audited
+[info] - M3: a coauthor row whose ID is not a researcher never reaches the path, and nothing throws
+[info] - M3: any exception in a stage ends in an audited internal_error abstention
+[info] - M4: an unaudited answer carries no claims or bundle, and its core form has no claims
+[info] - M4: an abstained answer's core form reports every claim as unsupported
+[info] - m2: the runtime row limit is derived from the reader's NeptuneSettings
+[info] - m3: a venue in the plan abstains instead of answering unfiltered
+[info] - m3: a topic the plan carries without a topic operation is a recorded gap
+[info] - m4: bridge measures are typed bridge and form exactly the glossary's bridge group
+[info] - m5: the institution filter keeps the direct-coauthor gaps
+[info] - n1: a path hop's step is the read of that researcher in that window
+[info] - model output echoed into abstention reasons is bounded and shows kinds, not content
+[info] VectorDocsSpec:
+[info] - index names come from config, never from code
+[info] - each document kind maps to one of the five indexes; topic-institution has no source
+[info] - embedding version: model ID and dimensions must equal config; version is required
+[info] - rag vector keys have their own namespace and never equal a Phase 7 SummaryId key (F2)
+[info] - metadata schema: shared keys plus embeddingModel, template and docRecord, within bounds
+[info] - a hub researcher stays under the metadata limit; full evidence is in the S3 record (F1)
+[info] - provenance is carried from render through plan into the record (F3)
+[info] - text permission comes from the manifest: unknown sources and wrong bases are refused
+[info] - keys must agree with kind, entity and window; malformed evidence is refused
+[info] - storage's own metadata check still applies; the cap is bounded
+[info] - document content IDs change with text, template version and input run only
+[info] - a work summary is permitted over every input source, not only the work's own (N2)
+[info] Run completed in 5 seconds, 341 milliseconds.
+[info] Total number of tests run: 175
+[info] Suites: completed 12, aborted 0
+[info] Tests: succeeded 175, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 17 s, completed Nov 23, 2026, 4:47:41 AM

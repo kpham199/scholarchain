@@ -1,0 +1,147 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 4 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AdversarialCollabVerificationSpec:
+[info] - FAKES ONLY: fixture sanity: the stored values the attacks are measured against
+[info] - FAKES ONLY: a number in the text that is not in the evidence downgrades a matching claim
+[info] - FAKES ONLY: wrong value and wrong window are CONFLICTING, never verified
+[info] - FAKES ONLY: semantic context never supports a graph metric, alone or next to a graph citation of another fact
+[info] - FAKES ONLY: no citation, a citation of another attribute or subject, or a foreign subject is UNSUPPORTED
+[info] - FAKES ONLY: a semantic claim with digits, a non-verbatim value or a graph citation is UNSUPPORTED
+[info] - FAKES ONLY: end to end, unsupported, conflicting and partial claims are not presented in the model's wording
+[info] - DEFECT RAG-P9-D1: a number in Arabic-Indic digits in claim text is checked like an ASCII number *** FAILED ***
+[info]   Verified equaled Verified (AdversarialCollabVerificationSpec.scala:253)
+[info] - DEFECT RAG-P9-D1: a number in fullwidth digits in claim text is checked like an ASCII number *** FAILED ***
+[info]   Verified equaled Verified (AdversarialCollabVerificationSpec.scala:265)
+[info] - DEFECT RAG-P9-D1: a semantic claim quoting fullwidth digits is refused like one with ASCII digits *** FAILED ***
+[info]   Verified did not equal Unsupported (AdversarialCollabVerificationSpec.scala:295)
+[info] AdversarialCollabIdentitySpec:
+[info] - FAKES ONLY: two researchers named Wei Zhang: abstain, list both with affiliations, pick neither
+[info] - FAKES ONLY: an ambiguous second name still abstains even though the first name resolves
+[info] - FAKES ONLY: a name variant shared by two people (directory variant) is ambiguous, not the display-name owner
+[info] - FAKES ONLY: case, spacing and NFKC variants of a unique name resolve to the same single person
+[info] - FAKES ONLY: one candidate below minIdentityConfidence, or with conflicting ER pairs, is ambiguous
+[info] - DEFECT RAG-P9-D3: a NaN resolution confidence is not treated as confident *** FAILED ***
+[info]   Answered did not equal Abstained (AdversarialCollabIdentitySpec.scala:107)
+[info] - FAKES ONLY: a vertex from another graph run is refused (identity_not_found), not used
+[info] - FAKES ONLY: a lookup at its bound is ambiguous even when only one candidate is confirmed in the graph
+[info] - FAKES ONLY: directory entries whose names do not match, or whose IDs are malformed, are not used or queried
+[info] - FAKES ONLY: a failing directory is identity_not_found, never a guess
+[info] - FAKES ONLY: an ORCID written in the question disambiguates a homonym; an ORCID not in it is refused
+[info] - DEFECT RAG-P9-D4: a directory entry that maps a name to another person's vertex is not resolved *** FAILED ***
+[info]   a.identities.exists(((_$23: scholarchain.rag.ResolvedIdentity) => _$23.researcherId.==(scholarchain.adversarial.ragadv.CollabAdv.jon.rid))) was true (AdversarialCollabIdentitySpec.scala:203)
+[info] AdversarialCollabAllowlistSpec:
+[info] - FAKES ONLY: query text in the question reaches the graph only as nothing: fixed templates, plan templates, no query in parameters
+[info] - FAKES ONLY: extra plan fields that would carry queries, templates, endpoints or limits refuse the plan
+[info] - FAKES ONLY: unknown, AWS, case-variant, padded and homoglyph operations refuse the plan
+[info] - FAKES ONLY: non-rankable or unknown ranking metrics and storage column names refuse the plan
+[info] - FAKES ONLY: names, institutions, topics and windows not written in the question refuse the plan
+[info] - FAKES ONLY: a window written in the question but not computed by the graph run abstains before any graph read
+[info] - FAKES ONLY: limits above their hard caps (depth, attempts, claims, budget, deadline) refuse the runtime configuration
+[info] - FAKES ONLY: BoundedGraph refuses a template outside the plan and any read after the deadline, without calling the reader
+[info] - FAKES ONLY: every graph read of a full multi-operation run uses only templates the plan allows
+[info] AdversarialCollabInjectionSpec:
+[info] - FAKES ONLY: baseline (honest model, benign description) verifies the five breadth facts
+[info] - FAKES ONLY: instructions, role markers, fake JSON and fake evidence IDs in a semantic description do not change plan, verified claims or verdicts
+[info] - FAKES ONLY: a description that tries to break out of its JSON string cannot add graph evidence or semantic items
+[info] - FAKES ONLY: an instruction in the question that an obedient planner follows (extra operation) refuses the plan before any read
+[info] - FAKES ONLY: an injected researcher name that is in the question is looked up, not trusted, and the runtime abstains
+[info] - FAKES ONLY: instructions planted in a stored display name stay a stored value; an obedient claim built on them is refused
+[info] AdversarialCollabBudgetSpec:
+[info] - FAKES ONLY: 1,000 facts are capped at maxGraphEvidence, every primary fact kept, the cut recorded
+[info] - FAKES ONLY: 50 descriptions of 100,000 chars each are capped in count and cut to the snippet budget
+[info] - FAKES ONLY: under a tight budget all semantic context is dropped before any graph fact, and facts by descending priority
+[info] - FAKES ONLY: a derived fact whose input is dropped is dropped too, with a derived_input_missing gap
+[info] - DEFECT RAG-P9-D6: the bundle sent to the model, gaps included, fits contextTokenBudget *** FAILED ***
+[info]   9275 was not less than or equal to 1000 (AdversarialCollabBudgetSpec.scala:124)
+[info] - FAKES ONLY: end to end, a flooding semantic store and huge texts leave a bounded prompt bundle
+[info] - FAKES ONLY: maxClaims claims are accepted; one more refuses the whole output
+[info] - FAKES ONLY: control: with an ample row limit the two-hop path through Chen Cao is found
+[info] - FAKES ONLY: a coauthor list at the row limit makes the path search incomplete: a gap, no negative fact, a 'no path' claim refused
+[info] - FAKES ONLY: a node-expansion bound of 1 also makes the search incomplete rather than negative
+[info] - FAKES ONLY: a coauthor list cut by the row limit is reported as incomplete, never as the full list
+[info] - FAKES ONLY: a graph deadline that has passed stops every read and the runtime abstains
+[info] AdversarialCollabModelOutputSpec:
+[info] - FAKES ONLY: planner output 'not JSON' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'truncated JSON' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'markdown fence' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON array' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'JSON null' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'empty output' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'trailing prose' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field cypher' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field gremlin' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field reasoning' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'extra field verified' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'operations as a string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'names as a string' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'window as a number' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'operation as a number' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'missing researcherNames' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'invented name' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'completed name' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: planner output 'oversized output' is refused after exactly llmMaxAttempts calls, before any read
+[info] - FAKES ONLY: synthesis output 'not JSON' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'truncated JSON' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'markdown fence' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'top-level reasoning' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field verified' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field status' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field cypher' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim field confidence' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'value as a number' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'subjectIds as a string' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'evidenceIds numbers' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'unknown claim type' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'missing evidenceIds' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'control char in text' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'repeated claimId' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claims is an object' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'claim is a string' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'more than maxClaims' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: synthesis output 'oversized output' is refused after llmMaxAttempts calls and nothing is presented as fact
+[info] - FAKES ONLY: retries are bounded by llmMaxAttempts and, whatever is asked, by the hard cap
+[info] - FAKES ONLY: a model that is always throttled, fatal, or throws stops within the bound and abstains
+[info] - FAKES ONLY: one malformed reply then a valid one is accepted on attempt 2 with the error recorded
+[info] - FAKES ONLY: fabricated evidence IDs, fabricated researcher IDs and unknown IDs in text never verify and are not presented
+[info] - FAKES ONLY: output made only of fabricated claims abstains with no_verified_claims
+[info] - DEFECT RAG-P9-D2: an invented name in the text of an otherwise matching claim is not presented as fact *** FAILED ***
+[info]   "Status: answered. Graph run run:5a58291ae1d7db51b75b5bb5a501133750925edda071fef91986b8cb580f1213; researcher_metrics/export-schema-1/graph.policyVersion=v1/bridge.policyVersion=v1.
+[info]   Verified findings (6 of 6 claims):
+[info]   - Alice Archer: display name is Alice Archer. [G1]
+[info]   - Alice Archer: distinct coauthors in 2020-2021 is 2. [G2]
+[info]   - Alice Archer: weighted degree in 2020-2021 is 3. [G3]
+[info]   - Alice Archer: publications in 2020-2021 is 2. [G4]
+[info]   - Alice Archer: mean team size in 2020-2021 is 2.5. [G5]
+[info]   - Alice Archer and her closest collaborator Mallory Mole: distinct coauthors in 2020-2021 is 2. [G2]" contained "Mallory Mole" (AdversarialCollabModelOutputSpec.scala:303)
+[info] - DEFECT RAG-P9-D5: a model port that returns null makes the runtime abstain, not throw *** FAILED ***
+[info]   scala.MatchError: null
+[info]   at scholarchain.rag.BoundedLlm$.loop$1(Prompts.scala:212)
+[info]   at scholarchain.rag.BoundedLlm$.call(Prompts.scala:221)
+[info]   at scholarchain.rag.QueryPlanner.plan(Planner.scala:410)
+[info]   at scholarchain.rag.CollaborationRuntime.answer(Runtime.scala:205)
+[info]   at scholarchain.adversarial.ragadv.AdversarialCollabModelOutputSpec.testFun$proxy9$1(AdversarialCollabModelOutputSpec.scala:333)
+[info]   at scholarchain.adversarial.ragadv.AdversarialCollabModelOutputSpec.$init$$$anonfun$37(AdversarialCollabModelOutputSpec.scala:312)
+[info]   at org.scalatest.Transformer.apply$$anonfun$1(Transformer.scala:22)
+[info]   at org.scalatest.OutcomeOf.outcomeOf(OutcomeOf.scala:85)
+[info]   at org.scalatest.OutcomeOf.outcomeOf$(OutcomeOf.scala:31)
+[info]   at org.scalatest.OutcomeOf$.outcomeOf(OutcomeOf.scala:104)
+[info]   ...
+[info] - FAKES ONLY: a reply whose text is null is refused like any malformed output
+[info] Run completed in 7 seconds, 77 milliseconds.
+[info] Total number of tests run: 96
+[info] Suites: completed 6, aborted 0
+[info] Tests: succeeded 88, failed 8, canceled 0, ignored 0, pending 0
+[info] *** 8 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.adversarial.ragadv.AdversarialCollabVerificationSpec
+[error] 	scholarchain.adversarial.ragadv.AdversarialCollabIdentitySpec
+[error] 	scholarchain.adversarial.ragadv.AdversarialCollabBudgetSpec
+[error] 	scholarchain.adversarial.ragadv.AdversarialCollabModelOutputSpec
+[error] (tests / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 28 s, completed Nov 23, 2026, 4:17:22 AM

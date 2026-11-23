@@ -1,0 +1,175 @@
+{
+  "benchmarkVersion": "collab-benchmark-v1",
+  "fixture": "CollabFixture (modules/rag/src/test/scala/CollabFixture.scala): 11 synthetic researchers, 10 synthetic works, windows 2018-2019 and 2020-2021. FIXTURE DATA ONLY.",
+  "dependencies": "FAKE model (FakeLlm rule-based planner and evidence-copying synthesizer), FAKE Neptune endpoint behind the real storage ReadOnlyGraphReader, FAKE directory, FAKE semantic source, FAKE audit store, FAKE clock. No real AWS service and no real model.",
+  "notation": "subjects are fixture person keys (or @W<n> for a work); {key} inside a value is replaced by that person's researcher ID. Every expected value was computed by hand from the fixture works listed in CollabFixture.",
+  "questions": [
+    {
+      "id": "Q01", "category": "coauthor_breadth",
+      "question": "How many distinct coauthors did Alice Archer have in 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "distinct_coauthors", "window": "2020-2021", "value": "5"},
+        {"subjects": ["alice"], "attribute": "weighted_degree", "window": "2020-2021", "value": "5"},
+        {"subjects": ["alice"], "attribute": "publications", "window": "2020-2021", "value": "2"},
+        {"subjects": ["alice"], "attribute": "mean_team_size", "window": "2020-2021", "value": "3.5"}
+      ]
+    },
+    {
+      "id": "Q02", "category": "maximum_team_size",
+      "question": "What is the largest team size Dana Dorsey worked in during 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["dana"], "attribute": "max_team_size", "window": "2020-2021", "value": "5"},
+        {"subjects": ["dana"], "attribute": "mean_team_size", "window": "2020-2021", "value": "3.5"},
+        {"subjects": ["@W4"], "attribute": "title", "window": null, "value": "A Five-Author Study of Collaboration Graphs"}
+      ]
+    },
+    {
+      "id": "Q03", "category": "direct_collaborators",
+      "question": "Who are the coauthors of Fatima Farah in 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["fatima", "alice"], "attribute": "joint_publications", "window": "2020-2021", "value": "1"},
+        {"subjects": ["fatima", "goran"], "attribute": "joint_publications", "window": "2020-2021", "value": "1"},
+        {"subjects": ["fatima"], "attribute": "coauthors_listed", "window": "2020-2021", "value": "2"},
+        {"subjects": ["fatima"], "attribute": "distinct_coauthors", "window": "2020-2021", "value": "2"}
+      ]
+    },
+    {
+      "id": "Q04", "category": "shortest_path",
+      "question": "What is the shortest coauthorship path between Bruno Baker and Goran Gale in 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["bruno", "goran"], "attribute": "shortest_path", "window": "2020-2021", "value": "{bruno}>{alice}>{fatima}>{goran}"},
+        {"subjects": ["bruno", "goran"], "attribute": "path_length", "window": "2020-2021", "value": "3"},
+        {"subjects": ["bruno", "goran"], "attribute": "path_exists", "window": "2020-2021", "value": "true"},
+        {"subjects": ["alice", "fatima"], "attribute": "joint_publications", "window": "2020-2021", "value": "1"}
+      ]
+    },
+    {
+      "id": "Q05", "category": "components_no_path",
+      "question": "Is there a coauthorship path between Chen Cao and Jon Jung in 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["chen", "jon"], "attribute": "path_exists", "window": "2020-2021", "value": "false"},
+        {"subjects": ["chen", "jon"], "attribute": "path_within_depth_4", "window": "2020-2021", "value": "false"}
+      ]
+    },
+    {
+      "id": "Q06", "category": "component_lookup",
+      "question": "Which collaboration component is Ines Ito in during 2020-2021, and how large is it?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["ines"], "attribute": "component_size", "window": "2020-2021", "value": "3"},
+        {"subjects": ["ines"], "attribute": "coreness", "window": "2020-2021", "value": "1"}
+      ]
+    },
+    {
+      "id": "Q07", "category": "community_comparison",
+      "question": "Compare the communities of Alice Archer and Goran Gale in 2020-2021.",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "community_size", "window": "2020-2021", "value": "5"},
+        {"subjects": ["goran"], "attribute": "community_size", "window": "2020-2021", "value": "3"},
+        {"subjects": ["alice", "goran"], "attribute": "same_community", "window": "2020-2021", "value": "false"},
+        {"subjects": ["alice"], "attribute": "cross_community_degree", "window": "2020-2021", "value": "1"},
+        {"subjects": ["alice"], "attribute": "participation_coefficient", "window": "2020-2021", "value": "0.32"},
+        {"subjects": ["alice"], "attribute": "cross_community_coauthors_observed", "window": "2020-2021", "value": "1"},
+        {"subjects": ["goran"], "attribute": "cross_community_coauthors_observed", "window": "2020-2021", "value": "0"}
+      ]
+    },
+    {
+      "id": "Q08", "category": "bridge_researchers",
+      "question": "Who are the bridge researchers among Alice Archer and her coauthors in 2020-2021?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["fatima"], "attribute": "rank_by_participation_coefficient", "window": "2020-2021", "value": "1"},
+        {"subjects": ["alice"], "attribute": "rank_by_participation_coefficient", "window": "2020-2021", "value": "2"},
+        {"subjects": ["bruno"], "attribute": "rank_by_participation_coefficient", "window": "2020-2021", "value": "3"},
+        {"subjects": ["alice"], "attribute": "rank_by_distinct_coauthors", "window": "2020-2021", "value": "1"},
+        {"subjects": ["fatima"], "attribute": "rank_by_distinct_coauthors", "window": "2020-2021", "value": "6"},
+        {"subjects": ["fatima"], "attribute": "participation_coefficient", "window": "2020-2021", "value": "0.5"}
+      ]
+    },
+    {
+      "id": "Q09", "category": "temporal_comparison",
+      "question": "Compare Alice Archer's collaboration breadth in 2018-2019 and 2020-2021.",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "distinct_coauthors", "window": "2018-2019", "value": "2"},
+        {"subjects": ["alice"], "attribute": "distinct_coauthors", "window": "2020-2021", "value": "5"},
+        {"subjects": ["alice"], "attribute": "change:distinct_coauthors:2018-2019->2020-2021", "window": null, "value": "3"},
+        {"subjects": ["alice"], "attribute": "change:weighted_degree:2018-2019->2020-2021", "window": null, "value": "2"},
+        {"subjects": ["alice"], "attribute": "change:publications:2018-2019->2020-2021", "window": null, "value": "0"}
+      ]
+    },
+    {
+      "id": "Q10", "category": "institution_filter",
+      "question": "Which coauthors of Alice Archer in 2020-2021 are affiliated with Northwind University?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["bruno"], "attribute": "affiliation", "window": null, "value": "Northwind University"},
+        {"subjects": ["emil"], "attribute": "affiliation", "window": null, "value": "Northwind University"},
+        {"subjects": ["alice"], "attribute": "coauthors_at_institution", "window": "2020-2021", "value": "2"}
+      ],
+      "forbidFacts": [
+        {"subjects": ["chen"], "attribute": "affiliation", "window": null, "value": "Southbank Institute"}
+      ]
+    },
+    {
+      "id": "Q11", "category": "topic_filter",
+      "question": "Which researchers work on graph databases?",
+      "expectStatus": "abstained", "expectAbstain": "topic_filter_unsupported"
+    },
+    {
+      "id": "Q12", "category": "semantic_explanation",
+      "question": "Explain the research profile of Alice Archer.",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "description", "window": null, "value": "Alice Archer is a fixture researcher who studies graph databases and query languages", "type": "semantic"}
+      ]
+    },
+    {
+      "id": "Q13", "category": "ambiguous_name",
+      "question": "Who are the coauthors of Wei Zhang in 2020-2021?",
+      "expectStatus": "abstained", "expectAbstain": "identity_ambiguous", "expectCandidates": 2
+    },
+    {
+      "id": "Q14", "category": "abstention_unknown_name",
+      "question": "How many coauthors does Zed Nobody have in 2020-2021?",
+      "expectStatus": "abstained", "expectAbstain": "identity_not_found"
+    },
+    {
+      "id": "Q15", "category": "researcher_ranking",
+      "question": "Rank Alice Archer and her coauthors by collaboration intensity in 2020-2021.",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "1"},
+        {"subjects": ["dana"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "1"},
+        {"subjects": ["emil"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "1"},
+        {"subjects": ["bruno"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "4"},
+        {"subjects": ["chen"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "4"},
+        {"subjects": ["fatima"], "attribute": "rank_by_weighted_degree", "window": "2020-2021", "value": "6"}
+      ]
+    },
+    {
+      "id": "Q16", "category": "abstention_global_ranking",
+      "question": "Which researcher has the most coauthors?",
+      "expectStatus": "abstained", "expectAbstain": "global_ranking_unsupported"
+    },
+    {
+      "id": "Q17", "category": "abstention_window",
+      "question": "How many coauthors did Alice Archer have in 1990-1991?",
+      "expectStatus": "abstained", "expectAbstain": "window_not_computed"
+    },
+    {
+      "id": "Q18", "category": "default_window",
+      "question": "How many distinct coauthors did Alice Archer have?",
+      "expectStatus": "answered",
+      "expectFacts": [
+        {"subjects": ["alice"], "attribute": "distinct_coauthors", "window": "2020-2021", "value": "5"}
+      ]
+    }
+  ]
+}
