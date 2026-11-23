@@ -1,0 +1,347 @@
+{
+  "runId": "run:9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d",
+  "status": "PROVISIONAL configuration",
+  "execution": {
+    "mode": "local",
+    "spark.master": "local[2]",
+    "spark.version": "4.1.4",
+    "spark.sql.shuffle.partitions": "4",
+    "jobPartitions": 4
+  },
+  "provenanceNote": "Provenance.outputLocation in _RUN.json is the output root; the per-table paths are in this file (tables) and in _RUN.json outputs.",
+  "windows": [
+    "2020-2021",
+    "2020-2020",
+    "2021-2021"
+  ],
+  "windowRule": "A canonical work is in a window when its canonical year (preferred source record: dblp, crossref, openalex) lies in [start, end] inclusive. Yearly slices are inside the configured window. Edge counts, components and communities are not additive across windows; first and last collaboration year are computed inside the window only. Works whose year is outside the configured window are excluded from every window.",
+  "inputs": {
+    "authorPaper": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-3a69bd338d2d7d759c992a9a1843be9ae0b6cee9a901936405f1ae74e65bdb73/crossref-dblp-openalex-orcid-e66777f4/authorPaper",
+    "pair": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-3a69bd338d2d7d759c992a9a1843be9ae0b6cee9a901936405f1ae74e65bdb73/crossref-dblp-openalex-orcid-e66777f4/pair",
+    "work": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work",
+    "mention": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention",
+    "venue": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/venue",
+    "institution": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/institution",
+    "link": "C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/link",
+    "researcherCluster": "C:/Users/kalvi/scholarchain/modules/entity-resolution/target/er-run-combined-a/researcherCluster",
+    "workCluster": "C:/Users/kalvi/scholarchain/modules/entity-resolution/target/er-run-combined-a/workCluster",
+    "researcherDecision": "C:/Users/kalvi/scholarchain/modules/entity-resolution/target/er-run-combined-a/researcherDecision"
+  },
+  "tables": [
+    {
+      "table": "nodes_researcher",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/nodes_researcher",
+      "rows": 1015,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "33221612671"
+    },
+    {
+      "table": "nodes_work",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/nodes_work",
+      "rows": 223,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "870359495"
+    },
+    {
+      "table": "nodes_venue",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/nodes_venue",
+      "rows": 31,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "12417988847"
+    },
+    {
+      "table": "nodes_institution",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/nodes_institution",
+      "rows": 255,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "-22953680235"
+    },
+    {
+      "table": "nodes_topic",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/nodes_topic",
+      "rows": 0,
+      "partitions": 0,
+      "files": 0,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "0"
+    },
+    {
+      "table": "edges_authored",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/edges_authored",
+      "rows": 1089,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "13351333967"
+    },
+    {
+      "table": "edges_affiliated",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/edges_affiliated",
+      "rows": 949,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "10814427571"
+    },
+    {
+      "table": "edges_published_in",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/edges_published_in",
+      "rows": 219,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "-5885142248"
+    },
+    {
+      "table": "mention_resolution",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/mention_resolution",
+      "rows": 2799,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "-16570762690"
+    },
+    {
+      "table": "unlinked_mention_pairs",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/unlinked_mention_pairs",
+      "rows": 616,
+      "partitions": 4,
+      "files": 4,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "-51408150084"
+    },
+    {
+      "table": "rejects",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/rejects",
+      "rows": 0,
+      "partitions": 0,
+      "files": 0,
+      "partitionBy": [
+        "bucket"
+      ],
+      "fingerprint": "0"
+    },
+    {
+      "table": "edges_coauthored",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/edges_coauthored",
+      "rows": 5396,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "-79026130833"
+    },
+    {
+      "table": "researcher_metrics",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/researcher_metrics",
+      "rows": 1995,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "25194798564"
+    },
+    {
+      "table": "components",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/components",
+      "rows": 1995,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "-42885397409"
+    },
+    {
+      "table": "communities",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/communities",
+      "rows": 1995,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "3896166629"
+    },
+    {
+      "table": "community_stats",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/community_stats",
+      "rows": 399,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "-19165338758"
+    },
+    {
+      "table": "bridge_measures",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/bridge_measures",
+      "rows": 1995,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "106210296144"
+    },
+    {
+      "table": "path_evidence",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/path_evidence",
+      "rows": 43,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "13964481573"
+    },
+    {
+      "table": "path_status",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/path_status",
+      "rows": 45,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "65750838"
+    },
+    {
+      "table": "summaries",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/summaries",
+      "rows": 2437,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "-47388326243"
+    },
+    {
+      "table": "window_summary",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/window_summary",
+      "rows": 3,
+      "partitions": 3,
+      "files": 3,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "-584287279"
+    },
+    {
+      "table": "temporal_metrics",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/temporal_metrics",
+      "rows": 15960,
+      "partitions": 3,
+      "files": 6,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "257022549784"
+    },
+    {
+      "table": "window_transitions",
+      "path": "C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb/run-9e270fd8e60121e2b155b5dd97f8aa200ca0ed9d018aa35e0e298d132d49b53d/window_transitions",
+      "rows": 1,
+      "partitions": 1,
+      "files": 1,
+      "partitionBy": [
+        "window"
+      ],
+      "fingerprint": "2092597655"
+    }
+  ],
+  "algorithms": {
+    "convergence": {
+      "2020-2021": {
+        "components": {
+          "rounds": 6,
+          "converged": true
+        },
+        "kcore": {
+          "rounds": 47,
+          "converged": true
+        },
+        "communities": {
+          "rounds": 11,
+          "converged": true
+        }
+      },
+      "2020-2020": {
+        "components": {
+          "rounds": 4,
+          "converged": true
+        },
+        "kcore": {
+          "rounds": 43,
+          "converged": true
+        },
+        "communities": {
+          "rounds": 9,
+          "converged": true
+        }
+      },
+      "2021-2021": {
+        "components": {
+          "rounds": 3,
+          "converged": true
+        },
+        "kcore": {
+          "rounds": 30,
+          "converged": true
+        },
+        "communities": {
+          "rounds": 11,
+          "converged": true
+        }
+      }
+    },
+    "components": "min-label propagation, DataFrame joins, checkpointed; the run fails when it hits job.componentsMaxRounds",
+    "communities": "weighted label propagation, deterministic, pseudo random half of the nodes moves per round, stops at a fixpoint or at job.lpaMaxRounds; modularity reported per window; communitiesConverged and communityRounds are columns of communities, community_stats, bridge_measures, researcher_metrics and summaries",
+    "kcore": "exact peeling, one degree aggregation per round; the run fails when it hits job.kcoreMaxRounds",
+    "bridges": "crossCommunityDegree and participationCoefficient (exact), isBridge = crossCommunityDegree >= 1 and participationCoefficient >= bridge.minScore",
+    "paths": "multi-pair BFS, all shortest paths capped, at most 3 hops (bridge.maxHops)"
+  },
+  "limitations": [
+    "Local-mode run (spark.master=local[2]); no cluster run was made. Skew on high-degree nodes, shuffle volume and iteration counts at scale are unmeasured.",
+    "Label propagation is a heuristic; communities and bridge measures depend on it.",
+    "isBridge with bridge.minScore 0.0 only requires crossCommunityDegree >= 1 (the participation coefficient is always >= 0). P = 0 means that all neighbours share one community. Label propagation converged in every window, so that community is the node's own (a fixpoint): a node with P = 0 has no cross-community neighbour and is never a bridge.",
+    "Checkpoints are not cleaned up: the per-nonce checkpoint directory is never deleted by the job, and superseded persisted frames of label propagation are not unpersisted (known limitation; a cleanup policy is deferred to the cluster run).",
+    "Label propagation compares summed edge weights exactly: its tie rule is deterministic only because the weights are integer joint-publication counts (known limitation).",
+    "C_r and W_r exclude collaborators on works above the Hadoop team size limit (no pair records).",
+    "Symbols P_r, C_r, T_r, A_r, M_r, W_r are defined in Metrics.scala; the brief did not define them.",
+    "The Phase 4 output has no Topic records and no work_topic links: the Topic table is empty.",
+    "Configuration values are PROVISIONAL until the human ratifies them."
+  ]
+}

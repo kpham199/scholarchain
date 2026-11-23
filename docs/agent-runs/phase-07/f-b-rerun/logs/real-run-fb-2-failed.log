@@ -1,0 +1,33 @@
+START 2026-11-23T01:26:03Z 1795397163
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.Main --local --teams C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-3a69bd338d2d7d759c992a9a1843be9ae0b6cee9a901936405f1ae74e65bdb73/crossref-dblp-openalex-orcid-e66777f4 --ingest C:/Users/kalvi/scholarchain/modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4 --er C:/Users/kalvi/scholarchain/modules/entity-resolution/target/er-run-combined-a --out C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb --config-file modules/spark/config/spark-values.PROVISIONAL.json --code-version a7fd0dabec3c23bbf22ce313550fc67c5341f383 --checkpoint-dir C:/Users/kalvi/scholarchain/modules/spark/target/real-run-fb-ckpt
+[error] Exception in thread "main" java.nio.file.NoSuchFileException: modules\spark\config\spark-values.PROVISIONAL.json
+[error] 	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+[error] 	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+[error] 	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+[error] 	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:236)
+[error] 	at java.base/java.nio.file.Files.newByteChannel(Files.java:380)
+[error] 	at java.base/java.nio.file.Files.newByteChannel(Files.java:432)
+[error] 	at java.base/java.nio.file.Files.readAllBytes(Files.java:3288)
+[error] 	at scholarchain.spark.Main$.$anonfun$2(Main.scala:71)
+[error] 	at scala.Option.map(Option.scala:242)
+[error] 	at scholarchain.spark.Main$.loadPolicy(Main.scala:71)
+[error] 	at scholarchain.spark.Main$.main(Main.scala:99)
+[error] 	at scholarchain.spark.Main.main(Main.scala)
+[error] nonzero exit code returned from runner: 1
+[error] (sparkAnalytics / Test / runMain) nonzero exit code returned from runner: 1
+[error] Total time: 12 s, completed Nov 22, 2026, 7:26:54 PM
+SBT_EXIT=1
+END 2026-11-23T01:26:55Z 1795397215
