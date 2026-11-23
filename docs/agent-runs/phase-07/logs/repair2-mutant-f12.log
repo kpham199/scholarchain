@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] StorageVisibilitySpec:
+[info] - F12: raw Neptune query adapter and Neptune clients are not visible outside storage *** FAILED ***
+[info]   org.scalatest.exceptions.TestFailedException was thrown. (StorageVisibilitySpec.scala:12)
+[info] Run completed in 1 second, 725 milliseconds.
+[info] Total number of tests run: 1
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 0, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.storagevisibility.StorageVisibilitySpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 10 s, completed Nov 22, 2026, 5:12:38 AM

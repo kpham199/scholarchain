@@ -74,13 +74,20 @@ lazy val sparkAnalytics = (project in file("modules/spark"))
     )
   )
 
+// storage holds the only AWS SDK dependencies (S3, DynamoDB, Neptune data API, S3 Vectors).
 lazy val storage = (project in file("modules/storage"))
   .dependsOn(core)
-  .settings(commonSettings)
+  .settings(
+    commonSettings,
+    libraryDependencies ++= Dependencies.awsSdkStorage,
+    // Belt and braces with the per-dependency exclusions in the ledger: url-connection-client only.
+    excludeDependencies ++= Dependencies.awsSdkHttpClientExclusions,
+    dependencyOverrides ++= Dependencies.runtimeOverrides
+  )
 
 lazy val rag = (project in file("modules/rag"))
   .dependsOn(core, storage)
-  .settings(commonSettings)
+  .settings(commonSettings, dependencyOverrides ++= Dependencies.runtimeOverrides)
 
 // services is the only HTTP layer. No HTTP library is declared yet: service-engineer chooses one
 // and asks for it to be added to the ledger. It is also the only module packaged as a container.
@@ -90,23 +97,32 @@ lazy val services = (project in file("modules/services"))
   .settings(
     commonSettings,
     libraryDependencies += Dependencies.logback,
+    dependencyOverrides ++= Dependencies.runtimeOverrides,
     Docker / packageName := "scholarchain-services",
     dockerBaseImage      := Packaging.dockerBaseImage,
     Docker / daemonUser  := Packaging.dockerUser,
     Universal / javaOptions += Packaging.dockerMemoryOption
   )
 
-// Top-level tests/ project: may depend on any module (CLAUDE.md). Only core and hadoop for now;
-// add more with `.dependsOn(..., storage, rag)` etc. `hadoop % "compile->compile;test->test"`
+// Top-level tests/ project: may depend on any module (CLAUDE.md). Core, hadoop and storage for
+// now; add more with `.dependsOn(..., rag)` etc. `hadoop % "compile->compile;test->test"`
 // also brings the Test-scope Hadoop jars (client-runtime, slf4j) for running MapReduce there.
+// `storage % "compile->compile;test->test"` brings storage's in-memory fakes and fixtures.
 // Never published, and not part of any assembly.
 lazy val tests = (project in file("tests"))
-  .dependsOn(core, hadoop % "compile->compile;test->test")
+  .dependsOn(
+    core,
+    hadoop  % "compile->compile;test->test",
+    storage % "compile->compile;test->test"
+  )
   .settings(
     commonSettings,
     publish / skip := true,
     // Provided jars do not travel across dependsOn, so the Hadoop API jar is repeated here.
-    libraryDependencies += Dependencies.hadoopClientApi
+    libraryDependencies += Dependencies.hadoopClientApi,
+    // Same classpath rules as storage: url-connection-client only, slf4j-api and SDK core aligned.
+    excludeDependencies ++= Dependencies.awsSdkHttpClientExclusions,
+    dependencyOverrides ++= Dependencies.runtimeOverrides
   )
 
 lazy val allModules =

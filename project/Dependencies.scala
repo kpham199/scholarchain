@@ -24,6 +24,9 @@ object Versions {
   // dependency-updater may align it with hadoopClient later (about 30 MB download).
   val hadoopClientRuntime = "3.4.2" // hadoop-client-runtime, Test scope only
   val javaBaseImage = "eclipse-temurin:17.0.21_9-jre" // pinned container base image
+  // AWS SDK for Java v2, one value for every software.amazon.awssdk artifact. 2.57.11 was published
+  // on Maven Central 2026-11-06 (over two weeks old at pin time) and resolves s3vectors/neptunedata.
+  val awsSdk = "2.57.11"
 }
 
 object Packaging {
@@ -56,4 +59,63 @@ object Dependencies {
   val logback = "ch.qos.logback" % "logback-classic" % Versions.logback % Runtime
 
   val scalatest = "org.scalatest" %% "scalatest" % Versions.scalatest % Test
+
+  // AWS SDK for Java v2 (Java artifacts, no Scala cross-version; usable from Scala 3 as-is).
+  // Used only by the storage module. The HTTP client is always url-connection-client, built
+  // explicitly by the adapters, so the Netty and Apache clients are excluded from every SDK
+  // artifact. Per-dependency exclusions travel with the dependency to rag and services.
+  val awsSdkHttpClientExclusions: Seq[ExclusionRule] = Seq(
+    ExclusionRule("software.amazon.awssdk", "netty-nio-client"),
+    ExclusionRule("software.amazon.awssdk", "apache-client"),
+    // Declared at runtime by the SDK services parent POM since the 2.5x line (Apache HttpClient 5).
+    ExclusionRule("software.amazon.awssdk", "apache5-client")
+  )
+  private def awsSdk(artifact: String): ModuleID =
+    ("software.amazon.awssdk" % artifact % Versions.awsSdk)
+      .excludeAll(awsSdkHttpClientExclusions: _*)
+
+  val awsS3                  = awsSdk("s3")
+  val awsDynamoDb            = awsSdk("dynamodb")
+  val awsNeptuneData         = awsSdk("neptunedata")
+  val awsS3Vectors           = awsSdk("s3vectors")
+  val awsUrlConnectionClient = awsSdk("url-connection-client")
+  // Runtime: the default credential provider chain loads STS reflectively (web identity, assume role).
+  val awsSts = awsSdk("sts") % Runtime
+
+  val awsSdkStorage: Seq[ModuleID] =
+    Seq(awsS3, awsDynamoDb, awsNeptuneData, awsS3Vectors, awsUrlConnectionClient, awsSts)
+
+  // Scope-free overrides for storage, rag and services. slf4j-api is aligned with the 2.x line that
+  // logback needs. The SDK core artifacts are pinned to Versions.awsSdk so mixed versions cannot arise.
+  val awsSdkCoreArtifacts: Seq[String] = Seq(
+    "annotations",
+    "arns",
+    "auth",
+    "aws-core",
+    "aws-json-protocol",
+    "aws-query-protocol",
+    "aws-xml-protocol",
+    "checksums",
+    "checksums-spi",
+    "endpoints-spi",
+    "http-auth",
+    "http-auth-aws",
+    "http-auth-aws-eventstream",
+    "http-auth-spi",
+    "http-client-spi",
+    "identity-spi",
+    "json-utils",
+    "metrics-spi",
+    "profiles",
+    "protocol-core",
+    "regions",
+    "retries",
+    "retries-spi",
+    "sdk-core",
+    "third-party-jackson-core",
+    "utils"
+  )
+  val runtimeOverrides: Seq[ModuleID] =
+    ("org.slf4j" % "slf4j-api" % Versions.slf4j) +:
+      awsSdkCoreArtifacts.map(a => "software.amazon.awssdk" % a % Versions.awsSdk)
 }

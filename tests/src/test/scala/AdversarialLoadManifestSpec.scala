@@ -270,9 +270,11 @@ class AdversarialLoadManifestSpec extends AnyFunSuite:
     bad.foreach(r => has(s3M.copy(outputRoot = r), "outputRoot", Invalid))
   }
 
-  // FINDING (contract silent): user-info (credentials) in an s3 root, and file URIs with a host
-  // (including a Windows drive letter parsed as host "C:"), are accepted today.
-  ignore("PENDING domain-engineer: outputRoot with user-info or a file host is rejected") {
+  // FINDING F5a (fixed by domain-engineer, Phase 7 step 1): user-info (credentials) in an s3
+  // root, and file URIs with a host (including a Windows drive letter parsed as host "C:"),
+  // were accepted. LoadChecks.outputRoot now rejects user-info for every scheme and any file
+  // authority.
+  test("outputRoot with user-info or a file host is rejected") {
     val bad = List(
       "s3://user:pw@synthetic-test-bucket/run",
       "file://otherhost/share/run",
@@ -328,9 +330,10 @@ class AdversarialLoadManifestSpec extends AnyFunSuite:
     has(s3M.copy(runRecordPath = "%2e%2e/_RUN.json"), "runRecordPath", Invalid)
   }
 
-  // FINDING (contract silent): two tables may share one path, nest one inside the other, or
-  // alias the run record, so a loader would read another table's files as this table.
-  ignore("PENDING domain-engineer: table paths are disjoint and never alias runRecordPath") {
+  // FINDING F5b (fixed by domain-engineer, Phase 7 step 1): two tables could share one path,
+  // nest one inside the other, or alias the run record, so a loader would read another table's
+  // files as this table. LoadChecks.disjointPaths now rejects these.
+  test("table paths are disjoint and never alias runRecordPath") {
     val same = at(s3M, 1)(_.copy(path = "nodes_researcher"))
     assert(same.validate.nonEmpty)
     val nested = at(s3M, 1)(_.copy(path = "nodes_researcher/edges"))
@@ -687,4 +690,142 @@ class AdversarialLoadManifestSpec extends AnyFunSuite:
       val hex = runHex.updated(i, if runHex(i) == '0' then '1' else '0')
       assert(!LoadManifest.isIdempotentSkip(runId, t, ok(RunId.parse(s"run:$hex")), t), hex)
     }
+  }
+
+  // ---------------------------------------------------------------- Phase 7 (F1, F3, F5)
+  // Attack (F1): a JSON null in a required number or boolean field. uPickle used to read it as 0
+  // or false, so "rows": null became an empty table and "nullable": null a non-null column.
+  // Contract (Phase 7 step 1): null in formatVersion, tables[i].schemaVersion, tables[i].rows or
+  // columns[i].nullable is rejected on read; a null provenance.schemaVersion fails validation.
+  test("F1: JSON null in formatVersion, schemaVersion, rows or nullable is rejected on read") {
+    type Obj = upickle.core.LinkedHashMap[String, ujson.Value]
+    val cases: List[(String, LoadManifest, Obj => Unit)] = List(
+      ("formatVersion", s3M, o => o("formatVersion") = ujson.Null),
+      ("tables[0].schemaVersion", s3M, o => o("tables")(0)("schemaVersion") = ujson.Null),
+      ("tables[3].schemaVersion", s3M, o => o("tables")(3)("schemaVersion") = ujson.Null),
+      ("tables[0].rows", s3M, o => o("tables")(0)("rows") = ujson.Null),
+      ("tables[2].rows", s3M, o => o("tables")(2)("rows") = ujson.Null),
+      (
+        "tables[0].columns[0].nullable",
+        s3M,
+        o => o("tables")(0)("columns")(0)("nullable") = ujson.Null
+      ),
+      (
+        "tables[0].columns[2].nullable",
+        s3M,
+        o => o("tables")(0)("columns")(2)("nullable") = ujson.Null
+      ),
+      (
+        "tables[1].columns[5].nullable",
+        neptuneM,
+        o => o("tables")(1)("columns")(5)("nullable") = ujson.Null
+      ),
+      ("provenance.schemaVersion", s3M, o => o("provenance")("schemaVersion") = ujson.Null),
+      (
+        "tables[1].neptune.directed",
+        neptuneM,
+        o => o("tables")(1)("neptune")("directed") = ujson.Null
+      )
+    )
+    val accepted = cases.flatMap { (name, m, f) =>
+      val obj = json(m)
+      f(obj)
+      readBack(obj).toOption.map(back => s"$name -> $back")
+    }
+    assert(accepted.isEmpty, s"accepted with a JSON null: ${accepted.mkString("\n")}")
+  }
+
+  // Attack (F1, type confusion): JSON false, a string or a float where a number or boolean is
+  // required must not be coerced either.
+  // FINDING (domain-engineer, LoadManifest StrictPrimitives; found in Phase 7 step 5): the
+  // strict readers reject null, true/false-for-number and 0-for-boolean, but still accept the
+  // uPickle lenient forms "formatVersion": "1" and 1.5 (read as 1, silently truncated),
+  // "rows": "1015" (a JSON string) and "nullable": "false" (a JSON string). A strict JSON reader
+  // in another language rejects these, so two readers disagree about one manifest.
+  // FIXED (Phase 7 repair, review F10): StrictPrimitives now rejects these forms. Re-enabled.
+  test("PENDING domain-engineer: wrong JSON types in rows, nullable, versions are rejected") {
+    type Obj = upickle.core.LinkedHashMap[String, ujson.Value]
+    val cases: List[(String, Obj => Unit)] = List(
+      ("formatVersion=\"1\"", o => o("formatVersion") = ujson.Str("1")),
+      ("formatVersion=1.5", o => o("formatVersion") = ujson.Num(1.5)),
+      ("schemaVersion=true", o => o("tables")(0)("schemaVersion") = ujson.True),
+      ("rows=\"1015\"", o => o("tables")(0)("rows") = ujson.Str("1015")),
+      ("rows=false", o => o("tables")(0)("rows") = ujson.False),
+      ("nullable=0", o => o("tables")(0)("columns")(1)("nullable") = ujson.Num(0)),
+      ("nullable=\"false\"", o => o("tables")(0)("columns")(1)("nullable") = ujson.Str("false"))
+    )
+    val accepted = cases.flatMap { (name, f) =>
+      val obj = json(s3M)
+      f(obj)
+      readBack(obj).toOption.map(_ => name)
+    }
+    assert(accepted.isEmpty, s"accepted: ${accepted.mkString(", ")}")
+  }
+
+  // Attack (F3): a "." segment in outputRoot. URI consumers normalize "a/./b" to "a/b", so two
+  // spellings name one location and a loader's key differs from the producer's. Percent-encoded
+  // "%2e" decodes to "." in java.net.URI.getPath and Hadoop Path.
+  // Contract (Phase 7 step 1): a "." segment of the decoded path is rejected.
+  test("F3: a '.' segment in outputRoot is rejected, also when percent-encoded") {
+    val bad = List(
+      "s3://synthetic-test-bucket/a/./b",
+      "s3://synthetic-test-bucket/./run",
+      "s3://synthetic-test-bucket/run/.",
+      "s3a://synthetic-test-bucket/a/./b",
+      "file:///tmp/./run",
+      "s3://synthetic-test-bucket/a/%2e/b",
+      "s3://synthetic-test-bucket/a/%2E/b",
+      "s3://synthetic-test-bucket/run/%2e",
+      "file:///tmp/%2E/run",
+      "s3://synthetic-test-bucket/a/.%2fb"
+    )
+    bad.foreach(r => has(s3M.copy(outputRoot = r), "outputRoot", Invalid))
+  }
+
+  // Guard against over-rejection: names that merely contain or start with a dot are valid.
+  test("F3: dotted names such as '.run' and 'run.v1' stay valid outputRoot segments") {
+    List(
+      "s3://synthetic-test-bucket/.run/x",
+      "s3://synthetic-test-bucket/run.v1",
+      "file:///tmp/run.v1/.hidden"
+    ).foreach(r => assert(s3M.copy(outputRoot = r).validate == Nil, r))
+  }
+
+  // Attack (F5a, variants): credentials, ports and hosts smuggled into the authority.
+  test("F5a: user-info in any form, ports, odd bucket names and file hosts are rejected") {
+    val bad = List(
+      "s3://AKIAEXAMPLE@synthetic-test-bucket/run",
+      "s3a://user:pw@synthetic-test-bucket/run",
+      "file://user@/tmp/run",
+      "s3://synthetic-test-bucket:443/run",
+      "s3://Synthetic-Test-Bucket/run",
+      "s3://synthetic_test_bucket/run",
+      "s3://192.168.10.1/run",
+      "file://localhost/tmp/run"
+    )
+    bad.foreach(r => has(s3M.copy(outputRoot = r), "outputRoot", Invalid))
+    // The error message must never echo the user-info, which may hold a credential.
+    val es = s3M.copy(outputRoot = "s3://user:SECRETVALUE@synthetic-test-bucket/run").validate
+    assert(es.nonEmpty && !es.exists(_.message.contains("SECRETVALUE")), es.toString)
+  }
+
+  // Attack (F5b, variants): aliasing by case, trailing dots, nesting depth and run-record name.
+  test("F5b: table paths aliasing by case, trailing dots or _RUN.json at depth are rejected") {
+    val variants = List(
+      "Nodes_Researcher",
+      "NODES_RESEARCHER/x",
+      "nodes_researcher./x",
+      "nodes_researcher...",
+      "x/_RUN.json",
+      "x/_run.JSON",
+      "_RUN.json./y"
+    )
+    val accepted = variants.filter(p => at(s3M, 1)(_.copy(path = p)).validate.isEmpty)
+    assert(accepted.isEmpty, s"accepted aliasing paths: $accepted")
+    // A table that contains the run record path is rejected too.
+    val withRecord = s3M.copy(runRecordPath = "meta/_RUN.json")
+    assert(withRecord.validate == Nil, "baseline: a nested run record path is itself valid")
+    assert(at(withRecord, 1)(_.copy(path = "meta")).validate.nonEmpty)
+    // Siblings and plain string prefixes stay valid.
+    assert(at(s3M, 1)(_.copy(path = "nodes_researcher_2")).validate == Nil)
   }

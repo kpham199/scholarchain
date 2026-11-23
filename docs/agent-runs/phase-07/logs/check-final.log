@@ -1,0 +1,1506 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[success] Total time: 4 s, completed Nov 22, 2026, 5:28:57 AM
+[info] scalafmt: Checking 1 Scala sources (C:\Users\kalvi\scholarchain)...
+[info] scalafmt: Checking 2 Scala sources (C:\Users\kalvi\scholarchain)...
+[success] Total time: 3 s, completed Nov 22, 2026, 5:29:00 AM
+[success] Total time: 5 s, completed Nov 22, 2026, 5:29:05 AM
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for entityResolution / Test / testOnly
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for rag / Test / testOnly
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for hadoop / Test / testOnly
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for services / Test / testOnly
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for tests / Test / testOnly
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] No tests to run for sparkAnalytics / Test / testOnly
+[info] GraphReaderContractSpec:
+[info] - every named template passes the write-clause guard and uses only declared parameters
+[info] - the lexical guard rejects write and procedure clauses in any case
+[info] - parameters are JSON with the row limit from config; the caller cannot set the limit
+[info] - results are truncated to the configured row limit
+[info] - Neptune endpoint validation: reads use the reader endpoint, never the writer
+[info] LoadGuardContractSpec:
+[info] - clean code versions are exactly 7 to 40 lower-case hex digits
+[info] - dirty-run refusal: every loader refuses a -dirty code version in production mode
+[info] - local-fake test mode accepts a dirty version only when every port is a local fake
+[info] - F5: every loader refuses a dirty or malformed storage loader code version before any write
+[info] - manifest validation failure refusal: the core validator's errors are returned
+[info] - manifest JSON that the core reader rejects is refused (null runId, wrong format name)
+[info] - a manifest for another store is refused
+[info] - tables whose rows break the column contract or the row count are refused
+[info] ObjectStoreRetryContractSpec:
+[info] - S3 key layout: every area under its configured prefix, versioned by run or content
+[info] - objects carry SHA-256 and source refs; same content is idempotent; other content conflicts
+[info] - S3 user metadata round-trips; source refs are percent-encoded ASCII
+[info] - retry: bounded attempts, exponential backoff with jitter, only retryable failures
+[info] VectorLoadContractSpec:
+[info] - serialization: stable keys, index routing and compact metadata per index
+[info] - long text never in vector metadata: it is in S3 under semantic-context with key and hash
+[info] - batch writes are sized by storage.vectorWriteBatchSize
+[info] - duplicate vector keys: every copy is rejected and reported to S3
+[info] - missing and malformed metadata are rejected, not written
+[info] - idempotent reload: same runId skipped; a new runId upserts by the same stable key
+[info] - embedding provenance: model, version, dimensions, dataset version and indexes in the ledger
+[info] - an embedder that does not match the configured model or dimensions is refused
+[info] - bounded retries with backoff; a batch that keeps failing is split and failures are rejected
+[info] - F4: per-table ledger status and written count; a table with rejections is never skipped
+[info] - F4: a table whose puts all fail is COMPLETED_WITH_REJECTIONS with its count, not COMPLETED
+[info] - F5: EmbeddingRun records the storage loader commit and parameters; the input commit apart
+[info] - F8: the same vector key in two tables of one load is rejected in every copy, never written
+[info] - F9: a vector rejected for metadata bounds writes no text object; accepted ones do
+[info] DynamoContractSpec:
+[info] - serialization: AttributeValue mapping round-trips every attribute type
+[info] - conditions render to DynamoDB expressions and agree with the reference semantics
+[info] - schemas: explicit keys; only QuerySession has a TTL attribute
+[info] - RunLedger: create-only start, resume of the same content, conflict on other content, version check
+[info] - F7 EntityLinkCache: identical same-run write is skipped; other target or policy in the same run conflicts; a new runId overwrites
+[info] - QuerySession: TTL from config, create-only, optimistic version updates
+[info] - EvidenceBundle: no TTL, immutable; identical re-put is skipped, different content conflicts
+[info] - F14 EvidenceBundle: a stored bundle that does not match its stored sha256 is refused
+[info] - F4 RunLedger: status set, only COMPLETED is skipped, COMPLETED requires zero rejections
+[info] - ArtifactRegistry: immutable per (runId, key); missing and malformed metadata are errors
+[info] - items above the item size bound are refused before any put
+[info] NeptuneLoadContractSpec:
+[info] - ID equality: vertex :ID values are the Spark export ID columns verbatim
+[info] - ID equality: COAUTHORED_WITH :ID is the export edgeId; other edges use derivedEdgeId
+[info] - serialization: openCypher CSV headers, types, evidence pointer and run ID
+[info] - vertex properties keep one attribute set per window under distinct property names
+[info] - evidence validation: a coauthor edge whose work evidence is missing or empty is rejected
+[info] - evidence validation: non-work evidence, zero count, bad years are rejected
+[info] - edges: malformed edge ID, dangling endpoint and non-canonical pair are rejected
+[info] - vertices: malformed and duplicate IDs are rejected; IDs of another kind are rejected
+[info] - loader: CSVs to the staging prefix, nodes then edges, role and region from config
+[info] - idempotent reload: same runId is skipped; a new runId loads again (upsert by ID)
+[info] - same runId with different table content is a conflict, not an overwrite
+[info] - F1: duplicated evidence work IDs or a count other than the distinct evidence are rejected
+[info] - F2: a coauthor edge ID replayed onto another pair, window or policy is rejected
+[info] - F2: a COAUTHORED_WITH table is refused when the provenance lacks graph.policyVersion
+[info] - F3: edge endpoints must be vertices of the expected labels
+[info] - F3: an edge label without expected endpoint labels refuses its table
+[info] - F13: rejections are sorted, so identical inputs give the same report every time
+[info] - F4: confirm advances SUBMITTED to COMPLETED or COMPLETED_WITH_REJECTIONS; rejections are rerun
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] - F4: a pending job keeps SUBMITTED; a same-run reload is refused, never skipped or duplicated
+[info] - F5: the storage loader's code version and parameters are recorded next to the input provenance
+[info] - F11: startLoad is never retried; a failed submission leaves the entries STARTED to resume
+[info] PipelineContractSpec:
+[info] - Phase 4 enum wire names are frozen and round-trip
+[info] - MentionRef formula, parse, accessors, ordering
+[info] - MentionRef rejects malformed input
+[info] - RunId path segment is run-<hex> and parses back
+[info] - Hashing.partition vectors (SHA-256 prefixes: e3b0c442, ca978112, ba7816bf, 1a7ec0d5)
+[info] - Hashing.partition rejects n <= 0 and stays in range
+[info] - doi and orcid normalization reuse the existing rules
+[info] - OpenAlex ids accept URL forms and normalize to W/A/I + digits
+[info] - arXiv ids: prefixes accepted, version suffix STRIPPED, old and new style (fixtures)
+[info] - Semantic Scholar ids: 40 hex paperId or numeric CorpusId (fixtures)
+[info] - ISSN needs NNNN-NNNN with a valid mod 11 check digit, X allowed
+[info] - ROR ids: bare id or URL, lower-case Crockford base32
+[info] - dblp keys are kept as is; MAG ids are positive numbers
+[info] - normalize is null-safe, blank-safe and idempotent
+[info] - VenueIds formulas reproduce the frozen venue example
+[info] - RejectRecord validation
+[info] - ExactIdKey requires a normalized value and a well-formed entity ref
+[info] - ExactIdGroup members and sources are sorted strictly ascending, at least one
+[info] - MatchCandidate validation: canonical pair, block keys, features
+[info] - MatchFeatures: every Double finite and in [0,1], counts non-negative
+[info] - AuthorPaperRecord: mention ref must match work and position
+[info] - CoauthorPairRecord: canonical pair and consistent mention refs
+[info] - a CoauthorPairRecord with a self pair on the wire is rejected
+[info] - WorkDetail optional fields must be non-blank when present
+[info] - RunReport counters are sorted, distinct and non-negative; manifest is verified
+[info] - RunReport counter values beyond Int and Long.MaxValue round-trip
+[info] - EnrichmentLink: link types, score range, reference kinds
+[info] - every Phase 4 record rejects an unsupported schema version in memory
+[info] IdContractSpec:
+[info] - hashing primitives match known vectors
+[info] - work IDs from real sample values (DBLP key, DOI URL, OpenAlex URL)
+[info] - DOI normalization is case and prefix insensitive
+[info] - content fallback work ID is frozen
+[info] - ORCID checksum accepts real iDs including a trailing X and rejects bad ones
+[info] - researcher ID: ORCID based when valid, frozen identity hash otherwise
+[info] - identity hash ignores case, spacing and Unicode normalization form, keeps homonym suffix
+[info] - pair canonicalization: a < b over UTF-8 bytes; self pairs rejected
+[info] - non-canonical and self pairs are rejected by records and by the wire
+[info] - time windows: start after end is rejected everywhere
+[info] - coauthor edge ID is frozen and depends on pair, window and policy
+[info] - chunk ID is frozen and sensitive to every input
+[info] - graph edge ID is frozen, ignores evidence order, and enforces canonical endpoints
+[info] - run ID is frozen, tamper evident, and unique per nonce without any clock
+[info] - IDs do not depend on the JVM default locale (hostile tr-TR)
+[info] - ID parsers reject malformed strings
+[info] ResolutionContractSpec:
+[info] - Phase 5 enum wire names are frozen and round-trip
+[info] - ResearcherId.fromCluster frozen vector (sha256sum over the length-prefixed encoding)
+[info] - ResearcherId.fromCluster depends on the anchor only and differs from other schemes
+[info] - ResolutionDecision: fixtures are valid
+[info] - ResolutionDecision: only mention and work kinds
+[info] - ResolutionDecision: canonical pair, self pair, malformed refs
+[info] - ResolutionDecision: score range and per-path score rule
+[info] - ResolutionDecision: labels, evidence ids and reason codes
+[info] - ResolutionDecision: adjudication appears exactly with path llm_adjudicated
+[info] - ResolutionDecision: a conflict needs a reason and is never adjudicable
+[info] - ResolutionDecision: schema version, provenance and wire rejections
+[info] - AdjudicationTrace: validation and round trip
+[info] - ResolvedCluster: valid for mentions and works
+[info] - ResolvedCluster: members sorted, distinct, non-empty and kind-valid
+[info] - ResolvedCluster: resolvedId must parse for the kind; kinds are limited
+[info] - ResolvedCluster: schema version and provenance
+[info] ConfigContractSpec:
+[info] - precedence: defaults < environment file < env vars < overrides
+[info] - full configuration yields typed settings
+[info] - env vars alone can supply every required value; blank env vars count as unset
+[info] - missing required values fail closed and name the key and env var
+[info] - policy section does not need deployment values
+[info] - invalid values are rejected
+[info] - unknown keys, bad versions and non-scalar values are rejected
+[info] - credential-shaped values are rejected in every layer
+[info] - numbers and booleans in files are accepted as text
+[info] - the shipped defaults resource loads and holds only policy version labels
+[info] - hadoop settings: file, env var and override precedence; policy label from defaults
+[info] - hadoop settings: missing required values fail closed and name key and env var
+[info] - hadoop settings: invalid values are rejected
+[info] - hadoop settings do not need deployment or policy values, and unknown hadoop keys fail
+[info] - every key has a unique env var with the SCHOLARCHAIN_ prefix
+[info] GraphIdContractSpec:
+[info] - window labels are <start>-<end> and round-trip
+[info] - malformed or inverted window labels are rejected
+[info] - component and community IDs are prefix + smallest member researcher ID
+[info] - component and community IDs with a bad prefix or anchor are rejected
+[info] - path IDs are frozen and depend on traversal order
+[info] - paths need at least two distinct nodes, and malformed path IDs are rejected
+[info] - summary IDs embed kind, window label and a typed entity ID
+[info] - summary IDs with an unknown kind, bad window or mismatched entity are rejected
+[info] - graph IDs round-trip on the wire and bad prefixes are rejected on read
+[info] - evidence kind wire names and prefixes are frozen and pairwise distinct
+[info] - one parser maps every evidence ID to its kind
+[info] - evidence IDs with an unknown prefix or a malformed body are rejected
+[info] - an evidence reference is a bare string on the wire
+[info] - JSON null never decodes as an evidence, graph or core ID; wire form unchanged
+[info] LoadManifestContractSpec:
+[info] - valid manifests for every target pass validation and create
+[info] - every manifest round-trips and re-serializes byte-identically
+[info] - frozen hand-written manifest reads to the expected value and is written identically
+[info] - wire names of the manifest enums and constants are frozen
+[info] - absolute table paths are rejected
+[info] - table paths with '..', '.' or empty segments are rejected
+[info] - outputRoot must be an s3, s3a or file URI
+[info] - runRecordPath must be a relative path to _RUN.json
+[info] - resolve joins outputRoot and the relative path
+[info] - unknown target is rejected on read
+[info] - wrong manifest format name or version is rejected
+[info] - a run ID with a bad prefix is rejected on read
+[info] - provenance is required and validated
+[info] - tables must be non-empty with unique names, and notes non-blank
+[info] - table name, schema version, rows and partition columns are checked
+[info] - every table declares the export schemaVersion column as a non-null int
+[info] - column names must be distinct
+[info] - unknown column type is rejected on read
+[info] - fingerprint without an algorithm is rejected
+[info] - murmur3 fingerprint values must be canonical signed 64-bit decimals
+[info] - perWindow without windowColumn is rejected
+[info] - windowColumn must be a declared non-null string column
+[info] - perWindow DynamoDB tables must key by the window column
+[info] - key columns missing from columns are rejected for every target
+[info] - key columns must be non-null scalar string, long or int columns
+[info] - key roles must match the manifest target
+[info] - Neptune element rules: vertex, edge and vertex_properties
+[info] - S3 Vectors tables must be global and embed a string column
+[info] - DynamoDB table suffix and distinct key columns are checked
+[info] - same runId, rows and fingerprint is an idempotent skip; anything else is an upsert
+[info] - edges without an idColumn get a deterministic derived graph edge ID
+[info] - a null runId is rejected on read and in validate, and is never an idempotent skip
+[info] - percent-encoding, '?' and '#' are rejected in table paths and runRecordPath
+[info] - JSON null for a list field, or a null list entry, is rejected
+[info] - a column with a null type is rejected on read and in validate
+[info] - validate returns errors and never throws on null enum, name, list or Option fields
+[info] - a perWindow DynamoDB key is never the window column alone
+[info] - outputRoot with an empty segment is rejected and resolve never yields '//'
+[info] - JSON null for a number or boolean field is rejected, never read as 0 or false
+[info] - outputRoot with a '.' segment is rejected, also when percent-encoded
+[info] - outputRoot rejects user-info, ports, non-bucket authorities and file hosts
+[info] - table paths are disjoint from each other and from the run record
+[info] - wrong JSON types, non-integral and out-of-range numbers are rejected in number fields
+[info] WireContractSpec:
+[info] - work: frozen wire format is byte-identical
+[info] - work: reads frozen JSON back to the same value
+[info] - work: write-read-write round trip is stable
+[info] - work: rejects unsupported schemaVersion
+[info] - work: rejects missing schemaVersion
+[info] - work: rejects missing provenance
+[info] - work: rejects blank provenance fields
+[info] - mention: frozen wire format is byte-identical
+[info] - mention: reads frozen JSON back to the same value
+[info] - mention: write-read-write round trip is stable
+[info] - mention: rejects unsupported schemaVersion
+[info] - mention: rejects missing schemaVersion
+[info] - mention: rejects missing provenance
+[info] - mention: rejects blank provenance fields
+[info] - researcher: frozen wire format is byte-identical
+[info] - researcher: reads frozen JSON back to the same value
+[info] - researcher: write-read-write round trip is stable
+[info] - researcher: rejects unsupported schemaVersion
+[info] - researcher: rejects missing schemaVersion
+[info] - researcher: rejects missing provenance
+[info] - researcher: rejects blank provenance fields
+[info] - authorship: frozen wire format is byte-identical
+[info] - authorship: reads frozen JSON back to the same value
+[info] - authorship: write-read-write round trip is stable
+[info] - authorship: rejects unsupported schemaVersion
+[info] - authorship: rejects missing schemaVersion
+[info] - authorship: rejects missing provenance
+[info] - authorship: rejects blank provenance fields
+[info] - team: frozen wire format is byte-identical
+[info] - team: reads frozen JSON back to the same value
+[info] - team: write-read-write round trip is stable
+[info] - team: rejects unsupported schemaVersion
+[info] - team: rejects missing schemaVersion
+[info] - team: rejects missing provenance
+[info] - team: rejects blank provenance fields
+[info] - pair: frozen wire format is byte-identical
+[info] - pair: reads frozen JSON back to the same value
+[info] - pair: write-read-write round trip is stable
+[info] - pair: rejects unsupported schemaVersion
+[info] - pair: rejects missing schemaVersion
+[info] - pair: rejects missing provenance
+[info] - pair: rejects blank provenance fields
+[info] - edge: frozen wire format is byte-identical
+[info] - edge: reads frozen JSON back to the same value
+[info] - edge: write-read-write round trip is stable
+[info] - edge: rejects unsupported schemaVersion
+[info] - edge: rejects missing schemaVersion
+[info] - edge: rejects missing provenance
+[info] - edge: rejects blank provenance fields
+[info] - metrics: frozen wire format is byte-identical
+[info] - metrics: reads frozen JSON back to the same value
+[info] - metrics: write-read-write round trip is stable
+[info] - metrics: rejects unsupported schemaVersion
+[info] - metrics: rejects missing schemaVersion
+[info] - metrics: rejects missing provenance
+[info] - metrics: rejects blank provenance fields
+[info] - venue: frozen wire format is byte-identical
+[info] - venue: reads frozen JSON back to the same value
+[info] - venue: write-read-write round trip is stable
+[info] - venue: rejects unsupported schemaVersion
+[info] - venue: rejects missing schemaVersion
+[info] - venue: rejects missing provenance
+[info] - venue: rejects blank provenance fields
+[info] - institution: frozen wire format is byte-identical
+[info] - institution: reads frozen JSON back to the same value
+[info] - institution: write-read-write round trip is stable
+[info] - institution: rejects unsupported schemaVersion
+[info] - institution: rejects missing schemaVersion
+[info] - institution: rejects missing provenance
+[info] - institution: rejects blank provenance fields
+[info] - topic: frozen wire format is byte-identical
+[info] - topic: reads frozen JSON back to the same value
+[info] - topic: write-read-write round trip is stable
+[info] - topic: rejects unsupported schemaVersion
+[info] - topic: rejects missing schemaVersion
+[info] - topic: rejects missing provenance
+[info] - topic: rejects blank provenance fields
+[info] - decision: frozen wire format is byte-identical
+[info] - decision: reads frozen JSON back to the same value
+[info] - decision: write-read-write round trip is stable
+[info] - decision: rejects unsupported schemaVersion
+[info] - decision: rejects missing schemaVersion
+[info] - decision: rejects missing provenance
+[info] - decision: rejects blank provenance fields
+[info] - node: frozen wire format is byte-identical
+[info] - node: reads frozen JSON back to the same value
+[info] - node: write-read-write round trip is stable
+[info] - node: rejects unsupported schemaVersion
+[info] - node: rejects missing schemaVersion
+[info] - node: rejects missing provenance
+[info] - node: rejects blank provenance fields
+[info] - gedge: frozen wire format is byte-identical
+[info] - gedge: reads frozen JSON back to the same value
+[info] - gedge: write-read-write round trip is stable
+[info] - gedge: rejects unsupported schemaVersion
+[info] - gedge: rejects missing schemaVersion
+[info] - gedge: rejects missing provenance
+[info] - gedge: rejects blank provenance fields
+[info] - evidence: frozen wire format is byte-identical
+[info] - evidence: reads frozen JSON back to the same value
+[info] - evidence: write-read-write round trip is stable
+[info] - evidence: rejects unsupported schemaVersion
+[info] - evidence: rejects missing schemaVersion
+[info] - evidence: rejects missing provenance
+[info] - evidence: rejects blank provenance fields
+[info] - bundle: frozen wire format is byte-identical
+[info] - bundle: reads frozen JSON back to the same value
+[info] - bundle: write-read-write round trip is stable
+[info] - bundle: rejects unsupported schemaVersion
+[info] - bundle: rejects missing schemaVersion
+[info] - bundle: rejects missing provenance
+[info] - bundle: rejects blank provenance fields
+[info] - plan: frozen wire format is byte-identical
+[info] - plan: reads frozen JSON back to the same value
+[info] - plan: write-read-write round trip is stable
+[info] - plan: rejects unsupported schemaVersion
+[info] - plan: rejects missing schemaVersion
+[info] - plan: rejects missing provenance
+[info] - plan: rejects blank provenance fields
+[info] - claim: frozen wire format is byte-identical
+[info] - claim: reads frozen JSON back to the same value
+[info] - claim: write-read-write round trip is stable
+[info] - claim: rejects unsupported schemaVersion
+[info] - claim: rejects missing schemaVersion
+[info] - claim: rejects missing provenance
+[info] - claim: rejects blank provenance fields
+[info] - answer: frozen wire format is byte-identical
+[info] - answer: reads frozen JSON back to the same value
+[info] - answer: write-read-write round trip is stable
+[info] - answer: rejects unsupported schemaVersion
+[info] - answer: rejects missing schemaVersion
+[info] - answer: rejects missing provenance
+[info] - answer: rejects blank provenance fields
+[info] - manifest: frozen wire format is byte-identical
+[info] - manifest: reads frozen JSON back to the same value
+[info] - manifest: write-read-write round trip is stable
+[info] - manifest: rejects unsupported schemaVersion
+[info] - manifest: rejects missing schemaVersion
+[info] - manifest: rejects missing provenance
+[info] - manifest: rejects blank provenance fields
+[info] - prov: frozen wire format is byte-identical
+[info] - prov: reads frozen JSON back to the same value
+[info] - prov: write-read-write round trip is stable
+[info] - prov: rejects unsupported schemaVersion
+[info] - prov: rejects missing schemaVersion
+[info] - reject: frozen wire format is byte-identical
+[info] - reject: reads frozen JSON back to the same value
+[info] - reject: write-read-write round trip is stable
+[info] - reject: rejects unsupported schemaVersion
+[info] - reject: rejects missing schemaVersion
+[info] - reject: rejects missing provenance
+[info] - reject: rejects blank provenance fields
+[info] - exactidkey: frozen wire format is byte-identical
+[info] - exactidkey: reads frozen JSON back to the same value
+[info] - exactidkey: write-read-write round trip is stable
+[info] - exactidkey: rejects unsupported schemaVersion
+[info] - exactidkey: rejects missing schemaVersion
+[info] - exactidkey: rejects missing provenance
+[info] - exactidkey: rejects blank provenance fields
+[info] - exactidgroup: frozen wire format is byte-identical
+[info] - exactidgroup: reads frozen JSON back to the same value
+[info] - exactidgroup: write-read-write round trip is stable
+[info] - exactidgroup: rejects unsupported schemaVersion
+[info] - exactidgroup: rejects missing schemaVersion
+[info] - exactidgroup: rejects missing provenance
+[info] - exactidgroup: rejects blank provenance fields
+[info] - matchcandidate: frozen wire format is byte-identical
+[info] - matchcandidate: reads frozen JSON back to the same value
+[info] - matchcandidate: write-read-write round trip is stable
+[info] - matchcandidate: rejects unsupported schemaVersion
+[info] - matchcandidate: rejects missing schemaVersion
+[info] - matchcandidate: rejects missing provenance
+[info] - matchcandidate: rejects blank provenance fields
+[info] - authorpaper: frozen wire format is byte-identical
+[info] - authorpaper: reads frozen JSON back to the same value
+[info] - authorpaper: write-read-write round trip is stable
+[info] - authorpaper: rejects unsupported schemaVersion
+[info] - authorpaper: rejects missing schemaVersion
+[info] - authorpaper: rejects missing provenance
+[info] - authorpaper: rejects blank provenance fields
+[info] - pairrecord: frozen wire format is byte-identical
+[info] - pairrecord: reads frozen JSON back to the same value
+[info] - pairrecord: write-read-write round trip is stable
+[info] - pairrecord: rejects unsupported schemaVersion
+[info] - pairrecord: rejects missing schemaVersion
+[info] - pairrecord: rejects missing provenance
+[info] - pairrecord: rejects blank provenance fields
+[info] - workdetail: frozen wire format is byte-identical
+[info] - workdetail: reads frozen JSON back to the same value
+[info] - workdetail: write-read-write round trip is stable
+[info] - workdetail: rejects unsupported schemaVersion
+[info] - workdetail: rejects missing schemaVersion
+[info] - workdetail: rejects missing provenance
+[info] - workdetail: rejects blank provenance fields
+[info] - runreport: frozen wire format is byte-identical
+[info] - runreport: reads frozen JSON back to the same value
+[info] - runreport: write-read-write round trip is stable
+[info] - runreport: rejects unsupported schemaVersion
+[info] - runreport: rejects missing schemaVersion
+[info] - runreport: rejects missing provenance
+[info] - runreport: rejects blank provenance fields
+[info] - enrichmentlink: frozen wire format is byte-identical
+[info] - enrichmentlink: reads frozen JSON back to the same value
+[info] - enrichmentlink: write-read-write round trip is stable
+[info] - enrichmentlink: rejects unsupported schemaVersion
+[info] - enrichmentlink: rejects missing schemaVersion
+[info] - enrichmentlink: rejects missing provenance
+[info] - enrichmentlink: rejects blank provenance fields
+[info] - resolutiondecision: frozen wire format is byte-identical
+[info] - resolutiondecision: reads frozen JSON back to the same value
+[info] - resolutiondecision: write-read-write round trip is stable
+[info] - resolutiondecision: rejects unsupported schemaVersion
+[info] - resolutiondecision: rejects missing schemaVersion
+[info] - resolutiondecision: rejects missing provenance
+[info] - resolutiondecision: rejects blank provenance fields
+[info] - resolutiondecisionllm: frozen wire format is byte-identical
+[info] - resolutiondecisionllm: reads frozen JSON back to the same value
+[info] - resolutiondecisionllm: write-read-write round trip is stable
+[info] - resolutiondecisionllm: rejects unsupported schemaVersion
+[info] - resolutiondecisionllm: rejects missing schemaVersion
+[info] - resolutiondecisionllm: rejects missing provenance
+[info] - resolutiondecisionllm: rejects blank provenance fields
+[info] - resolvedcluster: frozen wire format is byte-identical
+[info] - resolvedcluster: reads frozen JSON back to the same value
+[info] - resolvedcluster: write-read-write round trip is stable
+[info] - resolvedcluster: rejects unsupported schemaVersion
+[info] - resolvedcluster: rejects missing schemaVersion
+[info] - resolvedcluster: rejects missing provenance
+[info] - resolvedcluster: rejects blank provenance fields
+[info] - enum wire names are frozen
+[info] - every enum round-trips and unknown wire names are rejected
+[info] - map keys are written sorted, so output is independent of insertion order
+[info] - garbage JSON is a typed error, not an exception
+[info] - malformed stable IDs on the wire are rejected
+[info] - confidence outside [0,1] is rejected on read
+[info] - NaN confidence is rejected, in memory and on the wire
+[info] - a claim without evidence cannot be supported
+[info] - provenance requires a git commit code version
+[info] - a researcher with an ORCID must carry the ORCID based ID
+[info] - a self pair candidate on the wire is rejected as SelfPair
+[info] - a non-canonical undirected graph edge on the wire is rejected
+[info] - duplicate evidence IDs in a bundle are rejected
+[info] Run completed in 8 seconds, 551 milliseconds.
+[info] Total number of tests run: 64
+[info] Suites: completed 6, aborted 0
+[info] Tests: succeeded 64, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 8 seconds, 603 milliseconds.
+[info] Total number of tests run: 374
+[info] Suites: completed 7, aborted 0
+[info] Tests: succeeded 374, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 10 s, completed Nov 22, 2026, 5:29:15 AM
+[info] PipelineIntegrationSpec:
+[info] - five real MapReduce jobs ran in order and wrote _RUN.json and _SUCCESS
+[info] - ingest: counters and outputs for the samples
+[info]   + dataset.crossref/accepted=152, dataset.crossref/input=152, dataset.dblp/accepted=152, dataset.dblp/input=152, dataset.openalex/accepted=152, dataset.openalex/input=152, dataset.orcid/accepted=25, dataset.orcid/input=25, scholarchain/accepted=481, scholarchain/duplicate=2028, scholarchain/input=481 
+[info] - exact identifiers link the same DOI across sources
+[info] - teams: one team per work with authors, pairs n*(n-1)/2 on distinct provisional ids
+[info] - blocking and consolidation: canonical, unique candidates
+[info] - repeat run gives equivalent sorted logical output
+[info] PairGenerationSpec:
+[info] - pair counts for 1, 2, 3, 4 and 10 authors are 0, 1, 3, 6 and 45
+[info] - two authors: exactly one canonical pair with both positions
+[info] - three authors: exactly the pairs 0-1, 0-2 and 1-2, each canonical, with their own positions
+[info] - one author twice on a work: the self pair is skipped and counted
+[info] - TeamBuilder: team is the sorted distinct set, author-paper keeps position, pairs carry positions
+[info] - TeamBuilder: 1 author gives a team and no pairs; oversize team gives no pairs
+[info] - largest pair expansion at the default limit: 100 authors give 4950 pairs
+[info] SlugDatasetsSpec:
+[info] - multi-dataset snapshot label lists the datasets and changes with any version
+[info] KeysAndPartitionSpec:
+[info] - partitioner is Hashing.partition of the partition key, stable and in range
+[info] - snapshot slug is path safe, readable and unique per version string
+[info] - sentinel round trip
+[info] - name parsing, homonym suffix, diacritics and block keys (common names, many coauthors)
+[info] - features are deterministic, in range and valid
+[info] ExternalNormalizerSpec:
+[info] - OpenAlex sample element: work, mentions with ORCID, institutions, venue, identifiers
+[info] - OpenAlex: author without id; null title; no key; broken JSON; topics (fixture)
+[info] - Crossref sample element: DOI work id, ordered authors with affiliation, venue by title
+[info] - Crossref: ORCID, ISSN venue, subjects (fixture) and rejects
+[info] - ORCID synthetic sample record and a fixture with a work DOI
+[info] RepairBoundedSpec:
+[info] - M1: shared records stream: many variants of one venue merge to the smallest, no conflict
+[info] - M1: a researcher with more than 16 distinct variants keeps the 16 smallest, rejects the rest
+[info] - M1: a team over the limit is streamed: all authors kept, no pairs, no coauthor surnames
+[info] - M1: an exact-id group over the member bound is cut deterministically, flagged and reported
+[info] - GroupAcc is order independent and flags work conflicts of one source
+[info] XmlRecordReaderSpec:
+[info] - sample: one split gives 152 records, each parses
+[info] - XML input is not splittable: a file larger than the split size is ONE split
+[info] - unterminated record is reported, the next record is still read; oversize record is reported
+[info] - ISO-8859-1 declared files are decoded with their encoding
+[info] - JSON reader: envelope elements, arrays, NDJSON fallback, over-long line
+[info] RepairMarkupSpec:
+[info] - 1: a CDATA section holding a record boundary does not inject a record
+[info] - 2: element-looking text in CDATA, comments and processing instructions starts no record
+[info] - 3: named entities inside CDATA stay literal, outside they are resolved
+[info] RepairReaderSpec:
+[info] - m6: any top-level element is a record (unsupported ones are rejected), unknown children are fine
+[info] - m6: a file whose records have no root element is still read
+[info] RepairLocaleAndDoiSpec:
+[info] - 6: dates and every normalized value are independent of the default locale
+[info] - 7: every DOI URL form in a DBLP ee link yields the DOI (reuses core normalizeDoi)
+[info] IngestIntegrationSpec:
+[info] - ingest rejects with reasons, counts duplicates and conflicts, loses nothing silently
+[info]   + unsupported_record_type: element foo | duplicate_conflict: a different source copy of this work supplied a work record  | record_too_large: record is 2148 bytes, limit 1500 | missing_key: record has no key attribute | missing_required_field: title | malformed_input: xml: [org.apache.hadoop.shaded.com.ctc.wstx.exc.WstxLazyExce | malformed_input: unterminated record, next record starts first 
+[info] - OpenAlex and Crossref: malformed JSON and bad records are rejected with reasons
+[info] - common-name block and giant team are bounded by the configured limits (full pipeline)
+[info] DblpParserSpec:
+[info] - the entity resource equals the entity declarations of the committed DTD (65 entities)
+[info] - named DTD entities are resolved offline, predefined ones are left alone
+[info] - unknown named entity, broken XML and trailing DOCTYPE content are malformed
+[info] - all dblp record types are accepted; www is counted but not a work; editors are counted
+[info] - rejects: unsupported element, missing key, title, year; invalid year; blank author
+[info] - committed sample: authors keep order and orcid, DOI and exact keys are extracted
+[info] - arXiv and Semantic Scholar identifiers in ee links (fixture; the samples have none)
+[info] RepairRejectSpec:
+[info] - m1: a bad input line is counted once (schema_failure 1, rejected 1) in job 3
+[info] - m1: an orphan mention is one reject and one orphan_mention, nothing else
+[info] - m2: rejects of jobs 2, 3, 4 and 5 carry the dataset of the bad record, not dblp
+[info] - m8: rawSha256 is the SHA-256 of the original raw record bytes (ISO-8859-1 and UTF-8 XML)
+[info] - m8: for an NDJSON line the hash covers the file bytes of the line (including CR)
+[info] RepairConflictSpec:
+[info] - 8: the winning copy survives whole, whatever the order; shared records are duplicates
+[info] - 8: a loser with an extra record has it rejected, a loser with fewer records adds nothing
+[info] - 8: different datasets never compete, identical copies are only duplicates
+[info] - 8: through the real job, a conflicting key is ONE source copy, in either file order
+[info] RepairEncodingSpec:
+[info] - 4: invalid UTF-8 bytes in a DBLP record are a malformed_input reject, not U+FFFD
+[info] - 4: the declared ISO-8859-1 path decodes every byte (no U+FFFD, no reject)
+[info] - 4/5: Strict.decode reports bad bytes; BOM is dropped only when it is a UTF-8 BOM
+[info] - 5: a UTF-8 BOM at the start of a JSON file (envelope and NDJSON) is skipped
+[info] - 5: invalid UTF-8 in JSON is a malformed_input reject (envelope file and one NDJSON line)
+[info] StrataSpec:
+[info] - per-stratum grouping: homonym stratum is its own block and unsure counts but is no metric
+[info] - a stratum of one logical unit is a single case with no rate; thin strata show counts only
+[info] - strata are used only when the regenerated pair_id set equals the gold pair_id set
+[info] - a missing meta file gives the 'strata not reproduced' message, nothing is guessed
+[info] - matching metadata on the synthetic fixture yields the strata mapping
+[info] - a policyVersion that differs from the meta file refuses the strata section
+[info] - featureVersion in the meta file that differs from the current one refuses
+[info] - input run directories that differ from the meta file refuse the strata section
+[info] - a samples hash that differs from the meta file is only a note, not a refusal
+[info] - regenerating from the real Phase 4 inputs reproduces the committed pair_id set (guarded: hadoop/target is git-ignored)
+[info] NormSpec:
+[info] - fold removes diacritics, case, punctuation and extra whitespace
+[info] - fold handles hostile Unicode: zero width, fullwidth, combining, compatibility forms
+[info] - fold does not depend on the default locale (tr-TR)
+[info] - parseName: Last, First and First Last agree
+[info] - parseName: comma-less multi-part names and particles
+[info] - name order variants are compatible through the token multiset
+[info] - dblp homonym suffix is parsed off and kept separately
+[info] - initials: compatible, incompatible, middle names, dots
+[info] - title markup is stripped
+[info] - Jaro-Winkler: range, identity, symmetry (property style, fixed seed)
+[info] - jaccard
+[info] ClusterSpec:
+[info] - union-find components are transitive and sorted
+[info] - clusters come from accepted edges only; ORCID ids and fromCluster ids are core ids
+[info] - work clusters: DOI group gets the DOI work id, singletons keep their own id
+[info] - a rejected pair inside an accepted component makes a conflicted component: no merge, conflict decision
+[info] - two distinct ORCID iDs in one accepted component are a conflict, never merged
+[info] - work cluster with two DOIs is a conflicted component
+[info] - determinism: shuffled input order gives identical output
+[info] - output decisions are canonical, unique and valid
+[info] - LocalEr on a hand-built fixture writes valid gzip NDJSON per kind and is deterministic
+[info] - LocalEr refuses to run when adjudication is switched on (no adapter exists)
+[info] - LocalEr on the real Phase 4 sample output (guarded: hadoop/target is git-ignored)
+[info] RepairSpec:
+[info] - M2: rethreshold never rewrites a Conflict row, cluster-stage cannot-link conflicts included
+[info] - M2: the headline skips re-thresholding when chosen thresholds equal the configured ones
+[info] - M3: groups that appear in two pairs form one component and cannot straddle the split
+[info] - M3: rows built from raw pair ids over three groups land on one side of the split
+[info] - M4: a BOM-prefixed file and CRLF line ends parse
+[info] - M4: load gives a clear message, not a crash, for missing, wrong-header and short-row files
+[info] - M4: the guard allows a missing, empty or provably unlabeled file
+[info] - M4: the guard refuses labeled, unparseable, short-row and changed-header files
+[info] - M4: QueueRunner.write refuses to overwrite and leaves the existing bytes untouched
+[info] - M5: the original outcome of a pair turned into a cannot-link conflict stays visible
+[info] - M5: authoritative-ID conflicts and cannot-link-only conflicts are told apart
+[info] - M5: the local run summary splits the two kinds of conflict
+[info] - m9/m10: the report carries the stratification caveat and the assistant agreement rate
+[info] PolicySpec:
+[info] - the provisional values file loads and has the approved label and switches
+[info] - features: position, work, source, venue namespace, affiliation, ORCID relation
+[info] - features: venue compatibility applies only inside one venue namespace
+[info] - features: affiliation Jaccard only when both sides have affiliations
+[info] - scorer: weights renormalise when features are not applicable; result in [0,1]
+[info] - deterministic path: aligned position and compatible names are accepted without a score
+[info] - same work or same group, different position: rejected (distinct people)
+[info] - aligned slot with incompatible names is unresolved
+[info] - probabilistic path: hard gate, then three decisions from the two thresholds
+[info] - dblp homonym suffixes that differ reject the pair
+[info] - ORCID equal and names compatible: accepted by the exact-ID path
+[info] - conflict: ORCID equal but names irreconcilable
+[info] - conflict: ORCID equal on two positions of one work
+[info] - conflict: ORCIDs differ with strong other evidence; plain reject with weak evidence
+[info] - OpenAlex author id: equal ids accept when names agree, conflict when they do not
+[info] - conflict: an exact-id group flagged conflict is never merged
+[info] - work: shared DOI is accepted by the exact-ID path
+[info] - work conflict: DOI group year gap above the configured maximum
+[info] - work conflict: different DOIs but strong bibliographic agreement; plain reject otherwise
+[info] - work: deterministic bibliographic rule and the probabilistic score without DOIs
+[info] - candidate generation adds aligned pairs and exact-id pairs and drops unknown mentions
+[info] ExactIdsSpec:
+[info] - DOI prefixes and case
+[info] - arXiv drops the version and accepts prefixes
+[info] - ORCID checksum is verified
+[info] - OpenAlex and Semantic Scholar
+[info] - repository URL normalizer (fixtures)
+[info] AdjudicationSpec:
+[info] - validator accepts a well formed answer and abstain with no citation
+[info] - validator rejects unknown keys (so no record, ID or patch can be carried)
+[info] - validator rejects a bad outcome, a bad schema version and missing fields
+[info] - validator rejects a cited id outside the request and an accept or reject without evidence
+[info] - validator rejects an over-long rationale
+[info] - validator rejects identifiers that are not in the request (invented ORCID, DOI, ref, URL)
+[info] - request hash is stable, order sensitive and covers every field
+[info] - the prompt template is a versioned resource with a recorded hash; unknown versions fail
+[info] - cache key is digestParts of input hash, prompt, model and policy version, each significant
+[info] - cache: miss, put, hit; layout <dir>/<first2hex>/<key>.json
+[info] - cache: a corrupt entry is a miss, never an error
+[info] - adjudication is off by default: no call is made
+[info] - accept becomes llm_adjudicated accepted with a trace; reject becomes rejected
+[info] - abstain, an error, a timeout-free throw and an invalid output all leave the pair unresolved
+[info] - an invented identifier or an altered record is invalid output, treated as abstain
+[info] - only the bounded band is adjudicated: out of band, resolved and conflict drafts are untouched
+[info] - maxPerRun bounds the number of adjudications
+[info] - the cache serves a second run without calling the adjudicator
+[info] - a call that exceeds the timeout is interrupted and the pair is left unresolved
+[info] - a cache write failure is a lost cache entry, not an abort
+[info] - the adjudicator's model version must equal the configured label
+[info] LeakageSpec:
+[info] - eval files declare the eval package; no other file declares or mentions it
+[info] - the sources are found and split into matcher and eval files
+[info] - no matcher source references the eval package, gold rows, gold files or label columns
+[info] - no matcher code reads a path under gold/ or a CSV
+[info] - compiled matcher classes do not reference the eval package
+[info] - the evidence-only Suggestion code does not import or reference the matcher (source scan)
+[info] - the evidence-only Suggestion code does not reference the matcher (compiled classes)
+[info] - the module depends on core only and has no network, Hadoop, Spark or AWS client code
+[info] EvaluationSpec:
+[info] - confusion counts and the three views (synthetic rows)
+[info] - precision and recall are separate numbers; undefined is n/a, never 0
+[info] - Wilson interval
+[info] - report: by path, logical units counted separately, LLM path NOT EVALUATED, conflicts separate
+[info] - rethreshold changes only scored probabilistic rows and keeps gates and other paths
+[info] - thresholds are chosen on the DEV rows only and the choice is repeatable
+[info] - the split is clustered: no cluster straddles, and it is deterministic for the seed
+[info] - error analysis says how many exist when fewer than ten
+[info] - gold verification: label needs reviewer and ISO date; allowed labels are lower case
+[info] - CSV round trip with commas, quotes, line breaks and unicode; header is enforced
+[info] QueueSpec:
+[info] - queue rows have the exact header, canonical pair ids and EMPTY human columns
+[info] - pair_id formula is digestParts of the fixed label, kind and both record ids
+[info] - deterministic for a seed and independent of input order
+[info] - the sampler is seeded: a pool larger than the target gives a seed-dependent, repeatable pick
+[info] - no matcher score, path, decision or stratum appears in the CSV or the Markdown view
+[info] - meta has seed, input hashes, code version, date and per-stratum counts but no per-pair data
+[info] - assistant suggestion rules (evidence only)
+[info] - the committed review queue has the exact header, valid pair ids and at least 200 rows
+[info] - the previous queue v1 is gone or still guarded: it is never left silently half-removed
+[info] - every hard-case stratum is filled from real pairs of the small corpus
+[info] - ORCID-anchored positives are held out of the standard strata
+[info] - strata that mix homonyms, no-DOI works and cross-year authors have the intended pairs
+[info] - human columns are empty in every row and the rows are blinded
+[info] - generation is deterministic across two runs and records hashes of its own files
+[info] - a sample file name in the provenance, such as a candidate file, never changes a row
+[info] - a queue under 200 rows is refused; one of 200 is accepted
+[info] - round-robin pick spreads over people and never invents pairs
+[info] - retire removes the old queue only when the guard proves no human cell is filled
+[info] PipelineContractSpec:
+[info] - Phase 4 enum wire names are frozen and round-trip
+[info] - MentionRef formula, parse, accessors, ordering
+[info] - MentionRef rejects malformed input
+[info] - RunId path segment is run-<hex> and parses back
+[info] - Hashing.partition vectors (SHA-256 prefixes: e3b0c442, ca978112, ba7816bf, 1a7ec0d5)
+[info] - Hashing.partition rejects n <= 0 and stays in range
+[info] - doi and orcid normalization reuse the existing rules
+[info] - OpenAlex ids accept URL forms and normalize to W/A/I + digits
+[info] - arXiv ids: prefixes accepted, version suffix STRIPPED, old and new style (fixtures)
+[info] - Semantic Scholar ids: 40 hex paperId or numeric CorpusId (fixtures)
+[info] - ISSN needs NNNN-NNNN with a valid mod 11 check digit, X allowed
+[info] - ROR ids: bare id or URL, lower-case Crockford base32
+[info] - dblp keys are kept as is; MAG ids are positive numbers
+[info] - normalize is null-safe, blank-safe and idempotent
+[info] - VenueIds formulas reproduce the frozen venue example
+[info] - RejectRecord validation
+[info] - ExactIdKey requires a normalized value and a well-formed entity ref
+[info] - ExactIdGroup members and sources are sorted strictly ascending, at least one
+[info] - MatchCandidate validation: canonical pair, block keys, features
+[info] - MatchFeatures: every Double finite and in [0,1], counts non-negative
+[info] - AuthorPaperRecord: mention ref must match work and position
+[info] - CoauthorPairRecord: canonical pair and consistent mention refs
+[info] - a CoauthorPairRecord with a self pair on the wire is rejected
+[info] - WorkDetail optional fields must be non-blank when present
+[info] - RunReport counters are sorted, distinct and non-negative; manifest is verified
+[info] - RunReport counter values beyond Int and Long.MaxValue round-trip
+[info] - EnrichmentLink: link types, score range, reference kinds
+[info] - every Phase 4 record rejects an unsupported schema version in memory
+[info] ErConfigSpec:
+[info] - entityResolution loads every value, with label defaults from the shipped file
+[info] - precedence: file < env var < override, for numbers, booleans and labels
+[info] - env vars alone supply every required value; the model label survives commas and spaces
+[info] - JSON booleans and numbers in the file are accepted
+[info] - only label keys are shipped as defaults; all numeric ER values are required
+[info] - entityResolution needs no graph, bridge, deployment or hadoop keys; other loaders unchanged
+[info] - invalid numbers, booleans and non-numbers are rejected
+[info] - each weight group needs a positive sum
+[info] - thresholds: range, review <= autoAccept for both researcher and work
+[info] - adjudication band: reviewThreshold <= bandLow <= bandHigh <= autoAcceptThreshold
+[info] - integer bounds: saturation >= 1, decay >= 1, maxDoiGroupYearDelta >= 0, maxPerRun >= 0
+[info] - labels: policy and prompt versions are tokens; the model label is bounded text
+[info] - unknown match keys are rejected in every layer
+[info] - new keys: SCHOLARCHAIN_MATCH_ prefix, unique, and the documented names
+[info] - credential-shaped values are rejected for the model label too
+[info] IdContractSpec:
+[info] - hashing primitives match known vectors
+[info] - work IDs from real sample values (DBLP key, DOI URL, OpenAlex URL)
+[info] - DOI normalization is case and prefix insensitive
+[info] - content fallback work ID is frozen
+[info] - ORCID checksum accepts real iDs including a trailing X and rejects bad ones
+[info] - researcher ID: ORCID based when valid, frozen identity hash otherwise
+[info] - identity hash ignores case, spacing and Unicode normalization form, keeps homonym suffix
+[info] - pair canonicalization: a < b over UTF-8 bytes; self pairs rejected
+[info] - non-canonical and self pairs are rejected by records and by the wire
+[info] - time windows: start after end is rejected everywhere
+[info] - coauthor edge ID is frozen and depends on pair, window and policy
+[info] - chunk ID is frozen and sensitive to every input
+[info] - graph edge ID is frozen, ignores evidence order, and enforces canonical endpoints
+[info] - run ID is frozen, tamper evident, and unique per nonce without any clock
+[info] - IDs do not depend on the JVM default locale (hostile tr-TR)
+[info] - ID parsers reject malformed strings
+[info] ResolutionContractSpec:
+[info] - Phase 5 enum wire names are frozen and round-trip
+[info] - ResearcherId.fromCluster frozen vector (sha256sum over the length-prefixed encoding)
+[info] - ResearcherId.fromCluster depends on the anchor only and differs from other schemes
+[info] - ResolutionDecision: fixtures are valid
+[info] - ResolutionDecision: only mention and work kinds
+[info] - ResolutionDecision: canonical pair, self pair, malformed refs
+[info] - ResolutionDecision: score range and per-path score rule
+[info] - ResolutionDecision: labels, evidence ids and reason codes
+[info] - ResolutionDecision: adjudication appears exactly with path llm_adjudicated
+[info] - ResolutionDecision: a conflict needs a reason and is never adjudicable
+[info] - ResolutionDecision: schema version, provenance and wire rejections
+[info] - AdjudicationTrace: validation and round trip
+[info] - ResolvedCluster: valid for mentions and works
+[info] - ResolvedCluster: members sorted, distinct, non-empty and kind-valid
+[info] - ResolvedCluster: resolvedId must parse for the kind; kinds are limited
+[info] - ResolvedCluster: schema version and provenance
+[info] ConfigContractSpec:
+[info] - precedence: defaults < environment file < env vars < overrides
+[info] - full configuration yields typed settings
+[info] - env vars alone can supply every required value; blank env vars count as unset
+[info] - missing required values fail closed and name the key and env var
+[info] - policy section does not need deployment values
+[info] - invalid values are rejected
+[info] - unknown keys, bad versions and non-scalar values are rejected
+[info] - credential-shaped values are rejected in every layer
+[info] - numbers and booleans in files are accepted as text
+[info] - the shipped defaults resource loads and holds only policy version labels
+[info] - hadoop settings: file, env var and override precedence; policy label from defaults
+[info] - hadoop settings: missing required values fail closed and name key and env var
+[info] - hadoop settings: invalid values are rejected
+[info] - hadoop settings do not need deployment or policy values, and unknown hadoop keys fail
+[info] - every key has a unique env var with the SCHOLARCHAIN_ prefix
+[info] GraphIdContractSpec:
+[info] - window labels are <start>-<end> and round-trip
+[info] - malformed or inverted window labels are rejected
+[info] - component and community IDs are prefix + smallest member researcher ID
+[info] - component and community IDs with a bad prefix or anchor are rejected
+[info] - path IDs are frozen and depend on traversal order
+[info] - paths need at least two distinct nodes, and malformed path IDs are rejected
+[info] - summary IDs embed kind, window label and a typed entity ID
+[info] - summary IDs with an unknown kind, bad window or mismatched entity are rejected
+[info] - graph IDs round-trip on the wire and bad prefixes are rejected on read
+[info] - evidence kind wire names and prefixes are frozen and pairwise distinct
+[info] - one parser maps every evidence ID to its kind
+[info] - evidence IDs with an unknown prefix or a malformed body are rejected
+[info] - an evidence reference is a bare string on the wire
+[info] - JSON null never decodes as an evidence, graph or core ID; wire form unchanged
+[info] LoadManifestContractSpec:
+[info] - valid manifests for every target pass validation and create
+[info] - every manifest round-trips and re-serializes byte-identically
+[info] - frozen hand-written manifest reads to the expected value and is written identically
+[info] - wire names of the manifest enums and constants are frozen
+[info] - absolute table paths are rejected
+[info] - table paths with '..', '.' or empty segments are rejected
+[info] - outputRoot must be an s3, s3a or file URI
+[info] - runRecordPath must be a relative path to _RUN.json
+[info] - resolve joins outputRoot and the relative path
+[info] - unknown target is rejected on read
+[info] - wrong manifest format name or version is rejected
+[info] - a run ID with a bad prefix is rejected on read
+[info] - provenance is required and validated
+[info] - tables must be non-empty with unique names, and notes non-blank
+[info] - table name, schema version, rows and partition columns are checked
+[info] - every table declares the export schemaVersion column as a non-null int
+[info] - column names must be distinct
+[info] - unknown column type is rejected on read
+[info] - fingerprint without an algorithm is rejected
+[info] - murmur3 fingerprint values must be canonical signed 64-bit decimals
+[info] - perWindow without windowColumn is rejected
+[info] - windowColumn must be a declared non-null string column
+[info] - perWindow DynamoDB tables must key by the window column
+[info] - key columns missing from columns are rejected for every target
+[info] - key columns must be non-null scalar string, long or int columns
+[info] - key roles must match the manifest target
+[info] - Neptune element rules: vertex, edge and vertex_properties
+[info] - S3 Vectors tables must be global and embed a string column
+[info] - DynamoDB table suffix and distinct key columns are checked
+[info] - same runId, rows and fingerprint is an idempotent skip; anything else is an upsert
+[info] - edges without an idColumn get a deterministic derived graph edge ID
+[info] - a null runId is rejected on read and in validate, and is never an idempotent skip
+[info] - percent-encoding, '?' and '#' are rejected in table paths and runRecordPath
+[info] - JSON null for a list field, or a null list entry, is rejected
+[info] - a column with a null type is rejected on read and in validate
+[info] - validate returns errors and never throws on null enum, name, list or Option fields
+[info] - a perWindow DynamoDB key is never the window column alone
+[info] - outputRoot with an empty segment is rejected and resolve never yields '//'
+[info] - JSON null for a number or boolean field is rejected, never read as 0 or false
+[info] - outputRoot with a '.' segment is rejected, also when percent-encoded
+[info] - outputRoot rejects user-info, ports, non-bucket authorities and file hosts
+[info] - table paths are disjoint from each other and from the run record
+[info] - wrong JSON types, non-integral and out-of-range numbers are rejected in number fields
+[info] StorageConfigSpec:
+[info] - storage: every new key resolves into typed StorageSettings
+[info] - storage: env vars alone supply every value; overrides beat env vars
+[info] - storage: numbers in files are accepted as text
+[info] - storage: each missing required key is rejected, naming the key and env var
+[info] - storage: a bad role ARN is rejected
+[info] - storage: non-positive or non-integer numeric values are rejected
+[info] - storage: secret-shaped values are rejected in every layer
+[info] - storage: bad bucket names, hosts, prefixes, table and index names are rejected
+[info] - storage: prefixes must not overlap; tables and indexes must be distinct
+[info] - configurations without the storage keys still load for every other reader
+[info] - the new keys are additive: every pre-Phase-7 key keeps its name and env var
+[info] WireContractSpec:
+[info] - work: frozen wire format is byte-identical
+[info] - work: reads frozen JSON back to the same value
+[info] - work: write-read-write round trip is stable
+[info] - work: rejects unsupported schemaVersion
+[info] - work: rejects missing schemaVersion
+[info] - work: rejects missing provenance
+[info] - work: rejects blank provenance fields
+[info] - mention: frozen wire format is byte-identical
+[info] - mention: reads frozen JSON back to the same value
+[info] - mention: write-read-write round trip is stable
+[info] - mention: rejects unsupported schemaVersion
+[info] - mention: rejects missing schemaVersion
+[info] - mention: rejects missing provenance
+[info] - mention: rejects blank provenance fields
+[info] - researcher: frozen wire format is byte-identical
+[info] - researcher: reads frozen JSON back to the same value
+[info] - researcher: write-read-write round trip is stable
+[info] - researcher: rejects unsupported schemaVersion
+[info] - researcher: rejects missing schemaVersion
+[info] - researcher: rejects missing provenance
+[info] - researcher: rejects blank provenance fields
+[info] - authorship: frozen wire format is byte-identical
+[info] - authorship: reads frozen JSON back to the same value
+[info] - authorship: write-read-write round trip is stable
+[info] - authorship: rejects unsupported schemaVersion
+[info] - authorship: rejects missing schemaVersion
+[info] - authorship: rejects missing provenance
+[info] - authorship: rejects blank provenance fields
+[info] - team: frozen wire format is byte-identical
+[info] - team: reads frozen JSON back to the same value
+[info] - team: write-read-write round trip is stable
+[info] - team: rejects unsupported schemaVersion
+[info] - team: rejects missing schemaVersion
+[info] - team: rejects missing provenance
+[info] - team: rejects blank provenance fields
+[info] - pair: frozen wire format is byte-identical
+[info] - pair: reads frozen JSON back to the same value
+[info] - pair: write-read-write round trip is stable
+[info] - pair: rejects unsupported schemaVersion
+[info] - pair: rejects missing schemaVersion
+[info] - pair: rejects missing provenance
+[info] - pair: rejects blank provenance fields
+[info] - edge: frozen wire format is byte-identical
+[info] - edge: reads frozen JSON back to the same value
+[info] - edge: write-read-write round trip is stable
+[info] - edge: rejects unsupported schemaVersion
+[info] - edge: rejects missing schemaVersion
+[info] - edge: rejects missing provenance
+[info] - edge: rejects blank provenance fields
+[info] - metrics: frozen wire format is byte-identical
+[info] - metrics: reads frozen JSON back to the same value
+[info] - metrics: write-read-write round trip is stable
+[info] - metrics: rejects unsupported schemaVersion
+[info] - metrics: rejects missing schemaVersion
+[info] - metrics: rejects missing provenance
+[info] - metrics: rejects blank provenance fields
+[info] - venue: frozen wire format is byte-identical
+[info] - venue: reads frozen JSON back to the same value
+[info] - venue: write-read-write round trip is stable
+[info] - venue: rejects unsupported schemaVersion
+[info] - venue: rejects missing schemaVersion
+[info] - venue: rejects missing provenance
+[info] - venue: rejects blank provenance fields
+[info] - institution: frozen wire format is byte-identical
+[info] - institution: reads frozen JSON back to the same value
+[info] - institution: write-read-write round trip is stable
+[info] - institution: rejects unsupported schemaVersion
+[info] - institution: rejects missing schemaVersion
+[info] - institution: rejects missing provenance
+[info] - institution: rejects blank provenance fields
+[info] - topic: frozen wire format is byte-identical
+[info] - topic: reads frozen JSON back to the same value
+[info] - topic: write-read-write round trip is stable
+[info] - topic: rejects unsupported schemaVersion
+[info] - topic: rejects missing schemaVersion
+[info] - topic: rejects missing provenance
+[info] - topic: rejects blank provenance fields
+[info] - decision: frozen wire format is byte-identical
+[info] - decision: reads frozen JSON back to the same value
+[info] - decision: write-read-write round trip is stable
+[info] - decision: rejects unsupported schemaVersion
+[info] - decision: rejects missing schemaVersion
+[info] - decision: rejects missing provenance
+[info] - decision: rejects blank provenance fields
+[info] - node: frozen wire format is byte-identical
+[info] - node: reads frozen JSON back to the same value
+[info] - node: write-read-write round trip is stable
+[info] - node: rejects unsupported schemaVersion
+[info] - node: rejects missing schemaVersion
+[info] - node: rejects missing provenance
+[info] - node: rejects blank provenance fields
+[info] - gedge: frozen wire format is byte-identical
+[info] - gedge: reads frozen JSON back to the same value
+[info] - gedge: write-read-write round trip is stable
+[info] - gedge: rejects unsupported schemaVersion
+[info] - gedge: rejects missing schemaVersion
+[info] - gedge: rejects missing provenance
+[info] - gedge: rejects blank provenance fields
+[info] - evidence: frozen wire format is byte-identical
+[info] - evidence: reads frozen JSON back to the same value
+[info] - evidence: write-read-write round trip is stable
+[info] - evidence: rejects unsupported schemaVersion
+[info] - evidence: rejects missing schemaVersion
+[info] - evidence: rejects missing provenance
+[info] - evidence: rejects blank provenance fields
+[info] - bundle: frozen wire format is byte-identical
+[info] - bundle: reads frozen JSON back to the same value
+[info] - bundle: write-read-write round trip is stable
+[info] - bundle: rejects unsupported schemaVersion
+[info] - bundle: rejects missing schemaVersion
+[info] - bundle: rejects missing provenance
+[info] - bundle: rejects blank provenance fields
+[info] - plan: frozen wire format is byte-identical
+[info] - plan: reads frozen JSON back to the same value
+[info] - plan: write-read-write round trip is stable
+[info] - plan: rejects unsupported schemaVersion
+[info] - plan: rejects missing schemaVersion
+[info] - plan: rejects missing provenance
+[info] - plan: rejects blank provenance fields
+[info] - claim: frozen wire format is byte-identical
+[info] - claim: reads frozen JSON back to the same value
+[info] - claim: write-read-write round trip is stable
+[info] - claim: rejects unsupported schemaVersion
+[info] - claim: rejects missing schemaVersion
+[info] - claim: rejects missing provenance
+[info] - claim: rejects blank provenance fields
+[info] - answer: frozen wire format is byte-identical
+[info] - answer: reads frozen JSON back to the same value
+[info] - answer: write-read-write round trip is stable
+[info] - answer: rejects unsupported schemaVersion
+[info] - answer: rejects missing schemaVersion
+[info] - answer: rejects missing provenance
+[info] - answer: rejects blank provenance fields
+[info] - manifest: frozen wire format is byte-identical
+[info] - manifest: reads frozen JSON back to the same value
+[info] - manifest: write-read-write round trip is stable
+[info] - manifest: rejects unsupported schemaVersion
+[info] - manifest: rejects missing schemaVersion
+[info] - manifest: rejects missing provenance
+[info] - manifest: rejects blank provenance fields
+[info] - prov: frozen wire format is byte-identical
+[info] - prov: reads frozen JSON back to the same value
+[info] - prov: write-read-write round trip is stable
+[info] - prov: rejects unsupported schemaVersion
+[info] - prov: rejects missing schemaVersion
+[info] - reject: frozen wire format is byte-identical
+[info] - reject: reads frozen JSON back to the same value
+[info] - reject: write-read-write round trip is stable
+[info] - reject: rejects unsupported schemaVersion
+[info] - reject: rejects missing schemaVersion
+[info] - reject: rejects missing provenance
+[info] - reject: rejects blank provenance fields
+[info] - exactidkey: frozen wire format is byte-identical
+[info] - exactidkey: reads frozen JSON back to the same value
+[info] - exactidkey: write-read-write round trip is stable
+[info] - exactidkey: rejects unsupported schemaVersion
+[info] - exactidkey: rejects missing schemaVersion
+[info] - exactidkey: rejects missing provenance
+[info] - exactidkey: rejects blank provenance fields
+[info] - exactidgroup: frozen wire format is byte-identical
+[info] - exactidgroup: reads frozen JSON back to the same value
+[info] - exactidgroup: write-read-write round trip is stable
+[info] - exactidgroup: rejects unsupported schemaVersion
+[info] - exactidgroup: rejects missing schemaVersion
+[info] - exactidgroup: rejects missing provenance
+[info] - exactidgroup: rejects blank provenance fields
+[info] - matchcandidate: frozen wire format is byte-identical
+[info] - matchcandidate: reads frozen JSON back to the same value
+[info] - matchcandidate: write-read-write round trip is stable
+[info] - matchcandidate: rejects unsupported schemaVersion
+[info] - matchcandidate: rejects missing schemaVersion
+[info] - matchcandidate: rejects missing provenance
+[info] - matchcandidate: rejects blank provenance fields
+[info] - authorpaper: frozen wire format is byte-identical
+[info] - authorpaper: reads frozen JSON back to the same value
+[info] - authorpaper: write-read-write round trip is stable
+[info] - authorpaper: rejects unsupported schemaVersion
+[info] - authorpaper: rejects missing schemaVersion
+[info] - authorpaper: rejects missing provenance
+[info] - authorpaper: rejects blank provenance fields
+[info] - pairrecord: frozen wire format is byte-identical
+[info] - pairrecord: reads frozen JSON back to the same value
+[info] - pairrecord: write-read-write round trip is stable
+[info] - pairrecord: rejects unsupported schemaVersion
+[info] - pairrecord: rejects missing schemaVersion
+[info] - pairrecord: rejects missing provenance
+[info] - pairrecord: rejects blank provenance fields
+[info] - workdetail: frozen wire format is byte-identical
+[info] - workdetail: reads frozen JSON back to the same value
+[info] - workdetail: write-read-write round trip is stable
+[info] - workdetail: rejects unsupported schemaVersion
+[info] - workdetail: rejects missing schemaVersion
+[info] - workdetail: rejects missing provenance
+[info] - workdetail: rejects blank provenance fields
+[info] - runreport: frozen wire format is byte-identical
+[info] - runreport: reads frozen JSON back to the same value
+[info] - runreport: write-read-write round trip is stable
+[info] - runreport: rejects unsupported schemaVersion
+[info] - runreport: rejects missing schemaVersion
+[info] - runreport: rejects missing provenance
+[info] - runreport: rejects blank provenance fields
+[info] - enrichmentlink: frozen wire format is byte-identical
+[info] - enrichmentlink: reads frozen JSON back to the same value
+[info] - enrichmentlink: write-read-write round trip is stable
+[info] - enrichmentlink: rejects unsupported schemaVersion
+[info] - enrichmentlink: rejects missing schemaVersion
+[info] - enrichmentlink: rejects missing provenance
+[info] - enrichmentlink: rejects blank provenance fields
+[info] - resolutiondecision: frozen wire format is byte-identical
+[info] - resolutiondecision: reads frozen JSON back to the same value
+[info] - resolutiondecision: write-read-write round trip is stable
+[info] - resolutiondecision: rejects unsupported schemaVersion
+[info] - resolutiondecision: rejects missing schemaVersion
+[info] - resolutiondecision: rejects missing provenance
+[info] - resolutiondecision: rejects blank provenance fields
+[info] - resolutiondecisionllm: frozen wire format is byte-identical
+[info] - resolutiondecisionllm: reads frozen JSON back to the same value
+[info] - resolutiondecisionllm: write-read-write round trip is stable
+[info] - resolutiondecisionllm: rejects unsupported schemaVersion
+[info] - resolutiondecisionllm: rejects missing schemaVersion
+[info] - resolutiondecisionllm: rejects missing provenance
+[info] - resolutiondecisionllm: rejects blank provenance fields
+[info] - resolvedcluster: frozen wire format is byte-identical
+[info] - resolvedcluster: reads frozen JSON back to the same value
+[info] - resolvedcluster: write-read-write round trip is stable
+[info] - resolvedcluster: rejects unsupported schemaVersion
+[info] - resolvedcluster: rejects missing schemaVersion
+[info] - resolvedcluster: rejects missing provenance
+[info] - resolvedcluster: rejects blank provenance fields
+[info] - enum wire names are frozen
+[info] - every enum round-trips and unknown wire names are rejected
+[info] - map keys are written sorted, so output is independent of insertion order
+[info] - garbage JSON is a typed error, not an exception
+[info] - malformed stable IDs on the wire are rejected
+[info] - confidence outside [0,1] is rejected on read
+[info] - NaN confidence is rejected, in memory and on the wire
+[info] - a claim without evidence cannot be supported
+[info] - provenance requires a git commit code version
+[info] - a researcher with an ORCID must carry the ORCID based ID
+[info] - a self pair candidate on the wire is rejected as SelfPair
+[info] - a non-canonical undirected graph edge on the wire is rejected
+[info] - duplicate evidence IDs in a bundle are rejected
+[info] GraphAlgosSpec:
+05:34:12 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+05:34:12 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+05:34:12 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] - degree and weighted degree, isolated node has zero
+[info] - connected components: ids, sizes, a long chain needs several rounds, singleton
+[info] - components stop with converged = false when the round limit is too small
+[info] - k-core: K4 with a pendant, a triangle, a path and an isolated node
+[info] - communities (regression test, hash dependent): two triangles split into the triangles
+[info] - community statistics and modularity on a hand-built partition of the two triangles
+[info] - communities are deterministic and a single edge converges (no oscillation)
+[info] - bridge measures: cross-community degree and participation coefficient
+[info] - bridge measures: outside a fixpoint a node with P = 0 can be a bridge
+[info] - paths: all shortest paths, hop bound, missing and identical nodes
+[info] - paths: the hop bound is respected and reported as not found within the bound
+[info] - paths: the per-node path cap bounds the evidence and counts what it dropped
+[info] - path evidence carries edge IDs, weights and supporting works
+[info] - paths: a target cut from the frontier at its own hop is still found, and flagged
+[info] - paths: nodes cut from the frontier are visited and a missing path is reported as truncated
+[info] - path summary: a found_truncated path is not called a shortest path
+[info] - paths: pathCountCapped says that the per-node path cap dropped paths
+[info] PipelineSpec:
+[info] - canonical tables: researchers keep conflict mentions apart, works merge by cluster
+[info] - canonical authorship: merged mentions, rejected edges counted and kept out
+[info] - other tables: institution and venue edges, empty topic table, reported violations
+[info] - pairs: self pair after resolution dropped, order canonical, duplicate works merged
+[info] - edges: weights, first and last year, supporting works, core edge ID
+[info] - windows: configured window first, then one slice per year, stated in the counters
+[info] - metrics P C T A M W for Ann (full window) and every component stays visible
+[info] - components, coreness and degree on the fixture graph
+[info] - communities cover every node and cross-community edges are counted
+[info] - paths: bounded by bridge.maxHops, evidence and status recorded
+[info] - summaries come from computed data and cite their evidence
+[info] - temporal analysis: metrics per window and overlap between yearly slices
+[info] - export: partitioned Parquet, run manifest, provenance and load manifests
+[info] - a rerun with the same inputs and parameters gives identical table fingerprints
+[info] - an existing output directory is never overwritten (the failure comes from the export)
+[info] - label propagation non-convergence is visible in the data, the summaries and the manifest
+[info] - deferred limitations (checkpoint cleanup, integer-weight ties) are stated in the run
+[info] - the run records its Spark environment and writes checkpoints under the run nonce
+[info] - input provenance must be consistent
+[info] - the teams-and-pairs inputs are provenance checked too
+[info] - a coauthor pair whose mention maps to no researcher fails the run (no silent drop)
+[info] - a coauthor edge without a core edge ID fails the run instead of being exported
+[info] - a run whose Hadoop work records have another dataset version fails before computing
+[info] - a mention in two researcher clusters fails the run
+[info] - a work in two work clusters fails the run
+[info] - a record with another schemaVersion fails the run
+[info] - an ID rejected by the core parsers fails the run
+[info] - connected components that hit their round limit fail the run
+[info] - a negative counter fails instead of being clamped
+[info] - --path-pair needs two different valid researcher IDs, returned in canonical order
+[info] - the configuration file path and SHA-256 are recorded; the match.* values are not
+[info] - the shipped provisional configuration loads through the core loader
+[info] - a window table is spread over several tasks, not one task per window
+[info] - load manifests are written and read back through the core contract
+[info] - an exported column whose Spark type has no load-manifest column type fails the export
+[info] - Spark-computed component, community, path and summary IDs equal the core functions
+[info] - every evidence ID of the fixture run is accepted by the core evidence-ID parser
+[info] - table fingerprints follow the core definition, and the sum wraps around on overflow
+[info] CommunityConvergenceSpec:
+[info] - label propagation reaches a fixpoint on a graph with a heavy edge, leaves and realistic IDs
+[info] SparkSmokeSpec:
+[info] - local session writes and reads partitioned Parquet without native Hadoop libraries
+[info] AwsAdapterSpec:
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[info] - production wiring builds UrlConnectionHttpClient explicitly
+[info] - S3 put: If-None-Match, SHA-256 checksum, sc-* metadata, owner check; 412 means exists
+[info] - DynamoDB put carries the condition expression; ConditionalCheckFailed maps to ConditionFailed
+[info] - DynamoDB get is strongly consistent and maps the item back
+[info] - Neptune reads go to the reader endpoint with openCypher parameters
+[info] - Neptune bulk loads go to the writer endpoint with format opencypher and the role ARN
+[info] - F11: only I/O or timeout client failures are retryable; other client errors are fatal
+[info] - S3 Vectors put sends bucket, index, keys, float32 data and metadata
+[info] GraphReaderContractSpec:
+[info] - every named template passes the write-clause guard and uses only declared parameters
+[info] - the lexical guard rejects write and procedure clauses in any case
+[info] - parameters are JSON with the row limit from config; the caller cannot set the limit
+[info] - results are truncated to the configured row limit
+[info] - Neptune endpoint validation: reads use the reader endpoint, never the writer
+[info] StorageVisibilitySpec:
+[info] - F12: raw Neptune query adapter and Neptune clients are not visible outside storage
+[info] LoadGuardContractSpec:
+[info] - clean code versions are exactly 7 to 40 lower-case hex digits
+[info] - dirty-run refusal: every loader refuses a -dirty code version in production mode
+[info] - local-fake test mode accepts a dirty version only when every port is a local fake
+[info] - F5: every loader refuses a dirty or malformed storage loader code version before any write
+[info] - manifest validation failure refusal: the core validator's errors are returned
+[info] - manifest JSON that the core reader rejects is refused (null runId, wrong format name)
+[info] - a manifest for another store is refused
+[info] - tables whose rows break the column contract or the row count are refused
+[info] ObjectStoreRetryContractSpec:
+[info] - S3 key layout: every area under its configured prefix, versioned by run or content
+[info] - objects carry SHA-256 and source refs; same content is idempotent; other content conflicts
+[info] - S3 user metadata round-trips; source refs are percent-encoded ASCII
+[info] - retry: bounded attempts, exponential backoff with jitter, only retryable failures
+[info] VectorLoadContractSpec:
+[info] - serialization: stable keys, index routing and compact metadata per index
+[info] - long text never in vector metadata: it is in S3 under semantic-context with key and hash
+[info] - batch writes are sized by storage.vectorWriteBatchSize
+[info] - duplicate vector keys: every copy is rejected and reported to S3
+[info] - missing and malformed metadata are rejected, not written
+[info] - idempotent reload: same runId skipped; a new runId upserts by the same stable key
+[info] - embedding provenance: model, version, dimensions, dataset version and indexes in the ledger
+[info] - an embedder that does not match the configured model or dimensions is refused
+[info] - bounded retries with backoff; a batch that keeps failing is split and failures are rejected
+[info] - F4: per-table ledger status and written count; a table with rejections is never skipped
+[info] - F4: a table whose puts all fail is COMPLETED_WITH_REJECTIONS with its count, not COMPLETED
+[info] - F5: EmbeddingRun records the storage loader commit and parameters; the input commit apart
+[info] - F8: the same vector key in two tables of one load is rejected in every copy, never written
+[info] - F9: a vector rejected for metadata bounds writes no text object; accepted ones do
+[info] DynamoContractSpec:
+[info] - serialization: AttributeValue mapping round-trips every attribute type
+[info] - conditions render to DynamoDB expressions and agree with the reference semantics
+[info] - schemas: explicit keys; only QuerySession has a TTL attribute
+[info] - RunLedger: create-only start, resume of the same content, conflict on other content, version check
+[info] - F7 EntityLinkCache: identical same-run write is skipped; other target or policy in the same run conflicts; a new runId overwrites
+[info] - QuerySession: TTL from config, create-only, optimistic version updates
+[info] - EvidenceBundle: no TTL, immutable; identical re-put is skipped, different content conflicts
+[info] - F14 EvidenceBundle: a stored bundle that does not match its stored sha256 is refused
+[info] - F4 RunLedger: status set, only COMPLETED is skipped, COMPLETED requires zero rejections
+[info] - ArtifactRegistry: immutable per (runId, key); missing and malformed metadata are errors
+[info] - items above the item size bound are refused before any put
+[info] NeptuneLoadContractSpec:
+[info] - ID equality: vertex :ID values are the Spark export ID columns verbatim
+[info] - ID equality: COAUTHORED_WITH :ID is the export edgeId; other edges use derivedEdgeId
+[info] - serialization: openCypher CSV headers, types, evidence pointer and run ID
+[info] - vertex properties keep one attribute set per window under distinct property names
+[info] - evidence validation: a coauthor edge whose work evidence is missing or empty is rejected
+[info] - evidence validation: non-work evidence, zero count, bad years are rejected
+[info] - edges: malformed edge ID, dangling endpoint and non-canonical pair are rejected
+[info] - vertices: malformed and duplicate IDs are rejected; IDs of another kind are rejected
+[info] - loader: CSVs to the staging prefix, nodes then edges, role and region from config
+[info] - idempotent reload: same runId is skipped; a new runId loads again (upsert by ID)
+[info] - same runId with different table content is a conflict, not an overwrite
+[info] - F1: duplicated evidence work IDs or a count other than the distinct evidence are rejected
+[info] - F2: a coauthor edge ID replayed onto another pair, window or policy is rejected
+[info] - F2: a COAUTHORED_WITH table is refused when the provenance lacks graph.policyVersion
+[info] - F3: edge endpoints must be vertices of the expected labels
+[info] - F3: an edge label without expected endpoint labels refuses its table
+[info] - F13: rejections are sorted, so identical inputs give the same report every time
+[info] - F4: confirm advances SUBMITTED to COMPLETED or COMPLETED_WITH_REJECTIONS; rejections are rerun
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] - F4: a pending job keeps SUBMITTED; a same-run reload is refused, never skipped or duplicated
+[info] - F5: the storage loader's code version and parameters are recorded next to the input provenance
+[info] - F11: startLoad is never retried; a failed submission leaves the entries STARTED to resume
+[info] AdversarialLoadGuardSpec:
+[info] - dirty-run refusal: no near-miss code version is clean, and production refuses each
+[info] - dirty-run refusal: the reason is DirtyCodeVersion or a codeVersion validation error
+[info] - local-fake test mode admits only '<hex>-dirty' and nothing else, even with all fakes
+[info] - local-fake test mode with any non-fake port is refused before the port is touched
+[info] - no SDK adapter class carries the LocalFake marker
+[info] - manifest tampering: a Neptune manifest failing core validation causes zero writes
+[info] - manifest tampering: a vector manifest failing core validation causes zero writes
+[info] - manifest tampering: JSON the core reader rejects is refused by admitJson
+[info] - manifest tampering: a row count that disagrees with the source is refused before writes
+[info] - a manifest for another target is refused by each loader before writes
+[info] - dirty loader code version: production refuses every near miss before any write
+[info] AdversarialGraphReadSpec:
+[info] - write-clause guard: case, comment and whitespace tricks are still detected
+[info] - every closed template is read-only and contains no literal into which a value could fall
+[info] - a parameter value containing Cypher stays a parameter and never enters the query
+[info] - the caller cannot set or override the row limit under any key spelling
+[info] - the row limit is enforced on the result even when the port ignores LIMIT
+[info] - the reader endpoint can never be the writer endpoint
+[info] BoundedReducersSpec:
+[info] - oversize team with a duplicate and a conflicting position: one record per position
+[info] - counters of job 3 are exact: duplicates, conflict, orphans, rejected counted once
+[info] - oversize-team mention contexts carry no coauthor surnames; small-team contexts do
+[info] - the small team with a repeated position still has exactly one pair
+[info] - an exact-id group over the member cap: kept 4 of 6, marked conflict, counted, reported
+[info] - a bad OpenAlex line reaching job 2 is rejected with dataset openalex
+[info] - a bad OpenAlex line reaching job 3 is rejected with dataset openalex
+[info] - a bad OpenAlex line reaching job 4 is rejected with dataset openalex
+[info] - a bad OpenAlex line reaching job 5 is rejected with dataset openalex
+[info] - 20 distinct variants of one researcher: the smallest wins, the 19 others are conflict rejects
+[info] - an unknown child element inside a DBLP record no longer breaks the record
+[info] AdversarialDynamoSpec:
+[info] - race: EvidenceBundle writers with the same ID and different content; the loser conflicts
+[info] - race: identical EvidenceBundle content from two writers is an idempotent skip
+[info] - race: ArtifactRegistry writers with the same (runId, key) and different hashes conflict
+[info] - race: two RunLedger starts for one run and table with different content; one conflicts
+[info] - race: two QuerySession updates from the same version; the second never overwrites
+[info] - FINDING storage-engineer: same-run EntityLinkCache writes with different targets conflict
+[info] - same runId with a different table fingerprint: Neptune reload is a conflict, no writes
+[info] - same runId with a different table fingerprint: vector reload is a conflict, no writes
+[info] - same runId: a STARTED entry is never resumed with different table content
+[info] - EvidenceBundle overwrite attempts all conflict and leave the stored item unchanged
+[info] - FINDING storage-engineer: a stored bundle that does not match its sha256 is refused
+[info] AdversarialXmlSpec:
+[info] - billion-laughs style entities are never expanded: record rejected as malformed_input
+[info] - external entities (SYSTEM url, file url, in-record DOCTYPE) are rejected, nothing fetched
+[info] - ORCID XML with external entities declared in a DOCTYPE: nothing fetched, nothing leaked
+[info] - an unterminated record is rejected and the next record is still read
+[info] - a record that is still open at end of file is rejected, not dropped
+[info] - a record nested in a record: outer rejected as unterminated, inner kept
+[info] - duplicated tags: first non-empty title and year win; repeated authors keep every position
+[info] - inline markup inside a title is flattened to its text
+[info] - deep nesting: 900 levels parse; 2000 levels hit the parser depth limit and are rejected
+[info] - comments and processing instructions are ignored, CDATA is text, no fake author appears
+[info] - a closing tag inside a comment is ignored: record accepted, comment text dropped
+[info] - a self-closing record has no title: missing_required_field
+[info] - record size limit: exactly maxRecordBytes is kept, one byte more is record_too_large
+[info] - counters add up and every reject has a valid hash, excerpt and provenance
+[info] - a CDATA section holding a record boundary injects no record; the title is the literal text
+[info] - markup-looking text inside CDATA does not start a new record
+[info] - entity-looking text inside CDATA stays literal
+[info] - a CDATA end marker immediately followed by markup: text and markup both kept
+[info] - a processing instruction containing a closing tag does not end the record
+[info] - a comment containing a CDATA opener does not start a CDATA section
+[info] - a comment or CDATA section left open at end of file is a loud unterminated reject
+[info] - the comment-bounded record parses the same way every time (pure, no state)
+[info] - an invalid `<![CDATA[` inside an attribute value rejects only its own record (pending)
+[info] - whole-file read of a CDATA that contains a record is exact
+[info] - XML files are not split: tiny split sizes read the same records as no limit
+[info] GiantTeamSpec:
+[info] - hand-checkable teams of 1, 2, 3, 4 and 6 authors: exact pair sets, n(n-1)/2 each
+[info] - the 3-author paper has exactly the pairs of positions (0,1), (0,2), (1,2)
+[info] - team records: one per paper with authors, sized by distinct authors (1, 2, 3, 4, 6, 7, 500)
+[info] - limit + 1 (7) and 500 authors: team and author-paper records, but no pair records
+[info] - oversize teams are counted, reported with exact sizes, and the gauges are right
+[info] - ingest saw every paper: 51 common-name papers and 7 team papers, none rejected
+[info] - the output stays tiny despite a 500-author paper
+[info] AdversarialDuplicateIdSpec:
+[info] - identical duplicates collapse to one record and are counted exactly
+[info] - the same DOI in two forms inside Crossref is one work, never a conflict
+[info] - conflicting duplicates: the smaller JSON wins whatever the input order, loser is rejected
+[info] - identical copies from two files keep the smaller provenance (order independent)
+[info] - a conflicting key survives as ONE source copy, in both input file orders
+[info] - the same DOI in URL, doi: and upper-case forms across DBLP, OpenAlex and Crossref is one group
+[info] - a DBLP ee of every DOI URL form, including http://dx.doi.org/..., yields the DOI and its key
+[info] - two DBLP works claiming one DOI (dx.doi.org form and doi: form) are flagged, both kept
+[info] - one work claiming two arXiv ids is a conflict with a duplicate_conflict reject
+[info] - an author listed twice on one paper: two distinct people-ids, self pair skipped, counted
+[info] AdversarialLoadManifestSpec:
+[info] - baseline: the adversarial fixture manifests are valid for every target
+[info] - outputRoot: foreign or mis-cased schemes are rejected
+[info] - outputRoot: file URIs without an absolute path are rejected
+[info] - outputRoot: query strings and fragments, even empty ones, are rejected
+[info] - outputRoot: '..' is rejected also when percent-encoded
+[info] - outputRoot: backslashes, whitespace, bare Windows paths and missing buckets fail
+[info] - outputRoot with user-info or a file host is rejected
+[info] - empty segments in outputRoot never reach resolve
+[info] - table path: drive letters, dot segments, backslashes and escapes are rejected
+[info] - table path: whitespace and control characters are rejected as malformed tokens
+[info] - encoded traversal, '?' and '#' in paths are rejected
+[info] - table paths are disjoint and never alias runRecordPath
+[info] - runRecordPath: absolute, escaping or misnamed run records are rejected
+[info] - table names differing only in case: the upper-case twin is rejected
+[info] - PENDING domain-engineer: column names differing only in case are rejected !!! IGNORED !!!
+[info] - key columns of type double or boolean, or nullable, are rejected for every role
+[info] - a nullable window column is rejected
+[info] - perWindow DynamoDB tables keyed by other columns only are rejected
+[info] - a perWindow DynamoDB key is never the window column alone
+[info] - S3 Vectors: duplicate metadata columns are rejected
+[info] - S3 Vectors: metadata naming the key or the text column is currently accepted
+[info] - fingerprint values with whitespace, exponents, radix or out-of-range digits fail
+[info] - fingerprint algorithm near-misses are rejected on read
+[info] - PENDING domain-engineer: an empty table must have fingerprint 0 !!! IGNORED !!!
+[info] - rows: 0 with fingerprint 0 is valid; Long.MinValue and -1 are rejected
+[info] - formatVersion 0, negative or extreme, and near-miss format names are rejected
+[info] - missing required fields are rejected on read at every level
+[info] - unknown JSON fields are currently ignored on read and dropped on re-write
+[info] - PENDING domain-engineer: duplicate JSON keys are rejected on read !!! IGNORED !!!
+[info] - JSON null for a list field is rejected on read
+[info] - a null runId is rejected and never an idempotent skip
+[info] - a column with a null type is rejected
+[info] - validate never throws on null enum or name fields
+[info] - pretty-printed or key-reordered input re-serializes to the canonical bytes
+[info] - large row counts and escaped note text survive write, read, write exactly
+[info] - idempotency: identical inputs skip; any single difference is an upsert
+[info] - F1: JSON null in formatVersion, schemaVersion, rows or nullable is rejected on read
+[info] - PENDING domain-engineer: wrong JSON types in rows, nullable, versions are rejected
+[info] - F3: a '.' segment in outputRoot is rejected, also when percent-encoded
+[info] - F3: dotted names such as '.run' and 'run.v1' stay valid outputRoot segments
+[info] - F5a: user-info in any form, ports, odd bucket names and file hosts are rejected
+[info] - F5b: table paths aliasing by case, trailing dots or _RUN.json at depth are rejected
+[info] AdversarialNeptuneSpec:
+[info] - ID equality: every vertex and coauthor edge ID in the CSV text is the export ID verbatim
+[info] - ID equality: IDs with CSV metacharacters survive the CSV round trip unchanged
+[info] - tampered vertex IDs (case, padding, other kind, lookalike) are rejected, never loaded
+[info] - tampered edge endpoints are rejected as malformed or dangling, never loaded
+[info] - tampered COAUTHORED_WITH edge IDs are rejected as malformed
+[info] - forged evidence: a work ID that is not a Work vertex of the load is rejected
+[info] - forged evidence: non-work evidence kinds are rejected
+[info] - forged evidence: an empty or null evidence list is rejected
+[info] - FINDING storage-engineer: duplicated evidence or a count above the evidence is rejected
+[info] - forged pairs: a self-loop and a reversed pair are rejected
+[info] - forged attributes: count < 1, inverted years and a bad window are rejected
+[info] - FINDING storage-engineer: a coauthor edge ID replayed onto another pair is rejected
+[info] - a replayed COAUTHORED_WITH row (duplicate edge ID) is rejected in every copy
+[info] - loader: a forged coauthor edge is absent from the staged CSV and present in the report
+[info] - FINDING storage-engineer: edges whose endpoints have the wrong vertex label are rejected
+[info] - policy version: a coauthor load without graph.policyVersion is refused with zero writes
+[info] - pending jobs refuse a same-run reload; an unknown job status is FAILED, never skipped
+[info] AdversarialGraphIdSpec:
+[info] - evidence IDs that are a bare prefix, with or without the colon, are rejected
+[info] - unknown, upper-case or padded prefixes are rejected as MalformedId
+[info] - embedded whitespace, newlines or control characters are rejected for every kind
+[info] - over-long evidence IDs are rejected and the 512-character boundary holds
+[info] - a body valid for one kind is rejected under another kind's prefix
+[info] - one hashed body under different prefixes yields different kinds and refs
+[info] - PENDING domain-engineer: invisible Unicode characters in evidence IDs are rejected !!! IGNORED !!!
+[info] - JSON null never decodes as an evidence or graph ID
+[info] - PathId: empty, single, adjacent-duplicate and repeated-node paths are rejected
+[info] - PathId: every ordering of three nodes has its own ID and reversal always differs
+[info] - SummaryId with a malformed or inverted window label is rejected
+[info] AdversarialVectorSpec:
+[info] - long text: the verbatim text in another metadata column, or the text column, is rejected
+[info] - FINDING storage-engineer: altered copies of the text in any metadata key are rejected !!! IGNORED !!!
+[info] - oversized metadata: long filterable value, huge evidence list, too many keys are rejected
+[info] - FINDING storage-engineer: a vector rejected for metadata bounds writes no text object
+[info] - duplicate keys across batches: every copy is rejected and none is written
+[info] - FINDING storage-engineer: the same vector key in two tables of one load is rejected
+[info] - a summaryId that disagrees with kind, window or entityId metadata is rejected
+[info] - evidenceIds with forged prefixes are rejected before any write
+[info] - reserved metadata keys from the export never override the loader's values
+[info] AdversarialUnicodeSpec:
+[info] - raw names and titles are stored exactly as written: no NFC, no case or width folding
+[info] - precomposed, combining and full-width spellings of one name get one researcher id
+[info] - Turkish: upper and lower case of the same name get one id, independent of locale
+[info] - a zero-width space is kept in the identity (NFKC does not remove it): ids differ
+[info] - exact block keys for each tricky name (diacritics folded, separators dropped)
+[info] - candidates: NFC, NFD and full-width spellings pair up with equal-name features
+[info] - a reject excerpt is never cut inside a surrogate pair (emoji at the boundary)
+[info] - under a tr-TR default locale every id, key and normalized record is byte-identical
+[info] - dates do not use locale digits (th-TH-u-nu-thai default locale), nor under tr-TR
+[info] - a file that declares ISO-8859-1 is decoded as ISO-8859-1
+[info] - a UTF-8 byte order mark before the first DBLP record is skipped and never reaches output
+[info] - invalid UTF-8 bytes are a malformed_input reject; U+FFFD is in no output
+[info] - a UTF-8 BOM at the start of a JSON file is skipped (envelope and NDJSON)
+[info] - a BOM followed by nothing: an empty file, no record and no reject (XML and JSON)
+[info] - invalid UTF-8 inside one NDJSON line: only that line is rejected, neighbours are kept
+[info] - a file declaring ISO-8859-1 accepts every byte 0x80-0xFF as the same code point
+[info] AdversarialMissingFieldsSpec:
+[info] - DBLP: every missing, empty or out-of-range field gives its own reject reason and detail
+[info] - DBLP: accepted edge records keep exactly what they have (no authors, no DOI, editors only)
+[info] - DBLP: a record without a key is counted as missing_key (two such records)
+[info] - OpenAlex: each bad element is rejected with its reason at its own ordinal
+[info] - OpenAlex: accepted elements keep absent optionals absent (null/garbage doi, bad authorships)
+[info] - OpenAlex: truncated, scalar and empty files: loud malformed rejects, empty file is empty
+[info] - Crossref: each bad line is rejected with its reason at its own ordinal
+[info] - Crossref: accepted lines keep their specifics (name from family only, no authors for bad type)
+[info] - counters: input = accepted + rejected per dataset, and every input has an outcome
+[info] CommonNameBlockSpec:
+[info] - the lowered limit comes through the values file and is what the job was given
+[info] - a block of exactly the limit (5 x Wang, L.) is expanded: C(5,2) = 10 candidates
+[info] - a block of limit + 1 (6 x Zhang, L.) is counted and reported but not expanded
+[info] - a block of 40 (Chen, L.) is counted in full, produces no candidate and one report
+[info] - counters: two oversize blocks, ten candidates, largest block 40, nothing merged
+[info] - the mentions of an oversize block are not lost: they still reach author-paper records
+[info] CrossCuttingSpec:
+[info] - every record of every job validates and carries provenance (corpus run)
+[info] - every record of the scale run (500-author paper, oversize blocks) validates too
+[info] - every ingest reject names a known reason, a located source and a hash of the raw record
+[info] - same inputs, reversed file order, 1 partition instead of 4, tr-TR locale: identical sorted output
+[info] - run ids are well formed and distinct per job
+[info] - all output is inside tests/target/adversarial; tracked trees are untouched; sizes are tiny
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 65
+[info] Suites: completed 15, aborted 0
+[info] Tests: succeeded 65, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 128
+[info] Suites: completed 10, aborted 0
+[info] Tests: succeeded 128, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 400
+[info] Suites: completed 9, aborted 0
+[info] Tests: succeeded 400, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 57
+[info] Suites: completed 4, aborted 0
+[info] Tests: succeeded 57, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 73
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 73, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[info] Run completed in 14 minutes, 30 seconds.
+[info] Total number of tests run: 191
+[info] Suites: completed 15, aborted 0
+[info] Tests: succeeded 191, failed 0, canceled 0, ignored 5, pending 1
+[info] All tests passed.
+[info] markTestRun: formatting, compilation and all tests passed.
+[success] Total time: 872 s (0:14:32.0), completed Nov 22, 2026, 5:43:47 AM
+verify-tests-ran: recorded a successful 'sbt check' run in .claude/.last-test-run

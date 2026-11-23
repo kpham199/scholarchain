@@ -1,0 +1,175 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 11 Scala sources to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AwsAdapterSpec:
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[info] - production wiring builds UrlConnectionHttpClient explicitly
+[info] - S3 put: If-None-Match, SHA-256 checksum, sc-* metadata, owner check; 412 means exists
+[info] - DynamoDB put carries the condition expression; ConditionalCheckFailed maps to ConditionFailed
+[info] - DynamoDB get is strongly consistent and maps the item back
+[info] - Neptune reads go to the reader endpoint with openCypher parameters
+[info] - Neptune bulk loads go to the writer endpoint with format opencypher and the role ARN
+[info] - F11: only I/O or timeout client failures are retryable; other client errors are fatal *** FAILED ***
+[info]   Retryable("Unable to load region from any of the providers in the chain") was not instance of scholarchain.storage.StoreFailure.Fatal Unable to load region from any of the providers in the chain (AwsAdapterSpec.scala:226)
+[info] - S3 Vectors put sends bucket, index, keys, float32 data and metadata
+[info] GraphReaderContractSpec:
+[info] - every named template passes the write-clause guard and uses only declared parameters
+[info] - the lexical guard rejects write and procedure clauses in any case
+[info] - parameters are JSON with the row limit from config; the caller cannot set the limit
+[info] - results are truncated to the configured row limit
+[info] - Neptune endpoint validation: reads use the reader endpoint, never the writer
+[info] StorageVisibilitySpec:
+[info] - F12: raw Neptune query adapter and Neptune clients are not visible outside storage
+[info] LoadGuardContractSpec:
+[info] - clean code versions are exactly 7 to 40 lower-case hex digits
+[info] - dirty-run refusal: every loader refuses a -dirty code version in production mode
+[info] - local-fake test mode accepts a dirty version only when every port is a local fake
+[info] - F5: every loader refuses a dirty or malformed storage loader code version before any write *** FAILED ***
+[info]   Right(LoadOutcome("run:81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277", "neptune", List("nodes_researcher", "nodes_work", "nodes_venue", "nodes_institution", "nodes_topic", "edges_authored", "edges_published_in", "edges_affiliated", "edges_coauthored", "components"), List(), 17, List(), List("staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_researcher.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_work.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_venue.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_institution.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_topic.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/components.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_authored.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_published_in.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_affiliated.csv", "staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_coauthored.csv", "reports/neptune/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/load-run-ac752c90bd172cc3.json"))) did not equal Left(DirtyLoaderCodeVersion("fedcba9876543210-dirty")) (LoadGuardContractSpec.scala:87)
+[info]   Analysis:
+[info]   Right(value: LoadOutcome(codeVersion: -> fedcba9876543210-dirty, rejected: List() -> , reportKeys: List(staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_researcher.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_work.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_venue.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_institution.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/nodes_topic.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/nodes/components.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_authored.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_published_in.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_affiliated.csv, staging/neptune-bulk-load/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/edges/edges_coauthored.csv, reports/neptune/run-81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277/load-run-ac752c90bd172cc3.json) -> , runId: run:81f6344d3e546adeb25b284858f90680b9948f3afc21402e52f6214059e91277 -> , tablesLoaded: List(nodes_researcher, nodes_work, nodes_venue, nodes_institution, nodes_topic, edges_authored, edges_published_in, edges_affiliated, edges_coauthored, components) -> , tablesSkipped: List() -> , target: neptune -> , written: 17 -> ))
+[info] - manifest validation failure refusal: the core validator's errors are returned
+[info] - manifest JSON that the core reader rejects is refused (null runId, wrong format name)
+[info] - a manifest for another store is refused
+[info] - tables whose rows break the column contract or the row count are refused
+[info] ObjectStoreRetryContractSpec:
+[info] - S3 key layout: every area under its configured prefix, versioned by run or content
+[info] - objects carry SHA-256 and source refs; same content is idempotent; other content conflicts
+[info] - S3 user metadata round-trips; source refs are percent-encoded ASCII
+[info] - retry: bounded attempts, exponential backoff with jitter, only retryable failures
+[info] VectorLoadContractSpec:
+[info] - serialization: stable keys, index routing and compact metadata per index
+[info] - long text never in vector metadata: it is in S3 under semantic-context with key and hash
+[info] - batch writes are sized by storage.vectorWriteBatchSize
+[info] - duplicate vector keys: every copy is rejected and reported to S3
+[info] - missing and malformed metadata are rejected, not written
+[info] - idempotent reload: same runId skipped; a new runId upserts by the same stable key
+[info] - embedding provenance: model, version, dimensions, dataset version and indexes in the ledger
+[info] - an embedder that does not match the configured model or dimensions is refused
+[info] - bounded retries with backoff; a batch that keeps failing is split and failures are rejected
+[info] - F4: per-table ledger status and written count; a table with rejections is never skipped *** FAILED ***
+[info]   Completed did not equal CompletedWithRejections LedgerEntry(run:dab6ba0ddbb7d22e21f26c7e7f75dae9e816283954694993c68ceecf2f171950,S3Vectors,LoadTable(summaries,1,summaries,Parquet,List(window),4,Fingerprint(SparkMurmur3RowHashSum,31676),List(ColumnSpec(summaryId,StringType,false), ColumnSpec(kind,StringType,true), ColumnSpec(entityId,StringType,true), ColumnSpec(text,StringType,false), ColumnSpec(evidenceIds,StringArray,true), ColumnSpec(communitiesConverged,BooleanType,true), ColumnSpec(communityRounds,IntType,true), ColumnSpec(window,StringType,false), ColumnSpec(windowStart,IntType,true), ColumnSpec(windowEnd,IntType,true), ColumnSpec(schemaVersion,IntType,false)),Global,Some(window),None,None,Some(S3VectorsKeys(summaryId,text,List(kind, entityId, window, evidenceIds, communitiesConverged, communityRounds)))),Completed,6,1,0123abc4567def,example-dataset,2026-11-01,HashMap(datasetVersion -> 2026-11-01, inputCodeVersion -> 0123abc4567def, outputRoot -> s3://example-data-bucket/graph/runs/run-x, embeddingModelVersion -> local-fake-sha256-v1, indexes -> collaboration-community-v1,collaboration-path-v1,researcher-profile-v1, embeddingDimensions -> 8, reports -> reports/s3vectors/run-dab6ba0ddbb7d22e21f26c7e7f75dae9e816283954694993c68ceecf2f171950/rejected-s3vectors-ee132430bd4d3e08.jsonl reports/s3vectors/run-dab6ba0ddbb7d22e21f26c7e7f75dae9e816283954694993c68ceecf2f171950/load-run-b459c17d78557b3e.json, embeddingModelId -> example-embedding-model),2,7) (VectorLoadContractSpec.scala:240)
+[info] - F4: a table whose puts all fail is COMPLETED_WITH_REJECTIONS with its count, not COMPLETED *** FAILED ***
+[info]   Completed did not equal CompletedWithRejections (VectorLoadContractSpec.scala:252)
+[info] - F5: EmbeddingRun records the storage loader commit and parameters; the input commit apart *** FAILED ***
+[info]   java.util.NoSuchElementException: key not found: codeVersion
+[info]   at scala.collection.MapOps.default(Map.scala:289)
+[info]   at scala.collection.MapOps.default$(Map.scala:288)
+[info]   at upickle.core.LinkedHashMap.default(LinkedHashMap.scala:12)
+[info]   at scala.collection.MapOps.apply(Map.scala:176)
+[info]   at scala.collection.MapOps.apply$(Map.scala:175)
+[info]   at upickle.core.LinkedHashMap.apply(LinkedHashMap.scala:12)
+[info]   at ujson.Value$Selector$StringSelector.apply(Value.scala:138)
+[info]   at ujson.Value.apply(Value.scala:98)
+[info]   at ujson.Value.apply$(Value.scala:9)
+[info]   at ujson.Obj.apply(Value.scala:207)
+[info]   ...
+[info] - F8: the same vector key in two tables of one load is rejected in every copy, never written *** FAILED ***
+[info]   List() did not equal List(("summaries", "sum:researcher:2020-2021:rid:orcid:0000-0002-1825-0097", "duplicate_vector_key"), ("summaries_b", "sum:researcher:2020-2021:rid:orcid:0000-0002-1825-0097", "duplicate_vector_key")) (VectorLoadContractSpec.scala:289)
+[info]   Analysis:
+[info]   Nil$(0: -> ("summaries", "sum:researcher:2020-2021:rid:orcid:0000-0002-1825-0097", "duplicate_vector_key"), 1: -> ("summaries_b", "sum:researcher:2020-2021:rid:orcid:0000-0002-1825-0097", "duplicate_vector_key"))
+[info] - F9: a vector rejected for metadata bounds writes no text object; accepted ones do *** FAILED ***
+[info]   texts.exists(((_$24: scala.Predef.String) => _$24.contains("/".+(scholarchain.core.Hashing.sha256Hex(big)).+("/")))) was true List(semantic-context/researcher-profile-v1/032c53b60ab05421bf383d6db578c0caae6239d6dbb1c204742f86698aeae974/b05dac60153ba86ea5b08b2f71bb66e526cb8fd8f70ed8bf74796df5434d210c.txt, semantic-context/researcher-profile-v1/8c0ff1a039bf898978477a789b5539f95dd231b9d2b31b98e7fa671265121536/d3be61bd74231efa4b8750519097f4d7b77199b5517663d849ca7357d1c8b1fd.txt, semantic-context/collaboration-community-v1/63d92494804856b59d24ca1ae633710fc6ddf921175fb1391f1a7716c7f5a6d1/c501c4343cc2bfc3c4a5907af3660fb227c2e28853c55ea1afd605ad0321e902.txt, semantic-context/collaboration-path-v1/82197c9118808634277a56af68b5a0f673a65c5f5e291a248b4b9e9b34a73ee4/1663e1ac7df4f90be6e16433d4013fb4d38a6ef1db21c3d10328060d3d736c9c.txt) (VectorLoadContractSpec.scala:308)
+[info] DynamoContractSpec:
+[info] - serialization: AttributeValue mapping round-trips every attribute type
+[info] - conditions render to DynamoDB expressions and agree with the reference semantics
+[info] - schemas: explicit keys; only QuerySession has a TTL attribute
+[info] - RunLedger: create-only start, resume of the same content, conflict on other content, version check
+[info] - F7 EntityLinkCache: identical same-run write is skipped; other target or policy in the same run conflicts; a new runId overwrites *** FAILED ***
+[info]   cache.put({
+[info]     val targetId$1: scala.Predef.String = scholarchain.core.Ids.ResearcherId.value(scholarchain.storage.StorageFixtures.r2)
+[info]     val sourceRef$1: scala.Predef.String @scala.annotation.unchecked.uncheckedVariance = l1.copy$default$1
+[info]     val linkType$1: scala.Predef.String @scala.annotation.unchecked.uncheckedVariance = l1.copy$default$2
+[info]     val policyVersion$1: scala.Predef.String @scala.annotation.unchecked.uncheckedVariance = l1.copy$default$4
+[info]     val runId$2: scholarchain.core.Ids.RunId @scala.annotation.unchecked.uncheckedVariance = l1.copy$default$5
+[info]     l1.copy(sourceRef$1, linkType$1, targetId = targetId$1, policyVersion$1, runId$2)
+[info]   }).left.exists(((_$5: scholarchain.storage.StoreFailure) => _$5.isInstanceOf[scholarchain.storage.StoreFailure.ConditionFailed])) was false (DynamoContractSpec.scala:96)
+[info] - QuerySession: TTL from config, create-only, optimistic version updates
+[info] - EvidenceBundle: no TTL, immutable; identical re-put is skipped, different content conflicts
+[info] - F14 EvidenceBundle: a stored bundle that does not match its stored sha256 is refused *** FAILED ***
+[info]   eb.get("b-tamper").left.exists(((_$21: scholarchain.storage.StoreFailure) => _$21.isInstanceOf[scholarchain.storage.StoreFailure.Fatal])) was false (DynamoContractSpec.scala:170)
+[info] - F4 RunLedger: status set, only COMPLETED is skipped, COMPLETED requires zero rejections *** FAILED ***
+[info]   Completed did not equal CompletedWithRejections (DynamoContractSpec.scala:181)
+[info] - ArtifactRegistry: immutable per (runId, key); missing and malformed metadata are errors
+[info] - items above the item size bound are refused before any put
+[info] NeptuneLoadContractSpec:
+[info] - ID equality: vertex :ID values are the Spark export ID columns verbatim
+[info] - ID equality: COAUTHORED_WITH :ID is the export edgeId; other edges use derivedEdgeId
+[info] - serialization: openCypher CSV headers, types, evidence pointer and run ID
+[info] - vertex properties keep one attribute set per window under distinct property names
+[info] - evidence validation: a coauthor edge whose work evidence is missing or empty is rejected
+[info] - evidence validation: non-work evidence, zero count, bad years are rejected
+[info] - edges: malformed edge ID, dangling endpoint and non-canonical pair are rejected
+[info] - vertices: malformed and duplicate IDs are rejected; IDs of another kind are rejected
+[info] - loader: CSVs to the staging prefix, nodes then edges, role and region from config
+[info] - idempotent reload: same runId is skipped; a new runId loads again (upsert by ID)
+[info] - same runId with different table content is a conflict, not an overwrite
+[info] - F1: duplicated evidence work IDs or a count other than the distinct evidence are rejected *** FAILED ***
+[info]   r.exists(((x: scholarchain.storage.Rejection) => x.reason.==("unsupported_coauthor_edge").&&(x.detail.contains(msg)))) was false List() (NeptuneLoadContractSpec.scala:249)
+[info] - F2: a coauthor edge ID replayed onto another pair, window or policy is rejected *** FAILED ***
+[info]   List(List("cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be", "rid:orcid:0000-0002-1825-0097", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "COAUTHORED_WITH", "1", "2020", "2021", "1.0", "2020-2021", "2020", "2021", "["work:dblp:conf/example/Paper1"]", "1", "run:80dae0254c4ef8b0ff1a898c6b6870164222ca5bb51f353c7cbe32114f41292e"), List("cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362", "rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453", "rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba", "COAUTHORED_WITH", "1", "2020", "2021", "1.0", "2020-2021", "2020", "2021", "["work:dblp:conf/example/Paper2"]", "1", "run:80dae0254c4ef8b0ff1a898c6b6870164222ca5bb51f353c7cbe32114f41292e")) was not empty (NeptuneLoadContractSpec.scala:268)
+[info] - F2: a COAUTHORED_WITH table is refused when the provenance lacks graph.policyVersion *** FAILED ***
+[info]   expected the coauthor table to be refused, got Right(NeptunePlan(List(CsvFile(nodes_researcher,nodes,List(:ID, :LABEL, displayName:String, nameVariants:String, sources:String, mentionCount:Long, clusterSize:Int, viaCluster:Bool, orcid:String, unresolvedPairCount:Long, conflictPairCount:Long, loadRunId:String),List(List(rid:orcid:0000-0002-1825-0097, Researcher, Josiah Carberry, ["Josiah Carberry"], ["dblp"], 2, 1, false, 0000-0002-1825-0097, 0, 0, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, Researcher, Alice Example, ["Alice Example"], ["dblp"], 2, 1, false, , 0, 0, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba, Researcher, Bob Example, Jr. "B", ["Bob Example, Jr. \"B\""], ["dblp"], 2, 1, false, , 0, 0, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(nodes_work,nodes,List(:ID, :LABEL, title:String, year:Int, yearMin:Int, yearMax:Int, doi:String, venueId:String, sources:String, memberWorkIds:String, yearsDisagree:Bool, loadRunId:String),List(List(work:dblp:conf/example/Paper1, Work, Paper one, 2020, 2020, 2020, , venue:dblp:conf-example, ["dblp"], ["work:dblp:conf/example/Paper1"], false, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(work:dblp:conf/example/Paper2, Work, Paper two, 2020, 2020, 2020, , venue:dblp:conf-example, ["dblp"], ["work:dblp:conf/example/Paper2"], false, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(nodes_venue,nodes,List(:ID, :LABEL, name:String, issns:String, loadRunId:String),List(List(venue:dblp:conf-example, Venue, Example Conf, [], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(nodes_institution,nodes,List(:ID, :LABEL, name:String, rorId:String, loadRunId:String),List(List(inst:ror:05abcde12, Institution, Example U, 05abcde12, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(nodes_topic,nodes,List(:ID, :LABEL, label:String, loadRunId:String),List()), CsvFile(components,nodes,List(:ID, :LABEL, componentId__w2020_2021:String, componentSize__w2020_2021:Long, loadRunId:String),List(List(rid:orcid:0000-0002-1825-0097, Researcher, cc:rid:orcid:0000-0002-1825-0097, 3, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, Researcher, cc:rid:orcid:0000-0002-1825-0097, 3, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(edges_authored,edges,List(:ID, :START_ID, :END_ID, :TYPE, position:Int, role:String, mentionRefs:String, sourceWorkIds:String, loadRunId:String),List(List(gre:0be3bd8905d2ed690a56f6063784008a7a618a94cd2c60a134803763842d57ae, rid:orcid:0000-0002-1825-0097, work:dblp:conf/example/Paper1, AUTHORED, 0, author, ["mref:work:dblp:conf/example/Paper1#0"], ["work:dblp:conf/example/Paper1"], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(gre:7604e179b819a7d5b3ef1fef1dde787b68a7a9e89c2c92f7fc59f4c8f655333d, rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba, work:dblp:conf/example/Paper2, AUTHORED, 1, author, ["mref:work:dblp:conf/example/Paper2#1"], ["work:dblp:conf/example/Paper2"], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(gre:9077a8c865c75b1cdc1c0f34d9e88d48e66c61f06c685e0268f84889db978e85, rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, work:dblp:conf/example/Paper2, AUTHORED, 0, author, ["mref:work:dblp:conf/example/Paper2#0"], ["work:dblp:conf/example/Paper2"], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(gre:b08fe2f0ce56ffe81c86a23b46af5d4ae1e4e70c609f43131fba62a5df2eccec, rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, work:dblp:conf/example/Paper1, AUTHORED, 1, author, ["mref:work:dblp:conf/example/Paper1#1"], ["work:dblp:conf/example/Paper1"], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(edges_published_in,edges,List(:ID, :START_ID, :END_ID, :TYPE, loadRunId:String),List(List(gre:de98effc4fd20f0f3925710f71809a9f2fb2e654dc8328a20ae46d25b9360268, work:dblp:conf/example/Paper1, venue:dblp:conf-example, PUBLISHED_IN, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(edges_affiliated,edges,List(:ID, :START_ID, :END_ID, :TYPE, mentionCount:Long, mentionRefs:String, loadRunId:String),List(List(gre:eab6fcba912c82f9071954d0c89521d4718cb88eed3d348da646ea83f5807ec4, rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, inst:ror:05abcde12, AFFILIATED_WITH, 1, ["mref:work:dblp:conf/example/Paper1#1"], run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2))), CsvFile(edges_coauthored,edges,List(:ID, :START_ID, :END_ID, :TYPE, jointPublicationCount:Long, firstCollaborationYear:Int, lastCollaborationYear:Int, weight:Double, window:String, windowStart:Int, windowEnd:Int, evidenceWorkIds:String, evidenceCount:Long, loadRunId:String),List(List(cae:2a306869293ff778c77afd500f166b296c15749e30cc065b2d4fa1fa49f4f0be, rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, rid:sc:de0557763c61876e4c5194f239ef29ade8a0ac83b11da95246be27aeed26d8ba, COAUTHORED_WITH, 1, 2020, 2021, 1.0, 2020-2021, 2020, 2021, ["work:dblp:conf/example/Paper2"], 1, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2), List(cae:9f9e172fbeb021cab6b4b147e348d45b518bcaf8a86eeac409aa2447fe2f0362, rid:orcid:0000-0002-1825-0097, rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453, COAUTHORED_WITH, 1, 2020, 2021, 1.0, 2020-2021, 2020, 2021, ["work:dblp:conf/example/Paper1"], 1, run:d2a5017c6e22ccdb27eeb9f4e966b98d7940d4ec98e5f91398a5935c89b8fcf2)))),List())) (NeptuneLoadContractSpec.scala:293)
+[info] - F3: edge endpoints must be vertices of the expected labels *** FAILED ***
+[info]   NeptuneLoadContractSpec.this.rejectedAs(co, scholarchain.core.Ids.CoauthorEdgeId.value(scholarchain.storage.StorageFixtures.e12), "wrong_endpoint_label") was false (NeptuneLoadContractSpec.scala:301)
+[info] - F3: an edge label without expected endpoint labels refuses its table *** FAILED ***
+[info]   java.util.NoSuchElementException: key not found: CITES
+[info]   at scala.collection.immutable.Map$Map4.apply(Map.scala:535)
+[info]   at scholarchain.storage.NeptunePlanner$.$anonfun$34(Neptune.scala:341)
+[info]   at scala.collection.immutable.List.flatMap(List.scala:283)
+[info]   at scala.collection.immutable.List.flatMap(List.scala:79)
+[info]   at scholarchain.storage.NeptunePlanner$.$anonfun$31(Neptune.scala:326)
+[info]   at scala.collection.immutable.List.map(List.scala:240)
+[info]   at scholarchain.storage.NeptunePlanner$.plan(Neptune.scala:305)
+[info]   at scholarchain.storage.NeptuneLoadContractSpec.testFun$proxy16$1(NeptuneLoadContractSpec.scala:327)
+[info]   at scholarchain.storage.NeptuneLoadContractSpec.$init$$$anonfun$16(NeptuneLoadContractSpec.scala:320)
+[info]   at org.scalatest.Transformer.apply$$anonfun$1(Transformer.scala:22)
+[info]   ...
+[info] - F13: rejections are sorted, so identical inputs give the same report every time *** FAILED ***
+[info]   List("rid:sc:383e4ca617e8a7215e5724935a00f1d07ca486b5b6c8930abf21aa34725b38ad", "rid:sc:8baf90a2b4f2169ab3e3aeb858ad7f4089999ce9bc10e7e230a36d6d56efc043", "rid:sc:87617ab57dceb030d47d22bde8f775e663c1c49eae756224cfc3c8818b6ba89a", "rid:sc:5f6359d79a436fb95160f27f63d7cd81e427136168ed15ed21589f44fc500417", "rid:sc:1bf74be6b8dd12f8a40d10cb86d14545a0caa25c9b78638f8b3b1d2425496a90", "rid:sc:38791471d7c651b5a73361e38b3dac3770fb8f85c4773882741c697942d5cc7f") had size 6, but List("rid:sc:383e4ca617e8a7215e5724935a00f1d07ca486b5b6c8930abf21aa34725b38ad", "rid:sc:8baf90a2b4f2169ab3e3aeb858ad7f4089999ce9bc10e7e230a36d6d56efc043", "rid:sc:87617ab57dceb030d47d22bde8f775e663c1c49eae756224cfc3c8818b6ba89a", "rid:sc:5f6359d79a436fb95160f27f63d7cd81e427136168ed15ed21589f44fc500417", "rid:sc:1bf74be6b8dd12f8a40d10cb86d14545a0caa25c9b78638f8b3b1d2425496a90", "rid:sc:38791471d7c651b5a73361e38b3dac3770fb8f85c4773882741c697942d5cc7f") did not equal List("rid:sc:1bf74be6b8dd12f8a40d10cb86d14545a0caa25c9b78638f8b3b1d2425496a90", "rid:sc:383e4ca617e8a7215e5724935a00f1d07ca486b5b6c8930abf21aa34725b38ad", "rid:sc:38791471d7c651b5a73361e38b3dac3770fb8f85c4773882741c697942d5cc7f", "rid:sc:5f6359d79a436fb95160f27f63d7cd81e427136168ed15ed21589f44fc500417", "rid:sc:87617ab57dceb030d47d22bde8f775e663c1c49eae756224cfc3c8818b6ba89a", "rid:sc:8baf90a2b4f2169ab3e3aeb858ad7f4089999ce9bc10e7e230a36d6d56efc043") List(rid:sc:383e4ca617e8a7215e5724935a00f1d07ca486b5b6c8930abf21aa34725b38ad, rid:sc:8baf90a2b4f2169ab3e3aeb858ad7f4089999ce9bc10e7e230a36d6d56efc043, rid:sc:87617ab57dceb030d47d22bde8f775e663c1c49eae756224cfc3c8818b6ba89a, rid:sc:5f6359d79a436fb95160f27f63d7cd81e427136168ed15ed21589f44fc500417, rid:sc:1bf74be6b8dd12f8a40d10cb86d14545a0caa25c9b78638f8b3b1d2425496a90, rid:sc:38791471d7c651b5a73361e38b3dac3770fb8f85c4773882741c697942d5cc7f) (NeptuneLoadContractSpec.scala:341)
+[info] - F4: confirm advances SUBMITTED to COMPLETED or COMPLETED_WITH_REJECTIONS; rejections are rerun *** FAILED ***
+[info]   Completed did not equal CompletedWithRejections (NeptuneLoadContractSpec.scala:373)
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] - F4: a pending job keeps SUBMITTED; a same-run reload is refused, never skipped or duplicated *** FAILED ***
+[info]   again.left.exists(((x$1: scholarchain.storage.LoadRefusal) => x$1 match {
+[info]     case scholarchain.storage.LoadRefusal.Conflict(msg) =>
+[info]       msg.contains("still pending")
+[info]     case _ =>
+[info]       false
+[info]   })) was false Right(LoadOutcome(run:34ed1e1f004209a3c6471ddc18bfac672237250c6c9446a26a33f6cddcd84c34,neptune,List(),List(nodes_researcher, nodes_work, nodes_venue, nodes_institution, nodes_topic, edges_authored, edges_published_in, edges_affiliated, edges_coauthored, components),0,List(),List())) (NeptuneLoadContractSpec.scala:409)
+[info] - F5: the storage loader's code version and parameters are recorded next to the input provenance *** FAILED ***
+[info]   java.util.NoSuchElementException: key not found: codeVersion
+[info]   at scala.collection.MapOps.default(Map.scala:289)
+[info]   at scala.collection.MapOps.default$(Map.scala:288)
+[info]   at upickle.core.LinkedHashMap.default(LinkedHashMap.scala:12)
+[info]   at scala.collection.MapOps.apply(Map.scala:176)
+[info]   at scala.collection.MapOps.apply$(Map.scala:175)
+[info]   at upickle.core.LinkedHashMap.apply(LinkedHashMap.scala:12)
+[info]   at ujson.Value$Selector$StringSelector.apply(Value.scala:138)
+[info]   at ujson.Value.apply(Value.scala:98)
+[info]   at ujson.Value.apply$(Value.scala:9)
+[info]   at ujson.Obj.apply(Value.scala:207)
+[info]   ...
+[info] - F11: startLoad is never retried; a failed submission leaves the entries STARTED to resume *** FAILED ***
+[info]   List(BulkLoadRequest("s3://example-data-bucket/staging/neptune-bulk-load/run-dba928b572f2b852077e5190aace4ad2d8b7a8d3d93b44e578d64731ba427f03/nodes/", "opencypher", "arn:aws:iam::123456789012:role/example-neptune-loader", "us-east-1", true, true, true, List()), BulkLoadRequest("s3://example-data-bucket/staging/neptune-bulk-load/run-dba928b572f2b852077e5190aace4ad2d8b7a8d3d93b44e578d64731ba427f03/nodes/", "opencypher", "arn:aws:iam::123456789012:role/example-neptune-loader", "us-east-1", true, true, true, List()), BulkLoadRequest("s3://example-data-bucket/staging/neptune-bulk-load/run-dba928b572f2b852077e5190aace4ad2d8b7a8d3d93b44e578d64731ba427f03/nodes/", "opencypher", "arn:aws:iam::123456789012:role/example-neptune-loader", "us-east-1", true, true, true, List())) had size 3 instead of expected size 1 one submission attempt only (NeptuneLoadContractSpec.scala:453)
+[info] Run completed in 5 seconds, 388 milliseconds.
+[info] Total number of tests run: 73
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 53, failed 20, canceled 0, ignored 0, pending 0
+[info] *** 20 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.storage.AwsAdapterSpec
+[error] 	scholarchain.storage.LoadGuardContractSpec
+[error] 	scholarchain.storage.VectorLoadContractSpec
+[error] 	scholarchain.storage.DynamoContractSpec
+[error] 	scholarchain.storage.NeptuneLoadContractSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 40 s, completed Nov 22, 2026, 5:11:01 AM

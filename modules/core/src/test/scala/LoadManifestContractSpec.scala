@@ -690,3 +690,168 @@ class LoadManifestContractSpec extends AnyFunSuite:
       assert(!LoadManifest.resolve(m, m.tables.head).split("://", 2)(1).contains("//"), r)
     }
   }
+
+  // F1 (Phase 6 contract review): a JSON null in a number or boolean field used to decode as 0 or
+  // false (uPickle's primitive readers), so `"rows": null` passed as 0 rows and
+  // `"nullable": null` passed as a non-nullable key column.
+  test("JSON null for a number or boolean field is rejected, never read as 0 or false") {
+    def nulled(m: LoadManifest)(
+        f: upickle.core.LinkedHashMap[String, ujson.Value] => Unit
+    ): Either[List[ValidationError], LoadManifest] =
+      val obj = json(m)
+      f(obj)
+      readBack(obj)
+    val cases = List(
+      "tables[0].rows"          -> nulled(s3M)(o => o("tables")(0)("rows") = ujson.Null),
+      "tables[0].schemaVersion" -> nulled(s3M)(o => o("tables")(0)("schemaVersion") = ujson.Null),
+      "tables[0].columns[1].nullable" ->
+        nulled(s3M)(o => o("tables")(0)("columns")(1)("nullable") = ujson.Null),
+      "tables[0].columns[0].nullable" ->
+        nulled(neptuneM)(o => o("tables")(0)("columns")(0)("nullable") = ujson.Null),
+      "formatVersion"            -> nulled(s3M)(o => o("formatVersion") = ujson.Null),
+      "provenance.schemaVersion" -> nulled(s3M)(o => o("provenance")("schemaVersion") = ujson.Null)
+    )
+    val accepted = cases.collect { case (label, Right(_)) => label }
+    assert(accepted.isEmpty, s"accepted with a JSON null: ${accepted.mkString(", ")}")
+    // The fields owned by the load-manifest contract are rejected as a missing required value.
+    cases.take(5).foreach((label, r) => assert(codes(r).contains(Missing), s"$label: $r"))
+    // A non-null value still reads, and a well-formed manifest round-trips unchanged.
+    all.foreach(m => assert(LoadManifest.read(LoadManifest.write(m)) == Right(m)))
+  }
+
+  // F3 (Phase 6 contract review): `s3://b/./run` passed, and resolve gave a literal "./" key that
+  // Hadoop's Path normalizes away, so a loader and a writer could address different keys.
+  test("outputRoot with a '.' segment is rejected, also when percent-encoded") {
+    val bad = List(
+      "s3://scholarchain-dev-exports/./run",
+      "s3://scholarchain-dev-exports/run/.",
+      "s3://scholarchain-dev-exports/run/./",
+      "s3://scholarchain-dev-exports/.",
+      "s3a://scholarchain-dev-exports/a/%2e/b",
+      "file:///tmp/./run",
+      "file:///C:/exports/./run"
+    )
+    bad.foreach(r => has(s3M.copy(outputRoot = r), "outputRoot", Invalid))
+    val good = List("s3://scholarchain-dev-exports/.run", "s3://scholarchain-dev-exports/run.v1/x")
+    good.foreach(r => assert(s3M.copy(outputRoot = r).validate == Nil, r))
+  }
+
+  // F5a (Phase 6 contract review): credentials or a non-bucket authority in outputRoot were
+  // accepted and written into the manifest.
+  test("outputRoot rejects user-info, ports, non-bucket authorities and file hosts") {
+    val bad = List(
+      "s3://user:pw@scholarchain-dev-exports/run",
+      "s3://user@scholarchain-dev-exports/run",
+      "s3a://:pw@scholarchain-dev-exports/run",
+      "s3://scholarchain-dev-exports:9000/run",
+      "s3://Scholarchain-Dev-Exports/run",
+      "s3://scholarchain_dev_exports/run",
+      "s3://-scholarchain/run",
+      "s3://scholarchain-/run",
+      "s3://ab/run",
+      "s3://" + "b" * 64 + "/run",
+      "s3://scholarchain..exports/run",
+      "s3://192.168.10.20/run",
+      "file://otherhost/share/run",
+      "file://C:/exports/run",
+      "file://localhost/tmp/run",
+      "file://user:pw@localhost/tmp/run"
+    )
+    bad.foreach(r => has(s3M.copy(outputRoot = r), "outputRoot", Invalid))
+    val good = List(
+      "s3://scholarchain-dev-exports/run",
+      "s3://my.exports.bucket/run",
+      "s3a://abc",
+      "s3://" + "b" * 63 + "/run",
+      "s3://1bucket9/run",
+      "file:///C:/exports/run",
+      "file:/tmp/run"
+    )
+    good.foreach(r => assert(s3M.copy(outputRoot = r).validate == Nil, r))
+  }
+
+  // F5b (Phase 6 contract review): two tables could share a path, nest one inside the other, or
+  // alias the run record, so a loader would read another table's (or the run record's) files.
+  test("table paths are disjoint from each other and from the run record") {
+    def overlaps(m: LoadManifest, i: Int): Unit = has(m, s"tables[$i].path", Invalid)
+    // equal, nested inside, or containing another table's path
+    overlaps(at(s3M, 1)(_.copy(path = "nodes_researcher")), 1)
+    overlaps(at(s3M, 1)(_.copy(path = "nodes_researcher/edges")), 1)
+    overlaps(at(s3M, 0)(_.copy(path = "edges_coauthored/nodes")), 0)
+    // case variants and a trailing '.' (Windows drops it) are the same location
+    overlaps(at(s3M, 1)(_.copy(path = "NODES_Researcher")), 1)
+    overlaps(at(s3M, 1)(_.copy(path = "Nodes_Researcher/x")), 1)
+    overlaps(at(s3M, 1)(_.copy(path = "nodes_researcher.")), 1)
+    // the run record file, by any case or trailing-dot variant, at any depth
+    List("_RUN.json", "_run.JSON", "x/_RUN.json", "_RUN.json./x", "_RUN.json.").foreach { p =>
+      overlaps(at(s3M, 1)(_.copy(path = p)), 1)
+    }
+    // a table directory that contains, or equals, a nested run record
+    val meta = s3M.copy(runRecordPath = "meta/_RUN.json")
+    assert(meta.validate == Nil)
+    overlaps(at(meta, 1)(_.copy(path = "meta")), 1)
+    overlaps(at(meta, 1)(_.copy(path = "META")), 1)
+    overlaps(at(meta, 1)(_.copy(path = "meta/_RUN.json")), 1)
+    // siblings and plain string prefixes are distinct locations
+    assert(at(meta, 1)(_.copy(path = "meta/edges")).validate == Nil)
+    assert(at(s3M, 1)(_.copy(path = "nodes_researcher_2")).validate == Nil)
+    val siblings = at(at(s3M, 0)(_.copy(path = "out/a")), 1)(_.copy(path = "out/b"))
+    assert(siblings.validate == Nil)
+    all.foreach(m => assert(m.validate == Nil, m.target.wire))
+  }
+
+  // F10 (Phase 7 review; test-engineer finding 9): the strict readers rejected only JSON null, so
+  // `"formatVersion":"1"`, `1.5` (truncated to 1), `"rows":"1015"` and `"nullable":"false"` read.
+  test("wrong JSON types, non-integral and out-of-range numbers are rejected in number fields") {
+    val base                                       = LoadManifest.write(s3M)
+    def sub(target: String, value: String): String =
+      assert(base.contains(target), target)
+      base.replaceFirst(java.util.regex.Pattern.quote(target), value)
+    val version = """"formatVersion":1,"""
+    val schema  = """"schemaVersion":1,"path""""
+    val rows    = s""""rows":${s3M.tables.head.rows},"""
+    val nulls   = """"nullable":false"""
+    val bad     = List(
+      "formatVersion string"             -> sub(version, """"formatVersion":"1","""),
+      "formatVersion 1.5"                -> sub(version, """"formatVersion":1.5,"""),
+      "formatVersion 1e-1"               -> sub(version, """"formatVersion":1e-1,"""),
+      "formatVersion true"               -> sub(version, """"formatVersion":true,"""),
+      "formatVersion 2^32 + 1"           -> sub(version, """"formatVersion":4294967297,"""),
+      "formatVersion huge exponent"      -> sub(version, """"formatVersion":1e1000000000,"""),
+      "schemaVersion string"             -> sub(schema, """"schemaVersion":"1","path""""),
+      "schemaVersion 1.25"               -> sub(schema, """"schemaVersion":1.25,"path""""),
+      "schemaVersion array"              -> sub(schema, """"schemaVersion":[1],"path""""),
+      "rows string"                      -> sub(rows, """"rows":"1015","""),
+      "rows big but small-enough string" -> sub(rows, """"rows":"9007199254740992","""),
+      "rows non-canonical big string"    -> sub(rows, """"rows":"09007199254740993","""),
+      "rows 1015.5"                      -> sub(rows, """"rows":1015.5,"""),
+      "rows 2^63"                        -> sub(rows, """"rows":9223372036854775808,"""),
+      "rows 1e19"                        -> sub(rows, """"rows":1e19,"""),
+      "rows false"                       -> sub(rows, """"rows":false,"""),
+      "nullable string"                  -> sub(nulls, """"nullable":"false""""),
+      "nullable 0"                       -> sub(nulls, """"nullable":0"""),
+      "nullable object"                  -> sub(nulls, """"nullable":{}""")
+    )
+    val accepted = bad.collect { case (label, j) if LoadManifest.read(j).isRight => label }
+    assert(accepted.isEmpty, s"accepted: ${accepted.mkString(", ")}")
+    bad.foreach((label, j) => assert(codes(LoadManifest.read(j)).contains(Invalid), label))
+    // Integral numbers in every form still read, including uPickle's quoted form of a Long
+    // beyond 2^53 and integral values written with a fraction or exponent.
+    val good = List(
+      sub(rows, s""""rows":${s3M.tables.head.rows}.0,"""),
+      sub(version, """"formatVersion":1.0,"""),
+      sub(version, """"formatVersion":10e-1,""")
+    )
+    good.foreach(j => assert(LoadManifest.read(j) == Right(s3M), j))
+    val bigRows = List(9007199254740992L, 9007199254740993L, Long.MaxValue)
+      .map(n => at(s3M, 0)(_.copy(rows = n)))
+    bigRows.foreach { m =>
+      val w = LoadManifest.write(m)
+      assert(LoadManifest.read(w) == Right(m), w)
+      assert(LoadManifest.write(LoadManifest.read(w).toOption.get) == w)
+    }
+    // The wire format is unchanged: uPickle still quotes a Long beyond 2^53 and nothing else.
+    assert(LoadManifest.write(bigRows(1)).contains(""""rows":"9007199254740993","""))
+    assert(LoadManifest.write(bigRows(0)).contains(""""rows":9007199254740992,"""))
+    all.foreach(m => assert(LoadManifest.read(LoadManifest.write(m)) == Right(m)))
+  }

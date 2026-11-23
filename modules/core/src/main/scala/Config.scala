@@ -45,6 +45,23 @@ final case class ConfigKey(name: String, envVar: String, doc: String)
   *     `SCHOLARCHAIN_HADOOP_BLOCK_MAX_KEYS`, `SCHOLARCHAIN_HADOOP_TEAM_MAX_SIZE`,
   *     `SCHOLARCHAIN_HADOOP_MAX_RECORD_BYTES`, `SCHOLARCHAIN_HADOOP_REJECT_EXCERPT`,
   *     `SCHOLARCHAIN_HADOOP_PARTITIONS`, `SCHOLARCHAIN_HADOOP_POLICY_VERSION`
+  *   - Storage loaders (see [[StorageSettings]], loaded by [[ConfigLoader.storage]]):
+  *     `SCHOLARCHAIN_S3_PREFIX_RAW`, `SCHOLARCHAIN_S3_PREFIX_CURATED`,
+  *     `SCHOLARCHAIN_S3_PREFIX_GRAPH`, `SCHOLARCHAIN_S3_PREFIX_SEMANTIC_CONTEXT`,
+  *     `SCHOLARCHAIN_S3_PREFIX_REPORTS`, `SCHOLARCHAIN_S3_PREFIX_LOGS`,
+  *     `SCHOLARCHAIN_S3_PREFIX_BULK_LOAD_STAGING`, `SCHOLARCHAIN_NEPTUNE_READER_ENDPOINT`,
+  *     `SCHOLARCHAIN_NEPTUNE_PORT`, `SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN`,
+  *     `SCHOLARCHAIN_NEPTUNE_QUERY_TIMEOUT_MS`, `SCHOLARCHAIN_NEPTUNE_RESULT_ROW_LIMIT`,
+  *     `SCHOLARCHAIN_DYNAMO_TABLE_RUN_LEDGER`, `SCHOLARCHAIN_DYNAMO_TABLE_ENTITY_LINK_CACHE`,
+  *     `SCHOLARCHAIN_DYNAMO_TABLE_QUERY_SESSION`, `SCHOLARCHAIN_DYNAMO_TABLE_EVIDENCE_BUNDLE`,
+  *     `SCHOLARCHAIN_DYNAMO_TABLE_ARTIFACT_REGISTRY`,
+  *     `SCHOLARCHAIN_DYNAMO_TTL_QUERY_SESSION_SECONDS`,
+  *     `SCHOLARCHAIN_VECTOR_INDEX_RESEARCHER_PROFILE`,
+  *     `SCHOLARCHAIN_VECTOR_INDEX_COLLABORATION_COMMUNITY`,
+  *     `SCHOLARCHAIN_VECTOR_INDEX_PAPER_ABSTRACT`, `SCHOLARCHAIN_VECTOR_INDEX_COLLABORATION_PATH`,
+  *     `SCHOLARCHAIN_VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY`,
+  *     `SCHOLARCHAIN_VECTOR_WRITE_BATCH_SIZE`, `SCHOLARCHAIN_STORAGE_RETRY_MAX_ATTEMPTS`,
+  *     `SCHOLARCHAIN_STORAGE_RETRY_BASE_BACKOFF_MS`
   */
 object ConfigKeys:
   val ConfigFileEnvVar = "SCHOLARCHAIN_CONFIG_FILE"
@@ -182,7 +199,111 @@ object ConfigKeys:
     k("hadoop.input.maxRecordBytes", "HADOOP_MAX_RECORD_BYTES", "max bytes of one input record"),
     k("hadoop.reject.maxExcerptChars", "HADOOP_REJECT_EXCERPT", "max chars of a reject excerpt"),
     k("hadoop.partitions", "HADOOP_PARTITIONS", "number of reduce partitions"),
-    k("hadoop.policyVersion", "HADOOP_POLICY_VERSION", "hadoop pipeline policy version label")
+    k("hadoop.policyVersion", "HADOOP_POLICY_VERSION", "hadoop pipeline policy version label"),
+    // Storage loader keys (Phase 7). Additive: no existing key changed. All are deployment values
+    // and are required by ConfigLoader.storage only; no value is shipped in
+    // scholarchain-defaults.json and none has a code default. Numeric values must come from a
+    // config layer. The bucket itself is the existing storage.dataBucket; these are key prefixes
+    // inside it. Prefixes end in "/", never start with "/", and must not overlap one another.
+    k("storage.prefix.raw", "S3_PREFIX_RAW", "S3 key prefix for raw inputs"),
+    k("storage.prefix.curated", "S3_PREFIX_CURATED", "S3 key prefix for curated tables"),
+    k("storage.prefix.graph", "S3_PREFIX_GRAPH", "S3 key prefix for graph exports"),
+    k(
+      "storage.prefix.semanticContext",
+      "S3_PREFIX_SEMANTIC_CONTEXT",
+      "S3 key prefix for semantic-context documents"
+    ),
+    k("storage.prefix.reports", "S3_PREFIX_REPORTS", "S3 key prefix for run reports"),
+    k("storage.prefix.logs", "S3_PREFIX_LOGS", "S3 key prefix for logs"),
+    k(
+      "storage.prefix.bulkLoadStaging",
+      "S3_PREFIX_BULK_LOAD_STAGING",
+      "S3 key prefix for Neptune bulk-load staging files"
+    ),
+    // Neptune: the existing storage.neptuneEndpoint is the writer (cluster) host without a port.
+    // The reader endpoint is a separate host; both share storage.neptunePort (1..65535).
+    k(
+      "storage.neptuneReaderEndpoint",
+      "NEPTUNE_READER_ENDPOINT",
+      "Neptune reader endpoint host (no scheme, no port)"
+    ),
+    k("storage.neptunePort", "NEPTUNE_PORT", "Neptune port for writer and reader endpoints"),
+    k(
+      "storage.neptuneLoaderRoleArn",
+      "NEPTUNE_LOADER_ROLE_ARN",
+      "IAM role ARN that the Neptune bulk loader assumes"
+    ),
+    k(
+      "storage.neptuneQueryTimeoutMs",
+      "NEPTUNE_QUERY_TIMEOUT_MS",
+      "Neptune read query timeout in milliseconds"
+    ),
+    k(
+      "storage.neptuneResultRowLimit",
+      "NEPTUNE_RESULT_ROW_LIMIT",
+      "max rows returned by one Neptune read query"
+    ),
+    // DynamoDB: full table names (not suffixes of storage.dynamoTablePrefix).
+    k("storage.table.runLedger", "DYNAMO_TABLE_RUN_LEDGER", "RunLedger table name"),
+    k(
+      "storage.table.entityLinkCache",
+      "DYNAMO_TABLE_ENTITY_LINK_CACHE",
+      "EntityLinkCache table name"
+    ),
+    k("storage.table.querySession", "DYNAMO_TABLE_QUERY_SESSION", "QuerySession table name"),
+    k("storage.table.evidenceBundle", "DYNAMO_TABLE_EVIDENCE_BUNDLE", "EvidenceBundle table name"),
+    k(
+      "storage.table.artifactRegistry",
+      "DYNAMO_TABLE_ARTIFACT_REGISTRY",
+      "ArtifactRegistry table name"
+    ),
+    // QuerySession items are disposable runtime state, so they carry a TTL. EvidenceBundle has no
+    // TTL key: bundles are cited by answers and are not disposable without a human decision.
+    k(
+      "storage.ttl.querySessionSeconds",
+      "DYNAMO_TTL_QUERY_SESSION_SECONDS",
+      "QuerySession item time to live in seconds"
+    ),
+    // S3 Vectors: the bucket is the existing storage.vectorBucket. Proposed index names:
+    // researcher-profile-v1, collaboration-community-v1, paper-abstract-v1,
+    // collaboration-path-v1, topic-institution-summary-v1. They are deployment values, so they
+    // are required here and are not shipped as defaults.
+    k(
+      "storage.vectorIndexes.researcherProfile",
+      "VECTOR_INDEX_RESEARCHER_PROFILE",
+      "S3 Vectors index for researcher profiles"
+    ),
+    k(
+      "storage.vectorIndexes.collaborationCommunity",
+      "VECTOR_INDEX_COLLABORATION_COMMUNITY",
+      "S3 Vectors index for collaboration communities"
+    ),
+    k(
+      "storage.vectorIndexes.paperAbstract",
+      "VECTOR_INDEX_PAPER_ABSTRACT",
+      "S3 Vectors index for paper abstracts"
+    ),
+    k(
+      "storage.vectorIndexes.collaborationPath",
+      "VECTOR_INDEX_COLLABORATION_PATH",
+      "S3 Vectors index for collaboration paths"
+    ),
+    k(
+      "storage.vectorIndexes.topicInstitutionSummary",
+      "VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY",
+      "S3 Vectors index for topic and institution summaries"
+    ),
+    k(
+      "storage.vectorWriteBatchSize",
+      "VECTOR_WRITE_BATCH_SIZE",
+      "vectors written per S3 Vectors put call"
+    ),
+    k("storage.retry.maxAttempts", "STORAGE_RETRY_MAX_ATTEMPTS", "max attempts per store call"),
+    k(
+      "storage.retry.baseBackoffMs",
+      "STORAGE_RETRY_BASE_BACKOFF_MS",
+      "base retry backoff in milliseconds"
+    )
   )
   val byName: Map[String, ConfigKey] = all.map(c => c.name -> c).toMap
 
@@ -286,6 +407,83 @@ final case class ErSettings(
     yearDecayYears: Int,
     work: WorkMatchSettings,
     adjudication: AdjudicationSettings
+)
+
+/** S3 layout: the data bucket and the key prefixes inside it. Every prefix ends in `/`. */
+final case class S3Layout(
+    dataBucket: String,
+    rawPrefix: String,
+    curatedPrefix: String,
+    graphPrefix: String,
+    semanticContextPrefix: String,
+    reportsPrefix: String,
+    logsPrefix: String,
+    bulkLoadStagingPrefix: String
+)
+
+/** Neptune endpoints (hosts without scheme or port), the shared port, the bulk-loader role and the
+  * read query bounds.
+  */
+final case class NeptuneSettings(
+    writerEndpoint: String,
+    readerEndpoint: String,
+    port: Int,
+    loaderRoleArn: String,
+    queryTimeoutMs: Int,
+    resultRowLimit: Int
+)
+
+/** Full DynamoDB table names, plus the QuerySession item TTL. */
+final case class DynamoTables(
+    runLedger: String,
+    entityLinkCache: String,
+    querySession: String,
+    evidenceBundle: String,
+    artifactRegistry: String,
+    querySessionTtlSeconds: Int
+)
+
+/** The five S3 Vectors index names. */
+final case class VectorIndexes(
+    researcherProfile: String,
+    collaborationCommunity: String,
+    paperAbstract: String,
+    collaborationPath: String,
+    topicInstitutionSummary: String
+):
+  def all: List[String] = List(
+    researcherProfile,
+    collaborationCommunity,
+    paperAbstract,
+    collaborationPath,
+    topicInstitutionSummary
+  )
+
+/** S3 Vectors bucket, indexes and write sizing. `embeddingModelId` and `embeddingDimensions` are
+  * the existing `models.*` keys, repeated here so loaders need no other reader.
+  */
+final case class VectorSettings(
+    bucket: String,
+    indexes: VectorIndexes,
+    embeddingModelId: String,
+    embeddingDimensions: Int,
+    writeBatchSize: Int
+)
+
+/** Retry policy for store calls. Both values are >= 1. */
+final case class RetrySettings(maxAttempts: Int, baseBackoffMs: Int)
+
+/** Everything the storage loaders need. Loaded with [[ConfigLoader.storage]]; not part of
+  * [[Settings]], so configurations without the storage keys still load for every other reader.
+  */
+final case class StorageSettings(
+    awsRegion: String,
+    awsAccountId: Option[String],
+    s3: S3Layout,
+    neptune: NeptuneSettings,
+    dynamo: DynamoTables,
+    vectors: VectorSettings,
+    retry: RetrySettings
 )
 
 final case class Settings(policy: PolicySettings, deployment: DeploymentSettings)
@@ -574,6 +772,177 @@ object ConfigLoader:
          else Nil)
       if errs.isEmpty then Right(h) else Left(errs)
     else Left(x.errors.toList)
+
+  /** IAM role ARN in any partition: `arn:aws[-x]:iam::<12 digits>:role/<path and name>`. */
+  private val RoleArn =
+    """arn:aws(-[a-z]+)*:iam::([0-9]{12}):role/[A-Za-z0-9+=,.@_-]+(/[A-Za-z0-9+=,.@_-]+)*""".r
+
+  /** DNS host name: dotted labels, no scheme, port, path or trailing dot. */
+  private val HostName =
+    """(?i)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+""".r
+
+  /** S3 general purpose and S3 Vectors bucket names: 3..63 chars of lower-case letters, digits,
+    * dots and hyphens, starting and ending with a letter or digit, no `..`, not IP-shaped.
+    */
+  private def bucketErrors(key: String, b: String): List[ValidationError] =
+    val shapeOk = b.matches("[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]") && !b.contains("..") &&
+      !b.contains(".-") && !b.contains("-.") && !b.matches("""\d+\.\d+\.\d+\.\d+""")
+    if shapeOk then Nil else List(err(key, ValidationCode.InvalidValue, "not a valid bucket name"))
+
+  /** S3 key prefix: 1..256 safe chars, ends with `/`, does not start with `/`, no empty, `.` or
+    * `..` segment.
+    */
+  private def prefixErrors(key: String, p: String): List[ValidationError] =
+    val segs    = p.stripSuffix("/").split('/').toList
+    val shapeOk = p.length <= 256 && p.matches("""[A-Za-z0-9!_.*'()/-]+""") && p.endsWith("/") &&
+      !p.startsWith("/") && segs.forall(s => s.nonEmpty && s != "." && s != "..")
+    if shapeOk then Nil
+    else
+      List(
+        err(
+          key,
+          ValidationCode.InvalidValue,
+          "S3 prefix must be safe chars ending in '/', not starting with '/', no empty or dot segments"
+        )
+      )
+
+  /** Reads ONLY the keys a storage loader needs: `aws.*`, the existing `storage.*` bucket and
+    * endpoint keys, `models.embedding*`, and the Phase 7 storage keys. It does not read policy,
+    * match, hadoop or `storage.vectorIndex`/`storage.dynamoTablePrefix`. Every numeric value is
+    * required; there are no code defaults.
+    */
+  def storage(cfg: ResolvedConfig): Either[List[ValidationError], StorageSettings] =
+    val x = Extract(cfg)
+    val s = StorageSettings(
+      x.str("aws.region"),
+      x.opt("aws.accountId").filter(_.trim.nonEmpty),
+      S3Layout(
+        x.str("storage.dataBucket"),
+        x.str("storage.prefix.raw"),
+        x.str("storage.prefix.curated"),
+        x.str("storage.prefix.graph"),
+        x.str("storage.prefix.semanticContext"),
+        x.str("storage.prefix.reports"),
+        x.str("storage.prefix.logs"),
+        x.str("storage.prefix.bulkLoadStaging")
+      ),
+      NeptuneSettings(
+        x.str("storage.neptuneEndpoint"),
+        x.str("storage.neptuneReaderEndpoint"),
+        x.int("storage.neptunePort"),
+        x.str("storage.neptuneLoaderRoleArn"),
+        x.int("storage.neptuneQueryTimeoutMs"),
+        x.int("storage.neptuneResultRowLimit")
+      ),
+      DynamoTables(
+        x.str("storage.table.runLedger"),
+        x.str("storage.table.entityLinkCache"),
+        x.str("storage.table.querySession"),
+        x.str("storage.table.evidenceBundle"),
+        x.str("storage.table.artifactRegistry"),
+        x.int("storage.ttl.querySessionSeconds")
+      ),
+      VectorSettings(
+        x.str("storage.vectorBucket"),
+        VectorIndexes(
+          x.str("storage.vectorIndexes.researcherProfile"),
+          x.str("storage.vectorIndexes.collaborationCommunity"),
+          x.str("storage.vectorIndexes.paperAbstract"),
+          x.str("storage.vectorIndexes.collaborationPath"),
+          x.str("storage.vectorIndexes.topicInstitutionSummary")
+        ),
+        x.str("models.embeddingModelId"),
+        x.int("models.embeddingDimensions"),
+        x.int("storage.vectorWriteBatchSize")
+      ),
+      RetrySettings(x.int("storage.retry.maxAttempts"), x.int("storage.retry.baseBackoffMs"))
+    )
+    if x.errors.nonEmpty then Left(x.errors.toList)
+    else
+      def bad(key: String, msg: String) = List(err(key, ValidationCode.InvalidValue, msg))
+      def positive(key: String, v: Int) = if v >= 1 then Nil else bad(key, "must be >= 1")
+      def host(key: String, h: String)  =
+        if h.length <= 253 && HostName.matches(h) then Nil
+        else bad(key, "must be a host name without scheme, port or path")
+      def tableName(key: String, t: String) =
+        if t.matches("[A-Za-z0-9_.-]{3,255}") then Nil
+        else bad(key, "DynamoDB table name must be 3..255 of [A-Za-z0-9_.-]")
+      def indexName(key: String, i: String) =
+        if i.matches("[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]") && !i.contains("..") then Nil
+        else bad(key, "vector index name must be 3..63 lower-case letters, digits, '.' or '-'")
+      def distinctNames(group: String, xs: List[String]) =
+        if xs.distinct.size == xs.size then Nil else bad(group, "names must be distinct")
+      val prefixes = List(
+        "storage.prefix.raw"             -> s.s3.rawPrefix,
+        "storage.prefix.curated"         -> s.s3.curatedPrefix,
+        "storage.prefix.graph"           -> s.s3.graphPrefix,
+        "storage.prefix.semanticContext" -> s.s3.semanticContextPrefix,
+        "storage.prefix.reports"         -> s.s3.reportsPrefix,
+        "storage.prefix.logs"            -> s.s3.logsPrefix,
+        "storage.prefix.bulkLoadStaging" -> s.s3.bulkLoadStagingPrefix
+      )
+      val prefixShape = prefixes.flatMap((k, p) => prefixErrors(k, p))
+      val overlap     =
+        if prefixShape.nonEmpty then Nil
+        else
+          prefixes.zipWithIndex.flatMap { case ((k, p), i) =>
+            prefixes.zipWithIndex.collectFirst {
+              case ((k2, p2), j) if i != j && (p.startsWith(p2) && (p != p2 || j < i)) =>
+                err(k, ValidationCode.InvalidValue, s"prefix overlaps $k2")
+            }
+          }
+      val tables = List(
+        "storage.table.runLedger"        -> s.dynamo.runLedger,
+        "storage.table.entityLinkCache"  -> s.dynamo.entityLinkCache,
+        "storage.table.querySession"     -> s.dynamo.querySession,
+        "storage.table.evidenceBundle"   -> s.dynamo.evidenceBundle,
+        "storage.table.artifactRegistry" -> s.dynamo.artifactRegistry
+      )
+      val v       = s.vectors.indexes
+      val indexes = List(
+        "storage.vectorIndexes.researcherProfile"       -> v.researcherProfile,
+        "storage.vectorIndexes.collaborationCommunity"  -> v.collaborationCommunity,
+        "storage.vectorIndexes.paperAbstract"           -> v.paperAbstract,
+        "storage.vectorIndexes.collaborationPath"       -> v.collaborationPath,
+        "storage.vectorIndexes.topicInstitutionSummary" -> v.topicInstitutionSummary
+      )
+      val n          = s.neptune
+      val arnAccount = RoleArn.unapplySeq(n.loaderRoleArn).map(_(1))
+      val errs       =
+        (if s.awsRegion.matches("[a-z]{2}(-[a-z]+)+-[0-9]") then Nil
+         else bad("aws.region", "not an AWS region name")) ++
+          s.awsAccountId
+            .filterNot(_.matches("[0-9]{12}"))
+            .toList
+            .flatMap(_ => bad("aws.accountId", "must be 12 digits")) ++
+          bucketErrors("storage.dataBucket", s.s3.dataBucket) ++
+          bucketErrors("storage.vectorBucket", s.vectors.bucket) ++
+          prefixShape ++ overlap ++
+          host("storage.neptuneEndpoint", n.writerEndpoint) ++
+          host("storage.neptuneReaderEndpoint", n.readerEndpoint) ++
+          (if n.port >= 1 && n.port <= 65535 then Nil
+           else bad("storage.neptunePort", "must be in 1..65535")) ++
+          (arnAccount match
+            case None =>
+              bad(
+                "storage.neptuneLoaderRoleArn",
+                "must be an IAM role ARN arn:aws...:iam::<12 digits>:role/<name>"
+              )
+            case Some(acct) if s.awsAccountId.exists(_ != acct) =>
+              bad("storage.neptuneLoaderRoleArn", "account does not match aws.accountId")
+            case _ => Nil) ++
+          positive("storage.neptuneQueryTimeoutMs", n.queryTimeoutMs) ++
+          positive("storage.neptuneResultRowLimit", n.resultRowLimit) ++
+          tables.flatMap((k, t) => tableName(k, t)) ++
+          distinctNames("storage.table", tables.map(_._2)) ++
+          positive("storage.ttl.querySessionSeconds", s.dynamo.querySessionTtlSeconds) ++
+          indexes.flatMap((k, i) => indexName(k, i)) ++
+          distinctNames("storage.vectorIndexes", indexes.map(_._2)) ++
+          positive("models.embeddingDimensions", s.vectors.embeddingDimensions) ++
+          positive("storage.vectorWriteBatchSize", s.vectors.writeBatchSize) ++
+          positive("storage.retry.maxAttempts", s.retry.maxAttempts) ++
+          positive("storage.retry.baseBackoffMs", s.retry.baseBackoffMs)
+      if errs.isEmpty then Right(s) else Left(errs)
 
   /** Reads ONLY the `match.*` keys (no graph, bridge, deployment or hadoop keys). Every numeric and
     * boolean value is required; there are no code defaults.

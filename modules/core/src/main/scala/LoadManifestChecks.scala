@@ -44,9 +44,25 @@ private[core] object LoadChecks:
   private val OutputSchemes  = Set("s3", "s3a", "file")
   private val KeyColumnTypes = Set(ColumnType.StringType, ColumnType.LongType, ColumnType.IntType)
 
-  /** Absolute URI with scheme s3, s3a (bucket required) or file (absolute path required). The path
-    * has no `..` segment and no empty segment (no `//`); one trailing `/` is allowed and is dropped
-    * by [[LoadManifest.resolve]]. Empty segments are rejected, never normalized.
+  /** Plain S3 bucket name (general purpose bucket naming shape): 3 to 63 characters of lower-case
+    * letters, digits, `.` and `-`, starting and ending with a letter or digit, no `..`, and not
+    * shaped like an IPv4 address. No user-info, no port.
+    */
+  private val BucketName = "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+  private val IpV4Shape  = "[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+"
+
+  private def plainBucket(auth: String): Boolean =
+    auth.matches(BucketName) && !auth.contains("..") && !auth.matches(IpV4Shape)
+
+  /** Absolute URI with scheme s3, s3a or file.
+    *   - No user-info (credentials) for any scheme.
+    *   - s3 and s3a: the authority is exactly a plain bucket name ([[BucketName]]): no user-info,
+    *     no port, nothing else.
+    *   - file: no authority at all (`file:/p` or `file:///p`), and an absolute path; a host,
+    *     `localhost` or a drive letter in the authority (`file://C:/x`) is rejected.
+    *   - The path (percent-decoded) has no `..`, `.` or empty segment (no `//`); one trailing `/`
+    *     is allowed and is dropped by [[LoadManifest.resolve]]. Such segments are rejected, never
+    *     normalized.
     */
   def outputRoot(path: String, s: String): List[ValidationError] =
     val uri = Option(s).flatMap(x => scala.util.Try(new java.net.URI(x)).toOption)
@@ -55,20 +71,33 @@ private[core] object LoadChecks:
       case Some(u) =>
         val scheme = Option(u.getScheme).getOrElse("")
         val p      = Option(u.getPath).getOrElse("")
-        val auth   = Option(u.getAuthority).getOrElse("")
+        val auth   = Option(u.getRawAuthority).getOrElse("")
         // Segments after the leading '/', without one trailing '/'.
         val inner = p.split("/", -1).toList.drop(1)
         val body  = if inner.lastOption.contains("") then inner.init else inner
-        if !OutputSchemes.contains(scheme) then
+        if u.getRawUserInfo != null || auth.contains("@") then
+          // Checked first and never echoed: the value may hold credentials.
+          err(path, ValidationCode.InvalidValue, "must not contain user-info (credentials)")
+        else if !OutputSchemes.contains(scheme) then
           err(path, ValidationCode.InvalidValue, s"URI scheme must be s3, s3a or file: $s")
         else if u.isOpaque || u.getRawQuery != null || u.getRawFragment != null then
           err(path, ValidationCode.InvalidValue, s"must be a hierarchical URI without query: $s")
         else if scheme != "file" && auth.isEmpty then
           err(path, ValidationCode.InvalidValue, s"$scheme URI needs a bucket: $s")
+        else if scheme != "file" && !plainBucket(auth) then
+          err(
+            path,
+            ValidationCode.InvalidValue,
+            s"$scheme authority must be a plain bucket name ($BucketName, no port): $s"
+          )
+        else if scheme == "file" && auth.nonEmpty then
+          err(path, ValidationCode.InvalidValue, s"file URI must not have a host: $s")
         else if scheme == "file" && !p.startsWith("/") then
           err(path, ValidationCode.InvalidValue, s"file URI needs an absolute path: $s")
         else if p.split("/").contains("..") then
           err(path, ValidationCode.InvalidValue, s"must not contain '..': $s")
+        else if p.split("/").contains(".") then
+          err(path, ValidationCode.InvalidValue, s"must not contain a '.' segment: $s")
         else if body.contains("") then
           err(path, ValidationCode.InvalidValue, s"must not contain an empty segment (//): $s")
         else Nil
@@ -310,6 +339,55 @@ private[core] object LoadChecks:
     if s == null then err(path, ValidationCode.MissingRequired, "runId is required")
     else RunId.parse(s).left.getOrElse(Nil).map(_.copy(path = path))
 
+  /** Location key of a valid relative path, for overlap checks: per segment, Unicode NFC, lower
+    * case (`Locale.ROOT`), trailing `.` characters removed. Case-insensitive file systems (Windows,
+    * macOS) and Windows' trailing-dot stripping map such variants to the same file.
+    */
+  private def locationKey(p: String): List[String] =
+    p.split("/", -1)
+      .toList
+      .map(seg =>
+        java.text.Normalizer
+          .normalize(seg, java.text.Normalizer.Form.NFC)
+          .toLowerCase(java.util.Locale.ROOT)
+          .replaceAll("\\.+$", "")
+      )
+
+  /** Table paths must be disjoint locations: no table path equals, is nested inside, or contains
+    * another table's path, and none equals, contains or is nested inside `runRecordPath`; no
+    * segment of a table path is the run record file name. All comparisons use [[locationKey]], so
+    * case and trailing-dot variants count as the same location. Only paths that pass
+    * [[relativePath]] are compared (`.`, `..`, empty segments and `%` are already rejected there).
+    */
+  private def disjointPaths(m: LoadManifest, tables: List[LoadTable]): List[ValidationError] =
+    def valid(p: String): Boolean = p != null && relativePath("path", p).isEmpty
+    val runKey                    = Option(m.runRecordPath).filter(valid).map(locationKey)
+    val runFileKey                = locationKey(LoadManifest.RunRecordFile)
+    val located                   = tables.zipWithIndex.collect {
+      case (t, i) if t != null && valid(t.path) => (i, locationKey(t.path))
+    }
+    def overlap(a: List[String], b: List[String]): Boolean = a.startsWith(b) || b.startsWith(a)
+    located.flatMap { (i, k) =>
+      val others = located.collect { case (j, kj) if j != i && overlap(k, kj) => j }
+      val record = k.exists(runFileKey.contains) || runKey.exists(overlap(k, _))
+      List(
+        others.headOption.toList.flatMap(j =>
+          err(
+            s"tables[$i].path",
+            ValidationCode.InvalidValue,
+            s"overlaps tables[$j].path (equal, nested or containing; case and trailing '.' ignored)"
+          )
+        ),
+        when(record)(
+          err(
+            s"tables[$i].path",
+            ValidationCode.InvalidValue,
+            s"must not equal, contain or alias the run record (${LoadManifest.RunRecordFile})"
+          )
+        )
+      ).flatten
+    }
+
   def manifest(m: LoadManifest): List[ValidationError] =
     val tables     = lst(m.tables)
     val names      = tables.filter(_ != null).map(_.table).filter(_ != null)
@@ -349,6 +427,7 @@ private[core] object LoadChecks:
           if t == null then Nil else prefixed(s"tables[$i]", table(m.target, t))
         }
       ),
+      disjointPaths(m, tables),
       requiredList("notes", m.notes),
       lst(m.notes).filter(_ != null).flatMap(nonBlank("notes", _))
     ).flatten

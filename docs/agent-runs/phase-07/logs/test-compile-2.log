@@ -1,0 +1,32 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 5 Scala sources to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 10 Scala sources to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] compiling 5 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[error] -- [E171] Type Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\StorageAdv.scala:78:36 
+[error] 78 |    ): NeptuneLoader = NeptuneLoader(settings, o, b, k, retry, FixedClock(0L), mode)
+[error]    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |missing argument for parameter loaderCodeVersion of constructor NeptuneLoader in class NeptuneLoader: (settings: scholarchain.core.StorageSettings,
+[error]    |  objects: scholarchain.storage.ObjectStore,
+[error]    |  bulk: scholarchain.storage.GraphBulkLoader,
+[error]    |  kv: scholarchain.storage.KeyValueStore, retry: scholarchain.storage.Retry,
+[error]    |  clock: scholarchain.storage.Clock, mode: scholarchain.storage.LoadMode,
+[error]    |  loaderCodeVersion: String): scholarchain.storage.NeptuneLoader
+[error] -- [E171] Type Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\StorageAdv.scala:97:34 
+[error] 97 |    ): VectorLoader = VectorLoader(s, o, v, e, k, retry, FixedClock(0L), mode)
+[error]    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |missing argument for parameter loaderCodeVersion of constructor VectorLoader in class VectorLoader: (settings: scholarchain.core.StorageSettings,
+[error]    |  objects: scholarchain.storage.ObjectStore,
+[error]    |  vectors: scholarchain.storage.VectorStore,
+[error]    |  embedder: scholarchain.storage.Embedder,
+[error]    |  kv: scholarchain.storage.KeyValueStore, retry: scholarchain.storage.Retry,
+[error]    |  clock: scholarchain.storage.Clock, mode: scholarchain.storage.LoadMode,
+[error]    |  loaderCodeVersion: String): scholarchain.storage.VectorLoader
+[error] two errors found
+[error] (tests / Test / compileIncremental) Compilation failed
+[error] Total time: 41 s, completed Nov 22, 2026, 5:20:51 AM

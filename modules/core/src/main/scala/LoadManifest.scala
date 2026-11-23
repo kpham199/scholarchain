@@ -14,6 +14,110 @@ object ExportSchemaVersion:
   val Supported: Set[Int] = Set(1)
   val ColumnName: String  = "schemaVersion"
 
+/** Strict number and boolean codecs of the load-manifest contract. uPickle's primitive readers
+  * decode JSON `null` as `0` or `false`, parse JSON strings (`"1015"`), truncate fractions (`1.5`
+  * to `1`) and wrap out-of-range integers. These readers accept only:
+  *   - `Int` and `Long`: a JSON number whose value is integral and in range (`1`, `1.0` and `10e-1`
+  *     read as 1; `1.5`, `4294967297` for an `Int`, `9223372036854775808` are rejected). For `Long`
+  *     only, also a canonical decimal JSON string whose magnitude exceeds 2^53 (or is
+  *     `Long.MinValue`): that is exactly the form in which uPickle's own writer emits such a Long.
+  *   - `Boolean`: JSON `true` or `false` only.
+  *
+  * JSON `null` is rejected with [[ValidationCode.MissingRequired]]; every other wrong type or value
+  * with [[ValidationCode.InvalidValue]]. The writers are uPickle's own, so the wire format does not
+  * change. Each load-manifest record companion takes them as local givens, so its derived codec
+  * uses them for its `Int`, `Long` and `Boolean` fields. `Option[Boolean]` fields are unaffected:
+  * their reader maps `null` to `None` before this reader is reached.
+  */
+private[core] object StrictPrimitives:
+  private def fail(code: ValidationCode, msg: String): Nothing =
+    throw new ContractViolation(List(ValidationError("$", code, msg)))
+
+  private def wrong(what: String, got: String): Nothing =
+    fail(ValidationCode.InvalidValue, s"JSON $got where a $what is expected")
+
+  /** Largest magnitude up to which uPickle writes a Long as a bare JSON number. */
+  private val JsonSafe: Long = 9007199254740992L
+
+  private abstract class Strict[T](what: String) extends SimpleReader[T]:
+    override def expectedMsg: String      = s"expected $what"
+    override def visitNull(index: Int): T =
+      fail(
+        ValidationCode.MissingRequired,
+        s"JSON null where a required $what is expected (at input index $index)"
+      )
+    override def visitTrue(index: Int): T                     = wrong(what, "true")
+    override def visitFalse(index: Int): T                    = wrong(what, "false")
+    override def visitString(s: CharSequence, index: Int): T  = wrong(what, "string")
+    override def visitChar(s: Char, index: Int): T            = wrong(what, "char")
+    override def visitFloat64(d: Double, index: Int): T       = wrong(what, "number")
+    override def visitFloat32(d: Float, index: Int): T        = wrong(what, "number")
+    override def visitInt32(i: Int, index: Int): T            = wrong(what, "number")
+    override def visitInt64(i: Long, index: Int): T           = wrong(what, "number")
+    override def visitUInt64(i: Long, index: Int): T          = wrong(what, "number")
+    override def visitFloat64String(s: String, index: Int): T = wrong(what, "number")
+    override def visitFloat64StringParts(s: CharSequence, d: Int, e: Int, index: Int): T =
+      wrong(what, "number")
+    override def visitArray(length: Int, index: Int): upickle.core.ArrVisitor[Any, T] =
+      wrong(what, "array")
+    override def visitObject(
+        length: Int,
+        jsonableKeys: Boolean,
+        index: Int
+    ): upickle.core.ObjVisitor[Any, T] = wrong(what, "object")
+    override def visitBinary(bytes: Array[Byte], offset: Int, len: Int, index: Int): T =
+      wrong(what, "binary")
+    override def visitExt(tag: Byte, bytes: Array[Byte], offset: Int, len: Int, index: Int): T =
+      wrong(what, "ext")
+
+  /** Integral JSON numbers in `[min, max]`; `from` narrows the range-checked `Long`. */
+  private abstract class StrictIntegral[T](what: String, min: Long, max: Long, from: Long => T)
+      extends Strict[T](what):
+    private def ranged(v: Long): T =
+      if v < min || v > max then wrong(what, s"number $v out of range") else from(v)
+
+    private def text(s: String): T =
+      val n =
+        try BigDecimal(s)
+        catch
+          case _: NumberFormatException => wrong(what, "malformed number")
+      // Range first, so a huge exponent never expands into a huge integer.
+      if n < BigDecimal(min) || n > BigDecimal(max) then wrong(what, "number out of range")
+      else if !n.isWhole then wrong(what, s"non-integral number $s")
+      else from(n.toLongExact)
+
+    override def visitInt32(i: Int, index: Int): T   = ranged(i.toLong)
+    override def visitInt64(i: Long, index: Int): T  = ranged(i)
+    override def visitUInt64(i: Long, index: Int): T =
+      if i < 0 then wrong(what, "number out of range") else ranged(i)
+    override def visitFloat64(d: Double, index: Int): T =
+      if d.isNaN || d.isInfinite then wrong(what, "non-finite number")
+      else text(new java.math.BigDecimal(d).toString)
+    override def visitFloat32(d: Float, index: Int): T        = visitFloat64(d.toDouble, index)
+    override def visitFloat64String(s: String, index: Int): T = text(s)
+    override def visitFloat64StringParts(s: CharSequence, d: Int, e: Int, index: Int): T =
+      text(s.toString)
+
+  private object IntReader
+      extends StrictIntegral[Int]("int", Int.MinValue.toLong, Int.MaxValue.toLong, _.toInt)
+
+  private object LongReader
+      extends StrictIntegral[Long]("long", Long.MinValue, Long.MaxValue, identity):
+    // uPickle writes a Long beyond 2^53 as a canonical decimal string; accept exactly that form.
+    override def visitString(s: CharSequence, index: Int): Long =
+      val str = s.toString
+      str.toLongOption match
+        case Some(v) if v.toString == str && (v == Long.MinValue || math.abs(v) > JsonSafe) => v
+        case _ => wrong("long", "string")
+
+  private object BooleanReader extends Strict[Boolean]("boolean"):
+    override def visitTrue(index: Int): Boolean  = true
+    override def visitFalse(index: Int): Boolean = false
+
+  val int: ReadWriter[Int]         = ReadWriter.join(IntReader, readwriter[Int])
+  val long: ReadWriter[Long]       = ReadWriter.join(LongReader, readwriter[Long])
+  val boolean: ReadWriter[Boolean] = ReadWriter.join(BooleanReader, readwriter[Boolean])
+
 /** Store a load manifest feeds. Wire names are frozen. */
 enum LoadTarget(val wire: String):
   case Neptune   extends LoadTarget("neptune")
@@ -108,7 +212,8 @@ object Fingerprint:
 /** One column: name, logical type, nullability. The wire field is named `type`. */
 final case class ColumnSpec(name: String, `type`: ColumnType, nullable: Boolean)
 object ColumnSpec:
-  given ReadWriter[ColumnSpec] = macroRW[ColumnSpec]
+  private given ReadWriter[Boolean] = StrictPrimitives.boolean
+  given ReadWriter[ColumnSpec]      = macroRW[ColumnSpec]
 
 /** Neptune key roles. See [[NeptuneElement]] for which fields each element needs.
   *
@@ -181,7 +286,9 @@ final case class LoadTable(
     s3vectors: Option[S3VectorsKeys]
 )
 object LoadTable:
-  given ReadWriter[LoadTable] = macroRW[LoadTable]
+  private given ReadWriter[Int]  = StrictPrimitives.int
+  private given ReadWriter[Long] = StrictPrimitives.long
+  given ReadWriter[LoadTable]    = macroRW[LoadTable]
 
   /** Validation of one entry in a manifest for `target`. */
   def errorsFor(target: LoadTarget, t: LoadTable): List[ValidationError] =
@@ -193,9 +300,18 @@ object LoadTable:
   * with [[LoadManifest.read]], which validates everything below.
   *
   * Contract:
-  *   - `outputRoot` is an absolute URI with scheme `s3`, `s3a` or `file`, without a `..` or empty
-  *     segment (no `//`; empty segments are rejected, never normalized) and with at most one
-  *     trailing `/`; table paths are relative to it ([[LoadManifest.resolve]]).
+  *   - `outputRoot` is an absolute URI with scheme `s3`, `s3a` or `file`, without user-info,
+  *     without a `..`, `.` or empty segment (no `//`; such segments are rejected, never normalized)
+  *     and with at most one trailing `/`; table paths are relative to it
+  *     ([[LoadManifest.resolve]]). For `s3`/`s3a` the authority is exactly a plain bucket name (no
+  *     port); a `file` URI has no authority (`file:/p` or `file:///p`).
+  *   - Table paths are disjoint locations: none equals, is nested inside or contains another, none
+  *     equals, contains or is nested inside `runRecordPath`, and no segment is `_RUN.json`.
+  *     Comparison ignores case and trailing `.` (see `LoadChecks.disjointPaths`).
+  *   - Every number and boolean field (`formatVersion`, `schemaVersion`, `rows`, `nullable`) is
+  *     required: JSON `null` is rejected, never read as `0` or `false`. Numbers must be integral
+  *     JSON numbers in range and booleans JSON `true` or `false`; strings, fractions and other
+  *     types are rejected (the one exception is uPickle's quoted form of a Long beyond 2^53).
   *   - `runId` is required and a well-formed [[RunId]]; JSON `null` is rejected.
   *   - Every list field (`tables`, `notes`, `columns`, `partitionColumns`,
   *     `s3vectors.metadataColumns`) is required: JSON `null` is rejected, never read as empty, and
@@ -293,4 +409,5 @@ object LoadManifest:
       loaded.fingerprint == incoming.fingerprint
 
   given validator: Validator[LoadManifest] = m => LoadChecks.manifest(m)
+  private given ReadWriter[Int]            = StrictPrimitives.int
   given ReadWriter[LoadManifest]           = Wire.checked(macroRW[LoadManifest])
