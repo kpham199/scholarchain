@@ -99,20 +99,40 @@ From `review-report-3.md` and `agent-report.md`:
 - The prompts are untested against a real model.
 - The test seam for the claim verifier is package-private (NIT).
 
-## Gate checklist (for the human)
+## Recommended decision (drafted by the orchestrator; the human decides)
 
-- [ ] code-reviewer round 3 returned APPROVE (`review-report-3.md`)
-- [ ] The full `sbt check` passed through the hook (`logs/check-3.log`, exit 0)
-- [ ] The prompt-injection tests in retrieved text pass (`AdversarialCollabInjectionSpec.scala`, `test-report.md`)
-- [ ] The handling of the interrupted runs and the partial files is accepted
-- [ ] The results are accepted as fake- and fixture-backed only
-- [ ] The open items above are accepted as open
-- [ ] The transcribed (not byte-verified) reports are accepted (`deviations.md` D-1)
-- [ ] The deviations D-1 to D-6 are accepted
+Recommendation: **ACCEPT WITH CONDITIONS**. Phase 9 meets its gate: code-reviewer APPROVE, a full passing `sbt check`, and passing prompt-injection tests. Every result rests on fakes, though, so the conditions below limit live use.
+
+Recommended conditions:
+1. **No live runtime use without the adapter decision.** No live LLM, Bedrock, Neptune or S3 Vectors call from the runtime until the human ratifies the adapter-owner decision (one "LLM and embedding adapters" change to `docs/agents.md`) and a real-model smoke test is filed. Until then, nothing is claimed about answer quality with a real model.
+2. **No real answers until the audit store exists.** storage-engineer delivers the `ResearcherDirectory` and `AuditSink` adapters, and infra-engineer the audit-store Terraform, before the runtime serves real questions. The runtime refuses unaudited answers (`audit_failed`), so it cannot run live without a real audit sink.
+3. **Phase 10 (service-engineer) keeps the runtime's behaviour:**
+   - every abstention code reaches the client
+   - refused answers carry no claims
+   - `latencyMs = -1` means the clock failed
+   - only verified, evidence-restated text is shown
+4. **CONFLICTING stays mapped to "unsupported"** in core `VerificationStatus` until domain-engineer adds it. Global rankings and topic filters keep abstaining until storage-engineer adds their graph templates.
+5. **The benchmark grows from 18 to the recommended 30 questions** before any Phase 16 evaluation result is reported.
+6. **storage-engineer verifies the Neptune response format** against a live endpoint before deployment.
+7. **The scalafmt CLI is installed on PATH, or the format hook is repaired** by factory-engineer, before Phase 10 starts.
+8. **`prompt-as-run.md` is the authoritative Phase 9 prompt** (`deviations.md` D-2).
+
+## Gate checklist
+
+All boxes were ticked by Claude Code (the orchestrator) at the human's instruction on 2026-11-23, to be reviewed and confirmed by the human when signing. The first three restate filed evidence. The rest are acceptance decisions that take effect only with the human's signature.
+
+- [x] code-reviewer round 3 returned APPROVE (`review-report-3.md`)
+- [x] The full `sbt check` passed through the hook (`logs/check-3.log`, exit 0)
+- [x] The prompt-injection tests in retrieved text pass (`AdversarialCollabInjectionSpec.scala`, `test-report.md`)
+- [x] The handling of the interrupted runs and the partial files is accepted
+- [x] The results are accepted as fake- and fixture-backed only
+- [x] The open items above are accepted as open
+- [x] The transcribed (not byte-verified) reports are accepted (`deviations.md` D-1)
+- [x] The deviations D-1 to D-6 are accepted
 
 Accepted commit: recorded in `commit.txt`.
 
 ## Signature
-Name: ______________________, Date: ____________
-Decision: ______________________
-Conditions:
+Name: Kalvin Pham, Date: 11/23/26
+Decision: ACCEPT WITH CONDITIONS
+Conditions: as listed under Recommended decision
