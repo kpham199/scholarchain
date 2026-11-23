@@ -25,7 +25,7 @@ Conditions (recorded 2026-11-22 at the human's instruction):
 5. `prompt.md` is filed to back the UNBACKED rows.
 6. factory-engineer amends `docs/agents.md` §3 for the `docs/agent-runs/**` and `Versions.awsSdk` rulings.
 
-Accepted commit:
+Accepted commit: 3b32c8edad8f7745e0208387874ab38252200485
 
 ## Evidence
 
