@@ -1,0 +1,23 @@
+# TEMPLATE. Copy to a directory OUTSIDE the repository as dev.backend.hcl, fill it in, and
+# export its absolute path (the scripts refuse a path inside the repository):
+#
+#   export SCHOLARCHAIN_BACKEND_CONFIG=/path/outside/the/repo/dev.backend.hcl
+#   terraform -chdir=infra/terraform init -backend-config="$SCHOLARCHAIN_BACKEND_CONFIG"
+#
+# No secrets: credentials come from the human's own AWS profile, never from this file.
+# The state bucket is created once by the human, outside Terraform: versioning on, default
+# encryption on, public access blocked, TLS-only bucket policy, access limited to the operators.
+
+bucket       = "<state bucket name>"
+key          = "scholarchain/dev/terraform.tfstate"
+region       = "us-east-2"
+encrypt      = true
+use_lockfile = true
+
+# Set the same bucket and key (and kms_key_id, if used) as terraform_state_bucket_name,
+# terraform_state_key (and terraform_state_kms_key_arn) in your dev.local.tfvars (template
+# dev.local.tfvars.example): the operator roles are scoped to exactly this state object and its
+# <key>.tflock lock file.
+#
+# Optional: encrypt state with a customer managed key the human controls.
+# kms_key_id = "<kms key arn>"

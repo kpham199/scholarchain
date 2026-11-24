@@ -1,0 +1,53 @@
+PS C:\Users\kalvi\scholarchain-infra> terraform -chdir=infra/terraform init -backend=false -input=false
+Initializing modules...
+
+Initializing provider plugins...
+- Reusing version 6.73.0 of hashicorp/aws from the dependency lock file
+- Using previously-installed hashicorp/aws v6.73.0
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+PS C:\Users\kalvi\scholarchain-infra> terraform -chdir=infra/terraform test
+tests\identity_operators.tftest.hcl... in progress
+  run "no_operator_roles_by_default"... pass
+  run "plan_role_requires_state_location"... pass
+  run "deployment_role_requires_state_location"... pass
+  run "pipeline_operator_role_requires_state_location"... pass
+  run "pipeline_operator_role_needs_emr_enabled"... pass
+  run "operator_roles_created_with_state_location"... pass
+tests\identity_operators.tftest.hcl... tearing down
+tests\identity_operators.tftest.hcl... pass
+tests\pipeline.tftest.hcl... in progress
+  run "disabled_creates_nothing"... pass
+  run "definition_validates_types_and_pins_loader_revision"... pass
+  run "max_capacity_below_core_capacity_rejected"... pass
+  run "release_label_required_when_enabled"... pass
+tests\pipeline.tftest.hcl... tearing down
+tests\pipeline.tftest.hcl... pass
+tests\root.tftest.hcl... in progress
+  run "dev_defaults_create_no_services_no_emr_no_alb"... pass
+  run "neptune_1_2_0_0_rejected"... pass
+  run "neptune_1_1_1_0_rejected"... pass
+  run "neptune_three_part_version_rejected"... pass
+  run "neptune_1_2_0_1_accepted"... pass
+  run "neptune_1_10_0_0_accepted"... pass
+  run "ecs_service_that_may_run_needs_min_count_1"... pass
+  run "ecs_service_running_with_min_count_1_accepted"... pass
+  run "at_most_one_ingress_service"... pass
+  run "allowed_account_ids_must_not_be_empty"... pass
+  run "allowed_account_ids_must_be_12_digits"... pass
+  run "emr_enabled_requires_release_label"... pass
+  run "budget_without_subscribers_is_flagged"... pass
+  run "alarm_topic_without_subscribers_is_flagged"... pass
+  run "budget_zero_needs_no_subscribers"... pass
+tests\root.tftest.hcl... tearing down
+tests\root.tftest.hcl... pass
+
+Success! 25 passed, 0 failed.

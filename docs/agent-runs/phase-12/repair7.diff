@@ -1,0 +1,1128 @@
+--- a/infra/terraform/variables.tf
++++ b/infra/terraform/variables.tf
+@@ -149,7 +149,7 @@
+ }
+ 
+ variable "interface_endpoints" {
+-  description = "AWS services to reach through interface VPC endpoints (service short names such as ecr.api, ecr.dkr, logs, sts, secretsmanager, bedrock-runtime, sqs, states). Each costs per AZ-hour, so the default is none and egress goes through NAT. S3 and DynamoDB always use free gateway endpoints."
++  description = "AWS services to reach through interface VPC endpoints (service short names such as ecr.api, ecr.dkr, logs, sts, secretsmanager, bedrock-runtime, states). Each costs per AZ-hour, so the default is none and egress goes through NAT. S3 and DynamoDB always use free gateway endpoints."
+   type        = list(string)
+   default     = []
+ }
+@@ -396,37 +396,40 @@
+ 
+ variable "ecs_services" {
+   description = <<-EOT
+-    Long-running ECS services. modules/services exposes no code yet, so this is a PROPOSED
+-    consolidation for service-engineer to confirm: the Graph-RAG steps (graph retrieval, vector
+-    retrieval, ranking, answer synthesis, verification) run in-process in query-api through the
+-    rag library, and asynchronous work runs in worker. Each entry scales independently; adding
+-    an entry adds an image repository, task definition, service and log group.
+-    role: runtime (read-only data access plus sessions/evidence) or worker (runtime plus queue
+-    consumption). port: container port (null = no inbound traffic). PROPOSED port values must be
+-    confirmed by service-engineer.
+-
+-    Counts (Application Auto Scaling owns the running count):
+-      - desired_count is used ONLY when the service is first created. Terraform ignores later
+-        changes to it (lifecycle ignore_changes), so editing it in tfvars does nothing.
+-      - To change how many tasks run, change min_count / max_count: the scalable target keeps
+-        the running count inside [min_count, max_count].
+-      - CPU target tracking cannot scale out from 0 tasks (no CPU metric), so a service that is
+-        meant to run needs min_count >= 1. A service that is meant to be OFF sets
+-        min_count = desired_count = max_count = 0 (the default: no running cost).
+-    ingress: at most one service may set ingress = true (the HTTPS listener forwards every
+-    path to it).
++    The long-running ECS service. Layout from the Phase 10 service report
++    (docs/agent-runs/phase-10/agent-report.md, section 9): ONE container, query-api, entry
++    point ServiceMain, listening on port 8080. The Graph-RAG steps run in-process through the
++    rag library. There is NO worker service and NO jobs queue: async jobs and Idempotency-Key
++    records are held in memory per process, so only ONE replica behaves correctly (a second
++    task would not see the first task's jobs). A worker split needs durable job and idempotency
++    stores (storage-engineer) and a queue (infra-engineer) that do not exist yet; adding it is a
++    layout change, not a tfvars edit.
++
++    The validations below therefore accept exactly one entry, query-api, with role runtime,
++    port 8080 and a task count of either 0 (off) or 1 (on):
++      - min_count = desired_count = max_count = 1 (the default): one task runs while image_tag
++        is set. No task definition or service exists while image_tag is null.
++      - min_count = desired_count = max_count = 0: the service exists but runs nothing.
++      - Any count above 1 is REJECTED at plan time (not just defaulted), because a second
++        replica would silently split the in-memory job and idempotency state.
++    desired_count is used only when the service is first created (lifecycle ignore_changes);
++    the running count afterwards is held inside [min_count, max_count] by the scalable target.
++    CPU target tracking cannot scale out from 0 tasks, so a running service needs min_count 1.
++
++    Health probes are fixed by the application, not configurable here (modules/runtime):
++    load balancer target health GET /readyz, container liveness GET /healthz.
++    ingress: true routes the optional HTTPS load balancer (ingress_enabled) to the service.
+   EOT
+   type = map(object({
+-    role              = string
+-    cpu               = number
+-    memory            = number
+-    port              = optional(number)
+-    desired_count     = number
+-    min_count         = number
+-    max_count         = number
+-    use_spot          = optional(bool, false)
+-    ingress           = optional(bool, false)
+-    health_check_path = optional(string)
++    role          = string
++    cpu           = number
++    memory        = number
++    port          = optional(number)
++    desired_count = number
++    min_count     = number
++    max_count     = number
++    use_spot      = optional(bool, false)
++    ingress       = optional(bool, false)
+   }))
+   default = {
+     query-api = {
+@@ -434,43 +437,37 @@
+       cpu           = 512
+       memory        = 1024
+       port          = 8080
+-      desired_count = 0
+-      min_count     = 0
+-      max_count     = 0
++      desired_count = 1
++      min_count     = 1
++      max_count     = 1
+       ingress       = true
+     }
+-    worker = {
+-      role          = "worker"
+-      cpu           = 512
+-      memory        = 1024
+-      desired_count = 0
+-      min_count     = 0
+-      max_count     = 0
+-      use_spot      = true
+-    }
+   }
+ 
+   validation {
+-    condition = alltrue([
+-      for k, s in var.ecs_services :
+-      contains(["runtime", "worker"], s.role) && s.min_count <= s.desired_count && s.desired_count <= s.max_count && s.max_count <= 4
+-    ])
+-    error_message = "Each service needs role runtime|worker and min_count <= desired_count <= max_count <= 4 (raising the bound of 4 is a scale change for the human)."
++    condition     = length(var.ecs_services) == 1 && contains(keys(var.ecs_services), "query-api")
++    error_message = "ecs_services must contain exactly one service, query-api (Phase 10 layout: a single container; there is no worker service and no jobs queue)."
+   }
+ 
+   validation {
+-    condition     = alltrue([for k, s in var.ecs_services : s.min_count >= 1 || s.max_count == 0])
+-    error_message = "A service that may run (max_count > 0) needs min_count >= 1: CPU target tracking cannot scale out from 0 tasks. Use min_count = desired_count = max_count = 0 for a service that is off."
++    condition = alltrue([
++      for k, s in var.ecs_services :
++      s.role == "runtime" && s.port == 8080
++    ])
++    error_message = "query-api must have role = \"runtime\" and port = 8080 (the port ServiceMain listens on; the container also receives SCHOLARCHAIN_SERVICES_PORT = 8080)."
+   }
+ 
+   validation {
+-    condition     = length([for k, s in var.ecs_services : k if s.ingress]) <= 1
+-    error_message = "At most one service may set ingress = true: the HTTPS listener rule forwards every path (/*) to the ingress service, so a second one would be unreachable."
++    condition = alltrue([
++      for k, s in var.ecs_services :
++      s.min_count <= s.desired_count && s.desired_count <= s.max_count && s.desired_count <= 1 && s.max_count <= 1
++    ])
++    error_message = "query-api needs min_count <= desired_count <= max_count with desired_count <= 1 and max_count <= 1: jobs and idempotency records are in memory per process, so only one replica behaves correctly."
+   }
+ 
+   validation {
+-    condition     = !contains(keys(var.ecs_services), "loader")
+-    error_message = "'loader' is reserved for the one-off loader task."
++    condition     = alltrue([for k, s in var.ecs_services : s.min_count >= 1 || s.max_count == 0])
++    error_message = "A service that may run (max_count > 0) needs min_count >= 1: CPU target tracking cannot scale out from 0 tasks. Use min_count = desired_count = max_count = 0 for a service that is off."
+   }
+ }
+ 
+--- a/infra/terraform/main.tf
++++ b/infra/terraform/main.tf
+@@ -6,7 +6,6 @@
+ #   dynamodb      operational tables (modules/storage Dynamo.scala)
+ #   neptune       graph store
+ #   vectors       S3 Vectors bucket and indexes
+-#   messaging     jobs queue and DLQ
+ #   identity      every IAM role (security review surface)
+ #   runtime       ECR, ECS cluster, task definitions, services, service discovery, optional ALB
+ #   pipeline      EMR security configuration and the bounded pipeline state machine (emr_enabled)
+@@ -14,6 +13,11 @@
+ #
+ # OpenSearch is deliberately NOT created: no module implements or evaluates an OpenSearch hot or
+ # hybrid tier (modules/storage and modules/rag use S3 Vectors only).
++#
++# There is deliberately NO worker service and NO SQS jobs queue (Phase 10 layout: a single
++# query-api container whose async jobs and idempotency records are in memory per process). A
++# worker split needs durable job/idempotency stores and a queue; it is a new layout decision,
++# not a toggle, so no off-by-default queue, worker role or worker security group is kept.
+ 
+ locals {
+   metrics_namespace = "ScholarChain"
+@@ -135,13 +139,6 @@
+   cleanup_mode                 = var.cleanup_mode
+ }
+ 
+-module "messaging" {
+-  source = "./modules/messaging"
+-
+-  name_prefix  = local.name_prefix
+-  data_key_arn = module.foundation.data_key_arn
+-}
+-
+ module "neptune" {
+   source = "./modules/neptune"
+ 
+@@ -181,8 +178,6 @@
+   vector_index_arns           = module.vectors.index_arns
+   neptune_cluster_resource_id = module.neptune.cluster_resource_id
+   neptune_cluster_identifier  = local.name_prefix
+-  jobs_queue_arn              = module.messaging.jobs_queue_arn
+-  dlq_arn                     = module.messaging.dlq_arn
+ 
+   image_names                 = local.image_names
+   log_group_names             = local.log_group_names
+@@ -288,8 +283,6 @@
+   alarm_emails      = var.alarm_emails
+   metrics_namespace = local.metrics_namespace
+ 
+-  jobs_queue_name            = module.messaging.jobs_queue_name
+-  dlq_name                   = module.messaging.dlq_name
+   ecs_cluster_name           = module.runtime.cluster_name
+   ecs_service_names          = module.runtime.service_names
+   ecs_log_group_names        = module.runtime.log_group_names
+@@ -314,6 +307,16 @@
+   }
+ }
+ 
++# Not a failure on purpose: putting the service behind the load balancer is a human decision
++# (ingress_enabled is a security change), and the plan must stay producible. The warning states
++# the consequence. Remove this check once production adapters exist and /readyz returns 200.
++check "query_api_not_ready_behind_alb" {
++  assert {
++    condition     = !(var.ingress_enabled && var.image_tag != null && anytrue([for k, s in var.ecs_services : s.ingress && s.max_count > 0]))
++    error_message = "ingress_enabled with a running query-api: the load balancer health check is GET /readyz (exact 200), and /readyz returns 503 until production adapters exist (Phase 10 report, section 9). Expected result after apply: the target stays unhealthy, ECS stops and replaces the task after the 120 s grace period, the deployment circuit breaker marks the deployment FAILED (rolling back to the last COMPLETED deployment, if any), and scripts/deploy/deploy.sh verify fails. Keep ingress_enabled = false until /readyz is ready."
++  }
++}
++
+ check "alarm_topic_has_subscribers" {
+   assert {
+     condition     = length(var.alarm_emails) > 0
+--- a/infra/terraform/outputs.tf
++++ b/infra/terraform/outputs.tf
+@@ -25,18 +25,21 @@
+   }
+ }
+ 
+-output "jobs_queue_url" { value = module.messaging.jobs_queue_url }
+-output "dlq_name" { value = module.messaging.dlq_name }
+-
+ output "ecr_repository_urls" { value = module.runtime.repository_urls }
+ output "ecs_cluster_name" { value = module.runtime.cluster_name }
+ output "ecs_service_names" { value = module.runtime.service_names }
+ output "ingress_dns_name" { value = module.runtime.ingress_dns_name }
+ 
+-output "ingress_health_paths" {
+-  value = { for k, s in var.ecs_services : k => s.health_check_path if var.ingress_enabled && s.ingress && s.health_check_path != null }
++# Per service behind the load balancer: the readiness path the target group checks (read from
++# the planned target group) and the liveness path. Empty while ingress is off or image_tag is
++# null. scripts/smoke/smoke-test.sh probes both through --base-url.
++output "ingress_probe_paths" {
++  value = { for k, hc in module.runtime.target_group_health_checks : k => { readiness = hc.path, liveness = module.runtime.probe_paths.liveness } }
+ }
+ 
++# Target group per ingress service, for the read-only target-health check in smoke-test.sh.
++output "ingress_target_group_arns" { value = module.runtime.target_group_arns }
++
+ output "pipeline_state_machine_arn" { value = module.pipeline.state_machine_arn }
+ output "loader_task_family" { value = local.task_families["loader"] }
+ output "deployment_role_arn" { value = module.identity.deployment_role_arn }
+--- a/infra/terraform/environments/dev.tfvars
++++ b/infra/terraform/environments/dev.tfvars
+@@ -55,7 +55,14 @@
+ 
+ # --- runtime ---------------------------------------------------------------------------------
+ # image_tag is set per deployment by scripts/deploy (the Git SHA of the pushed images). While it
+-# is null, no task definitions or services exist.
++# is null, no task definitions or services exist. Once it is set, the default ecs_services runs
++# exactly ONE query-api task (Fargate 0.5 vCPU / 1 GiB, port 8080; about 18 USD/month while
++# running, INFERRED list price). There is no worker service. A count above 1 is rejected (async
++# jobs and idempotency records are in memory per process).
++#
++# ingress_enabled stays false: the load balancer health-checks GET /readyz (exact 200), which
++# answers 503 until production adapters exist, so a query-api behind the load balancer is
++# replaced as unhealthy and its deployment fails (see modules/runtime/main.tf).
+ ingress_enabled = false
+ 
+ # --- EMR pipeline: OFF (expensive scale change; needs explicit human approval) --------------
+--- a/infra/terraform/modules/runtime/variables.tf
++++ b/infra/terraform/modules/runtime/variables.tf
+@@ -15,17 +15,17 @@
+ }
+ 
+ variable "services" {
++  description = "Validated by the root variable ecs_services: exactly one service, query-api, port 8080, at most one task."
+   type = map(object({
+-    role              = string
+-    cpu               = number
+-    memory            = number
+-    port              = optional(number)
+-    desired_count     = number
+-    min_count         = number
+-    max_count         = number
+-    use_spot          = optional(bool, false)
+-    ingress           = optional(bool, false)
+-    health_check_path = optional(string)
++    role          = string
++    cpu           = number
++    memory        = number
++    port          = optional(number)
++    desired_count = number
++    min_count     = number
++    max_count     = number
++    use_spot      = optional(bool, false)
++    ingress       = optional(bool, false)
+   }))
+ }
+ 
+--- a/infra/terraform/modules/runtime/ingress.tf
++++ b/infra/terraform/modules/runtime/ingress.tf
+@@ -27,12 +27,18 @@
+   target_type = "ip"
+   vpc_id      = var.vpc_id
+ 
++  # Readiness: GET /readyz must answer exactly 200. /readyz answers 503 until production adapters
++  # exist, so the target is unhealthy until then; that is intended and is NOT masked by widening
++  # the matcher (see the header of main.tf for what ECS and the scripts do about it).
+   health_check {
+-    path                = coalesce(each.value.health_check_path, "/")
+-    matcher             = "200-399"
++    path                = local.readiness_path
++    matcher             = "200"
++    protocol            = "HTTP"
++    port                = "traffic-port"
+     healthy_threshold   = 2
+     unhealthy_threshold = 3
+     interval            = 30
++    timeout             = 5
+   }
+ }
+ 
+@@ -54,9 +60,17 @@
+   }
+ }
+ 
+-# One forward-everything rule. The root variable ecs_services allows at most ONE ingress
+-# service, so the /* rule is never shadowed by another; the precondition below repeats the
++# One forward-everything rule. The root variable ecs_services allows exactly ONE service
++# (query-api), so the /* rule is never shadowed by another; the precondition below repeats the
+ # check where the rule is built.
++#
++# Connection handling (Phase 10 asked for "a buffering load balancer with connection limits";
++# NOT changed in this round): an ALB terminates TLS and HTTP and forwards complete requests to
++# the target, so slow clients do not hold the JDK HttpServer's threads during header transfer
++# (INFERRED from ALB being a layer-7 proxy; not measured). The ALB has no per-target or
++# per-client connection limit setting here; the only limits are the service's own
++# maxConnections and admission control. drop_invalid_header_fields is on; idle timeout and
++# desync mitigation are provider defaults.
+ resource "aws_lb_listener_rule" "this" {
+   for_each     = local.ingress_services
+   listener_arn = aws_lb_listener.https[0].arn
+--- a/infra/terraform/modules/runtime/outputs.tf
++++ b/infra/terraform/modules/runtime/outputs.tf
+@@ -9,3 +9,17 @@
+ output "ingress_dns_name" { value = try(aws_lb.this[0].dns_name, null) }
+ output "ingress_arn_suffix" { value = try(aws_lb.this[0].arn_suffix, null) }
+ output "target_group_arn_suffixes" { value = { for k, t in aws_lb_target_group.this : k => t.arn_suffix } }
++output "target_group_arns" { value = { for k, t in aws_lb_target_group.this : k => t.arn } }
++
++# Read from the planned resources (configured values, so known at plan time). Used by the root
++# output ingress_probe_paths and by tests/root.tftest.hcl.
++output "target_group_health_checks" {
++  value = { for k, t in aws_lb_target_group.this : k => { path = t.health_check[0].path, matcher = t.health_check[0].matcher, port = t.port } }
++}
++
++# The healthCheck object each container definition receives (keyed by container name).
++output "container_health_checks" { value = local.container_health_checks }
++
++output "probe_paths" {
++  value = { readiness = local.readiness_path, liveness = local.liveness_path }
++}
+--- a/infra/terraform/modules/identity/main.tf
++++ b/infra/terraform/modules/identity/main.tf
+@@ -2,8 +2,8 @@
+ # place to read. SECURITY CHANGE: every role and policy here needs human approval.
+ #
+ # Separation:
+-#   runtime  (query services)  read-only on stores, plus its own sessions and evidence bundles
+-#   worker   (queue consumers) runtime permissions plus consuming the jobs queue
++#   runtime  (query-api)        read-only on stores, plus its own sessions and evidence bundles
++#                               (no worker role and no queue grants: Phase 10 has one container)
+ #   loader   (one-off ECS task) writes the stores from pipeline outputs
+ #   neptune-loader (assumed by Neptune itself) reads the bulk-load staging prefix only
+ #   emr-service / emr-ec2 (pipeline clusters) and sfn (pipeline orchestration), only if emr_enabled
+@@ -198,12 +198,6 @@
+     actions   = ["neptune-db:connect", "neptune-db:ReadDataViaQuery", "neptune-db:GetQueryStatus"]
+     resources = [local.neptune_db_arn]
+   }
+-  statement {
+-    sid       = "EnqueueJobs"
+-    actions   = ["sqs:SendMessage", "sqs:GetQueueAttributes"]
+-    resources = [var.jobs_queue_arn]
+-  }
+-
+   dynamic "statement" {
+     for_each = length(local.runtime_model_arn) > 0 ? [1] : []
+     content {
+@@ -264,29 +258,6 @@
+   policy = data.aws_iam_policy_document.runtime.json
+ }
+ 
+-# --- worker role -----------------------------------------------------------------------------
+-
+-data "aws_iam_policy_document" "worker" {
+-  source_policy_documents = [data.aws_iam_policy_document.runtime.json]
+-
+-  statement {
+-    sid       = "ConsumeJobs"
+-    actions   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes"]
+-    resources = [var.jobs_queue_arn]
+-  }
+-}
+-
+-resource "aws_iam_role" "worker" {
+-  name               = "${var.name_prefix}-worker"
+-  assume_role_policy = data.aws_iam_policy_document.trust_ecs_tasks.json
+-}
+-
+-resource "aws_iam_role_policy" "worker" {
+-  name   = "worker"
+-  role   = aws_iam_role.worker.id
+-  policy = data.aws_iam_policy_document.worker.json
+-}
+-
+ # --- loader role -----------------------------------------------------------------------------
+ 
+ data "aws_iam_policy_document" "loader" {
+--- a/infra/terraform/modules/identity/outputs.tf
++++ b/infra/terraform/modules/identity/outputs.tf
+@@ -3,7 +3,6 @@
+ output "task_role_arns" {
+   value = {
+     runtime = aws_iam_role.runtime.arn
+-    worker  = aws_iam_role.worker.arn
+     loader  = aws_iam_role.loader.arn
+   }
+ }
+--- a/infra/terraform/modules/identity/variables.tf
++++ b/infra/terraform/modules/identity/variables.tf
+@@ -15,8 +15,6 @@
+ variable "vector_index_arns" { type = map(string) }
+ variable "neptune_cluster_resource_id" { type = string }
+ variable "neptune_cluster_identifier" { type = string }
+-variable "jobs_queue_arn" { type = string }
+-variable "dlq_arn" { type = string }
+ 
+ variable "image_names" { type = list(string) }
+ variable "log_group_names" { type = map(string) }
+--- a/infra/terraform/modules/network/security_groups.tf
++++ b/infra/terraform/modules/network/security_groups.tf
+@@ -15,13 +15,6 @@
+   tags        = { Name = "${var.name_prefix}-runtime" }
+ }
+ 
+-resource "aws_security_group" "worker" {
+-  name        = "${var.name_prefix}-worker"
+-  description = "Worker ECS services (queue consumers). No inbound traffic."
+-  vpc_id      = aws_vpc.this.id
+-  tags        = { Name = "${var.name_prefix}-worker" }
+-}
+-
+ resource "aws_security_group" "loader" {
+   name        = "${var.name_prefix}-loader"
+   description = "One-off store loader task. No inbound traffic."
+@@ -31,7 +24,7 @@
+ 
+ resource "aws_security_group" "neptune" {
+   name        = "${var.name_prefix}-neptune"
+-  description = "Neptune cluster: port ${var.neptune_port} from runtime, worker and loader only"
++  description = "Neptune cluster: port ${var.neptune_port} from runtime and loader only"
+   vpc_id      = aws_vpc.this.id
+   tags        = { Name = "${var.name_prefix}-neptune" }
+ }
+@@ -71,7 +64,6 @@
+ locals {
+   workload_sgs = {
+     runtime = aws_security_group.runtime.id
+-    worker  = aws_security_group.worker.id
+     loader  = aws_security_group.loader.id
+   }
+   endpoint_clients = merge(local.workload_sgs, {
+--- a/infra/terraform/modules/network/outputs.tf
++++ b/infra/terraform/modules/network/outputs.tf
+@@ -8,7 +8,6 @@
+   value = {
+     alb         = aws_security_group.alb.id
+     runtime     = aws_security_group.runtime.id
+-    worker      = aws_security_group.worker.id
+     loader      = aws_security_group.loader.id
+     neptune     = aws_security_group.neptune.id
+     endpoints   = aws_security_group.endpoints.id
+--- a/infra/terraform/modules/observability/main.tf
++++ b/infra/terraform/modules/observability/main.tf
+@@ -56,45 +56,12 @@
+   endpoint  = each.value
+ }
+ 
+-# --- SQS -------------------------------------------------------------------------------------
+-
+-resource "aws_cloudwatch_metric_alarm" "dlq_not_empty" {
+-  alarm_name          = "${var.name_prefix}-jobs-dlq-not-empty"
+-  alarm_description   = "Messages in the jobs dead-letter queue: a job failed repeatedly."
+-  namespace           = "AWS/SQS"
+-  metric_name         = "ApproximateNumberOfMessagesVisible"
+-  dimensions          = { QueueName = var.dlq_name }
+-  statistic           = "Maximum"
+-  period              = 300
+-  evaluation_periods  = 1
+-  threshold           = 0
+-  comparison_operator = "GreaterThanThreshold"
+-  treat_missing_data  = "notBreaching"
+-  alarm_actions       = [aws_sns_topic.alarms.arn]
+-  ok_actions          = [aws_sns_topic.alarms.arn]
+-}
+-
+-resource "aws_cloudwatch_metric_alarm" "jobs_backlog_age" {
+-  alarm_name          = "${var.name_prefix}-jobs-oldest-message-age"
+-  alarm_description   = "Oldest job message is older than 15 minutes: workers are down or too few."
+-  namespace           = "AWS/SQS"
+-  metric_name         = "ApproximateAgeOfOldestMessage"
+-  dimensions          = { QueueName = var.jobs_queue_name }
+-  statistic           = "Maximum"
+-  period              = 300
+-  evaluation_periods  = 3
+-  threshold           = 900
+-  comparison_operator = "GreaterThanThreshold"
+-  treat_missing_data  = "notBreaching"
+-  alarm_actions       = [aws_sns_topic.alarms.arn]
+-}
+-
+ # --- ECS -------------------------------------------------------------------------------------
+ 
+ resource "aws_cloudwatch_metric_alarm" "ecs_cpu_high" {
+   for_each            = var.ecs_service_names
+   alarm_name          = "${var.name_prefix}-${each.key}-cpu-high"
+-  alarm_description   = "ECS service ${each.key} CPU above 85% for 15 minutes (autoscaling at its max?)."
++  alarm_description   = "ECS service ${each.key} CPU above 85% for 15 minutes (a single replica by design: it cannot scale out)."
+   namespace           = "AWS/ECS"
+   metric_name         = "CPUUtilization"
+   dimensions          = { ClusterName = var.ecs_cluster_name, ServiceName = each.value }
+--- a/infra/terraform/modules/observability/dashboard.tf
++++ b/infra/terraform/modules/observability/dashboard.tf
+@@ -26,17 +26,6 @@
+       {
+         type = "metric", width = 12, height = 6
+         properties = {
+-          title = "SQS jobs queue and DLQ", region = local.region, stat = "Maximum", period = 300
+-          metrics = [
+-            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", var.jobs_queue_name],
+-            ["AWS/SQS", "ApproximateAgeOfOldestMessage", "QueueName", var.jobs_queue_name, { yAxis = "right" }],
+-            ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", var.dlq_name],
+-          ]
+-        }
+-      },
+-      {
+-        type = "metric", width = 12, height = 6
+-        properties = {
+           title = "Neptune", region = local.region, stat = "Average", period = 300
+           metrics = [
+             ["AWS/Neptune", "ServerlessDatabaseCapacity", "DBClusterIdentifier", var.neptune_cluster_identifier],
+--- a/infra/terraform/modules/observability/variables.tf
++++ b/infra/terraform/modules/observability/variables.tf
+@@ -6,8 +6,6 @@
+ variable "alarm_emails" { type = list(string) }
+ variable "metrics_namespace" { type = string }
+ 
+-variable "jobs_queue_name" { type = string }
+-variable "dlq_name" { type = string }
+ variable "ecs_cluster_name" { type = string }
+ variable "ecs_service_names" { type = map(string) }
+ variable "ecs_log_group_names" { type = map(string) }
+--- a/infra/terraform/modules/foundation/main.tf
++++ b/infra/terraform/modules/foundation/main.tf
+@@ -1,7 +1,7 @@
+ # Foundation: customer managed KMS keys, the account budget and cost allocation tags.
+ #
+ # Two keys keep the blast radius and the key policies small:
+-#   data: S3 data and artifact buckets, DynamoDB, Neptune, S3 Vectors, SQS.
++#   data: S3 data and artifact buckets, DynamoDB, Neptune, S3 Vectors.
+ #   ops:  CloudWatch Logs log groups and the SNS alarm topic.
+ # The log bucket and ECR repositories use AWS-managed SSE-S3 (AES256): ALB access log delivery
+ # requires SSE-S3 on its target bucket, and container images hold no dataset content.
+@@ -59,7 +59,7 @@
+ }
+ 
+ resource "aws_kms_key" "data" {
+-  description             = "${var.name_prefix} data at rest (S3 data lake, DynamoDB, Neptune, S3 Vectors, SQS)"
++  description             = "${var.name_prefix} data at rest (S3 data lake, DynamoDB, Neptune, S3 Vectors)"
+   enable_key_rotation     = true
+   deletion_window_in_days = var.deletion_window_days
+   policy                  = data.aws_iam_policy_document.data_key.json
+--- a/infra/terraform/tests/identity_operators.tftest.hcl
++++ b/infra/terraform/tests/identity_operators.tftest.hcl
+@@ -56,20 +56,16 @@
+   }
+   neptune_cluster_resource_id = "cluster-TESTTESTTESTTEST"
+   neptune_cluster_identifier  = "scholarchain-dev"
+-  jobs_queue_arn              = "arn:aws:sqs:us-east-2:123456789012:scholarchain-dev-jobs"
+-  dlq_arn                     = "arn:aws:sqs:us-east-2:123456789012:scholarchain-dev-jobs-dlq"
+ 
+-  image_names = ["loader", "query-api", "worker"]
++  image_names = ["loader", "query-api"]
+   log_group_names = {
+     loader    = "/scholarchain/dev/ecs/loader"
+     query-api = "/scholarchain/dev/ecs/query-api"
+-    worker    = "/scholarchain/dev/ecs/worker"
+     pipeline  = "/aws/vendedlogs/states/scholarchain-dev-pipeline"
+   }
+   task_families = {
+     loader    = "scholarchain-dev-loader"
+     query-api = "scholarchain-dev-query-api"
+-    worker    = "scholarchain-dev-worker"
+   }
+   ecs_cluster_name            = "scholarchain-dev"
+   pipeline_state_machine_name = "scholarchain-dev-pipeline"
+@@ -101,6 +97,12 @@
+     condition     = length(aws_iam_role.plan) == 0 && length(aws_iam_role.deployment) == 0 && length(aws_iam_role.pipeline_operator) == 0
+     error_message = "operator roles must not exist while their principal lists are empty."
+   }
++  # Phase 10 layout: one container (query-api), no worker. Fails on the pre-round-7 module,
++  # whose task_role_arns also carried a worker role (and which required jobs_queue_arn/dlq_arn).
++  assert {
++    condition     = length(output.task_role_arns) == 2 && contains(keys(output.task_role_arns), "runtime") && contains(keys(output.task_role_arns), "loader")
++    error_message = "the only ECS task roles are runtime (query-api) and loader; there is no worker role."
++  }
+   assert {
+     condition     = length(aws_iam_role.emr_service) == 0 && length(aws_iam_role.sfn) == 0
+     error_message = "pipeline roles must not exist while emr_enabled is false."
+--- a/infra/terraform/modules/runtime/main.tf
++++ b/infra/terraform/modules/runtime/main.tf
+@@ -3,9 +3,26 @@
+ #
+ # Images are addressed by Git SHA (image_tag). Repositories are IMMUTABLE (a SHA tag can never
+ # be repointed) and scan on push. Task definitions and services exist only when image_tag is set,
+-# so an empty repository is never referenced. Services start at desired_count from tfvars and
+-# then run within [min_count, max_count] (all 0 by default: no running cost until the human
+-# raises min_count and max_count).
++# so an empty repository is never referenced. The only service is query-api (Phase 10 layout),
++# held at ONE task at most by the root variable ecs_services: jobs and idempotency records live
++# in memory per process, so a second replica would split them.
++#
++# Health probes (paths fixed by modules/services Application.scala):
++#   readiness  GET /readyz   load balancer target group health check (only with ingress_enabled)
++#   liveness   GET /healthz  ECS container health check (always, for every service with a port)
++#
++# /readyz returns 503 until production adapters exist (Phase 10 report, section 9). This is
++# handled deliberately, not accommodated:
++#   - ingress off (dev default): nothing probes /readyz. The task runs, the container health
++#     check (/healthz) keeps it HEALTHY, and the deployment completes.
++#   - ingress on: the target stays unhealthy (matcher is exactly 200; 503 is NOT accepted).
++#     After health_check_grace_period_seconds ECS stops the task as unhealthy and starts a
++#     replacement; after repeated failures the deployment circuit breaker marks the deployment
++#     FAILED and rolls back to the last COMPLETED deployment, if any. Terraform does not wait
++#     for that (wait_for_steady_state = false), so apply succeeds and deploy.sh verify reports
++#     the failure. The root check block query_api_not_ready_behind_alb warns at plan time.
++#   No switch widens the matcher or skips the ELB health check: a not-ready service is not
++#   put behind the public load balancer.
+ 
+ terraform {
+   required_providers {
+@@ -19,13 +36,19 @@
+ 
+   role_sg = {
+     runtime = var.security_group_ids.runtime
+-    worker  = var.security_group_ids.worker
+   }
+ 
+   ingress_services = { for k, s in local.services : k => s if var.ingress_enabled && s.ingress && s.port != null }
+   discovered       = { for k, s in local.services : k => s if s.port != null }
+ 
+   env_list = [for k in sort(keys(var.environment)) : { name = k, value = var.environment[k] }]
++
++  readiness_path = "/readyz"
++  liveness_path  = "/healthz"
++
++  # Seconds ECS ignores failing load balancer health checks after a task starts (JVM start plus
++  # healthy_threshold x interval of the target group). Only set when a load balancer is attached.
++  health_check_grace_period_seconds = 120
+ }
+ 
+ # --- ECR -------------------------------------------------------------------------------------
+@@ -115,6 +138,29 @@
+     { for k, s in local.services : k => { cpu = s.cpu, memory = s.memory, port = s.port, role = s.role } },
+     local.deploy ? { loader = { cpu = var.loader_cpu, memory = var.loader_memory, port = null, role = "loader" } } : {}
+   )
++
++  # Container liveness check (GET /healthz) for every container that listens on a port (the
++  # one-off loader has none). The probe uses ONLY bash built-ins (/dev/tcp redirection, printf,
++  # read, [[ ]]): no curl or wget, because the base image (eclipse-temurin:17.0.21_9-jre,
++  # project/Dependencies.scala) is not verified to ship either. ASSUMPTIONS (UNVERIFIED, no
++  # image was pulled or built): /bin/bash exists in the image and is built with /dev/tcp
++  # support. INFERRED: the services image is built by sbt-native-packager (JavaAppPackaging +
++  # DockerPlugin, no AshScriptPlugin), whose start script is itself a bash script, and the
++  # Ubuntu-based temurin images ship Debian's bash, which has /dev/tcp. The JDK HttpServer
++  # always answers with an "HTTP/1.1 <code>" status line. Exec form ("CMD"), not CMD-SHELL:
++  # /bin/sh on Ubuntu is dash, which has no /dev/tcp.
++  container_health_checks = {
++    for k, s in local.task_specs : k => {
++      command = [
++        "CMD", "/bin/bash", "-c",
++        "exec 3<>/dev/tcp/127.0.0.1/${s.port} && printf 'GET ${local.liveness_path} HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && IFS= read -r -t 4 line <&3 && [[ $line == 'HTTP/1.'?' 200'* ]]",
++      ]
++      interval    = 30
++      timeout     = 5
++      retries     = 3
++      startPeriod = 60
++    } if s.port != null
++  }
+ }
+ 
+ resource "aws_ecs_task_definition" "this" {
+@@ -138,26 +184,36 @@
+   }
+ 
+   container_definitions = jsonencode([
+-    {
+-      name                   = each.key
+-      image                  = "${aws_ecr_repository.this[each.key].repository_url}:${var.image_tag}"
+-      essential              = true
+-      readonlyRootFilesystem = true
+-      environment = concat(local.env_list, [
+-        { name = "SCHOLARCHAIN_SERVICE_NAME", value = each.key },
+-        { name = "SCHOLARCHAIN_CODE_VERSION", value = var.image_tag },
+-      ])
+-      mountPoints  = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
+-      portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
+-      logConfiguration = {
+-        logDriver = "awslogs"
+-        options = {
+-          awslogs-group         = aws_cloudwatch_log_group.this[each.key].name
+-          awslogs-region        = var.region
+-          awslogs-stream-prefix = each.key
++    merge(
++      {
++        name                   = each.key
++        image                  = "${aws_ecr_repository.this[each.key].repository_url}:${var.image_tag}"
++        essential              = true
++        readonlyRootFilesystem = true
++        environment = concat(
++          local.env_list,
++          [
++            { name = "SCHOLARCHAIN_SERVICE_NAME", value = each.key },
++            { name = "SCHOLARCHAIN_CODE_VERSION", value = var.image_tag },
++          ],
++          # ServiceSettings reads its listen port from SCHOLARCHAIN_SERVICES_PORT (default 8080);
++          # set it explicitly so the container, port mapping and probes cannot drift apart.
++          each.value.port == null ? [] : [{ name = "SCHOLARCHAIN_SERVICES_PORT", value = tostring(each.value.port) }],
++        )
++        mountPoints  = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
++        portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
++        logConfiguration = {
++          logDriver = "awslogs"
++          options = {
++            awslogs-group         = aws_cloudwatch_log_group.this[each.key].name
++            awslogs-region        = var.region
++            awslogs-stream-prefix = each.key
++          }
+         }
+-      }
+-    }
++      },
++      # Zero or one entry: healthCheck is added only to containers that listen on a port.
++      { for k, hc in local.container_health_checks : "healthCheck" => hc if k == each.key },
++    )
+   ])
+ }
+ 
+@@ -209,11 +265,31 @@
+     assign_public_ip = false
+   }
+ 
++  # One task at most, also DURING a deployment: the old task is stopped before the new one
++  # starts (minimum 0 %, maximum 100 %), so two tasks never hold separate in-memory job and
++  # idempotency state at the same time. Cost of this choice: a short outage on every deployment
++  # (no rolling overlap).
++  deployment_minimum_healthy_percent = 0
++  deployment_maximum_percent         = 100
++
++  # A deployment whose tasks never become healthy (container /healthz, and the target group
++  # /readyz when ingress is on) is marked FAILED and rolled back to the last COMPLETED
++  # deployment. With ingress on, that is the EXPECTED outcome while /readyz returns 503 (see the
++  # header of this file).
+   deployment_circuit_breaker {
+     enable   = true
+     rollback = true
+   }
+ 
++  # Only meaningful with a load balancer; null otherwise (the provider documents it as valid
++  # only for services that use load balancers).
++  health_check_grace_period_seconds = contains(keys(local.ingress_services), each.key) ? local.health_check_grace_period_seconds : null
++
++  # Deliberately false: apply returns once ECS accepted the service and never blocks on (or
++  # fails because of) task health. Health is judged after apply by scripts/deploy/deploy.sh
++  # verify, which reports a not-ready service explicitly.
++  wait_for_steady_state = false
++
+   dynamic "service_registries" {
+     for_each = contains(keys(local.discovered), each.key) ? [1] : []
+     content {
+--- a/infra/terraform/tests/root.tftest.hcl
++++ b/infra/terraform/tests/root.tftest.hcl
+@@ -186,7 +186,7 @@
+     # Dummy 40-hex image tag so the service is actually planned (services exist only with a tag).
+     image_tag = "0000000000000000000000000000000000000000"
+     ecs_services = {
+-      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 2, ingress = true }
++      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 1, ingress = true }
+     }
+   }
+ 
+@@ -196,17 +196,67 @@
+   }
+ }
+ 
+-run "at_most_one_ingress_service" {
++# --- Phase 10 layout: one query-api replica on port 8080, no worker ---------------------------
++# Each of the next four runs fails on the pre-round-7 code, whose validation accepted up to 4
++# tasks, any port, a second service and role "worker" (its own default had a worker entry).
++
++# Jobs and idempotency records are in memory per process: a second replica must be rejected.
++run "query_api_desired_and_max_count_2_rejected" {
++  command = plan
++  variables {
++    ecs_services = {
++      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 2, min_count = 1, max_count = 2, ingress = true }
++    }
++  }
++  expect_failures = [var.ecs_services]
++}
++
++# desired_count 1 is not enough: max_count bounds what autoscaling may do later.
++run "query_api_max_count_2_rejected" {
++  command = plan
++  variables {
++    ecs_services = {
++      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 2, ingress = true }
++    }
++  }
++  expect_failures = [var.ecs_services]
++}
++
++run "query_api_port_other_than_8080_rejected" {
++  command = plan
++  variables {
++    ecs_services = {
++      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8081, desired_count = 0, min_count = 0, max_count = 0, ingress = true }
++    }
++  }
++  expect_failures = [var.ecs_services]
++}
++
++# The pre-round-7 default layout (query-api + worker), even switched off, is rejected.
++run "worker_service_entry_rejected" {
+   command = plan
+   variables {
+     ecs_services = {
+       query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 0, min_count = 0, max_count = 0, ingress = true }
+-      admin-api = { role = "runtime", cpu = 512, memory = 1024, port = 8081, desired_count = 0, min_count = 0, max_count = 0, ingress = true }
++      worker    = { role = "worker", cpu = 512, memory = 1024, desired_count = 0, min_count = 0, max_count = 0, use_spot = true }
+     }
+   }
+   expect_failures = [var.ecs_services]
+ }
+ 
++# Putting a running query-api behind the load balancer warns that /readyz (503 until production
++# adapters exist) keeps the target unhealthy. Fails on pre-round-7 code: no such check existed.
++run "ingress_with_running_query_api_is_flagged_not_ready" {
++  command = plan
++  variables {
++    image_tag               = "0000000000000000000000000000000000000000"
++    ingress_enabled         = true
++    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
++    ingress_allowed_cidrs   = ["203.0.113.0/24"]
++  }
++  expect_failures = [check.query_api_not_ready_behind_alb]
++}
++
+ # --- allowed_account_ids -----------------------------------------------------------------------
+ 
+ run "allowed_account_ids_must_not_be_empty" {
+@@ -299,7 +349,7 @@
+   variables {
+     image_tag = "0000000000000000000000000000000000000000"
+     ecs_services = {
+-      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 2, ingress = true }
++      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 1, ingress = true }
+     }
+   }
+ 
+@@ -332,6 +382,73 @@
+   }
+ }
+ 
++# --- Phase 10 layout at defaults, and the health probes (child-module outputs, kept at the end) --
++
++# Fails on pre-round-7 code: its defaults had a worker service, a worker task role, a worker
++# security group and an SQS jobs queue with DLQ (dashboard widget "SQS jobs queue and DLQ").
++run "dev_defaults_single_query_api_no_worker_no_queue" {
++  command = plan
++
++  assert {
++    condition     = length(var.ecs_services) == 1 && var.ecs_services["query-api"].port == 8080 && var.ecs_services["query-api"].desired_count == 1 && var.ecs_services["query-api"].max_count == 1
++    error_message = "the default layout is one query-api service on port 8080 with desired_count = max_count = 1."
++  }
++  assert {
++    condition     = !contains(keys(module.identity.task_role_arns), "worker")
++    error_message = "there must be no worker task role."
++  }
++  assert {
++    condition     = !contains(keys(module.network.security_group_ids), "worker")
++    error_message = "there must be no worker security group."
++  }
++  assert {
++    condition     = length([for w in jsondecode(module.observability.dashboard_body).widgets : w if strcontains(w.properties.title, "SQS")]) == 0
++    error_message = "there must be no SQS jobs queue (the dashboard must not chart one)."
++  }
++}
++
++# Fails on pre-round-7 code: the target group checked "/" (health_check_path unset) with matcher
++# 200-399, the task definition had no container health check, and these outputs did not exist.
++# The check query_api_not_ready_behind_alb fails here too (a warning; asserted by its own run).
++run "ingress_probes_readyz_and_container_probes_healthz" {
++  command = plan
++  variables {
++    image_tag               = "0000000000000000000000000000000000000000"
++    ingress_enabled         = true
++    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
++    ingress_allowed_cidrs   = ["203.0.113.0/24"]
++  }
++
++  assert {
++    condition     = module.runtime.target_group_health_checks["query-api"].path == "/readyz"
++    error_message = "the load balancer target group must health-check GET /readyz."
++  }
++  assert {
++    condition     = module.runtime.target_group_health_checks["query-api"].matcher == "200"
++    error_message = "the target group matcher must be exactly 200 (a 503 from /readyz must NOT count as healthy)."
++  }
++  assert {
++    condition     = module.runtime.target_group_health_checks["query-api"].port == 8080
++    error_message = "the target group must forward to port 8080."
++  }
++  assert {
++    condition     = output.ingress_probe_paths["query-api"].readiness == "/readyz" && output.ingress_probe_paths["query-api"].liveness == "/healthz"
++    error_message = "ingress_probe_paths (read by smoke-test.sh) must be readiness /readyz and liveness /healthz."
++  }
++  assert {
++    condition     = strcontains(join(" ", module.runtime.container_health_checks["query-api"].command), "GET /healthz ")
++    error_message = "the query-api container health check must probe GET /healthz."
++  }
++  assert {
++    condition     = strcontains(join(" ", module.runtime.container_health_checks["query-api"].command), "/dev/tcp/127.0.0.1/8080 ")
++    error_message = "the query-api container health check must probe port 8080."
++  }
++  assert {
++    condition     = !contains(keys(module.runtime.container_health_checks), "loader")
++    error_message = "the one-off loader (no port) must get no container health check."
++  }
++}
++
+ # Kept last (with the dashboard runs above): it references a child-module output in an assertion.
+ run "budget_zero_needs_no_subscribers" {
+   command = plan
+--- a/scripts/deploy/deploy.sh
++++ b/scripts/deploy/deploy.sh
+@@ -29,8 +29,20 @@
+ #       Check that every image exists for the HEAD SHA, then run scripts/deploy/plan.sh with
+ #       --image-tag <sha>. Stops after the plan file is written.
+ #   scripts/deploy/deploy.sh <env> verify [--sha <sha>]
+-#       After the human's apply: confirm the state records the SHA, every ECS service
+-#       runs a task definition whose image tag is the SHA and is stable, then run the smoke test.
++#       After the human's apply: confirm the state records the SHA, the ECS service (query-api,
++#       the only one) runs a task definition whose image tag is the SHA, is stable, and its
++#       PRIMARY deployment's rolloutState is COMPLETED; then run the smoke test.
++#
++# Readiness (/readyz) and this script. Terraform applies with wait_for_steady_state = false, so
++# the apply itself never judges health; verify does:
++#   - ingress off (dev default): ECS only runs the container liveness check (/healthz). The
++#     task stays HEALTHY even though /readyz answers 503, the deployment COMPLETES and verify
++#     can pass. Readiness is NOT verified in this mode (nothing probes /readyz).
++#   - ingress on: the target group checks /readyz and accepts exactly 200. Until production
++#     adapters exist (/readyz 503) the deployment is expected to FAIL: ECS replaces the
++#     unhealthy task, the circuit breaker marks the deployment FAILED and rolls back, and verify
++#     FAILS with that rolloutState (or the services-stable wait times out, or the image tag no
++#     longer matches after the rollback). No option accepts a not-ready service.
+ #
+ # Human-local inputs (OUTSIDE the repository; see scripts/deploy/lib/common.sh):
+ #   SCHOLARCHAIN_BACKEND_CONFIG  every subcommand (terraform init for `terraform output`)
+@@ -217,7 +229,13 @@
+   sc_load_outputs "$ENVIRONMENT"
+   sc_require_account
+ 
+-  local state_tag cluster svc td image fails=0
++  local state_tag cluster svc td image rollout fails=0
++  if [ "$(jq -r '.ingress_probe_paths.value // {} | length' <<<"$SC_OUTPUTS")" != "0" ]; then
++    sc_info "query-api is behind the load balancer (health check GET /readyz, exact 200)."
++    sc_info "While /readyz answers 503 (no production adapters yet) this deployment is EXPECTED to fail verification."
++  else
++    sc_info "ingress is off: only the container liveness check (/healthz) applies; readiness (/readyz) is not verified."
++  fi
+   state_tag="$(jq -r '.image_tag.value // "null"' <<<"$SC_OUTPUTS")"
+   if [ "$state_tag" = "$sha" ]; then
+     sc_check "state-image-tag" PASS "$state_tag"
+@@ -243,6 +261,14 @@
+         sc_check "service-$svc-revision" FAIL "$td runs $image, expected tag $sha"
+         fails=$((fails + 1))
+       fi
++      rollout="$(aws ecs describe-services --cluster "$cluster" --services "$svc" \
++        --query "services[0].deployments[?status=='PRIMARY'].[rolloutState,rolloutStateReason]" --output text 2>&1)" || true
++      if [ "${rollout%%$'\t'*}" = "COMPLETED" ]; then
++        sc_check "service-$svc-rollout" PASS "$rollout"
++      else
++        sc_check "service-$svc-rollout" FAIL "$rollout"
++        fails=$((fails + 1))
++      fi
+       aws ecs describe-services --cluster "$cluster" --services "$svc" \
+         --query 'services[0].{desired:desiredCount,running:runningCount,deployments:deployments[].{status:status,rollout:rolloutState,taskDef:taskDefinition}}' \
+         --output json
+--- a/scripts/deploy/rollback.sh
++++ b/scripts/deploy/rollback.sh
+@@ -2,9 +2,17 @@
+ # scripts/deploy/rollback.sh: roll the runtime back to a known-good commit.
+ #
+ # Rollback model:
+-#   - Automatic: every ECS service has the deployment circuit breaker with rollback enabled, so
+-#     a deployment whose tasks fail to become healthy reverts by itself to the last working
+-#     task definition. No script is involved.
++#   - Automatic: the ECS service (query-api, the only one) has the deployment circuit breaker
++#     with rollback enabled, so a deployment whose task fails to become healthy reverts by
++#     itself to the last COMPLETED task definition. No script is involved. "Healthy" means the
++#     container liveness check (GET /healthz) and, only when ingress is on, the load balancer
++#     readiness check (GET /readyz, exact 200). With ingress on, /readyz answers 503 until
++#     production adapters exist, so EVERY revision fails that check: an automatic rollback then
++#     lands on an older revision that is equally not ready, and a rollback through this script
++#     cannot make it pass either. Keep ingress off until /readyz is ready.
++#   - Single replica: deployments stop the old task before starting the new one (minimum
++#     healthy 0 %, maximum 100 %), so a rollback, like any deployment, has a short outage and
++#     drops the in-memory async jobs and idempotency records of the stopped task.
+ #   - Intentional (this script): run images that already exist for an earlier commit. Images
+ #     are immutable and tagged by Git SHA, so nothing is rebuilt. The script verifies the
+ #     target and produces a Terraform plan with image_tag=<target>, then stops. The human
+--- a/scripts/smoke/smoke-test.sh
++++ b/scripts/smoke/smoke-test.sh
+@@ -13,11 +13,21 @@
+ #
+ # Checks (all read-only; one "==> CHECK <name> PASS|FAIL|SKIP <evidence>" line each):
+ #   - S3 buckets reachable; DynamoDB tables ACTIVE; S3 Vectors indexes present with the
+-#     expected names; Neptune cluster available; jobs DLQ empty
+-#   - ECS services: running == desired, and with --expect-sha the image tag is that SHA
+-#   - HTTP: with --base-url, GET <base-url><health path> for each ingress service with a
+-#     configured health_check_path (the ALB DNS name does not match the certificate, so the
+-#     human passes the real host name; without --base-url the HTTP check is SKIP)
++#     expected names; Neptune cluster available
++#   - ECS services (query-api only; there is no worker service and no jobs queue): running ==
++#     desired, and with --expect-sha the image tag is that SHA
++#   - Target health (only when ingress is on): every target of the query-api target group is
++#     "healthy" by the load balancer's GET /readyz check (exact 200)
++#   - HTTP (only when ingress is on and --base-url is given): GET <base-url>/healthz (liveness)
++#     and GET <base-url>/readyz (readiness), each must answer exactly 200 (the ALB DNS name does
++#     not match the certificate, so the human passes the real host name; without --base-url the
++#     HTTP checks are SKIP)
++#
++# READINESS (/readyz) IS NOT RELAXED: /readyz answers 503 until production adapters exist
++# (Phase 10 report, section 9). With ingress on, the target-health and readiness checks then
++# FAIL, on purpose, with "not ready" in the evidence; there is no flag that turns that into a
++# pass. With ingress off (the dev default) nothing probes /readyz, and both checks are SKIP.
++#
+ # An AWS error in any check is a FAIL with the error text as evidence. Exit status: 0 when no
+ # check failed, 1 otherwise ("==> FAIL" line).
+ #
+@@ -90,16 +100,6 @@
+ st="$(aws neptune describe-db-clusters --db-cluster-identifier "$NC" --query 'DBClusters[0].Status' --output text 2>&1)" || true
+ if [ "$st" = "available" ]; then pass "neptune-$NC" "$st"; else fail "neptune-$NC" "$st"; fi
+ 
+-sc_step "sqs"
+-DLQ="$(sc_out '.dlq_name.value')"
+-if DLQ_URL="$(aws sqs get-queue-url --queue-name "$DLQ" --query QueueUrl --output text 2>&1)"; then
+-  n="$(aws sqs get-queue-attributes --queue-url "$DLQ_URL" --attribute-names ApproximateNumberOfMessages \
+-    --query 'Attributes.ApproximateNumberOfMessages' --output text 2>&1)" || true
+-  if [ "$n" = "0" ]; then pass "dlq-empty" "$DLQ"; else fail "dlq-empty" "$DLQ: $n"; fi
+-else
+-  fail "dlq-empty" "get-queue-url $DLQ: $DLQ_URL"
+-fi
+-
+ sc_step "ecs"
+ CLUSTER="$(sc_out '.ecs_cluster_name.value')"
+ mapfile -t SERVICES < <(jq -r '.ecs_service_names.value // {} | .[]' <<<"$SC_OUTPUTS")
+@@ -120,19 +120,50 @@
+   fi
+ done
+ 
++NOT_READY_NOTE="not ready: /readyz answers 503 until production adapters exist (Phase 10); expected FAIL, not relaxed"
++
++sc_step "target-health"
++mapfile -t TGS < <(jq -r '.ingress_target_group_arns.value // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$SC_OUTPUTS")
++if [ "${#TGS[@]}" -eq 0 ]; then
++  sc_check "target-health" SKIP "no ingress target group (ingress_enabled false or image_tag null): /readyz is not probed"
++fi
++for entry in "${TGS[@]+"${TGS[@]}"}"; do
++  svc="${entry%%$'\t'*}"
++  tg="${entry#*$'\t'}"
++  if ! th="$(aws elbv2 describe-target-health --target-group-arn "$tg" \
++    --query 'TargetHealthDescriptions[].[TargetHealth.State,TargetHealth.Reason]' --output text 2>&1)"; then
++    fail "target-health-$svc" "describe-target-health: $th"
++    continue
++  fi
++  if [ -z "$th" ]; then
++    fail "target-health-$svc" "no registered targets ($NOT_READY_NOTE, or the task was stopped as unhealthy)"
++  elif ! grep -qv '^healthy' <<<"$th"; then
++    pass "target-health-$svc" "$th"
++  else
++    fail "target-health-$svc" "$th ($NOT_READY_NOTE)"
++  fi
++done
++
+ sc_step "http"
+-mapfile -t HEALTH < <(jq -r '.ingress_health_paths.value // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$SC_OUTPUTS")
+-if [ "${#HEALTH[@]}" -eq 0 ]; then
+-  sc_check "http" SKIP "no ingress service with a health_check_path"
++mapfile -t PROBES < <(jq -r '.ingress_probe_paths.value // {} | to_entries[] | "\(.key)\t\(.value.liveness)\t\(.value.readiness)"' <<<"$SC_OUTPUTS")
++if [ "${#PROBES[@]}" -eq 0 ]; then
++  sc_check "http" SKIP "no ingress service (ingress_enabled false or image_tag null)"
+ elif [ -z "$BASE_URL" ]; then
+   sc_check "http" SKIP "no --base-url given"
+ else
+   sc_require_cmd curl
+-  for entry in "${HEALTH[@]}"; do
+-    svc="${entry%%$'\t'*}"
+-    path="${entry#*$'\t'}"
+-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$path" 2>&1)" || true
+-    if [[ "$code" =~ ^[23][0-9][0-9]$ ]]; then pass "http-$svc" "$BASE_URL$path -> $code"; else fail "http-$svc" "$BASE_URL$path -> $code"; fi
++  for entry in "${PROBES[@]}"; do
++    IFS=$'\t' read -r svc live ready <<<"$entry"
++    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$live" 2>&1)" || true
++    if [ "$code" = "200" ]; then pass "http-$svc-liveness" "$BASE_URL$live -> $code"; else fail "http-$svc-liveness" "$BASE_URL$live -> $code"; fi
++    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$ready" 2>&1)" || true
++    if [ "$code" = "200" ]; then
++      pass "http-$svc-readiness" "$BASE_URL$ready -> $code"
++    elif [ "$code" = "503" ]; then
++      fail "http-$svc-readiness" "$BASE_URL$ready -> $code ($NOT_READY_NOTE)"
++    else
++      fail "http-$svc-readiness" "$BASE_URL$ready -> $code"
++    fi
+   done
+ fi
+ 

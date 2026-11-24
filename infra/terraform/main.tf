@@ -1,0 +1,325 @@
+# ScholarChain AWS infrastructure (single environment root; values in environments/<env>.tfvars).
+#
+#   foundation    KMS keys, budget, cost allocation tags
+#   network       VPC, subnets, NAT, endpoints, security groups, flow logs
+#   data_lake     data, artifacts and log buckets
+#   dynamodb      operational tables (modules/storage Dynamo.scala)
+#   neptune       graph store
+#   vectors       S3 Vectors bucket and indexes
+#   identity      every IAM role (security review surface)
+#   runtime       ECR, ECS cluster, task definitions, services, service discovery, optional ALB
+#   pipeline      EMR security configuration and the bounded pipeline state machine (emr_enabled)
+#   observability alarm topic, alarms, metric filters, EventBridge rule, dashboard
+#
+# OpenSearch is deliberately NOT created: no module implements or evaluates an OpenSearch hot or
+# hybrid tier (modules/storage and modules/rag use S3 Vectors only).
+#
+# There is deliberately NO worker service and NO SQS jobs queue (Phase 10 layout: a single
+# query-api container whose async jobs and idempotency records are in memory per process). A
+# worker split needs durable job/idempotency stores and a queue; it is a new layout decision,
+# not a toggle, so no off-by-default queue, worker role or worker security group is kept.
+
+locals {
+  metrics_namespace = "ScholarChain"
+
+  vector_index_names = {
+    researcher_profile        = var.vector_index_names.researcher_profile
+    collaboration_community   = var.vector_index_names.collaboration_community
+    paper_abstract            = var.vector_index_names.paper_abstract
+    collaboration_path        = var.vector_index_names.collaboration_path
+    topic_institution_summary = var.vector_index_names.topic_institution_summary
+  }
+
+  pipeline_state_machine_name = "${local.name_prefix}-pipeline"
+
+  runtime_ports = distinct(compact([for k, s in var.ecs_services : s.role == "runtime" && s.port != null ? tostring(s.port) : ""]))
+
+  # Non-secret deployment settings for every container. Names are the environment variables of
+  # modules/core Config.scala. Secrets are passed by ARN (the app resolves them at runtime).
+  container_environment = merge(
+    {
+      SCHOLARCHAIN_AWS_REGION                             = local.region
+      SCHOLARCHAIN_AWS_ACCOUNT_ID                         = local.account_id
+      SCHOLARCHAIN_DATA_BUCKET                            = module.data_lake.bucket_names["data"]
+      SCHOLARCHAIN_VECTOR_BUCKET                          = module.vectors.bucket_name
+      SCHOLARCHAIN_NEPTUNE_ENDPOINT                       = module.neptune.writer_endpoint
+      SCHOLARCHAIN_NEPTUNE_READER_ENDPOINT                = module.neptune.reader_endpoint
+      SCHOLARCHAIN_NEPTUNE_PORT                           = tostring(module.neptune.port)
+      SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN                = module.identity.neptune_loader_role_arn
+      SCHOLARCHAIN_DYNAMO_TABLE_PREFIX                    = "${local.name_prefix}-"
+      SCHOLARCHAIN_DYNAMO_TABLE_RUN_LEDGER                = module.dynamodb.table_names["run_ledger"]
+      SCHOLARCHAIN_DYNAMO_TABLE_ENTITY_LINK_CACHE         = module.dynamodb.table_names["entity_link_cache"]
+      SCHOLARCHAIN_DYNAMO_TABLE_QUERY_SESSION             = module.dynamodb.table_names["query_session"]
+      SCHOLARCHAIN_DYNAMO_TABLE_EVIDENCE_BUNDLE           = module.dynamodb.table_names["evidence_bundle"]
+      SCHOLARCHAIN_DYNAMO_TABLE_ARTIFACT_REGISTRY         = module.dynamodb.table_names["artifact_registry"]
+      SCHOLARCHAIN_S3_PREFIX_RAW                          = var.data_prefixes.raw
+      SCHOLARCHAIN_S3_PREFIX_CURATED                      = var.data_prefixes.curated
+      SCHOLARCHAIN_S3_PREFIX_GRAPH                        = var.data_prefixes.graph
+      SCHOLARCHAIN_S3_PREFIX_SEMANTIC_CONTEXT             = var.data_prefixes.semantic_context
+      SCHOLARCHAIN_S3_PREFIX_REPORTS                      = var.data_prefixes.reports
+      SCHOLARCHAIN_S3_PREFIX_LOGS                         = var.data_prefixes.logs
+      SCHOLARCHAIN_S3_PREFIX_BULK_LOAD_STAGING            = var.data_prefixes.bulk_load
+      SCHOLARCHAIN_VECTOR_INDEX_RESEARCHER_PROFILE        = module.vectors.index_names["researcher_profile"]
+      SCHOLARCHAIN_VECTOR_INDEX_COLLABORATION_COMMUNITY   = module.vectors.index_names["collaboration_community"]
+      SCHOLARCHAIN_VECTOR_INDEX_PAPER_ABSTRACT            = module.vectors.index_names["paper_abstract"]
+      SCHOLARCHAIN_VECTOR_INDEX_COLLABORATION_PATH        = module.vectors.index_names["collaboration_path"]
+      SCHOLARCHAIN_VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY = module.vectors.index_names["topic_institution_summary"]
+      SCHOLARCHAIN_EMBEDDING_DIMENSIONS                   = tostring(var.embedding_dimensions)
+    },
+    var.embedding_model_id == null ? {} : { SCHOLARCHAIN_EMBEDDING_MODEL_ID = var.embedding_model_id },
+    var.generation_model_id == null ? {} : { SCHOLARCHAIN_GENERATION_MODEL_ID = var.generation_model_id },
+    # Secrets Manager accepts the ARN wherever a secret name is accepted; the value is never here.
+    var.llm_secret_arn == null ? {} : { SCHOLARCHAIN_LLM_SECRET_NAME = var.llm_secret_arn },
+  )
+}
+
+module "foundation" {
+  source = "./modules/foundation"
+
+  name_prefix                   = local.name_prefix
+  account_id                    = local.account_id
+  partition                     = local.partition
+  region                        = local.region
+  deletion_window_days          = var.kms_deletion_window_days
+  budget_limit_usd              = var.budget_limit_usd
+  budget_notification_emails    = var.budget_notification_emails
+  activate_cost_allocation_tags = var.activate_cost_allocation_tags
+}
+
+module "data_lake" {
+  source = "./modules/data_lake"
+
+  name_prefix                       = local.name_prefix
+  bucket_suffix                     = local.bucket_suffix
+  account_id                        = local.account_id
+  data_key_arn                      = module.foundation.data_key_arn
+  cleanup_mode                      = var.cleanup_mode
+  data_prefixes                     = var.data_prefixes
+  noncurrent_version_retention_days = var.noncurrent_version_retention_days
+  s3_log_retention_days             = var.s3_log_retention_days
+  bulk_load_staging_expiration_days = var.bulk_load_staging_expiration_days
+}
+
+module "network" {
+  source = "./modules/network"
+
+  name_prefix            = local.name_prefix
+  region                 = local.region
+  vpc_cidr               = var.vpc_cidr
+  az_count               = var.az_count
+  nat_gateway_mode       = var.nat_gateway_mode
+  interface_endpoints    = var.interface_endpoints
+  flow_logs_enabled      = var.flow_logs_enabled
+  log_bucket_arn         = module.data_lake.log_bucket_arn
+  neptune_port           = var.neptune_port
+  ingress_enabled        = var.ingress_enabled
+  ingress_allowed_cidrs  = var.ingress_allowed_cidrs
+  runtime_ingress_ports  = [for k, s in var.ecs_services : s.port if s.role == "runtime" && s.ingress && s.port != null]
+  runtime_internal_ports = [for p in local.runtime_ports : tonumber(p)]
+}
+
+module "dynamodb" {
+  source = "./modules/dynamodb"
+
+  tables       = local.dynamo_tables
+  data_key_arn = module.foundation.data_key_arn
+  cleanup_mode = var.cleanup_mode
+}
+
+module "vectors" {
+  source = "./modules/vectors"
+
+  bucket_name                  = "${local.name_prefix}-vectors-${local.bucket_suffix}"
+  index_names                  = local.vector_index_names
+  dimension                    = var.embedding_dimensions
+  distance_metric              = var.vector_distance_metric
+  non_filterable_metadata_keys = local.vector_non_filterable_keys
+  data_key_arn                 = module.foundation.data_key_arn
+  admin_principal_arns         = var.vector_admin_principal_arns
+  cleanup_mode                 = var.cleanup_mode
+}
+
+module "neptune" {
+  source = "./modules/neptune"
+
+  name_prefix            = local.name_prefix
+  subnet_ids             = module.network.data_subnet_ids
+  security_group_id      = module.network.security_group_ids["neptune"]
+  engine_version         = var.neptune_engine_version
+  parameter_group_family = var.neptune_parameter_group_family
+  port                   = var.neptune_port
+  min_ncu                = var.neptune_min_ncu
+  max_ncu                = var.neptune_max_ncu
+  instance_count         = var.neptune_instance_count
+  backup_retention_days  = var.neptune_backup_retention_days
+  data_key_arn           = module.foundation.data_key_arn
+  loader_role_arn        = module.identity.neptune_loader_role_arn
+  cleanup_mode           = var.cleanup_mode
+  ops_key_arn            = module.foundation.ops_key_arn
+  log_retention_days     = var.cloudwatch_log_retention_days
+}
+
+module "identity" {
+  source = "./modules/identity"
+
+  name_prefix = local.name_prefix
+  account_id  = local.account_id
+  partition   = local.partition
+  region      = local.region
+
+  data_bucket_arn      = module.data_lake.bucket_arns["data"]
+  artifacts_bucket_arn = module.data_lake.bucket_arns["artifacts"]
+  logs_bucket_arn      = module.data_lake.bucket_arns["logs"]
+  data_prefixes        = var.data_prefixes
+  data_key_arn         = module.foundation.data_key_arn
+
+  table_arns                  = module.dynamodb.table_arns
+  vector_bucket_arn           = module.vectors.bucket_arn
+  vector_index_arns           = module.vectors.index_arns
+  neptune_cluster_resource_id = module.neptune.cluster_resource_id
+  neptune_cluster_identifier  = local.name_prefix
+
+  image_names                 = local.image_names
+  log_group_names             = local.log_group_names
+  task_families               = local.task_families
+  ecs_cluster_name            = local.ecs_cluster_name
+  pipeline_state_machine_name = local.pipeline_state_machine_name
+  metrics_namespace           = local.metrics_namespace
+
+  embedding_model_id  = var.embedding_model_id
+  generation_model_id = var.generation_model_id
+  inference_profiles  = var.bedrock_inference_profiles
+  llm_secret_arn      = var.llm_secret_arn
+
+  emr_enabled                         = var.emr_enabled
+  neptune_loader_trust_source_account = var.neptune_loader_trust_source_account
+
+  deployment_principal_arns        = var.deployment_principal_arns
+  plan_principal_arns              = var.plan_principal_arns
+  pipeline_operator_principal_arns = var.pipeline_operator_principal_arns
+  state_bucket_name                = var.terraform_state_bucket_name
+  state_key                        = var.terraform_state_key
+  state_kms_key_arn                = var.terraform_state_kms_key_arn
+}
+
+module "runtime" {
+  source = "./modules/runtime"
+
+  name_prefix        = local.name_prefix
+  region             = local.region
+  cluster_name       = local.ecs_cluster_name
+  image_names        = local.image_names
+  image_tag          = var.image_tag
+  log_group_names    = local.log_group_names
+  task_families      = local.task_families
+  log_retention_days = var.cloudwatch_log_retention_days
+  ops_key_arn        = module.foundation.ops_key_arn
+  cleanup_mode       = var.cleanup_mode
+
+  services      = var.ecs_services
+  loader_cpu    = var.loader_cpu
+  loader_memory = var.loader_memory
+
+  execution_role_arn = module.identity.ecs_execution_role_arn
+  task_role_arns     = module.identity.task_role_arns
+  environment        = local.container_environment
+
+  vpc_id             = module.network.vpc_id
+  app_subnet_ids     = module.network.app_subnet_ids
+  public_subnet_ids  = module.network.public_subnet_ids
+  security_group_ids = module.network.security_group_ids
+
+  ingress_enabled         = var.ingress_enabled
+  ingress_certificate_arn = var.ingress_certificate_arn
+  log_bucket_name         = module.data_lake.log_bucket_name
+}
+
+module "pipeline" {
+  source = "./modules/pipeline"
+
+  enabled            = var.emr_enabled
+  name_prefix        = local.name_prefix
+  partition          = local.partition
+  region             = local.region
+  account_id         = local.account_id
+  tags               = local.required_tags
+  state_machine_name = local.pipeline_state_machine_name
+  log_group_name     = local.log_group_names["pipeline"]
+  log_retention_days = var.cloudwatch_log_retention_days
+  ops_key_arn        = module.foundation.ops_key_arn
+  data_key_arn       = module.foundation.data_key_arn
+  log_bucket_name    = module.data_lake.log_bucket_name
+
+  release_label            = var.emr_release_label
+  primary_instance_type    = var.emr_primary_instance_type
+  core_instance_type       = var.emr_core_instance_type
+  core_capacity            = var.emr_core_capacity
+  task_instance_types      = var.emr_task_instance_types
+  task_max_spot_capacity   = var.emr_task_max_spot_capacity
+  max_capacity             = var.emr_max_capacity
+  idle_timeout_seconds     = var.emr_idle_timeout_seconds
+  pipeline_timeout_seconds = var.pipeline_timeout_seconds
+  loader_timeout_seconds   = var.pipeline_loader_timeout_seconds
+  artifacts_bucket_name    = module.data_lake.bucket_names["artifacts"]
+
+  subnet_ids               = module.network.app_subnet_ids
+  security_group_ids       = module.network.security_group_ids
+  emr_service_role_arn     = module.identity.emr_service_role_arn
+  emr_instance_profile_arn = module.identity.emr_instance_profile_arn
+  sfn_role_arn             = module.identity.sfn_role_arn
+
+  ecs_cluster_arn    = module.runtime.cluster_arn
+  loader_task_family = local.task_families["loader"]
+}
+
+module "observability" {
+  source = "./modules/observability"
+
+  name_prefix       = local.name_prefix
+  environment       = var.environment
+  region            = local.region
+  account_id        = local.account_id
+  ops_key_arn       = module.foundation.ops_key_arn
+  alarm_emails      = var.alarm_emails
+  metrics_namespace = local.metrics_namespace
+
+  ecs_cluster_name           = module.runtime.cluster_name
+  ecs_service_names          = module.runtime.service_names
+  ecs_log_group_names        = module.runtime.log_group_names
+  neptune_cluster_identifier = module.neptune.cluster_identifier
+  neptune_max_ncu            = var.neptune_max_ncu
+  dynamodb_table_names       = module.dynamodb.table_names
+  state_machine_arn          = module.pipeline.state_machine_arn
+  alb_arn_suffix             = module.runtime.ingress_arn_suffix
+  pipeline_enabled           = var.emr_enabled
+  ingress_enabled            = var.ingress_enabled
+}
+
+# --- plan-time warnings (check blocks warn; they never fail the plan) --------------------------
+# Failing was considered and rejected: dev must stay plannable before the human has decided who
+# receives alerts. The addresses are personal values kept in the human-local tfvars file
+# (SCHOLARCHAIN_LOCAL_TFVARS, template environments/dev.local.tfvars.example), never committed.
+
+check "budget_has_subscribers" {
+  assert {
+    condition     = var.budget_limit_usd == 0 || length(var.budget_notification_emails) > 0
+    error_message = "budget_limit_usd is ${var.budget_limit_usd} USD but budget_notification_emails is empty: the budget exists and notifies NOBODY. Set budget_notification_emails in the human-local tfvars file named by SCHOLARCHAIN_LOCAL_TFVARS (template environments/dev.local.tfvars.example) and plan again."
+  }
+}
+
+# Not a failure on purpose: putting the service behind the load balancer is a human decision
+# (ingress_enabled is a security change), and the plan must stay producible. The warning states
+# the consequence. Remove this check once production adapters exist and /readyz returns 200.
+check "query_api_not_ready_behind_alb" {
+  assert {
+    condition     = !(var.ingress_enabled && var.image_tag != null && anytrue([for k, s in var.ecs_services : s.ingress && s.max_count > 0]))
+    error_message = "ingress_enabled with a running query-api: the load balancer health check is GET /readyz (exact 200), and /readyz returns 503 until production adapters exist (Phase 10 report, section 9). Expected result after apply: the target stays unhealthy, ECS stops and replaces the task after the 120 s grace period, the deployment circuit breaker marks the deployment FAILED (rolling back to the last COMPLETED deployment, if any), and scripts/deploy/deploy.sh verify fails. Keep ingress_enabled = false until /readyz is ready."
+  }
+}
+
+check "alarm_topic_has_subscribers" {
+  assert {
+    condition     = length(var.alarm_emails) > 0
+    error_message = "alarm_emails is empty: every CloudWatch alarm and the pipeline-failure rule publish to an SNS topic with NO subscriber. Set alarm_emails in the human-local tfvars file named by SCHOLARCHAIN_LOCAL_TFVARS (template environments/dev.local.tfvars.example) and plan again."
+  }
+}
