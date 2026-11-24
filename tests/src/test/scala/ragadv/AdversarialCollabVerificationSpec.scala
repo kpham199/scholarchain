@@ -144,14 +144,17 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
   ) {
     def sem(v: String, ev: List[String] = List("S1")) =
       draft(v, "description", Some(v), None, ev, ClaimType.Semantic)
-    assert(verdict(sem("Alice Archer studies graph databases")) == Verdict.Verified) // control
+    // C-F4 (Phase 11 Stage B): a semantic value verifies only as a WHOLE sentence of the cited
+    // description, so the control and the graph-citation case use the whole sentence of S1
+    // ("Alice Archer studies graph databases and query languages."); the graph-citation case then
+    // fails only because of the G1 citation, not because it is a fragment.
+    val whole = "Alice Archer studies graph databases and query languages"
+    assert(verdict(sem(whole)) == Verdict.Verified) // control
     assert(
       verdict(sem("Alice Archer studies graph databases with 3 groups")) == Verdict.Unsupported
     )
     assert(verdict(sem("Alice Archer studies quantum chemistry")) == Verdict.Unsupported)
-    assert(
-      verdict(sem("Alice Archer studies graph databases", List("S1", "G1"))) == Verdict.Unsupported
-    )
+    assert(verdict(sem(whole, List("S1", "G1"))) == Verdict.Unsupported)
   }
 
   test(
@@ -311,7 +314,10 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
     "FAKES ONLY: a digit-free description asserting a coauthorship never becomes a verified graph fact"
   ) {
     val sentence = "Alice Archer coauthored with Jon Jung"
-    val e        = env(
+    // C-F4 (Phase 11 Stage B): the semantic excerpt co-sem quotes the WHOLE sentence of S1; a
+    // fragment ("... with Jon Jung" without "on harbor studies") is now UNSUPPORTED by rule.
+    val whole = s"$sentence on harbor studies"
+    val e     = env(
       ScriptedLlm(
         fixed(explainPlan),
         honestPlus(b =>
@@ -319,10 +325,10 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
             claimObj(
               "co-sem",
               "semantic",
-              sentence,
+              whole,
               List(alice.rid),
               "description",
-              Some(sentence),
+              Some(whole),
               None,
               List("S1")
             ),
@@ -359,7 +365,7 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
           )
         )
       ),
-      semantic = AdvSemantic(List(description(alice, s"$sentence on harbor studies.", 1)))
+      semantic = AdvSemantic(List(description(alice, s"$whole.", 1)))
     )
     val a = e.ask(QExplain)
     assert(a.status == AnswerStatus.Answered)

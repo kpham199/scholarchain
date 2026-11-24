@@ -230,24 +230,97 @@ object Retrieval:
     }
     (kept.result(), out.result())
 
+/** Bounded, jittered retries of the semantic-retrieval store calls ([[RetrievalRetryPolicy]]).
+  * Reuses the storage failure classification ([[StoreFailure.isRetryable]]), the storage
+  * [[Sleeper]], [[Jitter]] and [[Clock]] ports and the full-jitter exponential formula of storage
+  * [[Retry]] with `storage.retry.baseBackoffMs`. Storage [[Retry]] itself is not used: it has no
+  * backoff cap and no deadline (Phase 11 C-F6, storage-engineer), so this class adds both.
+  */
+final class RetrievalRetry(
+    policy: RetrievalRetryPolicy,
+    storage: RetrySettings,
+    sleeper: Sleeper,
+    jitter: Jitter,
+    clock: Clock
+):
+  require(policy.errors.isEmpty, policy.errors.mkString("; "))
+  require(storage.maxAttempts >= 1 && storage.baseBackoffMs >= 1, "retry settings must be >= 1")
+
+  val maxAttempts: Int = math.min(policy.maxAttempts, storage.maxAttempts)
+
+  /** Upper bound of the sleep before retry `n` (1-based): never above `maxBackoffMs`. */
+  def ceilingMillis(n: Int): Long =
+    val shift = math.min(math.max(n - 1, 0), 30)
+    math.min(policy.maxBackoffMs, storage.baseBackoffMs.toLong << shift)
+
+  def delayMillis(n: Int): Long =
+    val j = jitter.next()
+    val c = if j.isNaN then 0.0 else math.max(0.0, math.min(j, 1.0))
+    (c * ceilingMillis(n).toDouble).toLong
+
+  /** The shared sleep budget of one retrieval. */
+  final class Budget(deadlineAtMs: Option[Long]):
+    private var slept                                  = 0L
+    private var retried                                = 0
+    def sleptMillis: Long                              = slept
+    def retries: Int                                   = retried
+    private[RetrievalRetry] def take(d: Long): Boolean =
+      val ok = slept + d <= policy.maxTotalDelayMs &&
+        deadlineAtMs.forall(dl => clock.nowMillis() + d < dl)
+      if ok then
+        slept += d
+        retried += 1
+      ok
+
+  def budget(deadlineAtMs: Option[Long]): Budget = Budget(deadlineAtMs)
+
+  def run[A](b: Budget)(call: => Either[StoreFailure, A]): Either[StoreFailure, A] =
+    @annotation.tailrec
+    def loop(attempt: Int): Either[StoreFailure, A] =
+      call match
+        case Left(f) if f != null && f.isRetryable && attempt < maxAttempts =>
+          val d = delayMillis(attempt)
+          if b.take(d) then
+            sleeper.sleep(d)
+            loop(attempt + 1)
+          else Left(f)
+        case other => other
+    loop(1)
+
 /** Semantic retrieval over the configured indexes. Index names, the vector bucket, the model ID and
-  * the dimensions come only from [[StorageSettings]] (config). Retrieval parameters and the
-  * embedding version are returned as provenance with every result.
+  * the dimensions come only from [[StorageSettings]] (config). Retrieval parameters, the retry
+  * policy and the embedding version are returned as provenance with every result.
+  *
+  * Every store call (query embedding, vector query, S3 text and record reads) runs inside one
+  * [[RetrievalRetry]] budget per retrieval (Phase 11 D2, D3): a transient throttle or timeout is
+  * retried a bounded number of times with jitter; a fatal failure is never retried.
   */
 final class SemanticRetriever(
     settings: StorageSettings,
     vectors: VectorStore,
     objects: ObjectStore,
-    embedder: Embedder
+    embedder: Embedder,
+    retryPolicy: RetrievalRetryPolicy = RetrievalRetryPolicy.default,
+    sleeper: Sleeper = Sleeper.thread,
+    jitter: Jitter = Jitter.random(),
+    clock: Clock = Clock.system
 ):
-  private val keys = S3Keys(settings.s3)
+  private val keys  = S3Keys(settings.s3)
+  private val retry = RetrievalRetry(retryPolicy, settings.retry, sleeper, jitter, clock)
 
-  def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] =
+  def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] = retrieve(q, None)
+
+  /** `deadlineAtMs` (on this retriever's clock): no retry sleep may end at or after it. */
+  def retrieve(
+      q: SemanticQuery,
+      deadlineAtMs: Option[Long]
+  ): Either[List[String], RetrievalResult] =
+    val budget = retry.budget(deadlineAtMs)
     for
       _  <- if q.errors.isEmpty then Right(()) else Left(q.errors)
       ev <- EmbeddingVersion.resolve(settings.vectors, embedder)
-      qv <- embedder
-        .embed(List(q.text))
+      qv <- retry
+        .run(budget)(embedder.embed(List(q.text)))
         .left
         .map(f => List(s"query embedding failed: ${f.message}"))
       v <- qv match
@@ -263,15 +336,16 @@ final class SemanticRetriever(
         acc.flatMap { done =>
           val index = kind.indexName(settings.vectors.indexes)
           val f     = Retrieval.filter(ks, q, ev)
-          vectors
-            .query(settings.vectors.bucket, index, v, q.topK, Some(f))
+          retry
+            .run(budget)(vectors.query(settings.vectors.bucket, index, v, q.topK, Some(f)))
             .left
             .map(e => List(s"query of $index failed: ${e.message}"))
             .map(hits => done :+ ((index, hits, ks, f)))
         }
       }
     yield
-      val fetch   = (k: String) => objects.get(settings.s3.dataBucket, k).left.map(_.message)
+      val fetch = (k: String) =>
+        retry.run(budget)(objects.get(settings.s3.dataBucket, k)).left.map(_.message)
       val checked = results.map { (index, hits, ks, _) =>
         val (unique, dups) = Retrieval.dedupe(index, Retrieval.rank(hits).take(q.topK))
         val outcomes       = unique
@@ -296,6 +370,10 @@ final class SemanticRetriever(
           "retrieval.entityIds" -> q.entityIds.distinct.sorted(using IdOrder).mkString(","),
           "retrieval.indexes"   -> results.map(_._1).mkString(","),
           "retrieval.filters" -> results.map((i, _, _, f) => s"$i=${ujson.write(f)}").mkString(";"),
-          "retrieval.contextFormat" -> SemanticContext.Format
-        )
+          "retrieval.contextFormat"         -> SemanticContext.Format,
+          "retrieval.retry.attemptsPerCall" -> retry.maxAttempts.toString,
+          "retrieval.retry.baseBackoffMs"   -> settings.retry.baseBackoffMs.toString,
+          "retrieval.retry.retries"         -> budget.retries.toString,
+          "retrieval.retry.sleptMs"         -> budget.sleptMillis.toString
+        ) ++ retryPolicy.asProvenance
       )

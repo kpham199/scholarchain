@@ -1,0 +1,608 @@
+diff --git a/modules/core/src/main/scala/Config.scala b/modules/core/src/main/scala/Config.scala
+index d327d8f..1e9dc1d 100644
+--- a/modules/core/src/main/scala/Config.scala
++++ b/modules/core/src/main/scala/Config.scala
+@@ -715,7 +715,8 @@ object ConfigLoader:
+       x.str("models.embeddingModelId"),
+       x.int("models.embeddingDimensions"),
+       x.str("models.generationModelId"),
+-      x.opt("secrets.llmSecretName")
++      // A blank secret NAME (file or override) counts as unset, like a blank env var.
++      x.opt("secrets.llmSecretName").filter(_.trim.nonEmpty)
+     )
+     if x.errors.isEmpty then
+       val errs =
+diff --git a/modules/core/src/test/scala/ConfigContractSpec.scala b/modules/core/src/test/scala/ConfigContractSpec.scala
+index da6a002..08c93fd 100644
+--- a/modules/core/src/test/scala/ConfigContractSpec.scala
++++ b/modules/core/src/test/scala/ConfigContractSpec.scala
+@@ -90,6 +90,23 @@ class ConfigContractSpec extends AnyFunSuite:
+     assert(s.deployment.llmSecretName.contains("scholarchain/llm"))
+   }
+ 
++  test("a blank secrets.llmSecretName in the file or an override counts as unset") {
++    val k     = "secrets.llmSecretName"
++    val cases = List(
++      "file ''"       -> resolved(Some(fileJson(full + (k -> "")))),
++      "file '  '"     -> resolved(Some(fileJson(full + (k -> "  ")))),
++      "override ''"   -> resolved(Some(fileJson(full)), overrides = Map(k -> "")),
++      "override '  '" -> resolved(Some(fileJson(full)), overrides = Map(k -> "  "))
++    )
++    for (label, cfg) <- cases do
++      val d = ConfigLoader.deployment(cfg).fold(es => fail(s"$label: $es"), identity)
++      assert(d.llmSecretName.isEmpty, s"$label gave llmSecretName=${d.llmSecretName}")
++    val named = ConfigLoader
++      .deployment(resolved(Some(fileJson(full + (k -> "scholarchain/llm")))))
++      .fold(es => fail(es.toString), identity)
++    assert(named.llmSecretName.contains("scholarchain/llm"))
++  }
++
+   test("missing required values fail closed and name the key and env var") {
+     val r = ConfigLoader.settings(resolved())
+     assert(codes(r) == Set(ValidationCode.MissingRequired))
+diff --git a/modules/rag/src/main/scala/Agents.scala b/modules/rag/src/main/scala/Agents.scala
+index c90982f..4c34910 100644
+--- a/modules/rag/src/main/scala/Agents.scala
++++ b/modules/rag/src/main/scala/Agents.scala
+@@ -628,13 +628,14 @@ final class SemanticContextAgent(source: SemanticSource, limits: RagLimits):
+       question: String,
+       kinds: List[DocKind],
+       window: Option[String],
+-      entityIds: List[String]
++      entityIds: List[String],
++      deadlineAtMs: Option[Long] = None
+   ): (List[SemanticDescription], List[Gap], Map[String, String]) =
+     if kinds.isEmpty then (Nil, Nil, Map.empty)
+     else
+       val q = SemanticQuery(question, kinds, window, entityIds.distinct, limits.semanticTopK)
+       try
+-        source.retrieve(q) match
++        source.retrieve(q, deadlineAtMs) match
+           case Left(es) =>
+             (Nil, List(Gap("semantic_unavailable", es.take(3).mkString("; "))), Map.empty)
+           case Right(r) =>
+diff --git a/modules/rag/src/main/scala/Retrieval.scala b/modules/rag/src/main/scala/Retrieval.scala
+index 2f00cf0..6b24748 100644
+--- a/modules/rag/src/main/scala/Retrieval.scala
++++ b/modules/rag/src/main/scala/Retrieval.scala
+@@ -230,24 +230,97 @@ object Retrieval:
+     }
+     (kept.result(), out.result())
+ 
++/** Bounded, jittered retries of the semantic-retrieval store calls ([[RetrievalRetryPolicy]]).
++  * Reuses the storage failure classification ([[StoreFailure.isRetryable]]), the storage
++  * [[Sleeper]], [[Jitter]] and [[Clock]] ports and the full-jitter exponential formula of storage
++  * [[Retry]] with `storage.retry.baseBackoffMs`. Storage [[Retry]] itself is not used: it has no
++  * backoff cap and no deadline (Phase 11 C-F6, storage-engineer), so this class adds both.
++  */
++final class RetrievalRetry(
++    policy: RetrievalRetryPolicy,
++    storage: RetrySettings,
++    sleeper: Sleeper,
++    jitter: Jitter,
++    clock: Clock
++):
++  require(policy.errors.isEmpty, policy.errors.mkString("; "))
++  require(storage.maxAttempts >= 1 && storage.baseBackoffMs >= 1, "retry settings must be >= 1")
++
++  val maxAttempts: Int = math.min(policy.maxAttempts, storage.maxAttempts)
++
++  /** Upper bound of the sleep before retry `n` (1-based): never above `maxBackoffMs`. */
++  def ceilingMillis(n: Int): Long =
++    val shift = math.min(math.max(n - 1, 0), 30)
++    math.min(policy.maxBackoffMs, storage.baseBackoffMs.toLong << shift)
++
++  def delayMillis(n: Int): Long =
++    val j = jitter.next()
++    val c = if j.isNaN then 0.0 else math.max(0.0, math.min(j, 1.0))
++    (c * ceilingMillis(n).toDouble).toLong
++
++  /** The shared sleep budget of one retrieval. */
++  final class Budget(deadlineAtMs: Option[Long]):
++    private var slept                                  = 0L
++    private var retried                                = 0
++    def sleptMillis: Long                              = slept
++    def retries: Int                                   = retried
++    private[RetrievalRetry] def take(d: Long): Boolean =
++      val ok = slept + d <= policy.maxTotalDelayMs &&
++        deadlineAtMs.forall(dl => clock.nowMillis() + d < dl)
++      if ok then
++        slept += d
++        retried += 1
++      ok
++
++  def budget(deadlineAtMs: Option[Long]): Budget = Budget(deadlineAtMs)
++
++  def run[A](b: Budget)(call: => Either[StoreFailure, A]): Either[StoreFailure, A] =
++    @annotation.tailrec
++    def loop(attempt: Int): Either[StoreFailure, A] =
++      call match
++        case Left(f) if f != null && f.isRetryable && attempt < maxAttempts =>
++          val d = delayMillis(attempt)
++          if b.take(d) then
++            sleeper.sleep(d)
++            loop(attempt + 1)
++          else Left(f)
++        case other => other
++    loop(1)
++
+ /** Semantic retrieval over the configured indexes. Index names, the vector bucket, the model ID and
+-  * the dimensions come only from [[StorageSettings]] (config). Retrieval parameters and the
+-  * embedding version are returned as provenance with every result.
++  * the dimensions come only from [[StorageSettings]] (config). Retrieval parameters, the retry
++  * policy and the embedding version are returned as provenance with every result.
++  *
++  * Every store call (query embedding, vector query, S3 text and record reads) runs inside one
++  * [[RetrievalRetry]] budget per retrieval (Phase 11 D2, D3): a transient throttle or timeout is
++  * retried a bounded number of times with jitter; a fatal failure is never retried.
+   */
+ final class SemanticRetriever(
+     settings: StorageSettings,
+     vectors: VectorStore,
+     objects: ObjectStore,
+-    embedder: Embedder
++    embedder: Embedder,
++    retryPolicy: RetrievalRetryPolicy = RetrievalRetryPolicy.default,
++    sleeper: Sleeper = Sleeper.thread,
++    jitter: Jitter = Jitter.random(),
++    clock: Clock = Clock.system
+ ):
+-  private val keys = S3Keys(settings.s3)
++  private val keys  = S3Keys(settings.s3)
++  private val retry = RetrievalRetry(retryPolicy, settings.retry, sleeper, jitter, clock)
+ 
+-  def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] =
++  def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] = retrieve(q, None)
++
++  /** `deadlineAtMs` (on this retriever's clock): no retry sleep may end at or after it. */
++  def retrieve(
++      q: SemanticQuery,
++      deadlineAtMs: Option[Long]
++  ): Either[List[String], RetrievalResult] =
++    val budget = retry.budget(deadlineAtMs)
+     for
+       _  <- if q.errors.isEmpty then Right(()) else Left(q.errors)
+       ev <- EmbeddingVersion.resolve(settings.vectors, embedder)
+-      qv <- embedder
+-        .embed(List(q.text))
++      qv <- retry
++        .run(budget)(embedder.embed(List(q.text)))
+         .left
+         .map(f => List(s"query embedding failed: ${f.message}"))
+       v <- qv match
+@@ -263,15 +336,16 @@ final class SemanticRetriever(
+         acc.flatMap { done =>
+           val index = kind.indexName(settings.vectors.indexes)
+           val f     = Retrieval.filter(ks, q, ev)
+-          vectors
+-            .query(settings.vectors.bucket, index, v, q.topK, Some(f))
++          retry
++            .run(budget)(vectors.query(settings.vectors.bucket, index, v, q.topK, Some(f)))
+             .left
+             .map(e => List(s"query of $index failed: ${e.message}"))
+             .map(hits => done :+ ((index, hits, ks, f)))
+         }
+       }
+     yield
+-      val fetch   = (k: String) => objects.get(settings.s3.dataBucket, k).left.map(_.message)
++      val fetch = (k: String) =>
++        retry.run(budget)(objects.get(settings.s3.dataBucket, k)).left.map(_.message)
+       val checked = results.map { (index, hits, ks, _) =>
+         val (unique, dups) = Retrieval.dedupe(index, Retrieval.rank(hits).take(q.topK))
+         val outcomes       = unique
+@@ -296,6 +370,10 @@ final class SemanticRetriever(
+           "retrieval.entityIds" -> q.entityIds.distinct.sorted(using IdOrder).mkString(","),
+           "retrieval.indexes"   -> results.map(_._1).mkString(","),
+           "retrieval.filters" -> results.map((i, _, _, f) => s"$i=${ujson.write(f)}").mkString(";"),
+-          "retrieval.contextFormat" -> SemanticContext.Format
+-        )
++          "retrieval.contextFormat"         -> SemanticContext.Format,
++          "retrieval.retry.attemptsPerCall" -> retry.maxAttempts.toString,
++          "retrieval.retry.baseBackoffMs"   -> settings.retry.baseBackoffMs.toString,
++          "retrieval.retry.retries"         -> budget.retries.toString,
++          "retrieval.retry.sleptMs"         -> budget.sleptMillis.toString
++        ) ++ retryPolicy.asProvenance
+       )
+diff --git a/modules/rag/src/main/scala/Runtime.scala b/modules/rag/src/main/scala/Runtime.scala
+index 56e3189..e56c830 100644
+--- a/modules/rag/src/main/scala/Runtime.scala
++++ b/modules/rag/src/main/scala/Runtime.scala
+@@ -597,7 +597,13 @@ final class CollaborationRuntime private[rag] (
+         .filter(_.attribute == "shortest_path")
+         .flatMap(_.refs.filter(_.startsWith("pth:")))
+     val (descs, semGaps, semProv) =
+-      semanticAgent.collect(question, plan.vectorKinds, Some(window), entityIds.distinct.take(20))
++      semanticAgent.collect(
++        question,
++        plan.vectorKinds,
++        Some(window),
++        entityIds.distinct.take(20),
++        Some(start + cfg.limits.graphDeadlineMs) // the request deadline bounds retry sleeps
++      )
+     val readGaps =
+       graph.log.flatMap(l => l.error.map(e => Gap("graph_read_failed", s"${l.templateId}: $e")))
+     val prov   = provenance(plan, graph, semProv)
+@@ -735,11 +741,18 @@ final class CollaborationRuntime private[rag] (
+         .toMap ++
+       graph.map(g => "graph.templatesRun" -> g.log.map(_.templateId).distinct.mkString(",")).toMap
+ 
++  /** The answer text. C-F3: every line passes [[AnswerText.line]], so no stored or model string can
++    * start a new line, and every stored string inside a line is neutralised by [[AnswerText]] (text
++    * values as `(stored text) "..."`), so it can never imitate a finding line or a citation.
++    */
+   private def compose(status: AnswerStatus, abst: List[Abstention], p: Partial): String =
+     val b                     = new StringBuilder
++    def line(s: String): Unit =
++      b ++= AnswerText.line(s)
++      b += '\n'
+     val run                   = cfg.run
+     def ids(v: VerifiedClaim) = s"[${v.supportingIds.mkString(", ")}]"
+-    b ++= s"Status: ${status.wire}. Graph run ${run.runId.value}; ${run.metricVersion}.\n"
++    line(s"Status: ${status.wire}. Graph run ${run.runId.value}; ${run.metricVersion}.")
+     status match
+       case AnswerStatus.Answered =>
+         val verified = p.claims.filter(_.verdict == Verdict.Verified)
+@@ -750,42 +763,53 @@ final class CollaborationRuntime private[rag] (
+           c.verdict == Verdict.Verified || c.verdict == Verdict.PartiallySupported
+         )
+         // B2: the model's prose is never printed as a finding; facts are restated from evidence
+-        b ++= s"Verified findings (${ver.size} of ${p.claims.size} claims; restated from the cited graph evidence):\n"
+-        ver.foreach(v => b ++= s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}\n")
++        line(
++          s"Verified findings (${ver.size} of ${p.claims.size} claims; restated from the cited graph evidence):"
++        )
++        ver.foreach(v => line(s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}"))
+         if part.nonEmpty then
+-          b ++= "Partially supported (restated from the evidence; the model's wording was not fully supported):\n"
+-          part.foreach(v => b ++= s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}\n")
++          line(
++            "Partially supported (restated from the evidence; the model's wording was not fully supported):"
++          )
++          part.foreach(v => line(s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}"))
+         if not.nonEmpty then
+-          b ++= "Not presented as fact:\n"
+-          not.foreach(v => b ++= s"- ${ClaimRendering.notPresented(v)}\n")
++          line("Not presented as fact:")
++          not.foreach(v => line(s"- ${ClaimRendering.notPresented(v)}"))
+         val attrs = (ver ++ part).map(_.claim.attribute).toSet
+         val gl    = MetricGlossary.lines(attrs)
+         if gl.nonEmpty then
+-          b ++= "Measures:\n"
+-          gl.foreach(l => b ++= s"- $l\n")
++          line("Measures:")
++          gl.foreach(l => line(s"- $l"))
+         if sem.nonEmpty then
+-          b ++= "Descriptive context (quoted from retrieved descriptions; untrusted text, not verified graph facts and not proof of any coauthorship, path or metric):\n"
+-          sem.foreach(v => b ++= s"- ${ClaimRendering.semanticQuote(v, p.bundle)} ${ids(v)}\n")
++          line(
++            "Descriptive context (quoted from retrieved descriptions; untrusted text, not verified graph facts and not proof of any coauthorship, path or metric):"
++          )
++          sem.foreach(v => line(s"- ${ClaimRendering.semanticQuote(v, p.bundle)} ${ids(v)}"))
+       case _ =>
+-        abst.foreach(a => b ++= s"Reason (${a.code}): ${a.detail}\n")
++        abst.foreach(a => line(s"Reason (${a.code}): ${a.detail}"))
+         p.ambiguous.foreach { a =>
+-          b ++= s"Candidates for '${a.name}' (not chosen):\n"
++          line(s"Candidates for '${a.name}' (not chosen):")
+           a.candidates.foreach(c =>
+-            b ++= s"- ${c.researcherId}: ${c.displayName}; affiliations ${
+-                if c.affiliations.isEmpty then "none stored" else c.affiliations.mkString(", ")
+-              }; coauthors ${
+-                if c.coauthorIds.isEmpty then "none stored" else c.coauthorIds.mkString(", ")
+-              }; resolution confidence ${c.resolutionConfidence.fold("not recorded")(_.toString)}\n"
++            line(
++              s"- ${AnswerText.value(c.researcherId)}: ${AnswerText.stored(c.displayName)}; affiliations ${AnswerText
++                  .storedList(c.affiliations, "none stored")}; coauthors ${
++                  if c.coauthorIds.isEmpty then "none stored"
++                  else c.coauthorIds.map(AnswerText.value).mkString(", ")
++                }; resolution confidence ${c.resolutionConfidence.fold("not recorded")(_.toString)}"
++            )
+           )
+         }
+         if p.claims.nonEmpty then
+-          b ++= "Claims not presented as fact:\n"
+-          p.claims.foreach(v => b ++= s"- ${ClaimRendering.notPresented(v)}\n")
+-        b ++= "No claim is presented as fact.\n"
++          line("Claims not presented as fact:")
++          p.claims.foreach(v => line(s"- ${ClaimRendering.notPresented(v)}"))
++        line("No claim is presented as fact.")
+     p.identities.foreach(i =>
+-      b ++= s"Identity: '${i.name}' -> ${i.researcherId} (${i.basis}; resolution confidence ${i.confidence.fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount})\n"
++      line(
++        s"Identity: '${i.name}' -> ${AnswerText.value(i.researcherId)} (${i.basis}; resolution confidence ${i.confidence
++            .fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount})"
++      )
+     )
+-    p.bundle.toList.flatMap(_.gaps).foreach(g => b ++= s"Gap (${g.code}): ${g.detail}\n")
++    p.bundle.toList.flatMap(_.gaps).foreach(g => line(s"Gap (${g.code}): ${g.detail}"))
+     b.result().trim
+ 
+   private def finish(
+diff --git a/modules/rag/src/main/scala/RuntimePorts.scala b/modules/rag/src/main/scala/RuntimePorts.scala
+index 8e91480..af013de 100644
+--- a/modules/rag/src/main/scala/RuntimePorts.scala
++++ b/modules/rag/src/main/scala/RuntimePorts.scala
+@@ -89,5 +89,22 @@ trait AuditSink:
+ trait SemanticSource:
+   def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult]
+ 
++  /** With the request deadline (ms on the runtime clock, [[RuntimeDeps.clock]]); a source that
++    * cannot use it ignores it.
++    */
++  def retrieve(
++      q: SemanticQuery,
++      deadlineAtMs: Option[Long]
++  ): Either[List[String], RetrievalResult] =
++    retrieve(q)
++
+ object SemanticSource:
+-  def of(r: SemanticRetriever): SemanticSource = q => r.retrieve(q)
++  /** The production source. The retriever's clock must be the runtime clock ([[RuntimeDeps.clock]])
++    * so that the request deadline bounds its retry sleeps.
++    */
++  def of(r: SemanticRetriever): SemanticSource = new SemanticSource:
++    def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] = r.retrieve(q)
++    override def retrieve(
++        q: SemanticQuery,
++        deadlineAtMs: Option[Long]
++    ): Either[List[String], RetrievalResult] = r.retrieve(q, deadlineAtMs)
+diff --git a/modules/rag/src/main/scala/RuntimeSettings.scala b/modules/rag/src/main/scala/RuntimeSettings.scala
+index 8c77b19..91f15d8 100644
+--- a/modules/rag/src/main/scala/RuntimeSettings.scala
++++ b/modules/rag/src/main/scala/RuntimeSettings.scala
+@@ -106,6 +106,43 @@ object RagLimits:
+     maxClaims = 40
+   )
+ 
++/** Bounded retry of the semantic-retrieval store calls (query embedding, S3 Vectors query, S3 text
++  * and record reads; Phase 11 D2, D3). The storage adapters disable SDK retries, so retries are
++  * owned here. A rag-local knob with safe defaults (there are no `rag.*` core keys yet):
++  *
++  *   - at most `min(maxAttempts, storage.retry.maxAttempts)` calls per store call;
++  *   - only [[scholarchain.storage.StoreFailure.Retryable]] (throttling, timeouts, 5xx as
++  *     classified by the storage adapters) is retried; every other failure is returned at once;
++  *   - before retry `n` (n >= 1) a sleep of `floor(jitter * min(maxBackoffMs, base * 2^(n-1)))` ms
++  *     (full jitter, jitter in [0, 1]), `base` = `storage.retry.baseBackoffMs`;
++  *   - the sleeps of one retrieval share one budget: a retry whose sleep would take the total past
++  *     `maxTotalDelayMs`, or end at or after the request deadline, is not made, and the last
++  *     failure is returned as before.
++  */
++final case class RetrievalRetryPolicy(maxAttempts: Int, maxBackoffMs: Long, maxTotalDelayMs: Long):
++  def errors: List[String] =
++    def in(name: String, v: Long, lo: Long, hi: Long) =
++      Option.when(v < lo || v > hi)(s"$name must be $lo..$hi, was $v")
++    List(
++      in("maxAttempts", maxAttempts, 1, RetrievalRetryPolicy.HardMaxAttempts),
++      in("maxBackoffMs", maxBackoffMs, 1, RetrievalRetryPolicy.HardMaxBackoffMs),
++      in("maxTotalDelayMs", maxTotalDelayMs, 0, RetrievalRetryPolicy.HardMaxTotalDelayMs)
++    ).flatten
++
++  def asProvenance: Map[String, String] = Map(
++    "retrieval.retry.maxAttempts"     -> maxAttempts.toString,
++    "retrieval.retry.maxBackoffMs"    -> maxBackoffMs.toString,
++    "retrieval.retry.maxTotalDelayMs" -> maxTotalDelayMs.toString
++  )
++
++object RetrievalRetryPolicy:
++  val HardMaxAttempts     = 5
++  val HardMaxBackoffMs    = 5000L
++  val HardMaxTotalDelayMs = 10000L
++
++  /** 3 calls, each sleep at most 500 ms, at most 1000 ms of sleep per retrieval. */
++  val default: RetrievalRetryPolicy = RetrievalRetryPolicy(3, 500L, 1000L)
++
+ /** Model IDs of the runtime. Only `models.generationModelId` exists in the core configuration, so
+   * the planner and the synthesizer use the same configured model. Nothing is hardcoded.
+   */
+diff --git a/modules/rag/src/main/scala/Verification.scala b/modules/rag/src/main/scala/Verification.scala
+index 380411d..69a2b8c 100644
+--- a/modules/rag/src/main/scala/Verification.scala
++++ b/modules/rag/src/main/scala/Verification.scala
+@@ -37,7 +37,8 @@ final case class VerifiedClaim(
+   *   1. a claim must cite evidence; every cited ID must exist in the bundle (else UNSUPPORTED);
+   *   2. every subject ID must be a canonical ID known to the bundle (else UNSUPPORTED);
+   *   3. a `semantic` claim may cite only semantic context, must have attribute `description`, a
+-  *      value that is a verbatim part of a cited description, and no digits (else UNSUPPORTED);
++  *      value that is a WHOLE sentence of a cited description or the whole description (see
++  *      [[wholeSentence]]: a fragment can drop a negation), and no digits (else UNSUPPORTED);
+   *   4. any other claim needs cited GRAPH evidence; semantic context never supports it. A cited
+   *      fact of the same type, attribute and subjects with the same window and an equal value
+   *      verifies it; the same with another value or window is CONFLICTING; none is UNSUPPORTED;
+@@ -135,6 +136,70 @@ object ClaimVerifier:
+         numeric
+       case _ => false
+ 
++  /** Abbreviations whose trailing period does not end a sentence ("Dr. Lee ..."). */
++  private val Abbreviations = Set(
++    "dr",
++    "mr",
++    "mrs",
++    "ms",
++    "prof",
++    "sr",
++    "jr",
++    "st",
++    "vs",
++    "etc",
++    "al",
++    "e.g",
++    "i.e",
++    "cf",
++    "fig",
++    "no",
++    "inc",
++    "ltd",
++    "co",
++    "dept",
++    "univ",
++    "approx"
++  )
++  private val SentenceEnd = """[.!?]+["')\]]*\s+""".r
++
++  /** Collapsed whitespace, without trailing sentence punctuation. */
++  def sentenceKey(s: String): String =
++    collapse(Option(s).getOrElse("")).replaceAll("""[\s.!?;:,]+$""", "")
++
++  /** The sentences of `text`: split at line breaks and at `.`, `!` or `?` followed by whitespace,
++    * except after a known abbreviation or a single-letter initial. Each is a [[sentenceKey]].
++    */
++  def sentences(text: String): List[String] =
++    def split(line: String): List[String] =
++      val cuts = SentenceEnd
++        .findAllMatchIn(line)
++        .filterNot { m =>
++          val word = line.substring(0, m.start).split("""\s+""").lastOption.getOrElse("")
++          val w    = word.replaceAll("""^\p{Punct}+""", "").toLowerCase(java.util.Locale.ROOT)
++          m.matched.startsWith(".") && !m.matched.startsWith("..") &&
++          (Abbreviations.contains(w) || (w.length == 1 && w.head.isLetter))
++        }
++        .map(_.end)
++        .toList
++      (0 :: cuts).zip(cuts :+ line.length).map((a, z) => line.substring(a, z))
++    Option(text)
++      .getOrElse("")
++      .split("[\\r\\n\\u0085\\u2028\\u2029]+")
++      .toList
++      .flatMap(split)
++      .map(sentenceKey)
++      .filter(_.nonEmpty)
++
++  /** C-F4: a semantic value verifies only as a whole sentence of the description, or as the whole
++    * description, after [[sentenceKey]] normalisation (whitespace collapsed, trailing sentence
++    * punctuation dropped; case and wording verbatim). A fragment such as "coauthored with the Acme
++    * lab" of "Dr. Lee has never coauthored with the Acme lab." is refused: it can drop a negation.
++    */
++  def wholeSentence(value: String, description: String): Boolean =
++    val v = sentenceKey(value)
++    v.nonEmpty && (sentenceKey(description) == v || sentences(description).contains(v))
++
+   def verify(c: DraftClaim, b: RagBundle): VerifiedClaim =
+     def out(v: Verdict, why: String, ids: List[String] = Nil) = VerifiedClaim(c, v, List(why), ids)
+     val unknown                                               =
+@@ -174,7 +239,7 @@ object ClaimVerifier:
+       out(Verdict.Unsupported, "subjects are not the entities of the cited descriptions")
+     else
+       c.value.map(collapse) match
+-        case Some(v) if v.length >= 8 && cited.exists(s => collapse(s.text).contains(v)) =>
++        case Some(v) if v.length >= 8 && cited.exists(s => wholeSentence(v, s.text)) =>
+           val stray =
+             textIds(c, (c.subjectIds ++ cited.flatMap(s => s.entityId :: s.pointers)).toSet)
+           if stray.nonEmpty then
+@@ -185,9 +250,13 @@ object ClaimVerifier:
+           else
+             out(
+               Verdict.Verified,
+-              "verbatim part of the cited description (descriptive context, not a graph fact)"
++              "a whole sentence of the cited description (descriptive context, not a graph fact)"
+             )
+-        case _ => out(Verdict.Unsupported, "value is not a verbatim part of a cited description")
++        case _ =>
++          out(
++            Verdict.Unsupported,
++            "value is not a whole sentence of a cited description (a sentence fragment can drop a negation)"
++          )
+ 
+   private def graphClaim(c: DraftClaim, b: RagBundle): VerifiedClaim =
+     val cited    = c.evidenceIds.flatMap(b.graphById.get)
+@@ -295,8 +364,10 @@ object ClaimVerifier:
+   *
+   *   - a VERIFIED or PARTIALLY_SUPPORTED graph claim is restated from the first cited fact that
+   *     supports it: `<attribute> of <subjects> in <window>: <stored value> [<evidence IDs>]`;
+-  *   - a VERIFIED semantic claim is an attributed quote of the retrieved description it is a
+-  *     verbatim part of, marked untrusted; it is descriptive context, never a graph fact;
++  *   - a VERIFIED semantic claim is an attributed quote of the whole sentence of the retrieved
++  *     description it matches, marked untrusted; it is descriptive context, never a graph fact;
++  *   - every stored string is neutralised by [[AnswerText]]: one line, escaped, and text values
++  *     marked `(stored text) "..."`, so stored data can never forge a finding line or a citation;
+   *   - any other claim is shown only by ID, verdict and the verifier's reason.
+   */
+ object ClaimRendering:
+@@ -306,18 +377,24 @@ object ClaimRendering:
+     val g        = b.flatMap(bb => v.supportingIds.headOption.flatMap(bb.graphById.get)).map(_.fact)
+     val attr     = g.fold(v.claim.attribute)(_.attribute)
+     val subjects = g.fold(v.claim.subjectIds)(_.subjects)
+-    s"$attr of ${subjects.mkString(" and ")}${g.flatMap(_.window).fold("")(w => s" in $w")}: ${g.flatMap(_.value).getOrElse("not stored")}"
++    // C-F3: every stored string is neutralised; text values are marked quoted stored data
++    val subj = subjects.map(AnswerText.value).mkString(" and ")
++    val win  = g.flatMap(_.window).fold("")(w => s" in ${AnswerText.value(w)}")
++    s"${AnswerText.value(attr)} of $subj$win: ${g.flatMap(_.value).fold("not stored")(AnswerText.value)}"
+ 
+   def semanticQuote(v: VerifiedClaim, b: Option[RagBundle]): String =
+     val s   = b.flatMap(bb => v.supportingIds.headOption.flatMap(bb.semanticById.get))
+     val who = s.fold("a retrieved description")(x =>
+       s"retrieved ${x.kind.wire} description ${x.id} of ${x.entityId}"
+     )
+-    val quote = Redact.short(collapse(v.claim.value.getOrElse("")), ClaimSchema.MaxTextChars)
+-    s"$who (untrusted text, not a verified graph fact) says: \"$quote\""
++    // C-F3: escaped and one line, so the quote can never end early or forge a citation tag
++    val quote = AnswerText.quote(collapse(v.claim.value.getOrElse("")))
++    s"$who (untrusted text, not a verified graph fact) says: $quote"
+ 
+   def notPresented(v: VerifiedClaim): String =
+-    s"${v.claim.claimId} (${v.verdict.wire}): ${Redact.short(v.reasons.headOption.getOrElse(""), 300)}"
++    AnswerText.line(
++      s"${v.claim.claimId} (${v.verdict.wire}): ${Redact.short(v.reasons.headOption.getOrElse(""), 300)}"
++    )
+ 
+   /** The text of a claim in the core [[AnswerClaim]]: never the model's prose. */
+   def coreText(v: VerifiedClaim, b: Option[RagBundle]): String = v.verdict match
+diff --git a/tests/src/test/scala/ragadv/AdversarialCollabVerificationSpec.scala b/tests/src/test/scala/ragadv/AdversarialCollabVerificationSpec.scala
+index 21d119b..10a3d87 100644
+--- a/tests/src/test/scala/ragadv/AdversarialCollabVerificationSpec.scala
++++ b/tests/src/test/scala/ragadv/AdversarialCollabVerificationSpec.scala
+@@ -144,14 +144,17 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
+   ) {
+     def sem(v: String, ev: List[String] = List("S1")) =
+       draft(v, "description", Some(v), None, ev, ClaimType.Semantic)
+-    assert(verdict(sem("Alice Archer studies graph databases")) == Verdict.Verified) // control
++    // C-F4 (Phase 11 Stage B): a semantic value verifies only as a WHOLE sentence of the cited
++    // description, so the control and the graph-citation case use the whole sentence of S1
++    // ("Alice Archer studies graph databases and query languages."); the graph-citation case then
++    // fails only because of the G1 citation, not because it is a fragment.
++    val whole = "Alice Archer studies graph databases and query languages"
++    assert(verdict(sem(whole)) == Verdict.Verified) // control
+     assert(
+       verdict(sem("Alice Archer studies graph databases with 3 groups")) == Verdict.Unsupported
+     )
+     assert(verdict(sem("Alice Archer studies quantum chemistry")) == Verdict.Unsupported)
+-    assert(
+-      verdict(sem("Alice Archer studies graph databases", List("S1", "G1"))) == Verdict.Unsupported
+-    )
++    assert(verdict(sem(whole, List("S1", "G1"))) == Verdict.Unsupported)
+   }
+ 
+   test(
+@@ -311,7 +314,10 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
+     "FAKES ONLY: a digit-free description asserting a coauthorship never becomes a verified graph fact"
+   ) {
+     val sentence = "Alice Archer coauthored with Jon Jung"
+-    val e        = env(
++    // C-F4 (Phase 11 Stage B): the semantic excerpt co-sem quotes the WHOLE sentence of S1; a
++    // fragment ("... with Jon Jung" without "on harbor studies") is now UNSUPPORTED by rule.
++    val whole = s"$sentence on harbor studies"
++    val e     = env(
+       ScriptedLlm(
+         fixed(explainPlan),
+         honestPlus(b =>
+@@ -319,10 +325,10 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
+             claimObj(
+               "co-sem",
+               "semantic",
+-              sentence,
++              whole,
+               List(alice.rid),
+               "description",
+-              Some(sentence),
++              Some(whole),
+               None,
+               List("S1")
+             ),
+@@ -359,7 +365,7 @@ class AdversarialCollabVerificationSpec extends AnyFunSuite:
+           )
+         )
+       ),
+-      semantic = AdvSemantic(List(description(alice, s"$sentence on harbor studies.", 1)))
++      semantic = AdvSemantic(List(description(alice, s"$whole.", 1)))
+     )
+     val a = e.ask(QExplain)
+     assert(a.status == AnswerStatus.Answered)

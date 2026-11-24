@@ -597,7 +597,13 @@ final class CollaborationRuntime private[rag] (
         .filter(_.attribute == "shortest_path")
         .flatMap(_.refs.filter(_.startsWith("pth:")))
     val (descs, semGaps, semProv) =
-      semanticAgent.collect(question, plan.vectorKinds, Some(window), entityIds.distinct.take(20))
+      semanticAgent.collect(
+        question,
+        plan.vectorKinds,
+        Some(window),
+        entityIds.distinct.take(20),
+        Some(start + cfg.limits.graphDeadlineMs) // the request deadline bounds retry sleeps
+      )
     val readGaps =
       graph.log.flatMap(l => l.error.map(e => Gap("graph_read_failed", s"${l.templateId}: $e")))
     val prov   = provenance(plan, graph, semProv)
@@ -735,11 +741,18 @@ final class CollaborationRuntime private[rag] (
         .toMap ++
       graph.map(g => "graph.templatesRun" -> g.log.map(_.templateId).distinct.mkString(",")).toMap
 
+  /** The answer text. C-F3: every line passes [[AnswerText.line]], so no stored or model string can
+    * start a new line, and every stored string inside a line is neutralised by [[AnswerText]] (text
+    * values as `(stored text) "..."`), so it can never imitate a finding line or a citation.
+    */
   private def compose(status: AnswerStatus, abst: List[Abstention], p: Partial): String =
     val b                     = new StringBuilder
+    def line(s: String): Unit =
+      b ++= AnswerText.line(s)
+      b += '\n'
     val run                   = cfg.run
     def ids(v: VerifiedClaim) = s"[${v.supportingIds.mkString(", ")}]"
-    b ++= s"Status: ${status.wire}. Graph run ${run.runId.value}; ${run.metricVersion}.\n"
+    line(s"Status: ${status.wire}. Graph run ${run.runId.value}; ${run.metricVersion}.")
     status match
       case AnswerStatus.Answered =>
         val verified = p.claims.filter(_.verdict == Verdict.Verified)
@@ -750,42 +763,53 @@ final class CollaborationRuntime private[rag] (
           c.verdict == Verdict.Verified || c.verdict == Verdict.PartiallySupported
         )
         // B2: the model's prose is never printed as a finding; facts are restated from evidence
-        b ++= s"Verified findings (${ver.size} of ${p.claims.size} claims; restated from the cited graph evidence):\n"
-        ver.foreach(v => b ++= s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}\n")
+        line(
+          s"Verified findings (${ver.size} of ${p.claims.size} claims; restated from the cited graph evidence):"
+        )
+        ver.foreach(v => line(s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}"))
         if part.nonEmpty then
-          b ++= "Partially supported (restated from the evidence; the model's wording was not fully supported):\n"
-          part.foreach(v => b ++= s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}\n")
+          line(
+            "Partially supported (restated from the evidence; the model's wording was not fully supported):"
+          )
+          part.foreach(v => line(s"- ${ClaimRendering.graphFact(v, p.bundle)} ${ids(v)}"))
         if not.nonEmpty then
-          b ++= "Not presented as fact:\n"
-          not.foreach(v => b ++= s"- ${ClaimRendering.notPresented(v)}\n")
+          line("Not presented as fact:")
+          not.foreach(v => line(s"- ${ClaimRendering.notPresented(v)}"))
         val attrs = (ver ++ part).map(_.claim.attribute).toSet
         val gl    = MetricGlossary.lines(attrs)
         if gl.nonEmpty then
-          b ++= "Measures:\n"
-          gl.foreach(l => b ++= s"- $l\n")
+          line("Measures:")
+          gl.foreach(l => line(s"- $l"))
         if sem.nonEmpty then
-          b ++= "Descriptive context (quoted from retrieved descriptions; untrusted text, not verified graph facts and not proof of any coauthorship, path or metric):\n"
-          sem.foreach(v => b ++= s"- ${ClaimRendering.semanticQuote(v, p.bundle)} ${ids(v)}\n")
+          line(
+            "Descriptive context (quoted from retrieved descriptions; untrusted text, not verified graph facts and not proof of any coauthorship, path or metric):"
+          )
+          sem.foreach(v => line(s"- ${ClaimRendering.semanticQuote(v, p.bundle)} ${ids(v)}"))
       case _ =>
-        abst.foreach(a => b ++= s"Reason (${a.code}): ${a.detail}\n")
+        abst.foreach(a => line(s"Reason (${a.code}): ${a.detail}"))
         p.ambiguous.foreach { a =>
-          b ++= s"Candidates for '${a.name}' (not chosen):\n"
+          line(s"Candidates for '${a.name}' (not chosen):")
           a.candidates.foreach(c =>
-            b ++= s"- ${c.researcherId}: ${c.displayName}; affiliations ${
-                if c.affiliations.isEmpty then "none stored" else c.affiliations.mkString(", ")
-              }; coauthors ${
-                if c.coauthorIds.isEmpty then "none stored" else c.coauthorIds.mkString(", ")
-              }; resolution confidence ${c.resolutionConfidence.fold("not recorded")(_.toString)}\n"
+            line(
+              s"- ${AnswerText.value(c.researcherId)}: ${AnswerText.stored(c.displayName)}; affiliations ${AnswerText
+                  .storedList(c.affiliations, "none stored")}; coauthors ${
+                  if c.coauthorIds.isEmpty then "none stored"
+                  else c.coauthorIds.map(AnswerText.value).mkString(", ")
+                }; resolution confidence ${c.resolutionConfidence.fold("not recorded")(_.toString)}"
+            )
           )
         }
         if p.claims.nonEmpty then
-          b ++= "Claims not presented as fact:\n"
-          p.claims.foreach(v => b ++= s"- ${ClaimRendering.notPresented(v)}\n")
-        b ++= "No claim is presented as fact.\n"
+          line("Claims not presented as fact:")
+          p.claims.foreach(v => line(s"- ${ClaimRendering.notPresented(v)}"))
+        line("No claim is presented as fact.")
     p.identities.foreach(i =>
-      b ++= s"Identity: '${i.name}' -> ${i.researcherId} (${i.basis}; resolution confidence ${i.confidence.fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount})\n"
+      line(
+        s"Identity: '${i.name}' -> ${AnswerText.value(i.researcherId)} (${i.basis}; resolution confidence ${i.confidence
+            .fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount})"
+      )
     )
-    p.bundle.toList.flatMap(_.gaps).foreach(g => b ++= s"Gap (${g.code}): ${g.detail}\n")
+    p.bundle.toList.flatMap(_.gaps).foreach(g => line(s"Gap (${g.code}): ${g.detail}"))
     b.result().trim
 
   private def finish(

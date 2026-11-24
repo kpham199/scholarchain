@@ -90,6 +90,23 @@ class ConfigContractSpec extends AnyFunSuite:
     assert(s.deployment.llmSecretName.contains("scholarchain/llm"))
   }
 
+  test("a blank secrets.llmSecretName in the file or an override counts as unset") {
+    val k     = "secrets.llmSecretName"
+    val cases = List(
+      "file ''"       -> resolved(Some(fileJson(full + (k -> "")))),
+      "file '  '"     -> resolved(Some(fileJson(full + (k -> "  ")))),
+      "override ''"   -> resolved(Some(fileJson(full)), overrides = Map(k -> "")),
+      "override '  '" -> resolved(Some(fileJson(full)), overrides = Map(k -> "  "))
+    )
+    for (label, cfg) <- cases do
+      val d = ConfigLoader.deployment(cfg).fold(es => fail(s"$label: $es"), identity)
+      assert(d.llmSecretName.isEmpty, s"$label gave llmSecretName=${d.llmSecretName}")
+    val named = ConfigLoader
+      .deployment(resolved(Some(fileJson(full + (k -> "scholarchain/llm")))))
+      .fold(es => fail(es.toString), identity)
+    assert(named.llmSecretName.contains("scholarchain/llm"))
+  }
+
   test("missing required values fail closed and name the key and env var") {
     val r = ConfigLoader.settings(resolved())
     assert(codes(r) == Set(ValidationCode.MissingRequired))

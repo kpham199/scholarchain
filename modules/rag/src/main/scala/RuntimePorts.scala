@@ -89,5 +89,22 @@ trait AuditSink:
 trait SemanticSource:
   def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult]
 
+  /** With the request deadline (ms on the runtime clock, [[RuntimeDeps.clock]]); a source that
+    * cannot use it ignores it.
+    */
+  def retrieve(
+      q: SemanticQuery,
+      deadlineAtMs: Option[Long]
+  ): Either[List[String], RetrievalResult] =
+    retrieve(q)
+
 object SemanticSource:
-  def of(r: SemanticRetriever): SemanticSource = q => r.retrieve(q)
+  /** The production source. The retriever's clock must be the runtime clock ([[RuntimeDeps.clock]])
+    * so that the request deadline bounds its retry sleeps.
+    */
+  def of(r: SemanticRetriever): SemanticSource = new SemanticSource:
+    def retrieve(q: SemanticQuery): Either[List[String], RetrievalResult] = r.retrieve(q)
+    override def retrieve(
+        q: SemanticQuery,
+        deadlineAtMs: Option[Long]
+    ): Either[List[String], RetrievalResult] = r.retrieve(q, deadlineAtMs)

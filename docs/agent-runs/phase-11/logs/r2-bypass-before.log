@@ -1,0 +1,40 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[success] Total time: 1 s, completed Nov 24, 2026, 8:29:09 AM
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[success] Total time: 15 s, completed Nov 24, 2026, 8:29:25 AM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AdversarialP11SentenceBypassSpec:
+[info] - R-1 a) ellipsis: 'never...' does not make the rest a whole sentence *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'coauthored with the Acme lab' of description 'Dr. Lee has never... coauthored with the Acme lab.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 b) 'U.S.': an unknown abbreviation does not cut off 'Neither ... nor' *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'lab coauthored with the Acme group' of description 'Neither Lee nor any U.S. lab coauthored with the Acme group.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 c) 'Dr.' with a negation cue in the same field fails closed *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'Dr. Lee coauthored with the Beta lab' of description 'Dr. Lee did not coauthor with the Acme lab. Dr. Lee coauthored with the Beta lab.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 d) 'e.g.' with a negation cue in the same field fails closed *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'Kim coauthored with the Acme lab' of description 'Lee has not coauthored with partner labs, e.g. Acme. Kim coauthored with the Acme lab.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 e) 'i.e.' with a negation cue in the same field fails closed *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'Lee coauthored with the Beta lab' of description 'Lee is not a member of the group, i.e. the Acme lab. Lee coauthored with the Beta lab.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 f) a decimal in the field next to a negation cue fails closed (no digit in the claim) *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'Lee coauthored with the Acme lab rarely' of description 'In 3.5 percent of cases Lee did not coauthor. Lee coauthored with the Acme lab rarely.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 g) quoted text: a denial outside the quoted sentence fails closed *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value '"Lee coauthored with the Acme lab."' of description '"Lee coauthored with the Acme lab." Lee denied this.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 h) a line break inside the stored text does not make the rest a whole sentence *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'coauthored with the Acme lab' of description 'Lee has never
+[info]   coauthored with the Acme lab.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-3 i) a negation in the NEXT sentence of the same field fails closed *** FAILED ***
+[info]   Verified equaled Verified VERIFIED: value 'Lee coauthored with the Acme lab' of description 'Lee coauthored with the Acme lab. That report was retracted.'; reasons=Some(List(a whole sentence of the cited description (descriptive context, not a graph fact))) (AdversarialP11SentenceBypassSpec.scala:64)
+[info] - R-1 j) control: a clean single sentence with no cue still VERIFIES and is quoted
+[info] Run completed in 7 seconds, 685 milliseconds.
+[info] Total number of tests run: 10
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 1, failed 9, canceled 0, ignored 0, pending 0
+[info] *** 9 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.adversarial.p11adv.AdversarialP11SentenceBypassSpec
+[error] (tests / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 35 s, completed Nov 24, 2026, 8:30:00 AM

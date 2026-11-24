@@ -37,7 +37,10 @@ final case class VerifiedClaim(
   *   1. a claim must cite evidence; every cited ID must exist in the bundle (else UNSUPPORTED);
   *   2. every subject ID must be a canonical ID known to the bundle (else UNSUPPORTED);
   *   3. a `semantic` claim may cite only semantic context, must have attribute `description`, a
-  *      value that is a verbatim part of a cited description, and no digits (else UNSUPPORTED);
+  *      value that is a WHOLE sentence of a cited description or the whole description (see
+  *      [[wholeSentence]]: a fragment can drop a negation), and no digits; and every cited
+  *      description it matches must be free of [[cues]] (an ellipsis, an abbreviation or a negation
+  *      cue anywhere in the field: fail closed, R-1/R-3) (else UNSUPPORTED);
   *   4. any other claim needs cited GRAPH evidence; semantic context never supports it. A cited
   *      fact of the same type, attribute and subjects with the same window and an equal value
   *      verifies it; the same with another value or window is CONFLICTING; none is UNSUPPORTED;
@@ -135,6 +138,187 @@ object ClaimVerifier:
         numeric
       case _ => false
 
+  /** Abbreviations whose trailing period does not end a sentence ("Dr. Lee ..."). */
+  private val Abbreviations = Set(
+    "dr",
+    "mr",
+    "mrs",
+    "ms",
+    "prof",
+    "sr",
+    "jr",
+    "st",
+    "vs",
+    "etc",
+    "al",
+    "e.g",
+    "i.e",
+    "cf",
+    "fig",
+    "no",
+    "inc",
+    "ltd",
+    "co",
+    "dept",
+    "univ",
+    "approx"
+  )
+
+  /** More abbreviations that can end a sentence; R-1 cues only (they do not change splitting). */
+  val ExtraAbbreviations: Set[String] = Set(
+    "corp",
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "sept",
+    "oct",
+    "nov",
+    "dec",
+    "mt",
+    "ft",
+    "gen",
+    "gov",
+    "rev",
+    "sen",
+    "rep",
+    "vol",
+    "ed",
+    "eds",
+    "pp",
+    "ca",
+    "est",
+    "assn",
+    "bros",
+    "phd",
+    "dept",
+    "lt",
+    "col",
+    "capt",
+    "sgt",
+    "hon",
+    "pres",
+    "ave",
+    "rd",
+    "blvd"
+  )
+  private val SentenceEnd = """[.!?]+["')\]]*\s+""".r
+
+  /** Collapsed whitespace, without trailing sentence punctuation. */
+  def sentenceKey(s: String): String =
+    collapse(Option(s).getOrElse("")).replaceAll("""[\s.!?;:,]+$""", "")
+
+  /** The sentences of `text`: line breaks are whitespace; split at `.`, `!` or `?` followed by
+    * whitespace, except after a known abbreviation or a single-letter initial. Each is a
+    * [[sentenceKey]]. The splitter alone is NOT the defence against fragments: [[cues]] refuses any
+    * field with an ellipsis, an abbreviation or a negation cue (R-1, fail closed).
+    */
+  def sentences(text: String): List[String] =
+    def split(line: String): List[String] =
+      val cuts = SentenceEnd
+        .findAllMatchIn(line)
+        .filterNot { m =>
+          val word = line.substring(0, m.start).split("""\s+""").lastOption.getOrElse("")
+          val w    = word.replaceAll("""^\p{Punct}+""", "").toLowerCase(java.util.Locale.ROOT)
+          m.matched.startsWith(".") && !m.matched.startsWith("..") &&
+          (Abbreviations.contains(w) || (w.length == 1 && w.head.isLetter))
+        }
+        .map(_.end)
+        .toList
+      (0 :: cuts).zip(cuts :+ line.length).map((a, z) => line.substring(a, z))
+    // R-1: a line break is whitespace, never a sentence end (it could cut "never\ncoauthored")
+    split(collapse(Option(text).getOrElse("").replaceAll("[\\r\\n\\u0085\\u2028\\u2029]+", " ")))
+      .map(sentenceKey)
+      .filter(_.nonEmpty)
+
+  /** C-F4: a semantic value verifies only as a whole sentence of the description, or as the whole
+    * description, after [[sentenceKey]] normalisation (whitespace collapsed, trailing sentence
+    * punctuation dropped; case and wording verbatim). A fragment such as "coauthored with the Acme
+    * lab" of "Dr. Lee has never coauthored with the Acme lab." is refused: it can drop a negation.
+    */
+  /** R-1 negation cues, matched case-insensitively as whole words: a stored field holding any of
+    * them is never the source of a VERIFIED semantic quote.
+    */
+  val NegationCues: List[String] = List(
+    "never",
+    "not",
+    "no",
+    "nor",
+    "neither",
+    "none",
+    "nobody",
+    "nothing",
+    "nowhere",
+    "without",
+    "cannot",
+    "deny",
+    "denies",
+    "denied",
+    "denial",
+    "false",
+    "falsely",
+    "refute",
+    "refutes",
+    "refuted",
+    "retract",
+    "retracts",
+    "retracted",
+    "retraction",
+    "withdraw",
+    "withdraws",
+    "withdrawn",
+    "withdrew",
+    "disputed",
+    "disproved",
+    "rejected",
+    "unconfirmed"
+  )
+  private val NegationWord =
+    ("(?iu)(?<![\\p{L}\\p{N}])(?:" + NegationCues.mkString("|") + ")(?![\\p{L}\\p{N}])").r
+  private val NtContraction = """(?iu)\p{L}n['’]t(?![\p{L}\p{N}])""".r
+  private val Ellipsis      = """\.\s*\.|…""".r
+  private val InnerDot      = """\p{L}\.\p{L}""".r
+  private val ListedAbbrev  =
+    ("(?iu)(?<![\\p{L}\\p{N}])(?:" + (Abbreviations ++ ExtraAbbreviations).toList.sorted
+      .map(java.util.regex.Pattern.quote)
+      .mkString("|") + ")\\.").r
+  private val Initial          = """(?<![\p{L}\p{N}.])\p{L}\.""".r
+  private val DotThenLowercase = """\.["')\]]*\s+\p{Ll}""".r
+
+  /** R-1 fail-closed cues of a stored field (the whole cited description, not one sentence, so a
+    * negation in another sentence of the field counts too: R-3). In order:
+    *
+    *   - ellipsis: `..`, `. .` or `…`;
+    *   - abbreviation that could end a sentence: a dotted token with an internal dot (U.S., e.g.,
+    *     i.e., Ph.D.), a listed abbreviation followed by `.` ([[Abbreviations]] and
+    *     [[ExtraAbbreviations]]: Dr., Corp., Jan., ...), a single-letter initial (`J.`), or any `.`
+    *     followed by a lowercase word (an unlisted abbreviation mid-sentence);
+    *   - negation cue: a word of [[NegationCues]] or any `n't` / `n’t` contraction.
+    *
+    * Decimals (`3.5`) are not cues and are not sentence ends.
+    */
+  def cues(text: String): List[String] =
+    val t                                                 = Option(text).getOrElse("")
+    def first(kind: String, r: scala.util.matching.Regex) =
+      r.findFirstIn(t).map(m => s"$kind ${AnswerText.quote(m)}")
+    List(
+      first("an ellipsis", Ellipsis),
+      first("a dotted abbreviation", InnerDot),
+      first("an abbreviation", ListedAbbrev),
+      first("an initial", Initial),
+      first("a dotted token before a lowercase word", DotThenLowercase),
+      first("a negation cue", NegationWord),
+      first("a negation cue", NtContraction)
+    ).flatten
+
+  def wholeSentence(value: String, description: String): Boolean =
+    val v = sentenceKey(value)
+    v.nonEmpty && (sentenceKey(description) == v || sentences(description).contains(v))
+
   def verify(c: DraftClaim, b: RagBundle): VerifiedClaim =
     def out(v: Verdict, why: String, ids: List[String] = Nil) = VerifiedClaim(c, v, List(why), ids)
     val unknown                                               =
@@ -173,21 +357,34 @@ object ClaimVerifier:
     else if !c.subjectIds.forall(s => cited.exists(_.entityId == s)) then
       out(Verdict.Unsupported, "subjects are not the entities of the cited descriptions")
     else
-      c.value.map(collapse) match
-        case Some(v) if v.length >= 8 && cited.exists(s => collapse(s.text).contains(v)) =>
-          val stray =
-            textIds(c, (c.subjectIds ++ cited.flatMap(s => s.entityId :: s.pointers)).toSet)
-          if stray.nonEmpty then
-            out(
-              Verdict.Unsupported,
-              s"text names IDs not in the cited context: ${stray.mkString(", ")}"
-            )
-          else
-            out(
-              Verdict.Verified,
-              "verbatim part of the cited description (descriptive context, not a graph fact)"
-            )
-        case _ => out(Verdict.Unsupported, "value is not a verbatim part of a cited description")
+      val matched = c.value.map(collapse).filter(_.length >= 8).toList.flatMap { v =>
+        cited.filter(s => wholeSentence(v, s.text))
+      }
+      // R-1 / R-3: fail closed when a matched stored field carries any cue (the whole field)
+      val cued = matched.flatMap(s => cues(s.text).map(cue => s"${s.id}: $cue"))
+      if matched.nonEmpty && cued.nonEmpty then
+        out(
+          Verdict.Unsupported,
+          s"the cited description contains ${cued.distinct.take(3).mkString("; ")}; a semantic quote is refused when its description has an ellipsis, an abbreviation or a negation cue (fail closed)"
+        )
+      else if matched.isEmpty then
+        out(
+          Verdict.Unsupported,
+          "value is not a whole sentence of a cited description (a sentence fragment can drop a negation)"
+        )
+      else
+        val stray =
+          textIds(c, (c.subjectIds ++ cited.flatMap(s => s.entityId :: s.pointers)).toSet)
+        if stray.nonEmpty then
+          out(
+            Verdict.Unsupported,
+            s"text names IDs not in the cited context: ${stray.mkString(", ")}"
+          )
+        else
+          out(
+            Verdict.Verified,
+            "a whole sentence of a cue-free cited description (descriptive context, not a graph fact)"
+          )
 
   private def graphClaim(c: DraftClaim, b: RagBundle): VerifiedClaim =
     val cited    = c.evidenceIds.flatMap(b.graphById.get)
@@ -295,8 +492,10 @@ object ClaimVerifier:
   *
   *   - a VERIFIED or PARTIALLY_SUPPORTED graph claim is restated from the first cited fact that
   *     supports it: `<attribute> of <subjects> in <window>: <stored value> [<evidence IDs>]`;
-  *   - a VERIFIED semantic claim is an attributed quote of the retrieved description it is a
-  *     verbatim part of, marked untrusted; it is descriptive context, never a graph fact;
+  *   - a VERIFIED semantic claim is an attributed quote of the whole sentence of the retrieved
+  *     description it matches, marked untrusted; it is descriptive context, never a graph fact;
+  *   - every stored string is neutralised by [[AnswerText]]: one line, escaped, and text values
+  *     marked `(stored text) "..."`, so stored data can never forge a finding line or a citation;
   *   - any other claim is shown only by ID, verdict and the verifier's reason.
   */
 object ClaimRendering:
@@ -306,18 +505,24 @@ object ClaimRendering:
     val g        = b.flatMap(bb => v.supportingIds.headOption.flatMap(bb.graphById.get)).map(_.fact)
     val attr     = g.fold(v.claim.attribute)(_.attribute)
     val subjects = g.fold(v.claim.subjectIds)(_.subjects)
-    s"$attr of ${subjects.mkString(" and ")}${g.flatMap(_.window).fold("")(w => s" in $w")}: ${g.flatMap(_.value).getOrElse("not stored")}"
+    // C-F3: every stored string is neutralised; text values are marked quoted stored data
+    val subj = subjects.map(AnswerText.value).mkString(" and ")
+    val win  = g.flatMap(_.window).fold("")(w => s" in ${AnswerText.value(w)}")
+    s"${AnswerText.value(attr)} of $subj$win: ${g.flatMap(_.value).fold("not stored")(AnswerText.value)}"
 
   def semanticQuote(v: VerifiedClaim, b: Option[RagBundle]): String =
     val s   = b.flatMap(bb => v.supportingIds.headOption.flatMap(bb.semanticById.get))
     val who = s.fold("a retrieved description")(x =>
       s"retrieved ${x.kind.wire} description ${x.id} of ${x.entityId}"
     )
-    val quote = Redact.short(collapse(v.claim.value.getOrElse("")), ClaimSchema.MaxTextChars)
-    s"$who (untrusted text, not a verified graph fact) says: \"$quote\""
+    // C-F3: escaped and one line, so the quote can never end early or forge a citation tag
+    val quote = AnswerText.quote(collapse(v.claim.value.getOrElse("")))
+    s"$who (untrusted text, not a verified graph fact) says: $quote"
 
   def notPresented(v: VerifiedClaim): String =
-    s"${v.claim.claimId} (${v.verdict.wire}): ${Redact.short(v.reasons.headOption.getOrElse(""), 300)}"
+    AnswerText.line(
+      s"${v.claim.claimId} (${v.verdict.wire}): ${Redact.short(v.reasons.headOption.getOrElse(""), 300)}"
+    )
 
   /** The text of a claim in the core [[AnswerClaim]]: never the model's prose. */
   def coreText(v: VerifiedClaim, b: Option[RagBundle]): String = v.verdict match

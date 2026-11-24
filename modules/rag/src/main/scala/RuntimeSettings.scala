@@ -106,6 +106,43 @@ object RagLimits:
     maxClaims = 40
   )
 
+/** Bounded retry of the semantic-retrieval store calls (query embedding, S3 Vectors query, S3 text
+  * and record reads; Phase 11 D2, D3). The storage adapters disable SDK retries, so retries are
+  * owned here. A rag-local knob with safe defaults (there are no `rag.*` core keys yet):
+  *
+  *   - at most `min(maxAttempts, storage.retry.maxAttempts)` calls per store call;
+  *   - only [[scholarchain.storage.StoreFailure.Retryable]] (throttling, timeouts, 5xx as
+  *     classified by the storage adapters) is retried; every other failure is returned at once;
+  *   - before retry `n` (n >= 1) a sleep of `floor(jitter * min(maxBackoffMs, base * 2^(n-1)))` ms
+  *     (full jitter, jitter in [0, 1]), `base` = `storage.retry.baseBackoffMs`;
+  *   - the sleeps of one retrieval share one budget: a retry whose sleep would take the total past
+  *     `maxTotalDelayMs`, or end at or after the request deadline, is not made, and the last
+  *     failure is returned as before.
+  */
+final case class RetrievalRetryPolicy(maxAttempts: Int, maxBackoffMs: Long, maxTotalDelayMs: Long):
+  def errors: List[String] =
+    def in(name: String, v: Long, lo: Long, hi: Long) =
+      Option.when(v < lo || v > hi)(s"$name must be $lo..$hi, was $v")
+    List(
+      in("maxAttempts", maxAttempts, 1, RetrievalRetryPolicy.HardMaxAttempts),
+      in("maxBackoffMs", maxBackoffMs, 1, RetrievalRetryPolicy.HardMaxBackoffMs),
+      in("maxTotalDelayMs", maxTotalDelayMs, 0, RetrievalRetryPolicy.HardMaxTotalDelayMs)
+    ).flatten
+
+  def asProvenance: Map[String, String] = Map(
+    "retrieval.retry.maxAttempts"     -> maxAttempts.toString,
+    "retrieval.retry.maxBackoffMs"    -> maxBackoffMs.toString,
+    "retrieval.retry.maxTotalDelayMs" -> maxTotalDelayMs.toString
+  )
+
+object RetrievalRetryPolicy:
+  val HardMaxAttempts     = 5
+  val HardMaxBackoffMs    = 5000L
+  val HardMaxTotalDelayMs = 10000L
+
+  /** 3 calls, each sleep at most 500 ms, at most 1000 ms of sleep per retrieval. */
+  val default: RetrievalRetryPolicy = RetrievalRetryPolicy(3, 500L, 1000L)
+
 /** Model IDs of the runtime. Only `models.generationModelId` exists in the core configuration, so
   * the planner and the synthesizer use the same configured model. Nothing is hardcoded.
   */

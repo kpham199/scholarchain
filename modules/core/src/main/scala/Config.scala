@@ -715,7 +715,8 @@ object ConfigLoader:
       x.str("models.embeddingModelId"),
       x.int("models.embeddingDimensions"),
       x.str("models.generationModelId"),
-      x.opt("secrets.llmSecretName")
+      // A blank secret NAME (file or override) counts as unset, like a blank env var.
+      x.opt("secrets.llmSecretName").filter(_.trim.nonEmpty)
     )
     if x.errors.isEmpty then
       val errs =

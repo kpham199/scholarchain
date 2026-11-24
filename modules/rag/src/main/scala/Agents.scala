@@ -628,13 +628,14 @@ final class SemanticContextAgent(source: SemanticSource, limits: RagLimits):
       question: String,
       kinds: List[DocKind],
       window: Option[String],
-      entityIds: List[String]
+      entityIds: List[String],
+      deadlineAtMs: Option[Long] = None
   ): (List[SemanticDescription], List[Gap], Map[String, String]) =
     if kinds.isEmpty then (Nil, Nil, Map.empty)
     else
       val q = SemanticQuery(question, kinds, window, entityIds.distinct, limits.semanticTopK)
       try
-        source.retrieve(q) match
+        source.retrieve(q, deadlineAtMs) match
           case Left(es) =>
             (Nil, List(Gap("semantic_unavailable", es.take(3).mkString("; "))), Map.empty)
           case Right(r) =>

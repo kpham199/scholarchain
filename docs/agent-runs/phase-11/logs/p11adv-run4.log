@@ -1,0 +1,80 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[success] Total time: 2 s, completed Nov 24, 2026, 4:41:01 AM
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[success] Total time: 14 s, completed Nov 24, 2026, 4:41:15 AM
+[success] Total time: 0 s, completed Nov 24, 2026, 4:41:15 AM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] AdversarialP11ConfigSpec:
+[info] - core: each required key blank or whitespace in the file fails closed, naming key and env var
+[info] - core: each required key removed alone gives exactly one MissingRequired for that key
+[info] - core: a blank env var keeps the file value; a blank override is refused, never a default
+[info] - core: a blank optional secret NAME is never accepted as a configured secret name *** FAILED ***
+[info]   d.llmSecretName.forall(((_$3: scala.Predef.String) => scala.Predef.augmentString(_$3.trim()).nonEmpty)) was false file '' gave llmSecretName=Some() (AdversarialP11ConfigSpec.scala:111)
+[info] - services: every SCHOLARCHAIN_SERVICES_* variable set blank is refused, never defaulted
+[info] - services: a refusal never echoes the supplied value (it may be a misplaced secret)
+[info] - rag: positive control: a complete neptune manifest gives the graph run context
+[info] - rag: each missing or blank manifest parameter refuses the context, naming the parameter
+[info] - rag: windows that are only separators, or malformed, refuse the context
+[info] - rag: wrong target, missing metrics table and bad input provenance refuse the context
+[info] - rag: a blank model ID, a non-commit code version or a context without windows refuse the runtime
+[info] AdversarialP11RuntimeSpec:
+[info] - fake-backed: replaying one question gives identical text, claims, evidence and audit (IDs per request only)
+[info] - fake-backed: an empty graph (no vertex, no edge) abstains with identity_not_found and no claim
+[info] - fake-backed: metrics not stored for a window are 'not stored', and a '0 coauthors' claim never verifies
+[info] - core: Latin, Cyrillic and Greek look-alike spellings of one name get different researcher IDs
+[info] - fake-backed: a directory that folds confusables cannot resolve a Cyrillic look-alike to Alice
+[info] - fake-backed: instructions planted in a stored work title stay data and cannot verify a fabricated claim
+Nov 24, 2026 4:42:08 AM scholarchain.services.ApiServer handle
+INFO: requestId=809be583c820ceb08ace873d1359e5fd traceId=b204a9d338fc58b75edd082b0f3ca050 route=POST /v1/query status=200 durationMs=886
+Nov 24, 2026 4:42:08 AM scholarchain.services.ApiServer handle
+INFO: requestId=e21fb5451d0fee35f9daffffffad92c3 traceId=61f8ab90f63c1c8af32cfac3d1ec7c89 route=GET /v1/explain/{queryId} status=200 durationMs=98
+[info] - fake-backed: a Neptune failure detail (host, key-shaped ID) never reaches the HTTP client
+[info] AdversarialP11FaultSpec:
+[info] - fake-backed, UNVERIFIED: two Neptune timeouts then success: retried within the bound, answer unchanged
+[info] - fake-backed, UNVERIFIED: a persistent timeout on the subject's vertex abstains after exactly maxAttempts calls
+[info] - fake-backed, UNVERIFIED: a timed-out coauthor list is never presented as an empty or complete list
+[info] - fake-backed, UNVERIFIED: timeouts on every coauthor read but Alice's never yield 'no path'
+[info] - fake-backed, UNVERIFIED: a transient timeout on the bridge node still finds the exact 2-hop path
+[info] - fake-backed, UNVERIFIED: control: the honest hit is retrieved with no fault
+[info] - fake-backed, UNVERIFIED: one transient S3 Vectors throttle is retried and the context is kept *** FAILED ***
+[info]   Left(List("query of researcher-profile-v1 failed: FAKE S3 Vectors ThrottlingException (429)")) did not equal Right(List("rag:v1:researcher:sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")) calls=1 result=Left(List(query of researcher-profile-v1 failed: FAKE S3 Vectors ThrottlingException (429))) (AdversarialP11FaultSpec.scala:252)
+[info]   Analysis:
+[info]   Left(value: List(0: "query of researcher-profile-v1 failed: FAKE S3 Vectors ThrottlingException (429)" -> "rag:v1:researcher:sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"))
+[info] - fake-backed, UNVERIFIED: one transient query-embedding throttle is retried and the context is kept *** FAILED ***
+[info]   Left(List("query embedding failed: FAKE Bedrock ThrottlingException (429)")) did not equal Right(List("rag:v1:researcher:sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453")) calls=1 result=Left(List(query embedding failed: FAKE Bedrock ThrottlingException (429))) (AdversarialP11FaultSpec.scala:261)
+[info]   Analysis:
+[info]   Left(value: List(0: "query embedding failed: FAKE Bedrock ThrottlingException (429)" -> "rag:v1:researcher:sum:researcher:2020-2021:rid:sc:552a8e38787a33c25fc6d4e55c3eaf116d7a2a4088f6aff9d2a1f6aa04255453"))
+[info] - fake-backed, UNVERIFIED: persistent S3 Vectors throttling fails the retrieval within maxAttempts calls
+[info] - fake-backed, UNVERIFIED: a vector embedded with a stale model version is rejected even when fully consistent
+[info] AdversarialP11XmlDoiSpec:
+[info] - DblpParser.parse directly: an in-record external entity is refused and the canary never appears
+[info] - DblpParser.parse directly: an internal entity declared in a DOCTYPE is never expanded
+[info] - DblpParser.parse directly: billion laughs is refused quickly and nothing is expanded
+[info] - positive control: a plain ORCID record normalizes and carries its credit name
+[info] - OrcidNormalizer directly: an external entity is refused and the canary never appears
+[info] - OrcidNormalizer directly: internal entities and billion laughs are never expanded
+[info] - a '/>' inside a quoted attribute does not end the record early; the next record is still read *** FAILED ***
+[info]   aOk was false, and aRej was false works=List(work:dblp:x/b) rejects=List((UnsupportedRecordType,element author), (MalformedInput,xml: Unexpected EOF in attribute value), (UnsupportedRecordType,element year), (UnsupportedRecordType,element title)) (AdversarialP11XmlDoiSpec.scala:127)
+[info] - DOI: a percent-encoded doi.org URL joins with the plain DOI it encodes *** FAILED ***
+[info]   Some("10.1002/x%3c1%3e") did not equal Some("10.1002/x<1>") got Some(10.1002/x%3c1%3e) (AdversarialP11XmlDoiSpec.scala:141)
+[info]   Analysis:
+[info]   Some(value: "10.1002/x[%3c1%3e]" -> "10.1002/x[<1>]")
+[info] AdversarialP11ReorderSpec:
+[info] - a reordered author list gives the same 3 canonical pairs, with each record's own positions
+[info] - reordered given and family names are never merged at the provisional stage
+[info] Run completed in 30 seconds, 300 milliseconds.
+[info] Total number of tests run: 38
+[info] Suites: completed 5, aborted 0
+[info] Tests: succeeded 33, failed 5, canceled 0, ignored 0, pending 0
+[info] *** 5 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.adversarial.p11adv.AdversarialP11ConfigSpec
+[error] 	scholarchain.adversarial.p11adv.AdversarialP11FaultSpec
+[error] 	scholarchain.adversarial.p11adv.AdversarialP11XmlDoiSpec
+[error] (tests / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 69 s (0:01:09.0), completed Nov 24, 2026, 4:42:25 AM
