@@ -182,9 +182,9 @@ Boxes were ticked by Claude Code (the orchestrator) at the human's instruction o
 - [x] The open findings are accepted or routed as listed (condition 12)
 - [x] These evidence gaps are accepted: the unfiled round-1/2 reports, the missing R2-N1 text, the incomplete round-7 diff, the deletion outside the repo, and the transcribed reports that are not byte-verified
 
-Accepted commit: recorded in `commit.txt`.
+Accepted commit: `d3c2df5f5f6964b2ed30534c8ee1a9f7ca255324` ("phase-12 infra-engineer: Terraform and deployment scripts (validated only, no plan or apply)"), also recorded in `commit.txt` (committed in `2533402`).
 
 ## Signature
-Name: ______________________, Date: __________
+Name: Kalvin Pham, Date: 11/24/26
 Decision: ACCEPT WITH CONDITIONS
 Conditions: as listed under Recommended decision
