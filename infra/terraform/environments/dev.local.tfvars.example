@@ -1,0 +1,54 @@
+# TEMPLATE for the human-local dev values. Dummy placeholders only: no real IDs, no secrets.
+#
+# Copy to a directory OUTSIDE the repository as dev.local.tfvars (the file name must start with
+# the environment), replace every <...> placeholder, and export its absolute path:
+#
+#   export SCHOLARCHAIN_LOCAL_TFVARS=/path/outside/the/repo/dev.local.tfvars
+#
+# scripts/deploy/plan.sh, deploy.sh plan, rollback.sh plan and cleanup.sh pass it to EVERY plan
+# after environments/dev.tfvars (this file wins on overlapping keys). They refuse to run when the
+# variable is unset, the file is missing or inside the repository, allowed_account_ids is absent,
+# or a <...> placeholder is left. A manual `terraform plan` must pass both files the same way:
+#
+#   terraform -chdir=infra/terraform plan -var-file=environments/dev.tfvars \
+#     -var-file="$SCHOLARCHAIN_LOCAL_TFVARS" -out=plans/<name>.tfplan
+#
+# Remove (or keep commented) every optional line you do not use; an uncommented <...> value
+# is refused.
+
+# --- REQUIRED, local only ----------------------------------------------------------------------
+# The dev account ID. The provider refuses any other account. Never committed.
+allowed_account_ids = ["<12-digit dev account id>"]
+
+# --- REQUIRED here unless set in environments/dev.tfvars (committing them there is preferred) --
+# neptune_engine_version         = "<x.y.z.w, at least 1.2.0.1>"
+# neptune_parameter_group_family = "<neptuneX.Y matching the engine version>"
+# embedding_dimensions           = <integer 1..4096>
+# vector_distance_metric         = "<cosine|euclidean>"
+
+# --- alerting (personal addresses; each subscription must be confirmed by its owner) ----------
+# Keep these in this file for the life of the environment: a plan without them deletes the
+# alarm subscriptions and removes the budget notifications (plan.sh flags both as
+# SAFETY-REDUCING).
+budget_notification_emails = ["<address for budget alerts>"]
+alarm_emails               = ["<address for alarm notifications>"]
+
+# --- Terraform state (operator roles are scoped to it; same values as dev.backend.hcl) -------
+# terraform_state_bucket_name = "<state bucket name>"
+# terraform_state_key         = "scholarchain/dev/terraform.tfstate"
+# terraform_state_kms_key_arn = "<kms key arn, only if the state bucket uses one>"
+
+# --- operator roles (SECURITY CHANGE: human approval); empty = role not created -------------
+# plan_principal_arns              = ["<principal arn>"] # plan.sh, verify, smoke test
+# deployment_principal_arns        = ["<principal arn>"] # deploy.sh build-push | publish-jobs
+# pipeline_operator_principal_arns = ["<principal arn>"] # run-bounded-pipeline.sh (needs emr_enabled)
+# vector_admin_principal_arns      = ["<principal arn>"] # exempt from the S3 Vectors deny-delete policy
+
+# --- other ARNs that embed the account ID (optional) ------------------------------------------
+# llm_secret_arn: the FULL ARN including the 6-character suffix Secrets Manager appends
+# (arn:aws:secretsmanager:<region>:<account>:secret:<name>-AbCdEf), and the secret must be
+# encrypted with the default AWS managed key aws/secretsmanager (the runtime role has no
+# kms:Decrypt on any customer managed key except the data key).
+# llm_secret_arn          = "<full arn of a Secrets Manager secret the human created>"
+# ingress_certificate_arn = "<ACM certificate arn>"
+# ingress_allowed_cidrs   = ["<client cidr>"]

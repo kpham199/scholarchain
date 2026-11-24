@@ -1,0 +1,54 @@
+Phase 12: human-run terraform test, after repair round 7
+Filed by the orchestrator on 2026-11-24, at the human's instruction.
+
+NOTE: this file is NOT raw console output. The human reported the result below in the
+session as a summary; the console text was not pasted.
+
+== Human-reported (as given) ==
+Command: terraform -chdir=infra/terraform test (on the post-round-7 files)
+Result: 31 passed, 1 failed, 1 skipped
+Failing run: "ingress_probes_readyz_and_container_probes_healthz" in tests/root.tftest.hcl.
+  It sets ingress_enabled = true with a running query-api, so the check block
+  "query_api_not_ready_behind_alb" (main.tf:315) fires, and the run does not list it in
+  expect_failures.
+Skipped run: "budget_zero_needs_no_subscribers" (the last run in root.tftest.hcl), skipped
+  because of that failure.
+
+== Expected before the run (repair7-infra-engineer.md) ==
+33 passed, 0 failed. The report marked "whether run 7 passes while the check it does not
+list fails" as UNVERIFIED, expecting a warning only. That expectation was wrong.
+
+== Handling ==
+Fixed in the test file only (repair round 7b). The check and production code are unchanged.
+
+
+=============================================================================================
+Run 2: after repair round 7b (the final round-7 files plus the probe-test fix)
+Filed by the orchestrator on 2026-11-24, at the human's instruction.
+=============================================================================================
+
+NOTE: this section is NOT raw console output either. The human asked for the output to be
+filed verbatim, but only the summary line below was given in the session; the console text
+was not pasted. If it is still available, file it as human-test-run-r7.raw.log.
+
+Run 1 above is kept on purpose: it is the evidence for the failure that round 7b fixed.
+
+== Human-reported (as given) ==
+Commands run by the human, locally, in the phase-12-infra worktree:
+  terraform -chdir=infra/terraform init -backend=false -input=false
+  terraform -chdir=infra/terraform test
+Reported result:
+  Success! 33 passed, 0 failed, 0 skipped (identity_operators 6, pipeline 4, root 23)
+
+== Orchestrator check of files on disk ==
+Run counts (grep -c '^run '): identity_operators 6, pipeline 4, root 23 (total 33).
+infra/terraform/tests/root.tftest.hcl sha256
+  7560af053c6c7b1e4108bb88be1888996138f3028353e020f45d462cf0b1010f (the round-7b file)
+All infra/terraform source hashes: tf-sources-sha256-r7b.txt.
+
+== Limits ==
+- The result is the human's report, not pasted console text.
+- The test run's timestamp is not recorded. That the run used the round-7b files rests on the
+  human's statement ("the final round-7 files plus the probe-test fix").
+- The optional mutation check (repair7-infra-engineer.md, round 7b, item 2), which would show
+  that the probe asserts run next to the expected check failure, was not reported as run.

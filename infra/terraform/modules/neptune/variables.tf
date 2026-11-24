@@ -1,0 +1,15 @@
+variable "name_prefix" { type = string }
+variable "subnet_ids" { type = list(string) }
+variable "security_group_id" { type = string }
+variable "engine_version" { type = string }
+variable "parameter_group_family" { type = string }
+variable "port" { type = number }
+variable "min_ncu" { type = number }
+variable "max_ncu" { type = number }
+variable "instance_count" { type = number }
+variable "backup_retention_days" { type = number }
+variable "data_key_arn" { type = string }
+variable "loader_role_arn" { type = string }
+variable "cleanup_mode" { type = bool }
+variable "ops_key_arn" { type = string }
+variable "log_retention_days" { type = number }

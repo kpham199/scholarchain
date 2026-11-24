@@ -1,0 +1,43 @@
+Phase 12: human-run terraform test and providers lock, after repair round 6
+Filed by the orchestrator on 2026-11-24, at the human's instruction.
+
+NOTE: this file is NOT raw console output. The human reported the results below in the
+session as a summary, and the console text was not pasted. The orchestrator added the
+"orchestrator check" section by reading the files on disk after the human's report.
+
+== Human-reported (as given) ==
+Commands run by the human, locally, in the phase-12-infra worktree:
+  terraform -chdir=infra/terraform init -backend=false -input=false
+  terraform -chdir=infra/terraform test
+  terraform -chdir=infra/terraform providers lock -platform=windows_amd64 -platform=linux_amd64 -platform=darwin_amd64 -platform=darwin_arm64
+Reported results:
+  terraform test: 27 passed, 0 failed
+  providers lock: lock file updated for windows_amd64, linux_amd64, darwin_amd64 and
+  darwin_arm64; reported as signed by HashiCorp
+
+== Orchestrator check of files on disk (after the human's report) ==
+Run counts (grep -c '^run '): identity_operators 6, pipeline 4, root 17 (total 27).
+
+infra/terraform/.terraform.lock.hcl
+  provider registry.terraform.io/hashicorp/aws, version 6.73.0, constraints "~> 6.73"
+  4 "h1:" hashes and 16 "zh:" hashes (before the lock run: 1 "h1:" hash, windows_amd64 only)
+  last modified 2026-11-24 00:45:54 -0600
+  git hash-object 53f8f075fad69c6efb778e14b2b7a5611dec8ede
+
+File content covered (last modification is round 6 or earlier; all are before the lock run):
+  infra/terraform/tests/identity_operators.tftest.hcl  2026-11-23 13:15:16  4c776b59602b5649fa96d1ac6b89fa78f612a71c
+  infra/terraform/tests/pipeline.tftest.hcl            2026-11-23 13:15:17  2589baeab929ab5bc258af2b91c5c4586de8b920
+  infra/terraform/tests/root.tftest.hcl                2026-11-24 00:07:03  30e70382a946d631901e1b668c8870b9945ac3b2
+  infra/terraform/modules/observability/dashboard.tf   2026-11-24 00:06:29  c4bb5799224761562b5959b920bb3410fbb1fe6e
+  infra/terraform/variables.tf                         2026-11-24 00:06:51  9339b77094517f925a7c42134ce6f4abed7a2db2
+  infra/terraform/environments/dev.tfvars              (round 3b)           03842276d130ae51e156d987fbb091e371f92e4f
+  scripts/cleanup/cleanup.sh                           2026-11-24 00:06:49  (not hashed; not read by terraform test)
+
+== Limits ==
+- The 27 passed / 0 failed result and the HashiCorp signature are the human's report.
+  Neither is backed by pasted console text. If the console output is still available,
+  file it as human-test-run-r6.raw.log.
+- The test run's timestamp is not recorded, so this record cannot show that the run came
+  after the round-6 edits (last edit 00:07:03). It rests on the human's report.
+- The 4-platform lock content was checked on disk (hash counts); the signatures were not
+  checked.
