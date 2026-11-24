@@ -104,8 +104,8 @@ lazy val services = (project in file("modules/services"))
     Universal / javaOptions += Packaging.dockerMemoryOption
   )
 
-// Top-level tests/ project: may depend on any module (CLAUDE.md). Core, hadoop and storage for
-// now; add more with `.dependsOn(..., rag)` etc. `hadoop % "compile->compile;test->test"`
+// Top-level tests/ project: may depend on any module (CLAUDE.md). Core, hadoop, storage, rag and
+// services for now; add more with `.dependsOn(...)`. `hadoop % "compile->compile;test->test"`
 // also brings the Test-scope Hadoop jars (client-runtime, slf4j) for running MapReduce there.
 // `storage % "compile->compile;test->test"` brings storage's in-memory fakes and fixtures.
 // Never published, and not part of any assembly.
@@ -114,7 +114,8 @@ lazy val tests = (project in file("tests"))
     core,
     hadoop  % "compile->compile;test->test",
     storage % "compile->compile;test->test",
-    rag
+    rag,
+    services
   )
   .settings(
     commonSettings,
