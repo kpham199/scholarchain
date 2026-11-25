@@ -1,0 +1,292 @@
+==> STEP preflight commit=fa51cfaf16febf2d14f74c948d06705e3e088cea
+==> STEP constitution
+==> CHECK constitution PASS validate-agent-files: OK (18 agent files, roster and commands consistent)
+==> STEP json
+==> CHECK json PASS 96 file(s) parsed with node
+==> STEP hooks-syntax
+==> CHECK hooks-syntax PASS 4 hook script(s)
+==> STEP shell-syntax
+==> CHECK shell-syntax PASS 25 script(s)
+==> STEP dataset-schema
+FAIL: dblp: sha256 mismatch datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml manifest=fba86f7202b4d62ee5edf908a7d72a970e1316986822009e326fdd0b65a79536 actual=c0a328a1f46baf5c1d53a886d37ebcef28a1c8b6c5b0c7a783cacc7fa46ccbb4
+FAIL: dblp: size mismatch datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml manifest=86443 actual=88535
+FAIL: dblp: sidecar .meta sha256 differs for datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml
+FAIL: dblp: sha256 mismatch datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml manifest=bef89d8d5f8357e4cc6b705bede6faa279322e94a1d9b752ec5aaad63d0a957c actual=afeee42c4380767674b24c546140846b3298610b13acbfa76bd97ef52702e961
+FAIL: dblp: size mismatch datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml manifest=20478 actual=20983
+FAIL: dblp: sidecar .meta sha256 differs for datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml
+FAIL: orcid: sha256 mismatch datasets/samples/orcid/orcid-SYNTHETIC-from-dblp-sample.xml manifest=e0f43796bd991a9d085a84757e8e17981d1dd8b32d860207228de6cbd0de88af actual=37b51eb7155eb7863f572fbbc8859d8fb4618dcec298bbbe4a7c936e2a12fd62
+FAIL: orcid: size mismatch datasets/samples/orcid/orcid-SYNTHETIC-from-dblp-sample.xml manifest=16264 actual=16370
+FAIL: orcid: sidecar .meta sha256 differs for datasets/samples/orcid/orcid-SYNTHETIC-from-dblp-sample.xml
+RESULT: FAIL (9 errors)
+==> CHECK dataset-schema FAIL datasets/scripts/validate-manifest.sh failed (findings above)
+==> STEP terraform-fmt
+==> CHECK terraform-fmt PASS infra/terraform
+==> STEP terraform-init (backend disabled)
+==> CHECK terraform-init PASS -backend=false -lockfile=readonly
+==> STEP terraform-validate
+Success! The configuration is valid.
+
+==> CHECK terraform-validate PASS infra/terraform
+==> STEP sbt check (scalafmtCheckAll; scalafmtSbtCheck; Test/compile; contractTest; markTestRun = all tests)
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project clean-clone-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\project
+[info] compiling 1 Scala source to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\project\target\scala-2.12\sbt-1.0\classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/clean-clone/)
+[info] scalafmt: Checking 13 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)...
+[info] scalafmt: Checking 10 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)...
+[info] scalafmt: Checking 10 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)...
+[info] scalafmt: Checking 11 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)...
+[info] scalafmt: Checking 12 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)...
+[info] scalafmt: Checking 7 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\IngestHarness.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\IngestIntegrationSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\PipelineIntegrationSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\Repair2Spec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\RepairSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\TestEnv.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\test\scala\UnitSpec.scala isn't formatted properly!
+[info] scalafmt: Checking 10 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\AdjudicationSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\ClusterSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\EvaluationSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\LeakageSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\NormSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\PolicySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\QueueSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\RepairSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\StrataSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\test\scala\TestKit.scala isn't formatted properly!
+[info] scalafmt: Checking 11 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\ConfigContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\ErConfigSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\Fixtures.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\GraphIdContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\IdContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\LoadManifestContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\PipelineContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\ResolutionContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\StorageConfigSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\test\scala\WireContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\Config.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\Enums.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\ExternalIds.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\GraphIds.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\Ids.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\LoadManifest.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\LoadManifestChecks.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\PipelineRecords.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\Records.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\ResolutionRecords.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core\src\main\scala\Validation.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Adjudication.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Evaluation.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\ExactIds.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Features.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Gold.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Ndjson.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Norm.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Policy.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Queue.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Resolve.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Run.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Runners.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution\src\main\scala\Suggestion.scala isn't formatted properly!
+[info] scalafmt: Checking 11 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)...
+[info] scalafmt: Checking 5 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)...
+[info] scalafmt: Checking 18 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\BlockingJobs.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Common.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\DblpParser.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\ExactIds.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Ingest.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\InputFormats.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Jobs.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\LocalFs.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Matching.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Normalizers.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Pipeline.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop\src\main\scala\Teams.scala isn't formatted properly!
+[info] scalafmt: Checking 22 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\AwsAdapterSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\DynamoContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\Fakes.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\GraphReaderContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\LoadGuardContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\NeptuneLoadContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\ObjectStoreRetryContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\StorageFixtures.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\StorageVisibilitySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\test\scala\VectorLoadContractSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\test\scala\CommunityConvergenceSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\test\scala\GraphAlgosSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\test\scala\PipelineSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\test\scala\SparkSmokeSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\test\scala\TestKit.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Canonical.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\CoauthorGraph.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Describe.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Export.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\GraphAlgos.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Inputs.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\LocalCompat.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Main.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Metrics.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Pipeline.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark\src\main\scala\Summaries.scala isn't formatted properly!
+[info] scalafmt: Checking 9 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)...
+[info] scalafmt: Checking 9 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)...
+[info] scalafmt: Checking 47 Scala sources (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests)...
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Dynamo.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Errors.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\GraphRead.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\LoaderProvenance.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\LoadGuard.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Neptune.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\ObjectStore.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Retry.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Rows.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\Vectors.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage\src\main\scala\aws\AwsAdapters.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\EvidenceExplainSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\GateConditionsSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\GraphApiSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\OpsAndUnitSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\QueryApiSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\Repair1Spec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\Repair2Spec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\Repair3Spec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\test\scala\ServiceFakes.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Agents.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\AnswerText.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Chunking.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Evidence.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\GraphAccess.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Permission.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Planner.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Prompts.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Render.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Resolver.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Retrieval.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Runtime.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\RuntimePorts.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\RuntimeSettings.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\SemanticContext.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Synthesis.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\VectorDocs.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\main\scala\Verification.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\ApiError.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\Application.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\GraphService.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\Http.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\QueryService.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\QueryViews.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\Resilience.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\ServiceSettings.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services\src\main\scala\Stores.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\AnswerTextSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\ChunkingSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\CollabBenchmarkSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\CollabFixture.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\CollabRepairSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\CollabRuntimeSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\FakeLlm.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\GateTypesSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\ManifestLicenseReader.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\OutsideRagSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\PermissionSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\Phase11OutputIntegritySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RagFixtures.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RagTestDoubles.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RenderSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RetrievalRetrySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RetrievalSmokeSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\RetrievalSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\SemanticContextSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\SemanticCueSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\SemanticCueUnitSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag\src\test\scala\VectorDocsSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialDuplicateIdSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialDynamoSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialGraphIdSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialGraphReadSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialLoadGuardSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialLoadManifestSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialMissingFieldsSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialNeptuneSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialUnicodeSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialVectorSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdversarialXmlSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\AdvHarness.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\BoundedReducersSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\CommonNameBlockSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\CrossCuttingSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\Fixtures.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\GiantTeamSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\StorageAdv.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11ConfigSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11FaultSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11ReorderSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11RuntimeSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11SentenceBypassSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\p11adv\AdversarialP11XmlDoiSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabAllowlistSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabAuditSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabBudgetSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabInjectionSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabModelOutputSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialCollabVerificationSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagChunkingSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagContextSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagDocSealSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagEvidenceCapSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagKeySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagPermissionSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\AdversarialRagRetrievalSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\CollabAdv.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\ragadv\RagAdv.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcBodySpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcGateSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcHeaderSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcInjectionSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcLoadSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\AdversarialSvcRoutingSpec.scala isn't formatted properly!
+[warn] scalafmt: C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests\src\test\scala\svcadv\SvcAdv.scala isn't formatted properly!
+[error] scalafmt: 13 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)
+[error] scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)
+[error] scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)
+[error] scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)
+[error] scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)
+[error] scalafmt: 5 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)
+[error] scalafmt: 9 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)
+[error] scalafmt: 9 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)
+[error] scalafmt: 12 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)
+[error] scalafmt: 7 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)
+[error] scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)
+[error] scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)
+[error] scalafmt: 47 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests)
+[error] scalafmt: 18 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)
+[error] scalafmt: 22 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)
+[error] (entityResolution / Compile / scalafmtCheck) scalafmt: 13 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)
+[error] (entityResolution / Test / scalafmtCheck) scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\entity-resolution)
+[error] (core / Compile / scalafmtCheck) scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)
+[error] (core / Test / scalafmtCheck) scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\core)
+[error] (sparkAnalytics / Compile / scalafmtCheck) scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)
+[error] (sparkAnalytics / Test / scalafmtCheck) scalafmt: 5 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\spark)
+[error] (services / Compile / scalafmtCheck) scalafmt: 9 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)
+[error] (services / Test / scalafmtCheck) scalafmt: 9 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\services)
+[error] (hadoop / Compile / scalafmtCheck) scalafmt: 12 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)
+[error] (hadoop / Test / scalafmtCheck) scalafmt: 7 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\hadoop)
+[error] (storage / Compile / scalafmtCheck) scalafmt: 11 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)
+[error] (storage / Test / scalafmtCheck) scalafmt: 10 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\storage)
+[error] (tests / Test / scalafmtCheck) scalafmt: 47 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\tests)
+[error] (rag / Compile / scalafmtCheck) scalafmt: 18 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)
+[error] (rag / Test / scalafmtCheck) scalafmt: 22 files must be formatted (C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\04b303cc-5160-4f46-a9f2-4e4c096ad5b1\scratchpad\clean-clone\modules\rag)
+[error] Total time: 27 s, completed Nov 25, 2026, 12:35:49 AM
+==> CHECK sbt FAIL sbt check failed (output above)
+==> FAIL 2 gate(s) failed: dataset-schema sbt
+==> RESULT FAIL
+rc=1
