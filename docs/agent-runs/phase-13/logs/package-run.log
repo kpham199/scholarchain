@@ -1,0 +1,227 @@
+==> STEP preflight
+    working tree has uncommitted changes (--allow-dirty): tag ae997368468034419f7ff952629e72a5ee420c63-dirty, deployable=false
+    commit ae997368468034419f7ff952629e72a5ee420c63
+    tag ae997368468034419f7ff952629e72a5ee420c63-dirty
+    record directory C:/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/package/ae997368468034419f7ff952629e72a5ee420c63-dirty-20261124T224110Z
+    docker: docker CLI not found on PATH; docker build not run
+==> STEP sbt-build (packageJobs; services/Docker/stage)
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] 23 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: C:\Users\kalvi\scholarchain\modules\hadoop\target\scala-3.3.9\scholarchain-hadoop-job.jar
+[info] Jar hash: 2fe3fd29d4b4d3e2a268d99ed86ec6606fdac06b
+[success] Total time: 20 s, completed Nov 24, 2026, 4:42:38 PM
+[warn] multiple main classes detected: run 'show discoveredMainClasses' to see the list
+[info] 8 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: C:\Users\kalvi\scholarchain\modules\spark\target\scala-3.3.9\scholarchain-spark-job.jar
+[info] Jar hash: c2740653d043d5dbea38b7818869d14c3abf7cc4
+[success] Total time: 19 s, completed Nov 24, 2026, 4:42:57 PM
+[info] Wrote C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\services_3-0.1.0-SNAPSHOT.pom
+[info] Main Scala API documentation to C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\api...
+[warn] -- Warning: modules\services\src\main\scala\GraphService.scala:15:5 ------------
+[warn] 15 |enum EdgeType(val wire: String):
+[warn]    |     ^
+[warn]    |     Couldn't resolve a member for the given link query: QueryTemplate
+[warn] -- Warning: modules\services\src\main\scala\GraphService.scala:106:12 ----------
+[warn] 106 |final class GraphService(
+[warn]     |            ^
+[warn]     |       Couldn't resolve a member for the given link query: GraphReader
+[warn] -- Warning: modules\services\src\main\scala\Application.scala:156:17 -----------
+[warn] 156 |final case class GraphStore private (reader: GraphReader, rowLimit: Int)
+[warn]     |                 ^
+[warn]     |   Couldn't resolve a member for the given link query: NeptuneSettings
+[warn] -- Warning: modules\services\src\main\scala\QueryService.scala:28:6 ------------
+[warn] 28 |trait QueryEngine:
+[warn]    |      ^
+[warn]    |Couldn't resolve a member for the given link query: CollaborationRuntime.answer
+[warn] -- Warning: modules\services\src\main\scala\QueryViews.scala:70:7 --------------
+[warn] 70 |object QuestionSpans:
+[warn]    |       ^
+[warn]    |Couldn't resolve a member for the given link query: ClaimRendering.coreText
+[warn] -- Warning: modules\services\src\main\scala\QueryViews.scala:90:6 --------------
+[warn] 90 |  def find(question: String, value: String): Option[String] =
+[warn]    |      ^
+[warn]    |     Couldn't resolve a member for the given link query: PlanSchema.fold
+[info] Main Scala API documentation successful.
+[info] Wrote C:\Users\kalvi\scholarchain\modules\core\target\scala-3.3.9\core_3-0.1.0-SNAPSHOT.pom
+[info] Main Scala API documentation to C:\Users\kalvi\scholarchain\modules\core\target\scala-3.3.9\api...
+[warn] -- Warning: modules\core\src\main\scala\PipelineRecords.scala:230:17 -----------
+[warn] 230 |final case class AuthorPaperRecord(
+[warn]     |                 ^
+[warn]     |Couldn't resolve a member for the given link query: ResearcherId.resolve
+[warn] -- Warning: modules\core\src\main\scala\PipelineRecords.scala:253:17 -----------
+[warn] 253 |final case class CoauthorPairRecord(
+[warn]     |                 ^
+[warn]     |     Couldn't resolve a member for the given link query: MentionRef.of
+[warn] -- Warning: modules\core\src\main\scala\PipelineRecords.scala:366:17 -----------
+[warn] 366 |final case class EnrichmentLink(
+[warn]     |                 ^
+[warn]     |            Couldn't resolve a member for the given link query: WorkId
+[warn] -- Warning: modules\core\src\main\scala\Records.scala:434:17 -------------------
+[warn] 434 |final case class GraphEdge(
+[warn]     |                 ^
+[warn]     |    Couldn't resolve a member for the given link query: GraphEdgeId.of
+[warn] -- Warning: modules\core\src\main\scala\GraphIds.scala:99:7 --------------------
+[warn] 99 |object GraphIds:
+[warn]    |       ^
+[warn]    |       Couldn't resolve a member for the given link query: ResearcherId
+[warn] -- Warning: modules\core\src\main\scala\LoadManifest.scala:332:17 --------------
+[warn] 332 |final case class LoadManifest(
+[warn]     |                 ^
+[warn]     |             Couldn't resolve a member for the given link query: RunId
+[warn] -- Warning: modules\core\src\main\scala\LoadManifest.scala:386:6 ---------------
+[warn] 386 |  def derivedEdgeId(
+[warn]     |      ^
+[warn]     |    Couldn't resolve a member for the given link query: GraphEdgeId.of
+[warn] -- Warning: modules\core\src\main\scala\ResolutionRecords.scala:140:17 ---------
+[warn] 140 |final case class ResolvedCluster(
+[warn]     |                 ^
+[warn]     |      Couldn't resolve a member for the given link query: ResearcherId
+[warn] -- Warning: modules\core\src\main\scala\Records.scala:588:17 -------------------
+[warn] 588 |final case class RunManifest(
+[warn]     |                 ^
+[warn]     |     Couldn't resolve a member for the given link query: RunId.compute
+[info] Main Scala API documentation successful.
+[info] Wrote C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\storage_3-0.1.0-SNAPSHOT.pom
+[info] Main Scala API documentation to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\api...
+[warn] -- Warning: modules\storage\src\main\scala\Rows.scala:8:5 ----------------------
+[warn] 8 |enum Cell:
+[warn]   |     ^
+[warn]   |     Couldn't resolve a member for the given link query: ColumnType
+[warn] -- Warning: modules\storage\src\main\scala\LoaderProvenance.scala:25:7 ---------
+[warn] 25 |object LoaderParameters:
+[warn]    |       ^
+[warn]    |     Couldn't resolve a member for the given link query: StorageSettings
+[warn] -- Warning: modules\storage\src\main\scala\Neptune.scala:122:7 -----------------
+[warn] 122 |object NeptunePlanner:
+[warn]     |       ^
+[warn]     |    Couldn't resolve a member for the given link query: CoauthorEdgeId
+[warn] -- Warning: modules\storage\src\main\scala\Retry.scala:33:12 -------------------
+[warn] 33 |final class Retry(settings: RetrySettings, sleeper: Sleeper, jitter: Jitter):
+[warn]    |            ^
+[warn]    |       Couldn't resolve a member for the given link query: RetrySettings
+[warn] -- Warning: modules\storage\src\main\scala\Rows.scala:59:7 ---------------------
+[warn] 59 |object RowChecks:
+[warn]    |       ^
+[warn]    |       Couldn't resolve a member for the given link query: LoadTable
+[warn] -- Warning: modules\storage\src\main\scala\Dynamo.scala:250:6 ------------------
+[warn] 250 |  def isSkip(m: LoadManifest, t: LoadTable): Either[StoreFailure, Boolean] =
+[warn]     |      ^
+[warn]     |Couldn't resolve a member for the given link query: LoadManifest.isIdempotentSkip
+[warn] -- Warning: modules\storage\src\main\scala\ObjectStore.scala:133:12 ------------
+[warn] 133 |final class S3Keys(val layout: S3Layout):
+[warn]     |            ^
+[warn]     |          Couldn't resolve a member for the given link query: S3Layout
+[warn] -- Warning: modules\storage\src\main\scala\Rows.scala:55:6 ---------------------
+[warn] 55 |trait TableRowSource:
+[warn]    |      ^
+[warn]    |      Couldn't resolve a member for the given link query: LoadTable.rows
+[warn] -- Warning: modules\storage\src\main\scala\aws\AwsAdapters.scala:412:7 ---------
+[warn] 412 |object AwsStorage:
+[warn]     |       ^
+[warn]     |   Couldn't resolve a member for the given link query: StorageSettings
+[info] Main Scala API documentation successful.
+[info] Wrote C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\rag_3-0.1.0-SNAPSHOT.pom
+[info] Main Scala API documentation to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\api...
+[warn] -- Warning: modules\rag\src\main\scala\Verification.scala:528:6 ----------------
+[warn] 528 |  def coreText(v: VerifiedClaim, b: Option[RagBundle]): String = v.verdict match
+[warn]     |      ^
+[warn]     |      Couldn't resolve a member for the given link query: AnswerClaim
+[warn] -- Warning: modules\rag\src\main\scala\Render.scala:16:5 -----------------------
+[warn] 16 |enum DocKind(val wire: String, val index: VectorIndexKind, val summaryKind: Option[SummaryKind]):
+[warn]    |     ^
+[warn]    |     Couldn't resolve a member for the given link query: SummaryKind
+[warn] -- Warning: modules\rag\src\main\scala\GraphAccess.scala:12:7 ------------------
+[warn] 12 |object GraphTemplateIds:
+[warn]    |       ^
+[warn]    |       Couldn't resolve a member for the given link query: QueryTemplate
+[warn] -- Warning: modules\rag\src\main\scala\Render.scala:53:17 ----------------------
+[warn] 53 |final case class InputRun(runId: RunId, provenance: Provenance, sourceIds: List[String]):
+[warn]    |                 ^
+[warn]    |          Couldn't resolve a member for the given link query: Provenance
+[warn] -- Warning: modules\rag\src\main\scala\Planner.scala:119:5 ---------------------
+[warn] 119 |enum PlanOp(
+[warn]     |     ^
+[warn]     |     Couldn't resolve a member for the given link query: QueryTemplate
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:76:6 ----------------------
+[warn] 76 |  def toCore(
+[warn]    |      ^
+[warn]    |      Couldn't resolve a member for the given link query: AnswerResponse
+[warn] -- Warning: modules\rag\src\main\scala\Evidence.scala:167:6 --------------------
+[warn] 167 |  def toCore(p: Provenance): Either[List[ValidationError], EvidenceBundle] =
+[warn]     |      ^
+[warn]     |    Couldn't resolve a member for the given link query: EvidenceBundle
+[warn] -- Warning: modules\rag\src\main\scala\Planner.scala:265:6 ---------------------
+[warn] 265 |  def toCore(provenance: Provenance): Either[List[ValidationError], QueryPlan] =
+[warn]     |      ^
+[warn]     |      Couldn't resolve a member for the given link query: QueryPlan
+[warn] -- Warning: modules\rag\src\main\scala\Retrieval.scala:239:12 ------------------
+[warn] 239 |final class RetrievalRetry(
+[warn]     |            ^
+[warn]     |Couldn't resolve a member for the given link query: StoreFailure.isRetryable
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:125:17 --------------------
+[warn] 125 |final case class RuntimeConfig private (
+[warn]     |                 ^
+[warn]     |   Couldn't resolve a member for the given link query: NeptuneSettings
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:141:6 ---------------------
+[warn] 141 |  def fromSettings(
+[warn]     |      ^
+[warn]     |   Couldn't resolve a member for the given link query: NeptuneSettings
+[warn] -- Warning: modules\rag\src\main\scala\Retrieval.scala:298:12 ------------------
+[warn] 298 |final class SemanticRetriever(
+[warn]     |            ^
+[warn]     |   Couldn't resolve a member for the given link query: StorageSettings
+[warn] -- Warning: modules\rag\src\main\scala\Permission.scala:160:5 ------------------
+[warn] 160 |enum TextPermission:
+[warn]     |     ^
+[warn]     |     Couldn't resolve a member for the given link query: Unknown
+[warn] -- Warning: modules\rag\src\main\scala\Verification.scala:9:5 ------------------
+[warn] 9 |enum Verdict(val wire: String):
+[warn]   |     ^
+[warn]   |    Couldn't resolve a member for the given link query: VerificationStatus
+[info] Main Scala API documentation successful.
+[warn] [1] There are no exposed ports for your docker image
+[warn]  Configure the `dockerExposedPorts` or `dockerExposedUdpPorts` setting. E.g.
+[warn] 
+[warn]  // standard tcp ports
+[warn]  dockerExposedPorts ++= Seq(9000, 9001)
+[warn] 
+[warn]  // for udp ports
+[warn]  dockerExposedUdpPorts += 4444
+[warn]           
+[warn] [2] sbt-native-packager wasn't able to identify the docker version. Some features may not be enabled
+[warn] sbt-native packager tries to parse the `docker version` output. This can fail if
+[warn] 
+[warn]   - the output has changed:
+[warn]     $ docker version --format '{{.Server.APIVersion}}'
+[warn] 
+[warn]   - no `docker` executable is available
+[warn]     $ which docker
+[warn] 
+[warn]   - you have not the required privileges to run `docker`
+[warn] 
+[warn] You can display the parsed docker version in the sbt console with:
+[warn] 
+[warn]   sbt:your-project> show dockerApiVersion
+[warn] 
+[warn] As a last resort you could hard code the docker version, but it's not recommended!!
+[warn] 
+[warn]   import com.typesafe.sbt.packager.docker.DockerApiVersion
+[warn]   dockerApiVersion := Some(DockerApiVersion(1, 40))
+[warn]           
+[success] All package validations passed
+[success] Total time: 182 s (0:03:02.0), completed Nov 24, 2026, 4:45:59 PM
+==> CHECK sbt-build PASS packageJobs services/Docker/stage
+==> STEP jars
+==> CHECK jar-hadoop PASS scholarchain-hadoop-job.jar sha256=4c338f496da5693c4d0200ce6a099d83ad007381f4bedaf0fcd16dea33c41777 bytes=11960097
+==> CHECK jar-spark PASS scholarchain-spark-job.jar sha256=1356a3d28270c117db916d83461879328f0265ebf0bdf40e0d4d5452f02c6bb3 bytes=11255637
+==> STEP image-context
+==> CHECK image-context PASS modules/services/target/docker/stage files=55 context_sha256=164c3ef7c40e544f035e5d67c5a04d3e4edc39b379dac18885904112aeda5a08
+==> STEP image
+==> CHECK image SKIP UNVERIFIED: docker CLI not found on PATH; docker build not run
+==> STEP record
+==> CHECK record PASS C:/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/package/ae997368468034419f7ff952629e72a5ee420c63-dirty-20261124T224110Z/package-record.json
+==> RESULT packaged tag ae997368468034419f7ff952629e72a5ee420c63-dirty (jars PASS, image UNVERIFIED) record C:/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/package/ae997368468034419f7ff952629e72a5ee420c63-dirty-20261124T224110Z

@@ -1,0 +1,45 @@
+=== R2-2 ACCEPT: signed gate with Decision: and the structured line (dry run)
+    would run: timeout --kill-after=30s 5m bash experiments/a.sh --out {{RUN_DIR}}/metrics.csv
+==> RESULT DRY-RUN every approval check passed; nothing was run
+rc=0
+=== REAL local run (exploratory); caller sets AWS_PROFILE and EXTRA_VAR
+rc=0
+a.sh args: --out /tmp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/xrepo2-1795566251/target/experiment-runs/fixture-local-02/fixture-local-02-20261125T002457Z-44fc0af5422a/metrics.csv
+lib v1 (approved)
+AWS_PROFILE=<unset> AWS_EC2_METADATA_DISABLED=true AWS_CONFIG_FILE=/dev/null EXTRA_VAR=<unset>
+==> RESULT experiment fixture-local-02-20261125T002457Z-44fc0af5422a finished; record /tmp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/xrepo2-1795566251/target/experiment-runs/fixture-local-02/fixture-local-02-20261125T002457Z-44fc0af5422a/run-record.json
+==> RECORD /tmp/claude/34076d5e59219357/04b303cc-5160-4f46-a9f2-4e4c096ad5b1/scratchpad/xrepo2-1795566251/target/experiment-runs/fixture-local-02/fixture-local-02-20261125T002457Z-44fc0af5422a/run-record.json status=SUCCEEDED exit=0
+=== R2-1 REFUSE: uncommitted change to the library
+       M experiments/lib/b.sh
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+rc=3
+=== R2-1 REFUSE: untracked file under experiments/
+      ?? experiments/lib/new.sh
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+rc=3
+=== R2-1 REFUSE: the approved script calls the library, and the library changed and was committed after approval
+      experiments/lib/b.sh
+==> CHECK field-approved_commit FAIL files listed above changed between 04ed537fa51664d0d64283fb031a7ecca3402dd2 and HEAD; the approval does not cover them
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+rc=3
+=== R2-2 ACCEPT: reported run with CONDITIONS-CLEARED (dry run)
+    would run: timeout --kill-after=30s 5m bash experiments/a.sh --out {{RUN_DIR}}/metrics.csv
+==> RESULT DRY-RUN every approval check passed; nothing was run
+rc=0
+=== R2-2 REFUSE: gate-named file that only quotes the path and hash
+==> CHECK approval-record-decision FAIL docs/agent-runs/phase-q/human-gate.md has no 'Decision:' line
+==> CHECK approval-record-line FAIL docs/agent-runs/phase-q/human-gate.md does not contain the exact line: APPROVED-EXPERIMENT experiments/good.manifest sha256=5e87e36dfdb11c61e1a9e8ad299554132c9395298f9678d7e64322cfe7ce5879 env=local
+==> FAIL experiment refused: 2 check(s) failed; nothing was run
+rc=3
+=== R2-2 REFUSE: plain docs file (not a human gate path)
+==> CHECK approval-record FAIL docs/notes/quote.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
+      docs/agent-runs/phase-q/human-gate.md
+==> CHECK field-approved_commit FAIL files listed above changed between 04ed537fa51664d0d64283fb031a7ecca3402dd2 and HEAD; the approval does not cover them
+==> FAIL experiment refused: 2 check(s) failed; nothing was run
+rc=3
+=== R2-2 REFUSE: gate still AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-signed FAIL docs/agent-runs/phase-u/human-gate.md still says AWAITING HUMAN SIGNATURE
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+rc=3

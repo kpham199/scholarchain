@@ -1,0 +1,38 @@
+# Optional CI: runs the repository's authoritative non-cloud validation, scripts/check.sh, on a
+# clean checkout. The script is the reproducibility interface; this workflow only calls it.
+# It uses no cloud credentials and no repository secrets, and has read-only repository access.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+      - name: scripts/check.sh
+        run: bash scripts/check.sh

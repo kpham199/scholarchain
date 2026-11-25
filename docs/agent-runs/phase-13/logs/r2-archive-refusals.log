@@ -1,0 +1,30 @@
+=== --deploy-log fixtures/upper-secret.log
+==> FAIL refusing --deploy-log fixtures/upper-secret.log: matches a secret pattern
+rc=1
+=== --deploy-log fixtures2/aws-json.log
+==> FAIL refusing --deploy-log fixtures2/aws-json.log: matches a secret pattern
+rc=1
+=== --deploy-log fixtures/bearer.log
+==> FAIL refusing --deploy-log fixtures/bearer.log: matches a secret pattern
+rc=1
+=== --smoke-log fixtures/utf16.log
+==> FAIL refusing --smoke-log fixtures/utf16.log: binary or UTF-16 content (NUL bytes or a UTF-16 byte-order mark); convert text to UTF-8
+rc=1
+=== --plan-log fixtures/plan-fixture.log --plan-file fixtures/dev-other.tfplan
+==> FAIL --plan-file dev-other.tfplan is not the plan file named in the plan log (dev-fixture.tfplan)
+rc=1
+=== --plan-log fixtures/plan-nomarker.log --plan-file fixtures/dev-fixture.tfplan
+==> FAIL --plan-log fixtures/plan-nomarker.log has no '==> PLAN FILE' line (not a complete plan.sh output)
+rc=1
+=== --out docs/evidence
+==> FAIL --out must not be inside .claude/, docs/, modules/, .git/, datasets/ or a .terraform/ directory (docs/evidence) (see --help)
+rc=2
+=== --out datasets/x
+==> FAIL --out must not be inside .claude/, docs/, modules/, .git/, datasets/ or a .terraform/ directory (datasets/x) (see --help)
+rc=2
+=== --out infra/terraform/.terraform/x
+==> FAIL --out must not be inside .claude/, docs/, modules/, .git/, datasets/ or a .terraform/ directory (infra/terraform/.terraform/x) (see --help)
+rc=2
+=== --out C:\x
+==> FAIL --out must use forward slashes, not backslashes (see --help)
+rc=2

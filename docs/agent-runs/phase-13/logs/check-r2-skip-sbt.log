@@ -1,0 +1,22 @@
+==> STEP preflight commit=ae997368468034419f7ff952629e72a5ee420c63
+    note: the working tree has uncommitted changes; results describe the working tree, not HEAD
+==> STEP constitution
+==> CHECK constitution PASS validate-agent-files: OK (18 agent files, roster and commands consistent)
+==> STEP json
+==> CHECK json PASS 96 file(s) parsed with node
+==> STEP hooks-syntax
+==> CHECK hooks-syntax PASS 4 hook script(s)
+==> STEP shell-syntax
+==> CHECK shell-syntax PASS 25 script(s)
+==> STEP dataset-schema
+==> CHECK dataset-schema PASS RESULT: PASS (0 errors)
+==> STEP terraform-fmt
+==> CHECK terraform-fmt PASS infra/terraform
+==> STEP terraform-init (backend disabled)
+==> CHECK terraform-init PASS -backend=false -lockfile=readonly
+==> STEP terraform-validate
+Success! The configuration is valid.
+
+==> CHECK terraform-validate PASS infra/terraform
+==> CHECK sbt SKIP --skip-sbt
+==> RESULT PARTIAL every gate that ran passed; skipped: sbt
