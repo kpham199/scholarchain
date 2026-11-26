@@ -40,8 +40,9 @@
 # Exit status: 0 every gate ran and passed; 1 at least one gate failed; 2 usage error;
 #   4 every gate that ran passed but at least one was skipped by flag (PARTIAL, not a pass).
 #
-# Prerequisites for a clean checkout: bash >= 4.4 (Git Bash on Windows), git, GNU coreutils
-#   (timeout; checked, so Windows timeout.exe first on PATH is refused), JDK 17, sbt on PATH,
+# Prerequisites for a clean checkout: bash >= 4.4 (Git Bash on Windows), git, coreutils
+#   (GNU or uutils; timeout is tested functionally, so Windows timeout.exe first on PATH is
+#   refused and terraform-init fails with a fix hint), JDK 17, sbt on PATH,
 #   Terraform >= 1.10 on PATH, one of jq / node / python3, and network access for the first sbt
 #   and terraform init downloads.
 #
@@ -223,10 +224,22 @@ else
     fail terraform-fmt "files listed above need terraform fmt"
   fi
 
-  if [[ "$(timeout --version 2>/dev/null)" != *"GNU coreutils"* ]]; then
-    # terraform init downloads providers and must be bounded; without GNU timeout it is not run.
-    fail terraform-init "NOT RUN: timeout on PATH is not GNU coreutils timeout (Windows timeout.exe first on PATH?)"
-    fail terraform-validate "NOT RUN: needs terraform init"
+  # terraform init downloads providers and must be bounded, so it needs a working coreutils-style
+  # `timeout DURATION COMMAND` (GNU, uutils, ...). The test is functional, not a version string:
+  # `timeout 5 true` must exit 0 and `timeout 1 sleep 3` must be killed with exit status 124.
+  # Windows timeout.exe fails both at once (it rejects the syntax and, with stdin redirected
+  # from /dev/null, refuses to wait for a key), so the probe is bounded at about 1 s.
+  timeout_works() {
+    local rc=0
+    timeout 5 true </dev/null >/dev/null 2>&1 || return 1
+    timeout 1 sleep 3 </dev/null >/dev/null 2>&1 || rc=$?
+    [ "$rc" -eq 124 ]
+  }
+  if ! need timeout || ! timeout_works; then
+    fail terraform-init "no working timeout command (found: $(type -P timeout 2>/dev/null || echo none)); need a coreutils timeout where 'timeout 5 true' exits 0 and 'timeout 1 sleep 3' exits 124. Fix: put coreutils first on PATH (on Windows, Git Bash /usr/bin before C:/Windows/System32, whose timeout.exe is a different program) or install coreutils"
+    # Not a second failure: validate cannot run without init, and the failed init already fails
+    # the run (same as when init itself fails below).
+    skip terraform-validate "not run: terraform-init failed (no working timeout)"
   else
     # A private data directory keeps the human's backend initialisation in
     # infra/terraform/.terraform untouched; -lockfile=readonly refuses to rewrite the committed

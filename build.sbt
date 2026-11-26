@@ -141,8 +141,11 @@ lazy val root = (project in file("."))
     name           := "scholarchain",
     publish / skip := true,
     // Ordered strictly after every module's tests: the task graph runs the tests first, and a
-    // failing test fails this task before its body executes. It writes nothing to disk. The Stop
-    // hook records the test-run marker itself when it observes the exact `sbt check` succeed.
+    // failing test fails this task before its body executes. It writes nothing to disk. The
+    // test-run marker is written by `bash .claude/hooks/verify-tests-ran.sh run`, which runs
+    // `sbt check` and writes the marker only if sbt exits 0 with success output and the source
+    // fingerprint is unchanged between the start and end of the run. (A plain foreground
+    // `sbt check` is still recorded by the PostToolUse `record` mode.)
     markTestRun := {
       (Test / test).all(allModules).value
       streams.value.log.info("markTestRun: formatting, compilation and all tests passed.")

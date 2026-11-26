@@ -34,5 +34,9 @@ jobs:
         with:
           terraform_version: "1.17.2"
           terraform_wrapper: false
+      - name: Show timeout version
+        run: |
+          timeout --version
+          which timeout
       - name: scripts/check.sh
         run: bash scripts/check.sh
