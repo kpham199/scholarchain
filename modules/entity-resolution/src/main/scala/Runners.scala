@@ -245,16 +245,27 @@ object EvalRunner:
 
   /** Rows with their predictions. The split cluster of a row is the connected component of work
     * groups over ALL rows, so a group that appears in two pairs (A,B) and (B,C) cannot land on both
-    * sides of the split.
+    * sides of the split. The decision-level `prediction` is unchanged (a pair with no pipeline
+    * decision gets a direct policy call there); `clusterLevel` is what the pipeline OUTPUT says:
+    * both records in one resolved cluster or not, and whether the pipeline made a decision.
     */
   def evalRows(rows: List[GoldRow], data: ErData, out: ErOutput, s: ErSettings): List[EvalRow] =
     val byKey = (out.mention ++ out.work).map(d => (d.kind.wire, d.left, d.right) -> d).toMap
-    val ug    = rows.map(unitAndGroups(_, data))
-    val comps = GroupClusters.components(ug.map((_, a, b) => (a, b)))
+    def index(cs: List[ClusterOut]) =
+      cs.zipWithIndex.flatMap((c, i) => c.members.map(_ -> i)).toMap
+    val mentionCl = index(out.mentionClusters)
+    val workCl    = index(out.workClusters)
+    val ug        = rows.map(unitAndGroups(_, data))
+    val comps     = GroupClusters.components(ug.map((_, a, b) => (a, b)))
     rows.zip(ug).map { case (r, (unit, ga, _)) =>
-      val kindE = if r.kind == "researcher" then EntityKind.Mention else EntityKind.Work
-      val key   = (kindE.wire, r.left, r.right)
-      val d     = byKey.getOrElse(
+      val kindE        = if r.kind == "researcher" then EntityKind.Mention else EntityKind.Work
+      val key          = (kindE.wire, r.left, r.right)
+      val cl           = if kindE == EntityKind.Mention then mentionCl else workCl
+      val clusterLevel = for
+        a <- cl.get(r.left)
+        b <- cl.get(r.right)
+      yield ClusterPrediction(a == b, byKey.contains(key))
+      val d = byKey.getOrElse(
         key,
         if kindE == EntityKind.Mention then
           ResearcherPolicy.decide(data.views(r.left), data.views(r.right), data, s)
@@ -267,9 +278,21 @@ object EvalRunner:
         unit,
         comps(ga),
         Prediction(d.path, d.outcome, d.score, d.reasons),
-        r("assistant_suggestion")
+        r("assistant_suggestion"),
+        clusterLevel
       )
     }
+
+  /** The headline text for the held-out TEST rows: per kind, the decision-level report (unchanged)
+    * followed by the cluster-level report of the same rows.
+    */
+  def headline(testR: List[EvalRow], testW: List[EvalRow]): String =
+    List(
+      Metrics.report("researcher identity", testR),
+      ClusterLevel.report("researcher identity", testR),
+      Metrics.report("work resolution", testW),
+      ClusterLevel.report("work resolution", testW)
+    ).mkString("\n")
 
   /** Rows for the headline: re-thresholding is skipped when the dev choice equals the configured
     * values, so the headline equals the actual output of the pipeline.
@@ -331,8 +354,7 @@ object EvalRunner:
       val testR = headlineRows(sp.test.filter(_.kind == "researcher"), chosen, configured)
       val testW = sp.test.filter(_.kind == "work")
       println("HEADLINE (held-out TEST part only)")
-      println(Metrics.report("researcher identity", testR))
-      println(Metrics.report("work resolution", testW))
+      println(headline(testR, testW))
       println(Sensitivity.table("researcher, DEV", devCells))
       println(
         Sensitivity.table(

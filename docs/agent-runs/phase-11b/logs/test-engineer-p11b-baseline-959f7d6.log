@@ -1,0 +1,534 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project base-959f7d6-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\project
+[info] compiling 1 Scala source to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\project\target\scala-2.12\sbt-1.0\classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/ac348c43-04fa-425a-8bf7-8b9c1bbbece1/scratchpad/base-959f7d6/)
+[info] compiling 11 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\core\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 13 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\entity-resolution\target\scala-3.3.9\classes ...
+[info] compiling 11 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\storage\target\scala-3.3.9\classes ...
+[info] compiling 12 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\hadoop\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 11 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\spark\target\scala-3.3.9\classes ...
+[info] compiling 7 Scala sources and 1 Java source to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\hadoop\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] compiling 10 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\storage\target\scala-3.3.9\test-classes ...
+[info] compiling 18 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\rag\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] done compiling
+[info] done compiling
+[info] done compiling
+[info] compiling 9 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\modules\services\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 50 Scala sources to C:\Users\kalvi\AppData\Local\Temp\claude\34076d5e59219357\ac348c43-04fa-425a-8bf7-8b9c1bbbece1\scratchpad\base-959f7d6\tests\target\scala-3.3.9\test-classes ...
+exception caught when loading module class ActiveStandbyElector$: java.lang.AssertionError: assertion failed: failure to resolve inner class:
+externalName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback$StatCallback,
+outerName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback,
+innerName = StatCallback
+owner.fullName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback
+while parsing C:\Users\kalvi\AppData\Local\Coursier\Cache\v1\https\repo1.maven.org\maven2\org\apache\hadoop\hadoop-client-api\3.4.3\hadoop-client-api-3.4.3.jar(org/apache/hadoop/ha/ActiveStandbyElector.class)
+[info] done compiling
+[info] P11bErClusterSpec:
+[info] - [guard] ER-1 precondition: the real policy accepts every link of the J. Smith chain
+[info] - [fail-before] ER-1: the real pipeline never merges John Smith and Jane Smith through two initial-only J. Smith mentions *** FAILED ***
+[info]   scholarchain.adversarial.p11b.P11bEr.sameCluster(out, P11bErClusterSpec.this.john, P11bErClusterSpec.this.jane) was true John and Jane merged:
+[info]   rid:sc:fe81643624294eab8dbe713d434dbdde2db73842ed993b657a097904165cc6f8: mref:work:dblp:conf/p11b/s0P#0, mref:work:dblp:conf/p11b/s1P#0, mref:work:doi:10.77/s0p#0, mref:work:doi:10.77/s1p#0
+[info]   rid:sc:103cd29998a9642cd5d2745f8ae309fb40ccdf70ee0f72bdf3a14e944e224610: mref:work:dblp:conf/p11b/s0P#1, mref:work:doi:10.77/s0p#1
+[info]   rid:sc:1f6c3a0bebf20d42d9836176c6ddae8643a450cd58513dd700e3911b398bf59b: mref:work:dblp:conf/p11b/s0P#2, mref:work:doi:10.77/s0p#2
+[info]   rid:sc:b895e832ca7377563a88be71984e8583268cb7a4998bbe3bb60d6184355a03f0: mref:work:dblp:conf/p11b/s0P#3, mref:work:doi:10.77/s0p#3
+[info]   rid:sc:665cd04609aa62976b538f8e79f99c6561a9d64673f32cf19e61e988eb7f7c5e: mref:work:dblp:conf/p11b/s1P#1, mref:work:doi:10.77/s1p#1
+[info]   rid:sc:a6117f188d329a3f7aebb9a3d920c35aebea9d81474201af57881ffcfd212509: mref:work:dblp:conf/p11b/s1P#2, mref:work:doi:10.77/s1p#2
+[info]   rid:sc:34dd5b5aac964f8fb03e31ff834a409950de0df79c33798670d6eafce3028d43: mref:work:dblp:conf/p11b/s1P#3, mref:work:doi:10.77/s1p#3 (P11bErClusterSpec.scala:54)
+[info] - [fail-before] ER-1: a three-group W. Zhang chain never joins Wei, Wen and Wu Zhang, and each keeps its aligned initial *** FAILED ***
+[info]   scholarchain.adversarial.p11b.P11bEr.sameCluster(out, a, b) was true mref:work:doi:10.77/z0p#0 and mref:work:doi:10.77/z1p#0 merged:
+[info]   rid:sc:6ed94985e5714c0bcd9f6d5de598854677cda4dee7a4b64c90b9c03aacef4f7d: mref:work:dblp:conf/p11b/z0P#0, mref:work:dblp:conf/p11b/z1P#0, mref:work:dblp:conf/p11b/z2P#0, mref:work:doi:10.77/z0p#0, mref:work:doi:10.77/z1p#0, mref:work:doi:10.77/z2p#0
+[info]   rid:sc:194009a969c9934630f10b62d6aed84604dd12534167d10dc55cb8dd758a46e9: mref:work:dblp:conf/p11b/z0P#1, mref:work:doi:10.77/z0p#1
+[info]   rid:sc:160a069455157e1977b63d2c7e41a7f541533b06602b50994e571ae46e8bb4e1: mref:work:dblp:conf/p11b/z0P#2, mref:work:doi:10.77/z0p#2
+[info]   rid:sc:58984e755a63a6953a3e7a724f4eb49bf8e1ac8d07ba428e646914faf36d8034: mref:work:dblp:conf/p11b/z0P#3, mref:work:doi:10.77/z0p#3
+[info]   rid:sc:dc121a85cb5a92c0c297766d06d00d1d1e391e1b04a352f7c56986ecc9c18636: mref:work:dblp:conf/p11b/z1P#1, mref:work:doi:10.77/z1p#1
+[info]   rid:sc:f9285e17575423afc6bc574c9ef5937c05de47de6baf40a16ce615f33aed7330: mref:work:dblp:conf/p11b/z1P#2, mref:work:doi:10.77/z1p#2
+[info]   rid:sc:8e3e74f51ca2f99c82c1a1b6215763f057c7dfc7efff5cf6077de7f198b974e6: mref:work:dblp:conf/p11b/z1P#3, mref:work:doi:10.77/z1p#3
+[info]   rid:sc:c200159d44768c89969a79355507aa9878a9f16f36091990bc26dd042c2fc837: mref:work:dblp:conf/p11b/z2P#1, mref:work:doi:10.77/z2p#1
+[info]   rid:sc:7fe21b24631fc86718c49ab3a65d748794c8a3195d8535d3c4c64f6db639eb3b: mref:work:dblp:conf/p11b/z2P#2, mref:work:doi:10.77/z2p#2
+[info]   rid:sc:3b57febf2e1a3af17d66cef23bde21c0727e51c6d06f2c27df4830d8d5ec4407: mref:work:dblp:conf/p11b/z2P#3, mref:work:doi:10.77/z2p#3 (P11bErClusterSpec.scala:66)
+[info] - [fail-before] ER-1 / category 6: two Wei Zhangs on one paper are never one researcher (Spark would count one team member for two slots) *** FAILED ***
+[info]   scholarchain.adversarial.p11b.P11bEr.sameCluster(out, t.x0, t.x1) was true two slots of one paper merged:
+[info]   rid:sc:4b8b49496b49b75f0d521474cc1b99672647867cf60ffc83b9e60b7da719a813: mref:work:dblp:conf/p11b/tX#0, mref:work:dblp:conf/p11b/tX#1, mref:work:dblp:conf/p11b/tY#0 (P11bErClusterSpec.scala:82)
+[info] - [fail-before] ER-2 / category 6: an ORCID chain that joins two iDs keeps the ORCID pair merged under its ORCID id, and no accepted decision is left unmerged *** FAILED ***
+[info]   scholarchain.adversarial.p11b.P11bEr.sameCluster(out, o.m1, o.m2) was false exact-ID pair split: (P11bErClusterSpec.scala:97)
+[info] - [fail-before] category 6 and 9: on the union of every fixture the ER output meets the Spark-facing contract *** FAILED ***
+[info]   List("2: accepted mref:work:dblp:conf/p11b/uO0#0 ~ mref:work:dblp:conf/p11b/uO1#0 (orcid_equal) is not inside one cluster", "2: accepted mref:work:dblp:conf/p11b/uO1#0 ~ mref:work:dblp:conf/p11b/uO2#0 (score_at_or_above_accept) is not inside one cluster", "2: accepted mref:work:dblp:conf/p11b/uO2#0 ~ mref:work:dblp:conf/p11b/uO3#0 (score_at_or_above_accept) is not inside one cluster", "4: cluster rid:sc:fe81643624294eab8dbe713d434dbdde2db73842ed993b657a097904165cc6f8 joins 'John Smith' and 'Jane Smith'", "4: cluster rid:sc:4084192530c57a7da80d8a34bc8490ce931cdc17f46e0e0630b0fa429d8f9a25 joins 'Wei Zhang' and 'Wen Zhang'", "3: cluster rid:sc:9b72bb133f9c9986cfc781970bba99f1411b3408a14c47370a698a3dae839ef6 holds 2 slots of work:dblp:conf/p11b/uX: mref:work:dblp:conf/p11b/uX#0,mref:work:dblp:conf/p11b/uX#1") was not empty 2: accepted mref:work:dblp:conf/p11b/uO0#0 ~ mref:work:dblp:conf/p11b/uO1#0 (orcid_equal) is not inside one cluster
+[info]   2: accepted mref:work:dblp:conf/p11b/uO1#0 ~ mref:work:dblp:conf/p11b/uO2#0 (score_at_or_above_accept) is not inside one cluster
+[info]   2: accepted mref:work:dblp:conf/p11b/uO2#0 ~ mref:work:dblp:conf/p11b/uO3#0 (score_at_or_above_accept) is not inside one cluster
+[info]   4: cluster rid:sc:fe81643624294eab8dbe713d434dbdde2db73842ed993b657a097904165cc6f8 joins 'John Smith' and 'Jane Smith'
+[info]   4: cluster rid:sc:4084192530c57a7da80d8a34bc8490ce931cdc17f46e0e0630b0fa429d8f9a25 joins 'Wei Zhang' and 'Wen Zhang'
+[info]   3: cluster rid:sc:9b72bb133f9c9986cfc781970bba99f1411b3408a14c47370a698a3dae839ef6 holds 2 slots of work:dblp:conf/p11b/uX: mref:work:dblp:conf/p11b/uX#0,mref:work:dblp:conf/p11b/uX#1
+[info]   multi-member clusters:
+[info]   rid:sc:fe81643624294eab8dbe713d434dbdde2db73842ed993b657a097904165cc6f8: mref:work:dblp:conf/p11b/s0P#0, mref:work:dblp:conf/p11b/s1P#0, mref:work:doi:10.77/s0p#0, mref:work:doi:10.77/s1p#0
+[info]   rid:sc:103cd29998a9642cd5d2745f8ae309fb40ccdf70ee0f72bdf3a14e944e224610: mref:work:dblp:conf/p11b/s0P#1, mref:work:doi:10.77/s0p#1
+[info]   rid:sc:1f6c3a0bebf20d42d9836176c6ddae8643a450cd58513dd700e3911b398bf59b: mref:work:dblp:conf/p11b/s0P#2, mref:work:doi:10.77/s0p#2
+[info]   rid:sc:b895e832ca7377563a88be71984e8583268cb7a4998bbe3bb60d6184355a03f0: mref:work:dblp:conf/p11b/s0P#3, mref:work:doi:10.77/s0p#3
+[info]   rid:sc:665cd04609aa62976b538f8e79f99c6561a9d64673f32cf19e61e988eb7f7c5e: mref:work:dblp:conf/p11b/s1P#1, mref:work:doi:10.77/s1p#1
+[info]   rid:sc:a6117f188d329a3f7aebb9a3d920c35aebea9d81474201af57881ffcfd212509: mref:work:dblp:conf/p11b/s1P#2, mref:work:doi:10.77/s1p#2
+[info]   rid:sc:34dd5b5aac964f8fb03e31ff834a409950de0df79c33798670d6eafce3028d43: mref:work:dblp:conf/p11b/s1P#3, mref:work:doi:10.77/s1p#3
+[info]   rid:sc:4084192530c57a7da80d8a34bc8490ce931cdc17f46e0e0630b0fa429d8f9a25: mref:work:dblp:conf/p11b/u0P#0, mref:work:dblp:conf/p11b/u1P#0, mref:work:doi:10.77/u0p#0, mref:work:doi:10.77/u1p#0
+[info]   rid:sc:fe369ce808fba1653d882a576383e33a88f20837c6e194f7ae2f5f9b622a1450: mref:work:dblp:conf/p11b/u0P#1, mref:work:doi:10.77/u0p#1
+[info]   rid:sc:a25c8648885e8de79e7951fdf4155009887538df20689d53ac59f6a5eacad489: mref:work:dblp:conf/p11b/u0P#2, mref:work:doi:10.77/u0p#2
+[info]   rid:sc:7831e33ed89d4fca6d8e88fde27b41e00830712effe0b5b32ad0ba7e0d7bc3c4: mref:work:dblp:conf/p11b/u0P#3, mref:work:doi:10.77/u0p#3
+[info]   rid:sc:ddd61e1545b5d4207fc6480bc45ceca8b88ac88aa50dcf71047a83234ee9cca5: mref:work:dblp:conf/p11b/u1P#1, mref:work:doi:10.77/u1p#1
+[info]   rid:sc:819ff412a8a3b108cd3af5fa4e567cba52dab5ae89983289948157d29bbf4821: mref:work:dblp:conf/p11b/u1P#2, mref:work:doi:10.77/u1p#2
+[info]   rid:sc:5932509b465e53df5702906453a606c1740e8638427907ce30680858b4fef334: mref:work:dblp:conf/p11b/u1P#3, mref:work:doi:10.77/u1p#3
+[info]   rid:sc:6f8c491fd066b9a258460fcccf24e41c61169db5b719a9e47049a64b67c6d32d: mref:work:dblp:conf/p11b/uBIG#0, mref:work:doi:10.77/ubig#0
+[info]   rid:sc:b8d264ccd477f31f9ed78bcce514509707f8fa0ed8252c4a5cc1ef908a1567eb: mref:work:dblp:conf/p11b/uBIG#1, mref:work:doi:10.77/ubig#1
+[info]   rid:sc:e9f51020c0e1f3517883a26c63b7346363f96278f1fab689b94febde244a74b5: mref:work:dblp:conf/p11b/uBIG#10, mref:work:doi:10.77/ubig#10
+[info]   rid:sc:de8f6976eca872205e0c92cf9d2fd264c440e2d5ebe0ce6a2a7ccd21d429472f: mref:work:dblp:conf/p11b/uBIG#11, mref:work:doi:10.77/ubig#11
+[info]   rid:sc:92163e01274b68a26e0fb88280dd0b157b1fd958503bd04b47d9cc918659b656: mref:work:dblp:conf/p11b/uBIG#2, mref:work:doi:10.77/ubig#2
+[info]   rid:sc:71fe39edff1cee793ccef93c0bc851ba02a82f4d2b2b4f1bd5dea99e8fe4a850: mref:work:dblp:conf/p11b/uBIG#3, mref:work:doi:10.77/ubig#3
+[info]   rid:sc:07dd4c0d6250588595124e8c1e8a18c1c11eab0177842b58d7ef6340ea6bc427: mref:work:dblp:conf/p11b/uBIG#4, mref:work:doi:10.77/ubig#4
+[info]   rid:sc:82891d80ab96b2720a73c551ccba28ae4c66ccacdd818725d719f14195bc34af: mref:work:dblp:conf/p11b/uBIG#5, mref:work:doi:10.77/ubig#5
+[info]   rid:sc:28d2e4939ab464c42323a4cca710310ebe8e345b42ee4bb51646d0239e6487cb: mref:work:dblp:conf/p11b/uBIG#6, mref:work:doi:10.77/ubig#6
+[info]   rid:sc:ad361218f1dec9594451b95cd12f3662444317a46ad99d0036bc1f7b996eb39a: mref:work:dblp:conf/p11b/uBIG#7, mref:work:doi:10.77/ubig#7
+[info]   rid:sc:84883be9d56cc18bad1d8fe3cf2cd92d4c444ed48cbc1d70997a32f0530a76bf: mref:work:dblp:conf/p11b/uBIG#8, mref:work:doi:10.77/ubig#8
+[info]   rid:sc:09e008315441125fe639eface7a0b9d2d9fad88d4a0f7fed8ebe26d1c36c7a4b: mref:work:dblp:conf/p11b/uBIG#9, mref:work:doi:10.77/ubig#9
+[info]   rid:sc:8aeddaa75d87a0568b30ed3d56a6959eb8d8ef8d2d3dc8a22c56e00c9da635e6: mref:work:dblp:conf/p11b/uMU#1, mref:work:doi:10.77/umu#1
+[info]   rid:sc:804e74aa245225b8d753bc4a10b2f1cd9aba0c4bbe61cef14994a603f331a43e: mref:work:dblp:conf/p11b/uMU#2, mref:work:doi:10.77/umu#2
+[info]   rid:sc:9b72bb133f9c9986cfc781970bba99f1411b3408a14c47370a698a3dae839ef6: mref:work:dblp:conf/p11b/uX#0, mref:work:dblp:conf/p11b/uX#1, mref:work:dblp:conf/p11b/uY#0 (P11bErClusterSpec.scala:30)
+[info] - [guard] category 6: the SP-1 Mueller/Müller slot reaches Spark as an OPEN decision with two separate researchers, the other slots merged
+[info] - [guard] category 9: a 120-author paper in two sources resolves to exactly 120 researchers; two common-name slots stay apart
+[info] P11bEvalRunnerSpec:
+[info] - [guard] ER-3 fixture: EvalRunner reads the files, sees 4 labeled rows and splits 2 / 2
+[info] - [fail-before] ER-3: the EvalRunner headline scores the OUTPUT clusters and discloses the labeled pair the pipeline never decided *** FAILED ***
+[info]   "HEADLINE (held-out TEST part only)
+[info]   researcher identity / all paths (rows): 2 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 1, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / all paths (one row per logical unit): 1 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / path exact_id: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   researcher identity / path deterministic_bibliographic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   researcher identity / path probabilistic: 2 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 1, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+[info]   researcher identity / assistant agreement: no rows with an assistant_suggestion
+[info]   CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+[info]   work resolution / all paths (rows): 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / all paths (one row per logical unit): 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path exact_id: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path deterministic_bibliographic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path probabilistic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+[info]   work resolution / assistant agreement: no rows with an assistant_suggestion
+[info]   CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+[info]   ANALYSIS (threshold sensitivity, not headline numbers): researcher, DEV
+[info]     accept 0.60 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.90 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]   ANALYSIS (threshold sensitivity, not headline numbers): researcher, TEST
+[info]     accept 0.60 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.90 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]   ERROR ANALYSIS
+[info]     false positives (only 1 exist (fewer than 10)):
+[info]       p-4a66b4967da6b40c researcher path probabilistic outcome accepted score 0.856 reasons score_at_or_above_accept
+[info]     false negatives (only 0 exist (fewer than 10)):
+[info]   
+[info]     missed by unresolved or conflict (label same) (only 0 exist (fewer than 10)):
+[info]   
+[info]   BY STRATUM: not run (give --strata-meta <queue meta.json> to regenerate the strata in memory)
+[info]   " did not contain "researcher identity / CLUSTER LEVEL" rows 4, labeled 4 (same 0, different 4, unsure 0)
+[info]   split seed 20261121 50/50 clustered: dev 2 rows, test 2 rows
+[info]   researcher thresholds chosen on DEV only: accept 0.85, review 0.55 (configured 0.85, 0.55; equal, so the pipeline output is used unchanged)
+[info]   HEADLINE (held-out TEST part only)
+[info]   researcher identity / all paths (rows): 2 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 1, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / all paths (one row per logical unit): 1 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / path exact_id: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   researcher identity / path deterministic_bibliographic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   researcher identity / path probabilistic: 2 rows, 1 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 1, rejected 1, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision 0.000 [0.000, 0.793], recall n/a n/a, F1 n/a
+[info]   researcher identity / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+[info]   researcher identity / assistant agreement: no rows with an assistant_suggestion
+[info]   CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+[info]   work resolution / all paths (rows): 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / all paths (one row per logical unit): 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path exact_id: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path deterministic_bibliographic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path probabilistic: 0 rows, 0 logical units
+[info]     confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+[info]     coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+[info]     conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+[info]     decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]     analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+[info]   work resolution / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+[info]   work resolution / assistant agreement: no rows with an assistant_suggestion
+[info]   CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+[info]   ANALYSIS (threshold sensitivity, not headline numbers): researcher, DEV
+[info]     accept 0.60 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.90 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]   ANALYSIS (threshold sensitivity, not headline numbers): researcher, TEST
+[info]     accept 0.60 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.60 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.65 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.70 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.75 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.80 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.35: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.40: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.45: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.50: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.55: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.60: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.65: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.85 review 0.70: strict P 0.000 R n/a F1 n/a coverage 1.000 unresolved 0.000
+[info]     accept 0.90 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.90 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.35: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.40: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.45: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.50: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.55: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.60: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.65: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]     accept 0.95 review 0.70: strict P n/a R n/a F1 n/a coverage 0.500 unresolved 0.500
+[info]   ERROR ANALYSIS
+[info]     false positives (only 1 exist (fewer than 10)):
+[info]       p-4a66b4967da6b40c researcher path probabilistic outcome accepted score 0.856 reasons score_at_or_above_accept
+[info]     false negatives (only 0 exist (fewer than 10)):
+[info]   
+[info]     missed by unresolved or conflict (label same) (only 0 exist (fewer than 10)):
+[info]   
+[info]   BY STRATUM: not run (give --strata-meta <queue meta.json> to regenerate the strata in memory) (P11bEvalRunnerSpec.scala:135)
+[info] Run completed in 3 seconds, 366 milliseconds.
+[info] Total number of tests run: 10
+[info] Suites: completed 2, aborted 0
+[info] Tests: succeeded 4, failed 6, canceled 0, ignored 0, pending 0
+[info] *** 6 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.adversarial.p11b.P11bErClusterSpec
+[error] 	scholarchain.adversarial.p11b.P11bEvalRunnerSpec
+[error] (tests / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 95 s (0:01:35.0), completed Nov 25, 2026, 6:36:38 PM

@@ -17,8 +17,15 @@ final case class Prediction(
     reasons: List[String]
 )
 
+/** What the pipeline OUTPUT says about a pair: whether both records are in one resolved cluster.
+  * `pipelineDecision` is false when the pipeline made no decision for the pair (then only this
+  * cluster-level prediction is a pipeline output).
+  */
+final case class ClusterPrediction(sameCluster: Boolean, pipelineDecision: Boolean)
+
 /** One labeled pair with its prediction. `unit` identifies the logical unit (copies of one logical
   * pair across sources share it); `cluster` is the group that must not straddle the split.
+  * `clusterLevel` is None when a record is in no output cluster.
   */
 final case class EvalRow(
     pairId: String,
@@ -27,7 +34,8 @@ final case class EvalRow(
     unit: String,
     cluster: String,
     prediction: Prediction,
-    assistant: String = "" // assistant_suggestion of the queue row, for the agreement report only
+    assistant: String = "", // assistant_suggestion of the queue row, for the agreement report only
+    clusterLevel: Option[ClusterPrediction] = None
 )
 
 /** Confusion counts of labels (same, different) against outcomes. */
@@ -177,6 +185,42 @@ object Metrics:
     ).mkString("\n") + "\n" + byPath.mkString("\n") +
       s"\n$kindName / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)" +
       "\n" + kindName + " / " + agreement(rows) + "\n" + Caveat
+
+/** Cluster-level evaluation: it scores what the pipeline outputs. A pair is predicted "same" when
+  * both records are in one resolved cluster. This sees transitive merges and component splits that
+  * the decision-level view cannot see. Rows without a cluster-level prediction are left out and
+  * counted.
+  */
+object ClusterLevel:
+  final case class Counts(tp: Int, fp: Int, fn: Int, tn: Int)
+
+  def counts(rows: List[EvalRow]): Counts =
+    def n(l: String, same: Boolean) =
+      rows.count(r => r.label == l && r.clusterLevel.exists(_.sameCluster == same))
+    Counts(n("same", true), n("different", true), n("same", false), n("different", false))
+
+  def report(kindName: String, rows: List[EvalRow]): String =
+    val scored    = rows.filter(_.clusterLevel.isDefined)
+    val c         = counts(scored)
+    val u         = counts(Metrics.unitRows(scored))
+    val noDraft   = scored.count(_.clusterLevel.exists(!_.pipelineDecision))
+    val withDraft = scored.filter(_.clusterLevel.exists(_.pipelineDecision))
+    val accNot    = withDraft.count(r =>
+      r.prediction.outcome == ResolutionOutcome.Accepted && r.clusterLevel.exists(!_.sameCluster)
+    )
+    val notAccIn = withDraft.count(r =>
+      r.prediction.outcome != ResolutionOutcome.Accepted && r.clusterLevel.exists(_.sameCluster)
+    )
+    List(
+      s"$kindName / CLUSTER LEVEL (same output cluster or not; this is what the pipeline outputs): ${scored.size} rows, ${scored.map(_.unit).distinct.size} logical units",
+      s"  true positive ${c.tp}, false positive ${c.fp}, false negative ${c.fn}, true negative ${c.tn}",
+      Metrics.line("cluster level (rows)", Metrics.prf(c.tp, c.fp, c.fn)),
+      Metrics.line("cluster level (one row per logical unit)", Metrics.prf(u.tp, u.fp, u.fn)),
+      s"  labeled pairs with no pipeline decision: $noDraft (scored at cluster level only). The decision-level section scores them with a direct policy call, which is not a pipeline decision.",
+      s"  decision and cluster disagree: ${accNot + notAccIn} (accepted but not in one cluster $accNot; not accepted but in one cluster $notAccIn)",
+      s"  rows without a cluster-level prediction (a record in no output cluster): ${rows.size - scored.size}",
+      "  the clusters are the pipeline output at the CONFIGURED thresholds; DEV re-thresholding does not apply to this section"
+    ).mkString("\n")
 
 object Sensitivity:
   /** Re-threshold the probabilistic predictions of `rows`. Rules that do not depend on the

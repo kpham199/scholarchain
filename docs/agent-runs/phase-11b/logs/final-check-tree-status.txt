@@ -1,0 +1,54 @@
+ M build.sbt
+ M modules/entity-resolution/src/main/scala/Evaluation.scala
+ M modules/entity-resolution/src/main/scala/Resolve.scala
+ M modules/entity-resolution/src/main/scala/Runners.scala
+ M modules/entity-resolution/src/test/scala/ClusterSpec.scala
+ M modules/entity-resolution/src/test/scala/RepairSpec.scala
+ M modules/rag/src/main/scala/Agents.scala
+ M modules/rag/src/main/scala/GraphAccess.scala
+ M modules/rag/src/main/scala/Resolver.scala
+ M modules/rag/src/main/scala/Runtime.scala
+ M modules/rag/src/test/scala/CollabFixture.scala
+ M modules/rag/src/test/scala/CollabRepairSpec.scala
+ M modules/rag/src/test/scala/CollabRuntimeSpec.scala
+ M modules/services/src/test/scala/ServiceFakes.scala
+ M modules/spark/src/main/scala/Canonical.scala
+ M modules/spark/src/main/scala/CoauthorGraph.scala
+ M modules/spark/src/main/scala/Metrics.scala
+ M modules/spark/src/main/scala/Pipeline.scala
+ M modules/spark/src/test/scala/PipelineSpec.scala
+ M modules/storage/src/main/scala/GraphRead.scala
+ M modules/storage/src/main/scala/Neptune.scala
+ M tests/src/test/scala/ragadv/CollabAdv.scala
+?? docs/agent-runs/phase-11b/
+?? modules/entity-resolution/src/test/scala/ClusterEvalSpec.scala
+?? modules/entity-resolution/src/test/scala/ClusterRepairSpec.scala
+?? modules/entity-resolution/src/test/scala/P11bFixtures.scala
+?? modules/rag/src/test/scala/StaleRunSpec.scala
+?? modules/storage/src/test/scala/GraphRunStampSpec.scala
+?? modules/storage/src/test/scala/NeptuneRunStampSpec.scala
+?? tests/src/test/scala/p11b/
+?? tests/src/test/scala/ragadv/AdversarialCollabStaleRunSpec.scala
+ build.sbt                                          |   9 +-
+ .../src/main/scala/Evaluation.scala                |  46 ++++-
+ .../entity-resolution/src/main/scala/Resolve.scala | 142 +++++++++++-----
+ .../entity-resolution/src/main/scala/Runners.scala |  40 ++++-
+ .../src/test/scala/ClusterSpec.scala               |  18 +-
+ .../src/test/scala/RepairSpec.scala                |   3 +-
+ modules/rag/src/main/scala/Agents.scala            | 189 ++++++++++++++-------
+ modules/rag/src/main/scala/GraphAccess.scala       | 123 +++++++++++---
+ modules/rag/src/main/scala/Resolver.scala          |  32 ++--
+ modules/rag/src/main/scala/Runtime.scala           |   5 +-
+ modules/rag/src/test/scala/CollabFixture.scala     |  76 +++++++--
+ modules/rag/src/test/scala/CollabRepairSpec.scala  |   6 +-
+ modules/rag/src/test/scala/CollabRuntimeSpec.scala |  23 ++-
+ modules/services/src/test/scala/ServiceFakes.scala |  32 +++-
+ modules/spark/src/main/scala/Canonical.scala       | 127 +++++++++++++-
+ modules/spark/src/main/scala/CoauthorGraph.scala   |  17 +-
+ modules/spark/src/main/scala/Metrics.scala         |  14 +-
+ modules/spark/src/main/scala/Pipeline.scala        |   8 +
+ modules/spark/src/test/scala/PipelineSpec.scala    | 141 +++++++++++++--
+ modules/storage/src/main/scala/GraphRead.scala     | 111 +++++++++---
+ modules/storage/src/main/scala/Neptune.scala       |  40 ++++-
+ tests/src/test/scala/ragadv/CollabAdv.scala        |  86 ++++++++--
+ 22 files changed, 1049 insertions(+), 239 deletions(-)

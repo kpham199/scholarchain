@@ -124,7 +124,17 @@ object CoauthorGraph:
       "pair.sourceYearDiffersFromCanonicalYear",
       withWork.where(col("year").isNotNull && col("year") =!= col("sourceYear")).count()
     )
-    val rows   = withWork.where(col("year").isNotNull).select("a", "b", "workId", "year")
+    val rowsAll = withWork.where(col("year").isNotNull).select("a", "b", "workId", "year")
+    // (6) a pair whose endpoint is shadowed on that work (an unresolved cross-source slot that
+    // another researcher represents, see Canonical) exists only because the slot was split: it is
+    // dropped and counted (`unresolvedSlotShadowed.dropped`), never merged into another identity
+    val sh   = canon.slotShadow
+    val rows = rowsAll
+      .join(sh.withColumnRenamed("researcherId", "a"), Seq("workId", "a"), "left_anti")
+      .join(sh.withColumnRenamed("researcherId", "b"), Seq("workId", "b"), "left_anti")
+      .select("a", "b", "workId", "year")
+      .pipe(ck0)
+    c.add("pair.unresolvedSlotShadowed.dropped", rowsAll.count() - rows.count())
     val before = rows.count()
     val dedup  = rows.distinct().pipe(ck0)
     val after  = c.count("pair.canonical.distinct(a,b,work)", dedup)
@@ -143,8 +153,11 @@ object CoauthorGraph:
     val ck0                      = (df: DataFrame) => ck(df, 0)
     def inWin(y: Column): Column = y >= w.startYear && y <= w.endYear
     val worksIn                  = canon.work.where(inWin(col("year"))).select("workId")
-    val authIn                   = canon.authored
+    // team size counts each slot once: a researcher shadowed on a work (unresolved cross-source
+    // slot represented by another researcher, see Canonical) is not a team member of that work here
+    val authIn = canon.authored
       .join(worksIn, Seq("workId"), "left_semi")
+      .join(canon.slotShadow, Seq("workId", "researcherId"), "left_anti")
       .select("workId", "researcherId")
     val teams      = authIn.groupBy("workId").agg(count(lit(1)).as("teamSize"))
     val authorship = authIn.join(teams, Seq("workId")).pipe(ck0)

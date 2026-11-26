@@ -1,0 +1,58 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 4 Scala sources (C:\Users\kalvi\scholarchain\modules\spark)...
+[success] Total time: 6 s, completed Nov 25, 2026, 4:50:30 PM
+[info] compiling 4 Scala sources to C:\Users\kalvi\scholarchain\modules\spark\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] PipelineSpec:
+16:50:47 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+16:50:47 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+16:50:47 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] - canonical tables: researchers keep conflict mentions apart, works merge by cluster
+[info] - canonical authorship: merged mentions, rejected edges counted and kept out
+[info] - other tables: institution and venue edges, empty topic table, reported violations
+[info] - SP-1: an unresolved cross-source author slot does not inflate team size, C_r or edges
+[info] - pairs: self pair after resolution dropped, order canonical, duplicate works merged
+[info] - edges: weights, first and last year, supporting works, core edge ID
+[info] - windows: configured window first, then one slice per year, stated in the counters
+[info] - metrics P C T A M W for Ann (full window) and every component stays visible
+[info] - components, coreness and degree on the fixture graph
+[info] - communities cover every node and cross-community edges are counted
+[info] - paths: bounded by bridge.maxHops, evidence and status recorded
+[info] - summaries come from computed data and cite their evidence
+[info] - temporal analysis: metrics per window and overlap between yearly slices
+[info] - export: partitioned Parquet, run manifest, provenance and load manifests
+[info] - a rerun with the same inputs and parameters gives identical table fingerprints
+[info] - an existing output directory is never overwritten (the failure comes from the export)
+[info] - label propagation non-convergence is visible in the data, the summaries and the manifest
+[info] - deferred limitations (checkpoint cleanup, integer-weight ties) are stated in the run
+[info] - the run records its Spark environment and writes checkpoints under the run nonce
+[info] - input provenance must be consistent
+[info] - the teams-and-pairs inputs are provenance checked too
+[info] - a coauthor pair whose mention maps to no researcher fails the run (no silent drop)
+[info] - a coauthor edge without a core edge ID fails the run instead of being exported
+[info] - a run whose Hadoop work records have another dataset version fails before computing
+[info] - a mention in two researcher clusters fails the run
+[info] - a work in two work clusters fails the run
+[info] - a record with another schemaVersion fails the run
+[info] - an ID rejected by the core parsers fails the run
+[info] - connected components that hit their round limit fail the run
+[info] - a negative counter fails instead of being clamped
+[info] - --path-pair needs two different valid researcher IDs, returned in canonical order
+[info] - the configuration file path and SHA-256 are recorded; the match.* values are not
+[info] - the shipped provisional configuration loads through the core loader
+[info] - a window table is spread over several tasks, not one task per window
+[info] - load manifests are written and read back through the core contract
+[info] - an exported column whose Spark type has no load-manifest column type fails the export
+[info] - Spark-computed component, community, path and summary IDs equal the core functions
+[info] - every evidence ID of the fixture run is accepted by the core evidence-ID parser
+[info] - table fingerprints follow the core definition, and the sum wraps around on overflow
+[info] Run completed in 8 minutes, 21 seconds.
+[info] Total number of tests run: 39
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 39, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 514 s (0:08:34.0), completed Nov 25, 2026, 4:59:04 PM

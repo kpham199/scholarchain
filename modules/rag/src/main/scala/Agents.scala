@@ -15,43 +15,76 @@ object Collected:
   def gap(code: String, detail: String)   = Collected(Nil, List(Gap(code, detail)))
   def all(cs: List[Collected]): Collected = cs.foldLeft(empty)(_ ++ _)
 
-/** Graph reads shared by the analysis agents. Every vertex must come from the graph run of the
-  * request (`loadRunId`), otherwise it is refused as stale.
+/** Coauthor rows of one researcher in one window, from the request's graph run only.
+  *   - `truncated`: cut by the row limit, or malformed rows were dropped;
+  *   - `stale`: rows refused because the edge or an endpoint vertex is from another graph run.
+  */
+final case class CoauthorList(
+    rows: List[CoauthorRow],
+    truncated: Boolean,
+    stale: Int,
+    step: String
+):
+  /** The list may miss coauthors of the run: no count or absence may treat it as complete. */
+  def incomplete: Boolean = truncated || stale > 0
+
+/** Graph reads shared by the analysis agents. Every row must come from the graph run of the request
+  * (Phase 11b C-F1): each read goes through [[BoundedGraph.readCurrent]], which refuses a row
+  * unless the `loadRunId` stamp of every edge and vertex it binds is the request's run, and records
+  * a [[StaleCodes.Row]] gap. A refused row becomes no fact, count or path. A stale researcher
+  * vertex is also refused by its own `loadRunId`. Per-window metrics are checked by their own
+  * property stamps ([[GraphDecode.metric]], C-F2).
   */
 final class GraphLookups(val graph: BoundedGraph, val run: GraphRunContext, val limits: RagLimits):
+  private def runId: String = run.runId.value
+
   def researcher(rid: String): Either[String, (NodeView, String)] =
-    graph.read(QueryTemplate.ResearcherById, Map("researcherId" -> rid)).flatMap { r =>
-      r.rows match
-        case Nil      => Left(s"no vertex $rid in the loaded graph")
-        case row :: _ =>
-          GraphDecode.node(row, "researcher").flatMap { n =>
-            if n.id != rid then Left(s"graph returned ${n.id} for $rid")
-            else if !n.str("loadRunId").contains(run.runId.value) then
-              Left(s"vertex $rid is not from graph run ${run.runId.value} (stale or foreign load)")
-            else Right((n, r.step))
-          }
+    graph.readCurrent(QueryTemplate.ResearcherById, Map("researcherId" -> rid), runId).flatMap {
+      r =>
+        r.rows match
+          case Nil if r.stale > 0 =>
+            Left(s"vertex $rid is not from graph run $runId (stale or foreign load)")
+          case Nil      => Left(s"no vertex $rid in the loaded graph")
+          case row :: _ =>
+            GraphDecode.node(row, "researcher").flatMap { n =>
+              if n.id != rid then Left(s"graph returned ${n.id} for $rid")
+              else if !n.str("loadRunId").contains(runId) then
+                Left(s"vertex $rid is not from graph run $runId (stale or foreign load)")
+              else Right((n, r.step))
+            }
     }
 
-  /** Coauthor rows of `rid` in `window`, ordered by joint publications (desc), then coauthor ID. */
-  def coauthors(rid: String, window: String): Either[String, (List[CoauthorRow], Boolean, String)] =
+  /** Coauthor rows of `rid` in `window`, ordered by joint publications (desc), then coauthor ID.
+    * Only rows whose edge, researcher and coauthor stamps are all the request's run.
+    */
+  def coauthors(rid: String, window: String): Either[String, CoauthorList] =
     graph
-      .read(QueryTemplate.CoauthorsInWindow, Map("researcherId" -> rid, "window" -> window))
+      .readCurrent(
+        QueryTemplate.CoauthorsInWindow,
+        Map("researcherId" -> rid, "window" -> window),
+        runId
+      )
       .map { r =>
         val rows = r.rows.flatMap(GraphDecode.coauthor(_).toOption).filter(_.window == window)
         val bad  = r.rows.size - rows.size
-        (
+        CoauthorList(
           rows.sortBy(c => (-c.joint, c.coauthorId))(using Ordering.Tuple2(Ordering.Long, IdOrder)),
           r.truncated || bad > 0,
+          r.stale,
           r.step
         )
       }
 
+  /** Title and year of a work of the request's run. A work vertex of another run gives no fact; its
+    * refusal is the read's [[StaleCodes.Row]] gap.
+    */
   def work(workId: String): Collected =
-    graph.read(QueryTemplate.WorkById, Map("workId" -> workId)) match
-      case Left(e)  => Collected.gap("work_unavailable", s"$workId: $e")
-      case Right(r) =>
+    graph.readCurrent(QueryTemplate.WorkById, Map("workId" -> workId), runId) match
+      case Left(e) => Collected.gap("work_unavailable", s"$workId: $e")
+      case Right(r) if r.rows.isEmpty && r.stale > 0 => Collected.empty
+      case Right(r)                                  =>
         r.rows.headOption.map(GraphDecode.node(_, "work")) match
-          case Some(Right(n)) if n.id == workId =>
+          case Some(Right(n)) if n.id == workId && n.str("loadRunId").contains(runId) =>
             val year = n.props.get("year").flatMap(GraphDecode.long).map(_.toString)
             Collected(
               List(
@@ -84,7 +117,9 @@ final class GraphLookups(val graph: BoundedGraph, val run: GraphRunContext, val 
 
 /** CollaborationMetricsAgent: exact stored Spark metrics of one researcher in one window, with the
   * metric version and the graph run ID in every fact's note. A metric the graph does not store for
-  * the window is a fact with value `null` ("not stored"), never a guess.
+  * the window is a fact with value `null` ("not stored"), never a guess. A metric whose own
+  * property stamp is not the request's run (C-F2) gives NO fact, not even "not stored", only a
+  * [[StaleCodes.Metric]] gap: the vertex `loadRunId` says nothing about its per-window values.
   */
 final class CollaborationMetricsAgent(lk: GraphLookups):
   private def tpeOf(m: MetricDef): ClaimType =
@@ -100,9 +135,14 @@ final class CollaborationMetricsAgent(lk: GraphLookups):
       case Left(e)          => Collected.gap("metrics_unavailable", e)
       case Right((n, step)) =>
         Collected.all(defs.map { m =>
-          GraphDecode.metric(n, m, window) match
-            case Left(e)  => Collected.gap("metric_malformed", s"$rid: $e")
-            case Right(v) =>
+          GraphDecode.metric(n, m, window, lk.run.runId.value) match
+            case Left(MetricRefusal.Stale(why)) =>
+              Collected.gap(
+                StaleCodes.Metric,
+                s"$rid ${m.attribute} in $window is not from graph run ${lk.run.runId.value}, so it is not reported: $why"
+              )
+            case Left(MetricRefusal.Malformed(e)) => Collected.gap("metric_malformed", s"$rid: $e")
+            case Right(v)                         =>
               val ids = v.toList
                 .filter(_ => m.tpe == MetricType.IdV || m.tpe == MetricType.IdListV)
                 .flatMap(_.split(","))
@@ -185,11 +225,16 @@ final class PathFinderAgent(lk: GraphLookups):
           else
             reads += 1
             lk.coauthors(u, window) match
-              case Left(e)                        => reasons += e
-              case Right((rows, truncated, step)) =>
-                lastStep = step
-                if truncated then reasons += s"coauthor list of $u reached the row limit"
-                rows.foreach { r =>
+              case Left(e)  => reasons += e
+              case Right(c) =>
+                lastStep = c.step
+                if c.truncated then reasons += s"coauthor list of $u reached the row limit"
+                // a refused stale row is never traversed, and it leaves the search incomplete:
+                // the graph is not a clean snapshot of the run, so no absence or shortest length
+                // may be claimed beyond what was found over current rows
+                if c.stale > 0 then
+                  reasons += s"${c.stale} coauthor rows of $u are not from graph run ${lk.run.runId.value} (refused as stale)"
+                c.rows.foreach { r =>
                   val v = r.coauthorId
                   dist.get(v) match
                     case None =>
@@ -333,10 +378,12 @@ final class CommunityAnalystAgent(lk: GraphLookups, metrics: CollaborationMetric
     val own    = metrics.metrics(rid, window, communityDefs, 0)
     val ownCom = own.facts.find(_.attribute == MetricDefs.Community.attribute)
     lk.coauthors(rid, window) match
-      case Left(e)                     => own ++ Collected.gap("coauthors_unavailable", e)
-      case Right((rows, truncated, _)) =>
-        val read  = rows.take(lk.limits.maxNeighbourReads)
-        val neigh = Collected.all(
+      case Left(e)  => own ++ Collected.gap("coauthors_unavailable", e)
+      case Right(c) =>
+        val rows      = c.rows
+        val truncated = c.incomplete
+        val read      = rows.take(lk.limits.maxNeighbourReads)
+        val neigh     = Collected.all(
           read.map(r => metrics.metrics(r.coauthorId, window, List(MetricDefs.Community), 2))
         )
         val comFacts = neigh.facts.filter(_.attribute == MetricDefs.Community.attribute)
@@ -374,7 +421,7 @@ final class CommunityAnalystAgent(lk: GraphLookups, metrics: CollaborationMetric
           (if partial then
              Collected.gap(
                "neighbour_reads_cut",
-               s"coauthors of $rid: ${rows.size} rows (truncated=$truncated), ${read.size} read"
+               s"coauthors of $rid: ${rows.size} rows (truncated=${c.truncated}, stale refused=${c.stale}), ${read.size} read"
              )
            else Collected.empty)
 
@@ -413,10 +460,11 @@ final class RankingAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
     ids match
       case List(one) =>
         lk.coauthors(one, window) match
-          case Left(e) => (ids, "the named researcher only", List(Gap("coauthors_unavailable", e)))
-          case Right((rows, truncated, _)) =>
+          case Left(e)  => (ids, "the named researcher only", List(Gap("coauthors_unavailable", e)))
+          case Right(c) =>
+            val rows    = c.rows
             val read    = rows.take(lk.limits.maxNeighbourReads)
-            val partial = truncated || rows.size > read.size
+            val partial = c.incomplete || rows.size > read.size
             (
               one :: read.map(_.coauthorId),
               s"the named researcher and ${read.size} coauthors in $window${
@@ -499,10 +547,11 @@ final class TemporalAgent(metrics: CollaborationMetricsAgent):
 final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
   def direct(rid: String, window: String): Collected =
     lk.coauthors(rid, window) match
-      case Left(e)                        => Collected.gap("coauthors_unavailable", e)
-      case Right((rows, truncated, step)) =>
-        val listed = rows.take(lk.limits.maxCoauthorsListed)
-        val edges  = listed.map(r =>
+      case Left(e)  => Collected.gap("coauthors_unavailable", e)
+      case Right(c) =>
+        val (rows, step) = (c.rows, c.step)
+        val listed       = rows.take(lk.limits.maxCoauthorsListed)
+        val edges        = listed.map(r =>
           Fact(
             ClaimType.Coauthor,
             List(rid, r.coauthorId).sorted(using IdOrder),
@@ -541,8 +590,15 @@ final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
                 case Left(e) => Collected.gap("coauthor_unavailable", e)
             )
         )
-        val partial = truncated || rows.size > listed.size
-        val count   = Fact.derived(
+        val cut     = c.truncated || rows.size > listed.size
+        val partial = cut || c.stale > 0
+        val why     = List(
+          Option.when(cut)("the list was cut by a bound"),
+          Option.when(c.stale > 0)(
+            s"${c.stale} rows from another graph run were refused as stale"
+          )
+        ).flatten.mkString(" and ")
+        val count = Fact.derived(
           ClaimType.Coauthor,
           List(rid),
           "coauthors_listed",
@@ -551,14 +607,15 @@ final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
           edges,
           0,
           if partial then
-            "coauthors listed here; the list was cut by a bound and is NOT complete (see distinct_coauthors for the stored count)"
+            s"coauthors listed here; $why, so it is NOT complete (see distinct_coauthors for the stored count)"
           else "coauthors listed here; the stored list was read completely"
         )
         metrics.metrics(rid, window, List(MetricDefs.DistinctCoauthors), 1) ++ Collected(
           edges :+ count,
           Nil
         ) ++ names ++
-          (if partial then
+          // stale refusals are the read's stale_graph_data gap
+          (if cut then
              Collected.gap(
                "coauthor_list_cut",
                s"coauthors of $rid in $window: list cut by the row limit or maxCoauthorsListed"
@@ -567,13 +624,20 @@ final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
 
   def atInstitution(rid: String, window: String, institution: String): Collected =
     lk.coauthors(rid, window) match
-      case Left(e)                     => Collected.gap("coauthors_unavailable", e)
-      case Right((rows, truncated, _)) =>
+      case Left(e)  => Collected.gap("coauthors_unavailable", e)
+      case Right(c) =>
+        val rows = c.rows
         val read = rows.take(lk.limits.maxNeighbourReads)
         val want = PlanSchema.fold(institution)
-        val per  = read.map { r =>
-          lk.graph.read(QueryTemplate.AffiliationsOf, Map("researcherId" -> r.coauthorId)) match
-            case Left(e)    => (Collected.gap("affiliations_unavailable", e), false)
+        // only affiliation rows whose edge, researcher and institution are of the request's run;
+        // a refused row is no affiliation fact and is not counted (its read's stale gap)
+        val per = read.map { r =>
+          lk.graph.readCurrent(
+            QueryTemplate.AffiliationsOf,
+            Map("researcherId" -> r.coauthorId),
+            lk.run.runId.value
+          ) match
+            case Left(e)    => (Collected.gap("affiliations_unavailable", e), false, 0)
             case Right(res) =>
               val hits = res.rows
                 .flatMap(GraphDecode.affiliation(_).toOption)
@@ -596,12 +660,24 @@ final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
                   fs,
                   if res.truncated then List(Gap("affiliation_list_cut", r.coauthorId)) else Nil
                 ),
-                hits.nonEmpty
+                // stale rows were never decoded: a hit rests only on current rows
+                hits.nonEmpty,
+                res.stale
               )
         }
-        val matched = per.flatMap(_._1.facts)
-        val partial = truncated || rows.size > read.size
-        val count   = Fact.derived(
+        val matched  = per.flatMap(_._1.facts)
+        val cut      = c.truncated || rows.size > read.size
+        val affStale = per.map(_._3).sum
+        val notes    = List(
+          Option.when(cut)("list cut by a bound"),
+          Option.when(c.stale > 0)(
+            s"${c.stale} coauthor rows from another graph run refused as stale"
+          ),
+          Option.when(affStale > 0)(
+            s"$affStale affiliation rows from another graph run refused as stale; the count may be low"
+          )
+        ).flatten
+        val count = Fact.derived(
           ClaimType.Affiliation,
           List(rid),
           "coauthors_at_institution",
@@ -609,10 +685,9 @@ final class CoauthorAgent(lk: GraphLookups, metrics: CollaborationMetricsAgent):
           Some(window),
           matched,
           0,
-          s"coauthors in $window whose stored affiliation name contains '$institution' (case-insensitive); ${read.size} coauthors checked${
-              if partial then "; list cut by a bound" else ""
-            }"
+          s"coauthors in $window whose stored affiliation name contains '$institution' (case-insensitive); ${read.size} coauthors checked${notes.map("; " + _).mkString}"
         )
+        val partial = cut
         // direct()'s gaps (cut lists, unreadable coauthors) are kept: they bound this answer too
         Collected.all(per.map(_._1)) ++ Collected(List(count), Nil) ++ direct(rid, window) ++
           (if partial then

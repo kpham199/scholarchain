@@ -1,0 +1,29 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 2 Scala sources to C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] GraphRunStampSpec:
+[info] - C-F1: every template returns the loadRunId of each edge and endpoint vertex it returns *** FAILED ***
+[info]   "MATCH (w:Work)-[e:PUBLISHED_IN]->(v:Venue) WHERE id(w) = $workId RETURN id(v) AS venueId, v.name AS name, id(e) AS edgeId LIMIT $limit" did not contain "e.loadRunId AS edgeLoadRunId" VenueOfWork must return e.loadRunId AS edgeLoadRunId: MATCH (w:Work)-[e:PUBLISHED_IN]->(v:Venue) WHERE id(w) = $workId RETURN id(v) AS venueId, v.name AS name, id(e) AS edgeId LIMIT $limit (GraphRunStampSpec.scala:58)
+[info] - C-F1: the reader passes the stamp columns through unchanged (fake port, no endpoint) *** FAILED ***
+[info]   "MATCH (r:Researcher)-[e:COAUTHORED_WITH]-(c:Researcher) WHERE id(r) = $researcherId AND e.window = $window RETURN id(c) AS coauthorId, id(e) AS edgeId, e.window AS window, e.jointPublicationCount AS jointPublicationCount, e.firstCollaborationYear AS firstCollaborationYear, e.lastCollaborationYear AS lastCollaborationYear, e.evidenceWorkIds AS evidenceWorkIds ORDER BY edgeId LIMIT $limit" did not contain "e.loadRunId AS edgeLoadRunId" (GraphRunStampSpec.scala:83)
+[info] NeptuneRunStampSpec:
+[info] - C-F2: every vertex-property value column has its own run stamp column in the same row *** FAILED ***
+[info]   List(":ID", ":LABEL", "componentId__w2020_2021:String", "componentSize__w2020_2021:Long", "loadRunId:String") did not contain "componentSize__w2020_2021__loadRunId:String" List(:ID, :LABEL, componentId__w2020_2021:String, componentSize__w2020_2021:Long, loadRunId:String) (NeptuneRunStampSpec.scala:86)
+[info] - C-F2 (KeepsOld): a null or missing per-window metric in R2 never reads as current in R2 *** FAILED ***
+[info]   None did not contain "run:653ef82eb865708b2d58f9e01b86b8cbabe3da4a681b3f40ab815dbdbeb53ab7"...and keeps R1's stamp (NeptuneRunStampSpec.scala:109)
+[info] - C-F2 (Clears): a null or missing per-window metric in R2 never reads as current in R2 *** FAILED ***
+[info]   NeptuneRunStampSpec.this.currentFor(g, scholarchain.core.Ids.ResearcherId.value(scholarchain.storage.StorageFixtures.r1), NeptuneRunStampSpec.this.id2021, NeptuneRunStampSpec.this.R2).isDefined was false (NeptuneRunStampSpec.scala:112)
+[info] Run completed in 1 second, 831 milliseconds.
+[info] Total number of tests run: 5
+[info] Suites: completed 2, aborted 0
+[info] Tests: succeeded 0, failed 5, canceled 0, ignored 0, pending 0
+[info] *** 5 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.storage.NeptuneRunStampSpec
+[error] 	scholarchain.storage.GraphRunStampSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 25, 2026, 5:23:46 PM

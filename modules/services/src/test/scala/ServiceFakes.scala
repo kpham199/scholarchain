@@ -58,9 +58,21 @@ object Fx:
     50
   )
 
+  /** A per-window vertex property written by the storage planner (`<column>__w<start>_<end>`). */
+  private val WindowProperty = """.*__w\d{4}_\d{4}""".r
+
+  /** A vertex property map as storage writes it for the CURRENT run: the vertex `loadRunId`, and a
+    * `P__loadRunId` stamp (`GraphRunStamps.propertyStamp`) next to every non-null per-window
+    * property `P`.
+    */
   def vertex(id: String, name: String, extra: (String, ujson.Value)*): ujson.Obj =
+    val stamps = extra.toList.collect {
+      case (k, v) if WindowProperty.matches(k) && v != ujson.Null =>
+        GraphRunStamps.propertyStamp(k) -> (ujson.Str(runId.value): ujson.Value)
+    }
     ujson.Obj.from(
-      List[(String, ujson.Value)]("displayName" -> name, "loadRunId" -> runId.value) ++ extra
+      List[(String, ujson.Value)]("displayName" -> name, "loadRunId" -> runId.value) ++ extra ++
+        stamps
     )
 
   val aliceProps: ujson.Obj = vertex(
@@ -89,7 +101,9 @@ object Fx:
       bruno -> vertex(bruno, "Bruno Baker"),
       chen  -> vertex(chen, "Chen Cao")
     ),
-    works = Map(work1 -> ujson.Obj("title" -> "Fixture Work One", "year" -> 2020)),
+    works = Map(
+      work1 -> ujson.Obj("title" -> "Fixture Work One", "year" -> 2020, "loadRunId" -> runId.value)
+    ),
     coauthors = Map(
       alice -> List(coauthorRow(alice, bruno, List(work1)), coauthorRow(alice, chen, List(work2))),
       bruno -> List(coauthorRow(bruno, alice, List(work1)), coauthorRow(bruno, chen, List(work1))),
@@ -204,7 +218,11 @@ object FakeModel:
     )
   })
 
-/** FAKE graph store (stands in for Neptune behind the storage GraphReader port). */
+/** FAKE graph store (stands in for Neptune behind the storage GraphReader port). Since Phase 11b
+  * every returned row carries the storage run-stamp columns of its template
+  * (`QueryTemplate.runStamps`), stamped with the fixture run `Fx.runId` as the loader writes them
+  * for the current run. A stamp column a fixture row already sets is kept as given.
+  */
 final class FakeGraph(
     researchers: Map[String, ujson.Obj] = Map.empty,
     works: Map[String, ujson.Obj] = Map.empty,
@@ -231,10 +249,13 @@ final class FakeGraph(
         try Thread.sleep(math.max(1L, end - System.currentTimeMillis()))
         catch case _: InterruptedException => ()
     val p = params.collect { case (k, ParamValue.Text(v)) => k -> v }
+    def stamped(row: ujson.Obj): ujson.Obj =
+      val missing = template.runStamps.filterNot(row.value.contains)
+      ujson.Obj.from(row.value.toList ++ missing.map(c => c -> ujson.Str(Fx.runId.value)))
     failures.synchronized(if failures.nonEmpty then Some(failures.dequeue()) else None) match
       case Some(f) => Left(f)
       case None    =>
-        Right(template match
+        Right((template match
           case QueryTemplate.ResearcherById =>
             researchers
               .get(p("researcherId"))
@@ -256,7 +277,8 @@ final class FakeGraph(
             coauthors.getOrElse(p("researcherId"), Nil).filter(_("window").str == p("window"))
           case QueryTemplate.WorksOf        => worksOf.getOrElse(p("researcherId"), Nil)
           case QueryTemplate.AffiliationsOf => affiliations.getOrElse(p("researcherId"), Nil)
-          case _                            => Nil)
+          case _                            => Nil
+        ).map(stamped))
 
 /** FAKE researcher directory (entity-resolution name lookup). */
 final class FakeDirectory(entries: Map[String, List[DirectoryEntry]]) extends ResearcherDirectory:

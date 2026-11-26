@@ -1,0 +1,25 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\modules\spark)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 6 s, completed Nov 25, 2026, 4:46:57 PM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\spark\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] PipelineSpec:
+16:47:17 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+16:47:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+16:47:17 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] - SP-1: an unresolved cross-source author slot does not inflate team size, C_r or edges *** FAILED ***
+[info]   4 did not equal 3 teamSize of the split-slot work (PipelineSpec.scala:483)
+[info] Run completed in 1 minute, 55 seconds.
+[info] Total number of tests run: 1
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 0, failed 1, canceled 0, ignored 0, pending 0
+[info] *** 1 TEST FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.spark.PipelineSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 130 s (0:02:10.0), completed Nov 25, 2026, 4:49:08 PM

@@ -1,0 +1,1635 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\modules\services)...
+[success] Total time: 5 s, completed Nov 25, 2026, 6:15:29 PM
+[success] Total time: 0 s, completed Nov 25, 2026, 6:15:29 PM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] Repair2Spec:
+Nov 25, 2026 6:15:40 PM scholarchain.services.ApiServer handle
+INFO: requestId=670c83e719c0957863dafea8117f5a47 traceId=1cd301ae8d7307839c707ea3df101267 route=POST /v1/query status=413 durationMs=118
+[info] - D1: a 413 from a declared Content-Length closes the connection without waiting for the body
+Nov 25, 2026 6:15:40 PM scholarchain.services.ApiServer handle
+INFO: requestId=732a0028d7884ba29dc27ce6e4e637ae traceId=534f70b4da6a7c4aef9332a80273ad5b route=POST /v1/query status=503 durationMs=217
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=24c3d54e6932f76c55c1b3db42efc501 traceId=d1f5ecc566618bd1c53e200c95cc81d3 route=POST /v1/query status=503 durationMs=213
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=7523b22266442e48f0b71adcf5baefa4 traceId=5e547a4faebb08063c3b0cffbe49f952 route=POST /v1/query status=503 durationMs=218
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=4072b54f834407218328c49b8cb28137 traceId=f4916fb29c1b2846332bdb7d2a005084 route=POST /v1/query status=503 durationMs=215
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=2476e62b1ccd7025abbc3122d97d5dc1 traceId=f5b4532a641d1be3b6f1d4b34fe3cbc4 route=GET /healthz status=200 durationMs=4
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+SEVERE: requestId=911d097399628cf84d99944028a5f404 route=POST /v1/query handler failed: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+SEVERE: requestId=b68abf1ad0a21c81802cbad68e67bb20 route=POST /v1/query handler failed: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+SEVERE: requestId=142ebe7d52385e9c336b28f704715798 route=POST /v1/query handler failed: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer write
+WARNING: requestId=911d097399628cf84d99944028a5f404 response not written: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer write
+WARNING: requestId=b68abf1ad0a21c81802cbad68e67bb20 response not written: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer write
+WARNING: requestId=142ebe7d52385e9c336b28f704715798 response not written: java.io.IOException
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=911d097399628cf84d99944028a5f404 traceId=d6bfb0c26ca8e4f0df6c4e4244b4a247 route=POST /v1/query status=500 durationMs=882
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=142ebe7d52385e9c336b28f704715798 traceId=6465fd8010a4d0572440de85184c2bcf route=POST /v1/query status=500 durationMs=879
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=b68abf1ad0a21c81802cbad68e67bb20 traceId=d424cae051854cbde2cebc6168275858 route=POST /v1/query status=500 durationMs=881
+[info] - D1: shed requests with stalled bodies free their worker; /healthz keeps answering
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=b8fe9886e680eee84cfd8ca1dfa9f971 traceId=e350455100543c35da25b26a853bf3b4 route=POST /v1/query status=200 durationMs=100
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=b0be9b52df0ef239e0b6450eb8b726cf traceId=5ea0034362578f4acf4c05ae1e0aa37c route=POST /v1/query status=200 durationMs=3
+[info] - D1: a normal keep-alive request still reads its whole body and answers 200
+[info] - D3: the stores must hold every job that can be in flight
+[info] - D3: the job store never evicts a queued or running job
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=a3ffcdb4fd41647ca04e5b3de448e9c9 traceId=dee643e53835355392fb67285517b219 route=POST /v1/query status=202 durationMs=7
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=2f9e14491fa57b3c33fe03310aaa92fa traceId=71cb3da8b25cf7485fbe8eb3ef904735 route=POST /v1/query status=503 durationMs=2
+Nov 25, 2026 6:15:41 PM scholarchain.services.ApiServer handle
+INFO: requestId=f39d972dc583d6dcc24783e3536b5b22 traceId=854807a6eca80e681415da769818092d route=POST /v1/query status=200 durationMs=26
+[info] - D3: a full job store sheds a new query with 503, never evicting an unfinished job
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=aaf44e3a17376eddf4a00b85b2b11964 traceId=0d85450482147feef6d14d0b2ec5bff1 route=POST /v1/query status=504 durationMs=161
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=992c4c18029ce5b2621c59433feb067e traceId=f70a6fa0191bc2a4fc9ca681f84d700f route=POST /v1/query status=409 durationMs=2
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=472219f3004916b549b00e5970f28492 traceId=baaa7361bd4b22e3d86b813f1125cec0 route=POST /v1/query status=409 durationMs=1
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=b03a0ddb124d756727ae01f43338e0cd traceId=6b8c93f2210e41624e95882ff52e1fd5 route=POST /v1/query status=504 durationMs=3
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=fa64f2cef7ac200ea64a997f8d2b5bca traceId=f5fdbd14b7f22e247009965f24ab6ed0 route=POST /v1/query status=504 durationMs=2
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=1be2c7cf4af13d53691d1b9347cbc1b6 traceId=12dc74f6ae91e7cfc35e45477e2b9770 route=POST /v1/query status=504 durationMs=1
+[info] - D4: after a sync 504 the key stays bound: 409 while it runs, then its final outcome replays
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=56d92ff5ac7626f7eb7536cf47c01d0d traceId=a9bd74b8b66575ee03d0c2cfb42c866c route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=9e3a435dcaf46daa8ca01be5644366fe traceId=316007fe62fcade803c03eb49e8cd115 route=POST /v1/query status=504 durationMs=153
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=8dd9b18d9458712d36cd1ac7f8b6660d traceId=780a34227e3565dc19864da127d81aa6 route=POST /v1/query status=200 durationMs=2
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=940a6d884312f66f2abf9c0a3bdb8763 traceId=c20fd38350112dc43e7adaa7a40d08ca route=POST /v1/query status=200 durationMs=4
+[info] - D4: a keyed sync request that timed out while still QUEUED releases its key
+Nov 25, 2026 6:15:42 PM scholarchain.services.ApiServer handle
+INFO: requestId=a31bb09182303f60e1cb723e51902287 traceId=28b1c661a8456a03949aa2da2cbcb0d7 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=156
+[info] - R2-1: a graph read that ignores interrupts and succeeds late is not reported to the breaker
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=077373e9adfb71b902850c5fbfaa32f5 traceId=de85a0fd6c4bd6c61929d07697dc7e9f route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=dfd672d7381577f752669dc0e757610e traceId=a13b7cf4c1db6c0addc2e3363b83f678 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=13b9f8cc54b0a81cb02dbf4a1c06073d traceId=1cde3ed24590cebb52361b179f415c60 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=73
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=f1b66ca40eb0bcbc1eeba76c07d3e0f8 traceId=f441ba49db5aa3ef304d405efb90d432 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=5b2fe0d3b4ff976c59154ea2bb788bd3 traceId=ae14c5857c675ee7cafee88e5aa5b8b2 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=3d95012e0be78c10b5cde65f7beacae2 traceId=34f8d71e739eec9773756846716a42fa route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:43 PM scholarchain.services.ApiServer handle
+INFO: requestId=b2b6dfa267fd320a636cf60f1f57284f traceId=7bd87fa98df079cda88ee13e6d3df28b route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=77
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=ca894e73825aaafab3acb952e50f7303 traceId=af7f352483e3119f04e740a0981def03 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=c30aab7ed6bc5c64726ea4ffffcf9cbc traceId=981c5805d4209ea2bed3cb5907f6930e route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=277c816389300284f86050eaffdfe302 traceId=412d2bd207341c53b5dbcd48f08056a9 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=ca9d192a585b512d6488f1e74a0b97fd traceId=ebb3782a56f8f3fe2fe451b1b5387564 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=74de186ca018fbe38b8d4612595591f5 traceId=51abbf644590b3086065e46669ecd072 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=12a70cd73d8a8e2b45251b4a5c5835ce traceId=333d902089165dde1048e97537ff72c1 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=01e51457f67db4bed65d8ac8464aabe6 traceId=d0644657b905caac586442e68f2e691f route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=e1bd7effb976d689b25d940c96eba637 traceId=2c6d86b5242f0a0d2026c1341e0fbbca route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=c614401512602028c53a0a70c2749e5a traceId=834afc16fc2b6539a7578163f621092f route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=0d5eaea1d03731e6ba00c057a24fe217 traceId=0ca856cb3958378ce3e616f6b2923f7e route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=51c84ea09dccb2325fc2c2999439fd05 traceId=07a2a6d0f54bc91ef4bbb46a08521989 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=3f50823bd673f30d6a69f075332adc47 traceId=fa1ae7e6b7d94072edef0dca72ad89dd route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:44 PM scholarchain.services.ApiServer handle
+INFO: requestId=51818bcf8ad7d007ecebb0d48b494c64 traceId=9e0365e0d225d5cce62a6fecafd63d67 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=fe30830cd6c272ff80474fe14b0a557d traceId=2423d39ea077747a008212543e838e78 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=873992f5be8fa6ab5d00e8499c455179 traceId=1267544583d12b1ac8964dedab3f67fc route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=bbbb2991a07c5fc6d9a4c21b750ca1db traceId=aa8e25e9a474c94062232b7b6c6841ce route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=a90c3fb1c22d4aa5dc7e3b3dcbbbdad0 traceId=9e12ced424e1899ad0d82e08431349af route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=3da4a02d4fbd7973b0792780a3491287 traceId=a964ffd5bac0b02966d93d5624d7c534 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=61
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=a8c289f4cb4561f1d526b2e14f071910 traceId=8ec6a42e24accc18dd378dc92ff73b3c route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=177ec55d6fbb28e8463b6a952d571d3e traceId=9647d4634b60ccc2290dc4c45cf46148 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=16a3cb9739bbe92ddaf11f82d1f1d5a4 traceId=bccf195368fe79ca37a69343bf571608 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=3834282e2f70de51526df6f21f3bdde6 traceId=a5875123a8ea7879ea27cd45c82b1922 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=4c24650b06cab0aabddcb68f4567ff20 traceId=b33962b9680f2e86eb0d5c644662dcb1 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=61
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=0ad333a8e633f90529d43402a0f8cd9c traceId=0ec452ec721ffd0f81a5e5cd50fdc00d route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=77
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=9b862fa83534fb9c40459e51e4cd6d72 traceId=816227b437d68fa9e72bb4c798c3f0ef route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=61
+Nov 25, 2026 6:15:45 PM scholarchain.services.ApiServer handle
+INFO: requestId=2bd9bfbbf940da80ebbd0caf4db412d8 traceId=ba818b0e70a310bf67330b539b7ea117 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=7e3269d5ddd285b85933f55b9646a8b1 traceId=6cbdff8188f6ebd0b5da0dcfeb82da50 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=47f4bb293b5da98c5bc83b8ecf6cdfc8 traceId=999403fcb1c46415143aeba93f01dd23 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=73
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=b5ee85fc21b853db277417ccbb14c143 traceId=0019021a57fc1972bb8c8a6ee9bbf24f route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=88693bf1fe37a761b598163be8a5237b traceId=10b7d6400b5de670d563e4a91bb9771d route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=2b3b416778a0e2fd60352d187b1c253d traceId=9bec2e42cc12ef9ebc9b8c175e24a6bb route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=5f0ddf9f048d9327f1471574d5c7993b traceId=632b9fff7d0314f83514c2d69b6305d7 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=d68c978805b8e8471e05b819b5c0ecf1 traceId=ed67b3f94f4fe4d9596dfa74416b83a2 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=b20a2f542e1d46f69ba502ab6e8806c4 traceId=3a2bf6927656d8eac23c7ed0c4cec31e route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=577ff2aac04c0c2b43ae9b355a6d79a1 traceId=800a30a8efc176724b528d32ff8aa173 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=73
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=99db87b805fe4468bb5f57f10252c5a9 traceId=b17e952a6402f829fe36d2ccaa01a49e route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=02b7e9033ba9a845cbbed2e39698cd71 traceId=e4e220f4911ffcb1f233bd15975c8851 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=61
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=cc9fa42f8e0c6727c3a34e993011e96a traceId=1a4b3dc76ff37de0d8a015ed203d5466 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=b5a12191b194462952c017e9a291fe6c traceId=b54352ed4a36587083aea3682829c6ba route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=76
+Nov 25, 2026 6:15:46 PM scholarchain.services.ApiServer handle
+INFO: requestId=629ba4c49de2295820e4c33477a073de traceId=e120830eb0c5a6100eaf4ba868a8ab1d route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=29bee7da92081c6cc87e8530e81eb3cd traceId=f41596d55ce6179277536a6af0157128 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=73
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=9576c4cab2eab65d1b293bc1284f9cc0 traceId=e2eb0128c040a44f23446264986509a8 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=74
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=6345b24140285fdb8d10329a542e31aa traceId=9858ab1bb1e732ada1f8f9cf6c3caeb6 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=61
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=c23b7522e9db005151967211d53e0a29 traceId=576a8291d957a3a77ce920120693f1d0 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=75
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=568b63ab4f61f1f48601f87f0c1cd268 traceId=dec28d442d623066b80abbdb828afbbc route=GET /readyz status=200 durationMs=4
+[info] - R2-1: a half-open trial read interrupted at its timeout reopens the breaker, 50 times over
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=4c5a40530aa0bdd1a5efa582f92409b6 traceId=e7886b2bf519579a1ab903a448de6cb8 route=POST /v1/query status=200 durationMs=366
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=c070dd82decc8eea21c75f7ed176b68d traceId=695dac172913f73c8238652df4073119 route=GET /v1/evidence/{evidenceId} status=200 durationMs=11
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=a82b5a1a965a7a0010d8bce92cd8c1ac traceId=dc4c674c8da5fab4dda8fddbca88e63d route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=c287ce7332a188db897150f00f00cae2 traceId=f9c558c5d47e8c8e49c4ae7ed8d1ec62 route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=50dc483027854675895b4f0341ccc849 traceId=ee469443a3edf23496906891192c9039 route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=c25742df1d112bbc62beefcfe6c29682 traceId=00d9a0b9b5cd814e1943130b0498c7ae route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=d157b56b9f52701589f6e47d7672d397 traceId=88eb46036f56cd82dc4676f65937de1e route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=2d3093c2022804bdc59c9c24eedf11e8 traceId=8235c9b88cdbc1630e339862c987b90a route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=d856d67dd0740fc12dfb4eaf6110eb4e traceId=3a6e2d3675fee1ae88043036fe7c04a0 route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=cbc713e0cd622d905e9ca399c5d21d94 traceId=a244c8df17f89160a393a54f8269985d route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=2718f895077dbecfc38958dc188aa981 traceId=d3c5ca447222bd4f63c4e189e62abe00 route=GET /v1/explain/{queryId} status=200 durationMs=25
+[info] - R2-2: an institution the planner spelled differently is shown as the question's span
+[info] - R2-2: every planner string in a note is re-derived, or omitted when the question lacks it
+Exception in thread "scholarchain-http-1" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-3" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-5" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-7" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-9" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-11" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-13" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Exception in thread "scholarchain-http-15" java.lang.LinkageError: FAKE fatal in a handler
+	at scholarchain.services.Repair2Spec$$anon$1.readiness(Repair2Spec.scala:331)
+	at scholarchain.services.QueryService.run(QueryService.scala:454)
+	at scholarchain.services.QueryService.submit(QueryService.scala:401)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:54)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1$$anonfun$1(Application.scala:53)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1$$anonfun$1(Application.scala:52)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.Api$.routes$$anonfun$1(Application.scala:51)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1$$anonfun$1(Http.scala:442)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1$$anonfun$1(Http.scala:425)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2$$anonfun$1(Http.scala:424)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3$$anonfun$2(Http.scala:408)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15$$anonfun$3(Http.scala:405)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.$anonfun$15(Http.scala:404)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at scholarchain.services.ApiServer.handle(Http.scala:400)
+	at scholarchain.services.ApiServer.$init$$$anonfun$4(Http.scala:283)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.AuthFilter.doFilter(AuthFilter.java:82)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:98)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange$LinkHandler.handle(ServerImpl.java:965)
+	at jdk.httpserver/com.sun.net.httpserver.Filter$Chain.doFilter(Filter.java:95)
+	at jdk.httpserver/sun.net.httpserver.ServerImpl$Exchange.run(ServerImpl.java:941)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=1512928411116872efa60a8ac19173d8 traceId=6b543d02aa6ed0917cb095b70f4bbddf route=POST /v1/query status=200 durationMs=2
+[info] - R2-3: a fatal error in a handler never leaks the admission permit
+[info] - NIT-R2-1: the idempotency TTL must exceed both query timeouts
+[info] - NIT-R2-3: a name written with decomposed marks is found, as the user's own characters
+[info] - observation: a Bearer credential with whitespace after the scheme is refused
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=75db8984aa004ce9721bd4e49909ccd6 traceId=d8d50a1820e87b3d89f749cc29dcba11 route=POST /v1/query status=202 durationMs=2
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=52437d80d34acc980a0b780731a3d5c1 traceId=9513b68e2c490b18e55568b8a70dac4b route=GET /v1/jobs/{jobId} status=200 durationMs=3
+[info] EvidenceExplainSpec:
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=1f3554f3d83aa371073d4af57dce1335 traceId=65a8fc5f3fbf33d22f85efa446eb11d2 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=1cadbf2250ad9ba0259cebc27e134c57 traceId=bfa25ce292455258e058b24bc50a0db8 route=GET /v1/jobs/{jobId}/result status=200 durationMs=3
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=a692310df1111510ed19815672c75186 traceId=6ebe418ef637a2d4cab81f8a95bc0f2f route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=92f5cf4b4b0c765e80f06267253a3045 traceId=137c10367bb3603c938ab21c6704d17b route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=7c4f475452137bf3a636af0953ba339d traceId=1d8e0f49024602ddc4a5dcbfcecfa4ea route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=fffb68d856fc2b20e57a533009d7898b traceId=b54903324351787f15a89f11e180af12 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=bb6acd1818d24d914c4f6af4f19845bd traceId=7dee9f653e5c3d08dddec49b05eebc9e route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=43f953b20b35e75de07109ccc486f0b0 traceId=4916b1c2f466f6fd083dd345a6248db7 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=74bc3c432e083424766f1938e1024623 traceId=372cbf020a8f83d9806f52f9664a7f1f route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=048edfe43678cec577a55bdd1cab46db traceId=aa3c71ff522c3b336791951f5e671d24 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=5421b32fa5923935fa46d469170a66cc traceId=83996de25fab508fa2009f5b4e15aa16 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=caf17ffe5035233abafb285abecd105e traceId=6cf012994297d0f8be8563e858344ed5 route=GET /v1/explain/{queryId} status=200 durationMs=1
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=e68f50685d53d7fe839f5bb4cd095c12 traceId=79ef9486a37d919ad41b67f45a95ab3f route=POST /v1/query status=202 durationMs=1
+[info] - full query-to-evidence lifecycle: query, job, result, every cited evidence item, explain
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=5abbf892cc8f523ebcb9bd24063e38ec traceId=3e75ea87bd8f227fdb817d39c384f006 route=POST /v1/query status=200 durationMs=14
+Nov 25, 2026 6:15:47 PM scholarchain.services.ApiServer handle
+INFO: requestId=a70b97e25ce15c668fb33a4fadc10ad3 traceId=7062e8ee6d7c38a148b0601cc220caf9 route=GET /v1/explain/{queryId} status=200 durationMs=1
+[info] - explain returns no hidden chain-of-thought and no prompt or model text
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=d1e1b3a3a359eb359726eaef64bf3e36 traceId=dd96108fee8aba0ed547f362de497f60 route=POST /v1/query status=200 durationMs=11
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=6102df9798eb83f9fc0226f4814c6402 traceId=1e0003aa29aedc9f76c1fb5d2ed719fa route=GET /v1/evidence/{evidenceId} status=404 durationMs=1
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=10535058cf231b41b78251003e88a369 traceId=f6b27e2e17d226f1e7857104215c6a78 route=GET /v1/evidence/{evidenceId} status=404 durationMs=0
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=f0fe7c336b813617dc3a9c14437f3c5e traceId=6447b70a62aec4c2f2e72172f29bf5fd route=GET /v1/evidence/{evidenceId} status=404 durationMs=0
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=37014e5bbc5e7904ef43d59cd44da6a6 traceId=b162dd1a45ac62bc1f6c1eb1a9ca0e17 route=GET /v1/evidence/{evidenceId} status=400 durationMs=1
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=615ab7f5fcaee222c5bde7d98ff72b82 traceId=1a6ca062d8aaf835a4daed2497bb9f07 route=GET /v1/evidence/{evidenceId} status=400 durationMs=0
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=a0f90b710d8c779824808077a366730c traceId=040784fa564e4a0278fbbde1461993c5 route=GET /v1/evidence/{evidenceId} status=400 durationMs=0
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=aafb965be97bdec0e48de9e2a216abe0 traceId=38e3f4be7315b5b124aceac1c7e163ca route=GET /v1/evidence/{evidenceId} status=400 durationMs=0
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=4f253e93aa2c5191e7022702c661b199 traceId=ef2d7fe3ae4b87ce11f857561171023c route=GET /v1/evidence/{evidenceId} status=400 durationMs=0
+[info] - missing evidence is 404 evidence_not_found; a malformed ID is 400
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=0933ebd411fce024c46328f93ff4025d traceId=c004e1fab819c7d8bf07fc70350e513c route=GET /v1/explain/{queryId} status=404 durationMs=1
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=c7720922d2deafab4cc6669f6dd00c24 traceId=1991e7e7862c94cf767f29b181af29db route=GET /v1/explain/{queryId} status=400 durationMs=1
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=9c7be890587d58dca08d49eb14328158 traceId=46c6844c2cad1b5eee22d05144f5d0dc route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=7219c78b04244ba97ab3e38c9d6cd33e traceId=e2c01776048d0dd9759600e5f4720c1c route=GET /v1/explain/{queryId} status=409 durationMs=0
+[info] - explain of an unknown query is 404; of a running query 409
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=34127e35e37c43c1a689f76db127ae36 traceId=ab0dcc0668e5eeadbd0caf0344d5b454 route=POST /v1/query status=200 durationMs=16
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=c81e7507bacb96f29ac53d5c03e48ca9 traceId=ba73ad605340d21d9cb8734b21db7f6d route=GET /v1/explain/{queryId} status=200 durationMs=2
+[info] - an abstained answer keeps its evidence and provenance but no claims
+[info] Repair1Spec:
+Nov 25, 2026 6:15:48 PM scholarchain.services.ApiServer handle
+INFO: requestId=136adb97aa3f0d03866523fdd4037293 traceId=8483ab9b289cbc3290033a1c3627c418 route=POST /v1/query status=504 durationMs=151
+Nov 25, 2026 6:15:49 PM scholarchain.services.ApiServer handle
+INFO: requestId=1f5887dc33fa3d7ce4e053ec279d3536 traceId=53e9b2ceb3ad50952b159dbd52046efe route=GET /v1/jobs/{jobId} status=200 durationMs=1
+[info] - MAJOR-1: a late success after a sync timeout changes neither the breaker nor the metrics
+Nov 25, 2026 6:15:49 PM scholarchain.services.ApiServer handle
+INFO: requestId=01c2c5611911e970614354db6d66a625 traceId=b24f6609fc60c92e6c4b0c8772919edd route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:49 PM scholarchain.services.QueryService execute
+WARNING: requestId=30c69ff1b79f0170cd16a83b85b3036a queryId=q-b9580b4cc96fa03ed1f9a40e4eaa609a engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:49 PM scholarchain.services.ApiServer handle
+INFO: requestId=30c69ff1b79f0170cd16a83b85b3036a traceId=273d3afb9bb65338e029f2e233fe15ca route=POST /v1/query status=502 durationMs=2
+Nov 25, 2026 6:15:49 PM scholarchain.services.QueryService execute
+WARNING: requestId=5ae450a88bcd282669dded1e86c60df5 queryId=q-3d24e30626d563ca70435d8ef644ae54 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:49 PM scholarchain.services.ApiServer handle
+INFO: requestId=5ae450a88bcd282669dded1e86c60df5 traceId=7f52e8204fe6abe82075572c1a49f62f route=POST /v1/query status=502 durationMs=1
+[info] - MAJOR-1: a late success cannot close a breaker that opened meanwhile
+Nov 25, 2026 6:15:50 PM scholarchain.services.ApiServer handle
+INFO: requestId=62e552bbb1c7182fcfb6fe4f62c2f8b1 traceId=aa52c22564501f376fec94f613107298 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=111
+[info] - MAJOR-1: a graph read that returns after its request timed out is not counted twice
+Nov 25, 2026 6:15:51 PM scholarchain.services.QueryService execute
+WARNING: requestId=bd1affe75ab772ce7017a71034f6dcf2 queryId=q-2ad34417b4d0cb81719bb154532fbb6a engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=bd1affe75ab772ce7017a71034f6dcf2 traceId=2fe0b2a60b391edfa3b8d2de2ce15be5 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.QueryService execute
+WARNING: requestId=b3e358d949968c57e03ecc0de4ca3a99 queryId=q-f7e70d3bfcbd05b51c68c9345d00a0a9 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=b3e358d949968c57e03ecc0de4ca3a99 traceId=7430ba6795f916f76cedad326d51e93a route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.QueryService execute
+WARNING: requestId=15fb91773e5d6ea1439b6ff6183fe737 queryId=q-3b696b9038d5df9d5665fd27e2817a45 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=15fb91773e5d6ea1439b6ff6183fe737 traceId=4d7f3c38d34eed04e0c5299e4a0a600b route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=7ba59bd0b230f15a6a1ad3340cf2e5b3 traceId=d0c1f62cadea0954b124c01ff9889ed9 route=GET /readyz status=503 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=bdc0583786fa0b96c194d1d348715c39 traceId=2f9fe76aad7beed6428d3f6a7bc5a9cd route=GET /readyz status=200 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=525f3a4d82569c9b355323c1ab207c3a traceId=9a5a5f188585d118bfd2bef70e6f2906 route=GET /metrics status=200 durationMs=9
+[info] - MAJOR-2: readiness recovers once openMs has elapsed, with no traffic
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=e4e2bdc539d54f93dd513727e5d3ba63 traceId=031603166cf070028cce757f4c4d43a4 route=GET /v1/jobs/{jobId} status=503 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=13eca41bcae51f580a30717c66f25071 traceId=a82ce7353c8b052359fc0b97c9571a31 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=e82a2132131e7011e06dc93ada0e1103 traceId=dc4131c73a0ac37c4d186c10524d385c route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=d67ea3bfaa92f863434ca508e98b865f traceId=8729cbd71e575b9b83196b8a88c103e7 route=GET /readyz status=200 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=fc89d03f999fc98108404629a1ac607c traceId=a0da8ba0b894e74546674b9af3f5fd61 route=POST /v1/query status=200 durationMs=220
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=b731a803602de8592e1051b83a8229cb traceId=85b98a4a9890b37781ce794e9f05d58b route=POST /v1/query status=200 durationMs=220
+[info] - MAJOR-3/4: saturated workers shed with 503, probes still answer, a partial request stalls nothing
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=c0e11ee9129f5d69cba103e6e155568c traceId=955ec0e45ccdfe5ccb197f682abb77d0 route=POST /v1/query status=503 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=18322d2580943901284a31a78168aa5e traceId=00446f35d3b8a72011ab59d6e8153bd2 route=GET /v1/jobs/{jobId} status=404 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=eeff86ec3728715ed6fd18442f86b54a traceId=5a9335fa0d74de2b6def7b8f4d379bc9 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=d2568d7770b28996c28607f1d19f0cfa traceId=e50602d83bc00f8e804fec0eff72fe8e route=POST /v1/query status=200 durationMs=17
+[info] - MAJOR-4: sync waits are capped below the request threads; the rest are shed
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=d4907975d211b2c93046f78d89b41d8d traceId=652bd290d44d3a29266a0dd4a5888517 route=POST /v1/query status=200 durationMs=14
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=31e03b5042c6ddc34a0e4d711094dff7 traceId=6d88227577ea18c0b628a3b660c6c75e route=GET /v1/explain/{queryId} status=200 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=a4e32d6a1d8c3345214872b11def5dbe traceId=3d001011815b870a3481b7527f8d527a route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=740cd32c9b472894fc1db353269258b5 traceId=93e0b20d024889533956a543b00a7d4a route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=9fcb9eab865f89a79b69dea2f3f05ec1 traceId=35e1d1b35f371e7b6cecb0d20cda343c route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=ce6bb667edb8c0c20700d383b884fb50 traceId=0956200fd80d9903e919766930f11c48 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=e6deeb6531eff95d993bb28111fe7291 traceId=2ab2870ed6134cd0406403cfed665eca route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+[info] - MINOR-7: planner names are shown as the question's own span, never the model's spelling
+[info] - MINOR-7: span derivation uses rag's normal form, and omits what the question lacks
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=e1d83d14fdac4b029ba2597aa9984eb6 traceId=0dbda163a5289046668c8df270b8f8ab route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=9d320cf7007d579422518dcd9619a5c1 traceId=35a322c5dc889c960dd98efdb258c14f route=POST /v1/query status=504 durationMs=164
+[info] - M1: a sync query that times out while still queued is not a dependency failure
+Nov 25, 2026 6:15:51 PM scholarchain.services.ApiServer handle
+INFO: requestId=98c78f5b893e5774fce0b6750534320d traceId=de3cc139b20ce82beb1238d98d918680 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=105
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=77fdbc774ded86632badc30ccfeee166 traceId=2deea410117b725d4ed0b866b1a3cccb route=GET /v1/graph/nodes/{nodeId} status=200 durationMs=810
+[info] - M1: a graph request that times out while queued for a worker is not a dependency failure
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=47e235f50a008e6c5078097a097039b8 traceId=75e21d4d366e09e705a39901ed1f6d73 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=a382ec1df8407f6904665422600a7764 traceId=e60b73040d7aed427d1f16939869f8eb route=GET /v1/explain/{queryId} status=200 durationMs=0
+[info] - M2: an answered query with no verified claim says so explicitly
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=6126a849a19be081c3b71f90d163cdb8 traceId=a1686d8ce1cd9626bfd2a0eb0ebc5e51 route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=a9f1116016d00e95d08e994c853288b3 traceId=b77ae658ab02491e64062b6a14d99c2a route=GET /v1/jobs/{jobId} status=200 durationMs=0
+[info] - M3: an async job's deadline timer is cancelled and removed when the job finishes
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7f80974d976fb0a4ad04ef489ba2bf8a traceId=cd8fb9a0ce5245fb076ddc992b16626e route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=14
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=13cac9f7a67fa68389555d8eaf170c6b traceId=cdd396d6934cf27f1b4e6db39178a03a route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+[info] - M4: possiblyTruncated follows the Neptune row limit of the graph store
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=acc27a1460f4fd12329b9ec28cff2d0c traceId=a7f5665946c48e6cde66c12b872e60f0 route=POST /v1/query status=409 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=c6dc5b2c4a37b02fd5ece6bf0a34e083 traceId=2747ad1e82ae42acb724b213b7e8c860 route=POST /v1/query status=200 durationMs=12
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=6aa3639111c724281cd72e8d346e9d3e traceId=764c4b1ccf69fb27f9285c93df0cad1f route=POST /v1/query status=200 durationMs=1
+[info] - M6: concurrent requests with the same Idempotency-Key: the second gets 409 in progress
+Nov 25, 2026 6:15:52 PM scholarchain.services.QueryService execute
+WARNING: requestId=869e17cca95f465babbaa5577bb56701 queryId=q-6fd1458d14f2a6992ed551fc4a864c0a engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=869e17cca95f465babbaa5577bb56701 traceId=f3c06f8dd3bade2b71190465dfc338d0 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.QueryService execute
+WARNING: requestId=1fc647493f512835dedb25d8b7f4fd6a queryId=q-2b255321df162095d259e27528f34a38 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=1fc647493f512835dedb25d8b7f4fd6a traceId=3b78a4827a89d48bae8033b59c683fd9 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.QueryService execute
+WARNING: requestId=397b8921f0153f919c75d71b32ec42c8 queryId=q-b587e0c32d31284a6566884aa70715fc engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=397b8921f0153f919c75d71b32ec42c8 traceId=1d3f856e650f5ee10b297db70866b07d route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=4857832a1abceee7b265450ee63724bf traceId=e00f020b71c1d18d0926686902fddc12 route=POST /v1/query status=503 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d7b52c1ab133703909cccb744a4d7575 traceId=38a35ea6342a8f09d078bd4d7a6cbce8 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=2ebb6c4ce1d6347f20a1756c212c7d8d traceId=ce1d2f86846f078ca6e06b81d96d4d70 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=df4a43ab6fb409f706ac0778f3ccfd2a traceId=20e9b7ff9711a9e60b5937143892e6f9 route=GET /readyz status=200 durationMs=0
+[info] - M6: breaker half-open recovery end to end
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d3612214e3d5a367e3238fa2c71bedb7 traceId=b38f785ddec105df1cc124d315392e64 route=POST /v1/query status=200 durationMs=4
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7f6861f8d842c4a3e7d6c226be1fa577 traceId=59114d427e38ca5a136d61c30b71439d route=GET /v1/evidence/{evidenceId} status=200 durationMs=2
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=061589329e64f78fb51437e3bc14c7c6 traceId=307e08ab836d01759789de6823d36707 route=GET /v1/explain/{queryId} status=200 durationMs=3
+[info] - M6: a VERIFIED semantic claim is an attributed, untrusted quote; its evidence view is complete
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=5d1ff40e2a91afdce8a87243a2e5d0c0 traceId=6c073c3a945ec004c372f99125870e72 route=POST /v1/query status=503 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=90f55dd0e1ec2d7c10c1a976571d4775 traceId=5a073f8bb3d2da376577a44167a38929 route=POST /v1/query status=200 durationMs=19
+[info] - M8: in-progress idempotency records are never evicted; a full store sheds with 503
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=57c3c5496cf94b32ddf2de7835bd62f9 traceId=49030c02dcd9b0e15c16f9b837051668 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e3f70494e4bf152d5722a3abce44cb12 traceId=47d92d0953e36057c29a4285bff28444 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=4afb8f76e398278ba1b9e942d1d76729 traceId=ef1e8ab9edb261ddcb114e52b5356746 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f75dc40ada246458426d6be9f66a5909 traceId=b07e52a7b77e326dd622282a10b11cfc route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=01472e0acde0209c1e9216ce7dd94ff1 traceId=70aa51971d91d0eb130d5b3632e7807d route=POST /v1/query status=200 durationMs=1
+[info] - M9: an InterruptedException or a fatal error from the engine ends the job and frees the trial
+[info] - M10: every setting is read from the environment
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=09d16cd4c11005386c0dedea7b65f392 traceId=c57535fb42499c9e983150b286350844 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=0ddbe63fa73acaf14b888de52ec476f2 traceId=4ea0a061583d32bdaf5dbf9d096818a5 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=a56d586fa2c1b6e0b86fe6e5237dfc9e traceId=79845d3bb5e57a2b375138c6a54d96e0 route=unmatched status=405 durationMs=2
+[info] - NIT: unauthenticated callers learn nothing from 404, 405 or Allow
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=baf81648421517eb4d34cd4d630ba6cf traceId=27a197ec485df7bb2f5a7da65d4afc6e route=unmatched status=405 durationMs=0
+[info] - NIT: lower-case methods are not accepted
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=82d30546d4ebedfa273345dec849ebed traceId=77e5dd41a4a0e577e1e1cb2cdc1d6390 route=GET /readyz status=503 durationMs=0
+[info] - NIT: unauthenticated /readyz reports ok or failing, never the internal reason
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=208899cc524caff77ecf7622b9c0792d traceId=f95637bf54193f7cb69cccd42ce87027 route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=0795ef236efeb926cd1495bc45565ff9 traceId=e1deb01e5f968ff4f25e6b5092c12ffc route=POST /v1/query status=400 durationMs=0
+[info] - NIT: duplicate JSON keys are refused
+[info] GateConditionsSpec:
+[info] - condition 1: the abstention codes are enumerated from the rag source (17 known)
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=afc1095ff6b08edbf958211add9041b4 traceId=d9e9bbd22c0948d9f637e14ab144c103 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=0e32359063d06f228e800ef864e348e8 traceId=39812736081a35b69868ca58633c32b8 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=1ae024bf4921df0bdcaf1c0f92085849 traceId=2c14cccdbc71b5807dc80ae78e8fe537 route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=57cddb8dc4ff29672cdb43c76857ee90 traceId=3ee1469d24cb8857ed87359f59be1cce route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fcffd8e0984eb99b7fc3df6af18508c7 traceId=9d45f486462be288e5555749d57e3bac route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7f9b46d1c8c67f217767670636e1706a traceId=53b12e43e48866c44996d479a68be685 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7c57823fd9c5a6cb83c3f3392ae07c88 traceId=fdda4120f5afd82e49ad0bf1890795f1 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=43547614d1aca95af2e6c936b8ce84d3 traceId=655117b9d00143f52d6aeab01568af48 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d8ea536ee3930f8cfb5deaf2b9f99262 traceId=7b4eee613961019fd462a2528511f742 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f6bf1ca1d196808ff2adee05b457b828 traceId=b02e235274d375365207bd0cc82b4aae route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fb3f1ed637c0212b1de996b76ca2b55b traceId=dd5667718f69a8002c9f4f211b9e3124 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=3fd64a224a91a84b0d69ac418682cd17 traceId=314ed431bd5358a93351ee051222e6da route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f8088680e792b44ac0da0a6dd0f5a8d1 traceId=0dd6fb962c7596a9e19103203a6c57fa route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=eff816610510d93fa92cad2c087d1bc8 traceId=252fc27571cf1b1f12d3299e87f1a53b route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=5a18f067674f651e172c7ac4260314e1 traceId=05b22d8b2afa856dff49d4473286aa18 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7b9f5adefde9a21ad230f6d63e6dddcd traceId=513c240547e0150862a52d859cc98600 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=3fe7f311e6d9ae87227b1fe321e074aa traceId=b4911cac973f08610888c6f18f74f502 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=810bddbf347e93e9f06fb5b058420a8e traceId=23890fd0249896bab4ebc69f3de11cc3 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d608aabd35b35f14fde4972e7a6897a1 traceId=52d63c9b2c60b3b7607227fc95f3a99e route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=bd13bbd6910616ce2f455db98bc614f0 traceId=a53fc0f9274c7e83b9bb2deb53fd20f8 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=9f9531348ae2d8297d48611e688a95f9 traceId=7f6dcbfc5bf7f7c36f336565a51e80f4 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=449c2e2d2a64637d83d11e53f1be0966 traceId=876a2d2822f1aa2dd5ed15753e83f61d route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=07c624ebc456b784fa276b8b398ace4b traceId=7f9b41b736549f707e481333ec417535 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e34f3437c3d332cfb8db33a885b5966a traceId=8d4b2741654e61410b135a7e6986ab3f route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fda63a2486e189729953c96f7c3d59c9 traceId=84eacaa081e30c856a7a5eacee3697fb route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=976d3338ad3c03c5b6785fe6f147f4a8 traceId=a14fcc529b37a2d8c5fcb84cf6095b2a route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e559fe058156cbe7c949ca8eefdb4bf2 traceId=3d384c51b7e0e9abce6db8f13d72c013 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=379440058346a94134905017953f349b traceId=76cf0d1a969571eb046f13966f28277f route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e743e13ed0a70d6059e8eb461101657c traceId=18e78241b84e7df1327977b187397c78 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fd04b286e4ad3d01766a67585e05b079 traceId=562d6b2987de87faabede742ff67165f route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=cb85edfebb473914a81b57bf53d09a33 traceId=a804563959ebf3acbcc7b79f95c19d28 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=cf272267ff209b149a839b6c2be4b887 traceId=f08513db7553249809a0ac34132705c1 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=04c406b73c31c79358b448c0f3b6fc6b traceId=481f2a79e68423588cc7ad9cef76fbd7 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d1713dad0cc385327db23ec4f4d0a495 traceId=2e3c0748ac2cceedcf934458a0588e6a route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=74c864224e289d689ba484ddc092accc traceId=f90053dbc261f3c3aed1b60399302aee route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=977c5a076b1e4057cf141b1abf93c26a traceId=560efc8d9c5de328b83a3fbbb8d781d3 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=29ffa434bdcabfa2bd8f9769f0e92f98 traceId=c8ea572879b31421f2cc5a916e103545 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d6e3aed6f05b431a29d7ec8280edf668 traceId=c1f7d970db62ee1c7aba298d03d2247a route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=03736a47d21f645c43d73133da276925 traceId=b7ca8e8de4450a21c00b2aba71fac73c route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e367b5c1f568c7ac3682ff3c60b878d1 traceId=cc65734a9de99db351fcf73b832ee92f route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=c9b068f9dcdf71469ebbb32720e10b53 traceId=b82e0f9ca1bd512aca81da3deac784f6 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f26fb812c0f57d2c80b04b75aca6a667 traceId=9371c8b18319b210f9ea779d16cc3e7d route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=29f1cfff323c49f561025976a2a6a95d traceId=776e777e820187021e608bb189b854dd route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=787e41836325cb37186a9a0446d74f08 traceId=294520ef0b4a8a74d0312b3055d64986 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=23850eaf25eabe24928fd64bbf6089bf traceId=5df7756c762984102f51d463db8ba4b9 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=407da209c6ff7322497e265854c54458 traceId=2399ba03191e347bf6ca67dacb5887c2 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=4bf49b7d0fadc92ea72e062613e55552 traceId=5686cece455304e910f2cd1066becaa0 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=2a0e817fea98dacfbea3a6c637e18ef8 traceId=0fa74f32d88684aa82aa50c285d3f493 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fadd78c3e27bcab37d18e9cc5cfcf061 traceId=65e44029c0b51b72a7725c9ba001121f route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=7b04356068b0d14a67e060b1f2292b9b traceId=4b5bec311978f00fc0479464f3580ca4 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=1247f1fbaccf035aaa9ef0287fc67314 traceId=9c7d1ab8f3295b2536af61feee0bc3d2 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=fd93dc2ea0de9cedb11b9d7a14e4c01e traceId=ffedfa7a35861d4bb2c9c3de9bc6c480 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=a76c32ef5642384249e19309b007ebfe traceId=a59df92bf6c7108cd53b374a4816d12b route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d2cedefab0f14349b4dbaffc0164e07a traceId=9f242b1c6f63b0b64dca3fa814ceaf24 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=aed53ff3b9fd2162bf263a32e7442c10 traceId=e0562f28b353565efb5d6ee9f4f38fab route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=52a8b0a19250fe2a2b65211a3d89d7ce traceId=5150bf6d23de717ae206d77c18e60860 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f56469b2e4f3bada9aa2d6fe3d10212f traceId=200283f6da084857a3bf35d18980b1ee route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=9981509683b34ae2ffea3970debe66a6 traceId=c4866c956fdc36e5f5c3907f65a123f6 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f2372c4d1e9a108bf817fb71094fa9e6 traceId=48ab787d41397f31db2854bcee8d80d1 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=6724784fde9d9ec2c85814f72e40f500 traceId=7494af1117f7aa5bf1093abd493a43c4 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=d78bcf8b9a713a7a1c659df282694c0e traceId=0655b14b91fcf8e8b11922bf7db6ce69 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=da974996ae7d5415b898841398e16962 traceId=a3bc9168937aab76efef1f36e196e5e5 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=ad9738f59ee8999dcea621d3d66efecc traceId=71e2e361335eaeab74fc93f9c588b630 route=POST /v1/query status=202 durationMs=5
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=6e6ea7d82c9d8ced493372c2924515e0 traceId=002e96f7551303653f73ce6c0d5334cb route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=4ff19a166b5d0bfd1428e9faa3e14c61 traceId=174235f2008a1f5ce681c0eeb6383068 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=68ea17e37d65a908000e4e43c32a96a2 traceId=bad8a016430e1bd6b660d242acad0af7 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=abda9af11d5adbd293fec58eb810cfae traceId=2548142bf71c25ec9116f6367438d7d5 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=b1b71cd23780601c67db54bc7e2959cc traceId=f0f7d4b0797513c4c3f66252f1109cb5 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=f330a405215ca6307d81f916c7410567 traceId=3229c3ff84343307630d4d0d5f32dcca route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=1f1bf1f8c69bed7d3755ddf4e48be572 traceId=a3481584daa92d129e0a55b8f5d89702 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=80d482fa82cab11417f6fc67fe883a6f traceId=af3ad9d517ee2709167e1d694ed2ce59 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=aafde489c62d531dcce0971ad0616dcc traceId=4685c091b74ab2d98e395783a66a4c41 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=c846ecaaa941872c5930329b5363a406 traceId=3ec79571a176f2198396e326c9e2462d route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=476fcd7d0b0f629ef160ac38fd3c2a2f traceId=54c17ffd85c68150c662a886fea0da2c route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=755c780545f29ff10cb0578d9fb196db traceId=1ee78063dbc38ae5537ad7a7ab10c767 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=2755be38ccda861641a4f09161d9bf41 traceId=84fb6a1eae2dbee2b3f3196e3a8b1f6e route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=35ff47e981ff4ffee78ebf240c32f0fb traceId=2d574ca938299c43e73eae5cc338c1e3 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=0925c2d6b5d3d640a03f78e2a86ce79a traceId=b9859cb71e6ce80e993fe5efdec9e591 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=e2597398fb4592871614a74646af8781 traceId=f4dbd1a435ffe11aebdd464997041365 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=85fc8626d05070cdc330870a171ceb22 traceId=f095017e2a59d44d64f6736ec8916cc2 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=9d897c275897fdb0bcf953f769853c12 traceId=5846fd560b4422e5cd2e7defb1a22db1 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=52e1a695cfa7abb8c6606c0c00e48e59 traceId=0fe85cfe976d8612a5e589490780399c route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=4d714b17fa271fbde7efa80e7f8f8508 traceId=ed5f2e32a0644869a372b8bec8fe8c93 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=3b5ad6ef29cf3aefc89221a4a33ee8e7 traceId=db2a4214e90e43a26b014375632b9261 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:52 PM scholarchain.services.ApiServer handle
+INFO: requestId=5ecf5d9bef24d4fcabed4201d27a40af traceId=b7ba797fe21c1b9b28a1046958ba4841 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+[info] - condition 1: every abstention code reaches the client unchanged, as an answer (200)
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=df798fc089e03ddf2a789f9b793a6b04 traceId=506b2aa4be6f9305f42d9456073bcd31 route=POST /v1/query status=200 durationMs=1
+[info] - condition 1: a code unknown to the service still passes through unchanged
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d7198a8037c43b3bad35712dd8500959 traceId=99ee60ee2a0655b3e773d5cbe5c11dd5 route=POST /v1/query status=200 durationMs=1
+[info] - condition 1: several abstentions are all listed, in order
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=01f95babe7eb4880b0a47d2454062409 traceId=5d10553e93a122e32f2b21bff7a279d9 route=POST /v1/query status=200 durationMs=5
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=3b686e7f7e1f5f6ebfd4c06f2eb99996 traceId=acf3aeaa69dba90b06b567080ba7987f route=POST /v1/query status=200 durationMs=10
+[info] - condition 1 (real runtime): identity_not_found and audit_failed come from the Phase 9 workflow
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=eb7f79bf18c53ed6c1f1ef706285feb2 traceId=dc943ef1de4b7a1f1e28d086c449251b route=POST /v1/query status=200 durationMs=1
+[info] - condition 1: the runtime's abstention detail text is not forwarded
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5a2f677a395522204b31cb8545c8001f traceId=89e9fe6414b8dfe0cb66fdfee1b532cc route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4bcdd35b6daae468284c00f9260669bd traceId=7ea180415a15c985872a23adfda06bb8 route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=dbcb68f344e697e20a2b718b9129d999 traceId=451489c30cb855cbce1922fbcc8ac357 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=aacffb8152b38c1c34a317d69bb3fd4b traceId=bff7f985f3bb575a06847813b66bab0a route=GET /v1/explain/{queryId} status=200 durationMs=0
+[info] - condition 2: a refused or abstained answer carries no claims, even if the runtime kept some
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b29a1cd6f08d78a3210653e93047c705 traceId=1e273331f0b1ff43144e8e1d4934361f route=POST /v1/query status=200 durationMs=9
+[info] - condition 2 (real runtime): an unaudited (refused) answer shows no claims and no evidence
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=880ff5c84ac1b9db60bdb5dab29ab75c traceId=8448ccdb2b9a9afd3260778e2afe92f2 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=ad005431690ec2ccdc2bf97b231675e9 traceId=0a74ebfcb9dd268ff90d165a751d307b route=GET /v1/explain/{queryId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1696d4098214f70bbd454e3b4b920547 traceId=18c2788ea8abfd71f638010b2aa24fc2 route=GET /metrics status=200 durationMs=0
+[info] - condition 3: latencyMs -1 is reported as clockFailed, never as a latency or a metric
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=703f25a120be3332b410240d475efb19 traceId=d1b2206c99170ec6c0a5466029a89798 route=POST /v1/query status=200 durationMs=1
+[info] - condition 3: a real latency is reported and observed
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=89f91098af137d50bde6ecfa1e014df3 traceId=eb643cb2a5f04a8afff476bf95f6ccc1 route=POST /v1/query status=200 durationMs=2
+[info] - condition 3 (real runtime): a failing clock gives clockFailed, not -1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=412686e5581685980e1a416ef8440ab5 traceId=cc9ebdf4d0d95725863d6e826434d1cc route=POST /v1/query status=200 durationMs=13
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5dc741786d104b2c979c38d1269c088c traceId=b22f2e1d1baedb4d1f60a35d93c58a13 route=GET /v1/evidence/{evidenceId} status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b26fa9f2a412fd04a726bd6c364599c3 traceId=516f3629b3296660506d946d0fdb90bf route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=04b0ed5dff0680c6ac6de0c33773df13 traceId=bc35e6c2b8827f0529d036397b45b853 route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=7cf4c2c68f008fa4967f88eadd620274 traceId=386d25eedce7bc90c67fce8e1a4cd465 route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4642e5dabe091431751c3d9599691bcd traceId=784f74f2793f6858ddfbccdd0c67bc3e route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=f894b842e1a95ea1432161869aeb8189 traceId=39e13be10c319c537b18227bf5aa7141 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=82e70d763cb4cc870b373a367fac58df traceId=56b528c9f15d26cbcaac3255f3715492 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=bbf6cf29b96d25cce200ccbdffa8779a traceId=6e0e39ce52c5529bd63ce0219aa616ca route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=f3ea273f6565d28986d538dadb967921 traceId=1653c1d2551f27254ecfa06212cc42d9 route=GET /v1/jobs/{jobId}/result status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=eccb51cb8b5a91b495e6330fc65db924 traceId=53b97f139a11ef897987780478aabbc5 route=GET /v1/explain/{queryId} status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=75cd2e249eea548f66583053e79c2639 traceId=8f890664218871a44c9cfc4b7e054d3f route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=89f636457d105ba2656c31fe89c9e5dc traceId=0cbdfd4c04d756c023570a84a055e2ab route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2fa197ed8f827567d5006989cf5ae434 traceId=8414e801b209a281a81a1ea5439ca841 route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=cb069fbed9ee11fd4380ef76feee953e traceId=13421effc1cb381be34c229daf09f4f5 route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=42ea8c64fa43742746f2b9bc5b9ce6c0 traceId=e9da988b2b08dc79cc7437997f2e58b3 route=GET /v1/evidence/{evidenceId} status=200 durationMs=0
+[info] - condition 4 (real runtime): only verified, evidence-restated text reaches any response
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5891cdd5d50cb5693441c9778c113b8f traceId=8f552d4b2e70721d9e995ed5c4a35e51 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5956542d70210e21df51a34f9387a287 traceId=effeff06bae8d5a6a6e606b2eeae2774 route=GET /v1/explain/{queryId} status=200 durationMs=0
+[info] - condition 4: model wording, verifier reasons and the runtime text never appear (stub)
+[info] Repair3Spec:
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=ca741ca277823b6531f522ca30c68264 traceId=ddc6d8b40b900e73fa1e360cc1465bfa route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=32df8305302cfc65a66516040329c7bb traceId=b0d19b01e1ef90a72c495274ad7e7310 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=02b43b0353d513a03a9e73c6da16ee51 traceId=8523bb0e7d7b03258f9e7a26f375177e route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=9f4d12dff6378f5944e513004f8c3768 traceId=1eb63496cf9697fb993a4192e606b591 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=bc780bdd589ca72f84568fae474d859d traceId=07f35ccfafa97b4f9d8625b5dfaf59ea route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=00c159a8b60ff7bf382e854eabf8ef09 traceId=adedf19fdf01b9259169d35cf6f94435 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=316a133e7699a5cc45df4ca76641fdb4 traceId=df4227224f8cb73fa36f85913f2ab33e route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1e8ca0da56edb277effcc3bdf0a0a891 traceId=19cbe725797d398f701a82c80ffe2af5 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=9e2e94fed956b82afedea28ae5614b4a traceId=3066279a4cb3620c4c797ece8df5ce2f route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=0b88d1b518c800d9466de89cfb58254c traceId=e162933af74a9f7d64e3fc5c577fd10d route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1db99def751988b98c088530f49d56ba traceId=9d472cae43bc83bd7b4934d0a709def4 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=0b06411011d93eaaf190604c78cc997e traceId=157a086b6cec7d79ddcd38f52f3a9bcc route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2ca1fe484afc0e1ede6d695190c88e91 traceId=97792c7e3eaf90433f49ed1905b6fa0d route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=8fe9cae2c4e27de7aaf1d88991a61809 traceId=9e69abbae1d7f74763e0f86aa5620d5c route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b0ee9339f35c4330dadba146880cc806 traceId=4286ff2e7b0d463d8d5cd4312a8719d4 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b4ec4d00bf9eaa886eb5b18d13734862 traceId=231384b905f6989afc74ae6a249999da route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=20a5888169ecaad1cd731fc4097cc513 traceId=de7b226c1e7612a5a64ce72d8c13ef85 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=0726b5759b51d46d55a733318c34609a traceId=8ef940de7f47ae2c0dba853933351836 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=3f7c7a8be8f266e0c3caaeab1ecb4896 traceId=b69d29b7d7febe007af0020267f52a91 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=51555932625f89d367776678d30c1f52 traceId=2d5739933d93d209d44e05468272d686 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=ad47a1d0aaae6e50560fd157993a277c traceId=f7375fec14775d7d013e387d555752d6 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=772f05bf50e2d8ce093827af7d70c25d traceId=e5361ea1148dde782dbfda8d97c54921 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=e91b248b35b74d7a6ec4386f76fd39f0 traceId=5aae7aecd5e98450b44c884c6588bb24 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5b82954c59d00416b128f36b5d4ee543 traceId=acdc65e01310f3311616e6836723b27f route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=be305c9da51523bbe9ab67d6deffadd6 traceId=52691dc7e48f5b7a837babb6ba052c55 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=dd8f9fc4f026417bd347ef08c98e9235 traceId=0f857804dd24e074b59c54af45a004ce route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=fe6f8a01147e39e3e71dfbdbe518c16b traceId=f9e39d3f6f6ef82b09d9f2a53543333b route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b972b5c821da846f85da9e9dc8edbd83 traceId=4517dd44f71436f2f25372ab4ff94895 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=e51666020f1ab415cb4ba1965d89ad69 traceId=2e69b30540bc8632172986fcaa786cb0 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=bbc1c89127558ec3a0c287953085c33c traceId=b66ce02708579dac92dbdc53c750e36c route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=de4916f4d2820d286c15170fb8beb6a4 traceId=68e4578f7c5ebd6bd495a083cba3b7af route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=8c8920502f7bc4158f6082f5f686dd3e traceId=4add5e6becd77ec713bd4397ee2206b5 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=25b986ef2829bc9b92c7df4a7a1288e1 traceId=2a5801455f0a30d8af7137df768445be route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=e52767779bec23b92e7213d19fd69e04 traceId=278202088d928bdb69acf2093142db7f route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=509394e73b280db4f19fb619cafe196b traceId=a1279d847f75d632a1f4eba520352fe0 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=a261149e337d8b70937678bdd30634d6 traceId=23cf6c0c508cf83e78344037489de68d route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=49d73e2eaf0621f260db595094c228ff traceId=e3fdfe7801d02a7ce19526ff9ac5adc4 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=770a671c9f47eebd8cf4b40d1baa2ee6 traceId=ec9a660aea04add2bc7a7de2254cfb40 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=dbf9664dd4408d086f3bfe825f3c7f5f traceId=6a6302bab57e4c9a0651450559a5fa41 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=595b499012da8f275344b21bbb5591fc traceId=f00a30467f641e31811ea82db571471f route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=ad9ed8f85024b4c49f92824b2319e112 traceId=4cf2ef3764d8c6cb04e8057229f93da6 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=3e291b5934d29f5cb47b31803aca9bd2 traceId=acf6c7b81a3ce4dbfc6a03ff0d115a02 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=336b162c45094e2909ac85a7369d004d traceId=8e1e1184beb05b970b4af434badb193d route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=c717adb6c96eab04a56e9fd722805556 traceId=39ac0a60a965780ae1acee2fdf8524eb route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2cef0b4adc10b2dc43ae68d665eaf3ef traceId=de32febdb3cb884c21fa5725143bc69e route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=11c857226e0e4f0ffc478c0d6778cbe0 traceId=8d54bfa4f9aa1f833c7b4cb9f8a002c4 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=7ef0002f9f84f384932391794670d780 traceId=3b284d231b7ba1d655f184429446f796 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=46b4ea4038bffcfbccbd78245b0b7242 traceId=d071966bd4d77c64420139711e7e80ed route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2993b8a3316254f1b48424b0e6710749 traceId=b9e4775a9fcf20e6f0927ecc86cbf475 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=9ea3afebc4dd30fe38ec323a80b3ae71 traceId=630d95a5c7ca335f3dc2a46fe8e6994d route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4460687009933564577bb428982bcd1d traceId=99c0cfc65c90ee62608a3fffd940321a route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6c8b47b5397592bbcb99f0faf01f28d2 traceId=a23191ce83db2b6bb495b39e44755375 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1d13ed73928b022a69bdd4004d755a0f traceId=5b505268127158d105263ba09fa97989 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5c16fb7dfa4fd4dc3de9086b3abe3f8f traceId=7fb4160c77110c173e6f565983227d59 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=7aad532cc4e756fbe6d538b85ad0547f traceId=6c00d4a9007355c4cc75fe665d669b1c route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=321ec9e9e67bb403e484aa6019f226cc traceId=b19c6dbb4842de23eeab0c7e935180e3 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4c6258387ac8266519138d1959b8254e traceId=3335f7843a5c30fefc9036b2847edab3 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2b3555ca0d940fd056f46c8ac93405bd traceId=537bbb132bab22d6283bde7fd60f6d37 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=989b1c4a588cc986c132f5507b796f7b traceId=8ce16fb53e49ee08cd8f60980ef343be route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5bdd763e9c623fa868b0ef6093d78f23 traceId=612fe6f0049ce13b5076162223780516 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=18ca41d4fc165fba4a2df2f8bf8f6212 traceId=34e9a95a184c39697a61531036320a53 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=cd878ebab95f8131b7baf4d5eb51810d traceId=fb24b57ae6d736572d361fddbffb37c7 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=e9e685b62f74413a506078c739e39489 traceId=79aacbd19c61aa56faf2d1aea6516ae1 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4041ffac449d3ebdd7fbead01e9e1ce1 traceId=7c6a2f1925a2c635835d79504bb1e2f4 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4d32ea6ffcff8aae5ff3f8b18eeca51b traceId=f0af8a9940aa1c2f107b7595882d4ee5 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=82098ad18483df72ca77eb62a3a18103 traceId=0cc9056fdf475abdb0e554ea425ed28b route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6b7ee8442794172f66c3918f25a9f55d traceId=f8491ce6f2fe2ead6c42965a14c379c2 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b5149d24ce00db35a01daa9bda0ebe8d traceId=158673fae2988a995ba3afef66c2d60a route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=93f9537fa93cd6167b0f3c60a8097e82 traceId=f72e8c097e252fb062c18fd797d86666 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d94da09f40921a01dd1e8841787d5a83 traceId=83b8e3b83832dc3f00433b36217afb7f route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=11865cfc5340a4852d4360ce8d58a028 traceId=7a43ecf24e88767b0e5e117bd76dc7ac route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=35802aeca90ee1fefe03a1afc7918d17 traceId=8c72a5feb48f782f250a1af0a4d006d9 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=07927c60176e628bd782f1cc3ec4ea7b traceId=8efbdfcb6d5b18be920ba34bc07f34d0 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d84b39c49358d7f1fb95e2a5953f5ded traceId=9e25bfb9dc54ca8e04bcedaa78601f97 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=acde700236d57da855fc5a1003765c7d traceId=d65afa5f7ec5b68b443df0543b4462bd route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=36c8c5de4d5d9be5d3b87831d871ece3 traceId=5857ff067dfce56958ce96cd23e59226 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=338e71eb2ce38b27d83873845742c26b traceId=411361c1a7b1665c9338d3226f311881 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=a1ba4198be8e66aff496510bde0e2c6e traceId=f06768622fc091c0dd8fa16314f6dccc route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=bb24857154188a11474578428a176850 traceId=5cb4de82fae7f3fbd0248b9e02021fdc route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1c3656629e97cb4562a672b1326f9215 traceId=6aa5b572c8b9b3924bff6afd477ee654 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=97b299a5f8b860b117ba9fda34cb5481 traceId=10adb886ae1d97aa5eb072db01c876ed route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=9d5b237611d5c4317efd90ce5c6f73d3 traceId=7bd1e8e7546f6e8a37a65b4003986e29 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2917e66f77fe94bf0dd579e16e8ed720 traceId=54c4749d7e922b2912efc3d56eab5626 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=69c46762328b403f16e819883b1effe0 traceId=ee0369db18d55b6cd646051bf5b94c82 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=8ac51bd9f3d7942c5cc53c2a937e0551 traceId=711b1859acbfa53a895e137176de8ce3 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=9733d206face2437db1e5cc0f7ba1dff traceId=cbee0a3ed8f4fd9a779727ddd9c35e5a route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=892478a3cb7386762d158419f406eada traceId=7756a3d673e06b3519b1160a5edfbae6 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4091a377cde905a531d2b524f5213271 traceId=9f51fad64c688f18efeef02855a0dac8 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6e5adb0c9326530f5e9c944cb083cb18 traceId=3ad34027abf9bffa107e5f8c66fc118f route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=00e1c9a4d5e129cff002ba6278a0cd5b traceId=bb7187d0b6fc747efbb7a2e223d2b494 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=5eb8d65a2e14a9f9ecd06579f75350e0 traceId=e9cbf917daac6f256783c4be5ad65aaf route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6df8383a8a59ce8825b4fa66f9bd7a24 traceId=973935f90b13cb0f71228f2b2cc732d8 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=517b788c5128ad1f5f6d1d13ac8d08ff traceId=b0d8416c2e5e83234c36e760aba6551c route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=da32bb4968e9f8ec023f8ac59ac26b9e traceId=ce109f2d8968de90a3e56edf52d08c35 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2c462460cb080a8662d57fe7abb6ed00 traceId=7fb90ffdaafc7cf6efe4d0e671f902a1 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=dee7b57259ed69217ae37af7d2513d6a traceId=7318689f2580458c3473499a8b094584 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=553183e679531569141697237da632f5 traceId=a0f8b848adf344f6d0bd7fceeeb9bad6 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=f02516e790964424ec9305164e74ea3b traceId=73eab652837a03b077f7a039d703ae39 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=30358471b4eb8a968a80f1449abe1cda traceId=79b8b8d9f922cb6a400ef33bb960fcbe route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=1efd9f9f8cb5e26f45a9c6ffed93e12c traceId=136ff4ee6ba19ac376f33607a88bb0c3 route=POST /v1/query status=413 durationMs=0
+[info] - R3-1: 401 and 413 for bodies just under the drain limit are received reliably (50 rounds)
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=209232e80b6b1dea6644a921361ad7c2 traceId=9ee9e2f2ff71788d016b45acdbe0eeb3 route=POST /v1/query status=413 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d09dba8f153e0112045ab0fcf3fbd226 traceId=1309fec23a74711d9b230a3ad5eb66a4 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2b779cc7d2d4845c26099eb339e6e9da traceId=1e0ab33b366edbf6e69a4faf2bd04595 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=c0524a4ac6c6bc3d1f0c545d8a998824 traceId=b584f901e9291080cf098c1c09aaa76c route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=423410a18a7afb8e282f22028e294c26 traceId=09661720f3639ba777736a2649da3377 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4ad77704a41c7e364e3b16ecc1b6bb56 traceId=2b0a705f4cd6ff2210db6505ab247662 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=e3f0c9df6516ad8d4cb22f4aca5f18cf traceId=cf0347d715d80f8ccbe0aebbe9a24fb4 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=05ff480d7f26952a385af2a3a73e83b5 traceId=8420f054f44e0b668bb2dab1333529cc route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6bcb77f1b3474b273ee61f55a2e3f550 traceId=496d77d93247c5c785cba06bf565e484 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=211927b2d5c5a0e0f099a26e09962708 traceId=4e26a2fd943e856c888a2a5fed3a6104 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=61dc65418607ea2613a03eb8fc41b006 traceId=ee3e56bea3f87e0c28e0af695c7b1054 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=4ab54921588c7d9fb5a448993a152ddc traceId=7bcaf15286c483cac6fa79504be41d84 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2e35110c3e6c93a36acedeb19a6bdf70 traceId=38b7b978803f1154c91083e5710fd7b5 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6cc07cfaef5f4dac47616488eff15b36 traceId=f95841aab6a83656fc164accc480df88 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=7322e5f588d9aeea60334b701613b638 traceId=10fb17e92a5bd36a35b290d535974837 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=cece95aedb766ccf90dacdf783c6a2f3 traceId=30f6a4deae4c0e72c8b6c101e98377c4 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=3c64d3b931c77649fa3a78817f4a7a59 traceId=b1c86db68bf3e00333b491ed8fc39384 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=948d19b90ac1b07b5b2943862f773d46 traceId=1c9a27665c374f9c634438245e616aaf route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=2c082b4ff603eb915783879d5c47b87c traceId=82ac39e8e40de1822387423205c12f55 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=ab08122fb68fcb820d2b31acc12cda9e traceId=a2df95afa2cb8f030e86ae9fce8e2ee7 route=POST /v1/query status=413 durationMs=0
+[info] - R3-1: a chunked body over the limit is drained when small, so the 413 arrives
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=0d917fbb4252efba25960c8b28a34145 traceId=17feeba6bf54834c0972114d4ef15c55 route=POST /v1/query status=413 durationMs=0
+[info] - R3-1: a declared body over the drain limit is still aborted at once
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d201b6070358b601c63988616b361965 traceId=0ae895788d8bd493c8fd9f990cc1b9fc route=unmatched status=401 durationMs=201
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=797ae498399cf7255c09872cbe368799 traceId=af37da9e07508baa5ab108ead2ce1daf route=unmatched status=401 durationMs=215
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=76f9545c205fdb1432dc31bafd0baf07 traceId=34e2c530d23c855eb2e9944f87933cd6 route=unmatched status=401 durationMs=215
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=cb16f9dddea5638e0d71aadbaa339e8a traceId=95c84cb933a2c7a7070bdc0a89206842 route=unmatched status=401 durationMs=215
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=bdd3dd85df0c91afab48188dafbb264d traceId=a045433c7a935b1018c4f105e87493c7 route=unmatched status=401 durationMs=216
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=c06642d44c5a719dc2821fcb225f6853 traceId=95be216b5fb9af360499f42090107c27 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer write
+WARNING: requestId=43cc6c5d8ec6b3d2cfff5a4a289fa171 response not written: java.io.IOException
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=43cc6c5d8ec6b3d2cfff5a4a289fa171 traceId=27159f9f32f36a2591bffc9c64e17ddd route=unmatched status=401 durationMs=2
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer write
+WARNING: requestId=6c436876bc8c0330f730bf64141b5682 response not written: java.io.IOException
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6c436876bc8c0330f730bf64141b5682 traceId=454ee4c62905bc6cb2e3d690e2778ed3 route=unmatched status=401 durationMs=2
+[info] - R3-1: a stalled small body is aborted after the drain deadline; /healthz stays up
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=90a8176c458ac47d6d1db37cdb7dbd4f traceId=90174042bec965dd6a2aaf8b6869034a route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=d435da2d663d9d8450931435b466e037 traceId=7d59af1c170c96f392d6d93043fbfb4a route=GET /healthz status=200 durationMs=0
+[info] - R3-1 keep-alive: a fully read POST then a GET on the same connection give two responses
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=b6b4928d928cf357b4e8b0ef11188dbb traceId=8b37f464a244b3d82eed8e8fa36db9c3 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=628b3ba38d5bb7c4e3dc43b443b33edd traceId=ef54850f3a6ba4f6bec8b02abe02331d route=GET /healthz status=200 durationMs=0
+[info] - R3-1 keep-alive: two pipelined GETs give two responses
+Nov 25, 2026 6:15:53 PM scholarchain.services.ApiServer handle
+INFO: requestId=6288ffd7b6475cda75a072be94e9d89f traceId=77402312196aa70a07635c958c3c5be6 route=POST /v1/query status=413 durationMs=0
+[info] - R3-1 minor: after an aborted request, stop with a grace period returns quickly
+[info] GraphApiSpec:
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=7db8f1c24da7ed0ab1443d395d32f195 traceId=9c49dc3ad6528544b9638443a38d5aeb route=GET /v1/graph/nodes/{nodeId} status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a189e0603216d24718d878bd536ec5f4 traceId=430dd8ace951c46425ceb269fff1088b route=GET /v1/graph/nodes/{nodeId} status=200 durationMs=5
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=dd27a6adea824d7a1fc80d81586f9947 traceId=7e6cc8882ed9d98f35b5ae4a674ca943 route=GET /v1/graph/nodes/{nodeId} status=404 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=13e3797f75f299af2d90856108a7d084 traceId=1ab261b1d5d39ee1a7221bc1755b1d11 route=GET /v1/graph/nodes/{nodeId} status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=c04d6b1fe6754318db6e750aedf207c9 traceId=30a059ccb07468cbb4299b1e5597feed route=GET /v1/graph/nodes/{nodeId} status=400 durationMs=0
+[info] - a node is returned with its properties; unknown is 404, malformed is 400
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=38db5d5f62793f03b38baf4559fd415f traceId=68f7ff0d5b13738281278a0e73db40ce route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=5
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=f5ba6faebba70dabd3e6dd56471c60a3 traceId=d45e8e3ffed05e6855d7444776c05e73 route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2fbbfdebb7eb438e775f407100a55cce traceId=358c2158bd33d14bee50cae914ae1971 route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+[info] - neighbours at depth 1 follow the requested edge types
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=24ff27ddb51ecbb55a45377510c9c668 traceId=3fd81a6cc9971eac0915df25b426c0a7 route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a7d7976a70d4af09b14c110f247c3e94 traceId=663e69168035054e7a0241ed3d970917 route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=da3c78f1847ddc58d0375c330d75b288 traceId=4b06aab8c1cf74ac1be03cde1e93d2cc route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+[info] - depth is bounded: depth 2 adds second-hop edges only up to maxGraphDepth
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=0d4d9c9e6a4f0156d54b11cdd9385041 traceId=7953dab7e10bd84480c75a9d3e828706 route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+[info] - the node-expansion bound marks the result truncated
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=5ce651f6bfa10e71e0c725d0ecd23251 traceId=f5994b522f7d0d27b48d59507d1b8573 route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=3
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a2418ba73e65215baca6ce75c2118a9e traceId=205d6014c75892dd52ed649210ac747b route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=3
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=db3e3b8df54fe878b31db85e1900e344 traceId=9921169972619ea4d43791c999d104ee route=GET /v1/graph/nodes/{nodeId}/neighbors status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ab163de7ceab9b1f359a166579a17c38 traceId=0a814936d8b9d06c5ea7f39b014f02fa route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=91236b7b64747061e6ff90baedcd5aaf traceId=55a4ea4786c9c0c2bf496a83c2c50d84 route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ead1594176f4b1deab0ccf750b6f4094 traceId=152d7d3a5662835c911f578bb0239e12 route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a7ed98f3277bffb150c73b01ea57cac6 traceId=fbe89f86930e1e65150797ebe9df864f route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+[info] - pagination: limit and cursor walk the neighbourhood; a foreign cursor is refused
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=61b72553502def2366f8ad63ef87492f traceId=ab3b84fac22a0e030a0ca2792d342a60 route=GET /v1/graph/nodes/{nodeId}/neighbors status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2e1934c2a055791007a08e50a81e5259 traceId=c25f010e52d89976f9c8d8c6cd5d13cc route=GET /v1/graph/nodes/{nodeId}/neighbors status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=35f505b90b0e96123672bf172a1880da traceId=25ae46b30baeed72d3c9761d05d8f43e route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d0cc8db8c2376ec6c794d26a1050afc4 traceId=ff5a69299316ae36f617307d255355b3 route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+[info] - unsupported edge types and parameters are refused
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ab8dde5ace848c4e193272ef0f8600a5 traceId=7f8b3857101cf0f39bece1c8c582b859 route=GET /v1/graph/nodes/{nodeId}/neighbors status=504 durationMs=101
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=56f881a488ae4e71891560366c88844d traceId=a55eabd0a70874e6bade166c693b5f92 route=GET /v1/graph/nodes/{nodeId}/neighbors status=400 durationMs=0
+[info] - a slow graph store is cut by the timeout with 504
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=26ccea1c154dcd6e345dad40e5e1913f traceId=369454e4ddb42c6741c8e3cbba0e0149 route=GET /v1/graph/nodes/{nodeId} status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=4e146ef133351e557450d6fe4f84354b traceId=cb4d2763d303192ee0aa5fd60fa1da78 route=GET /v1/graph/nodes/{nodeId} status=503 durationMs=1
+[info] - retryable store failures are retried within the bound; exhausted retries are 503
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d7b99b54f3d43c4c9e4aee0d1dda9836 traceId=d0c2d7725e1510e281d459b32386329e route=GET /v1/graph/nodes/{nodeId} status=502 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=62edc400a4b3c582902b5a401b97cc27 traceId=2ff19c468ae88cd5538329a227533609 route=GET /v1/graph/nodes/{nodeId} status=502 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=3d069aa709863b88fa04ffdd6d1a8cf8 traceId=adc87c794fef8226d391654f8d2c8838 route=GET /v1/graph/nodes/{nodeId} status=502 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=874177554fe253b1c70cb7ffa8cc51fc traceId=a19efa372e3eeb6d5a7f8fca47e467cb route=GET /v1/graph/nodes/{nodeId} status=503 durationMs=0
+[info] - a fatal store failure is 502 and is not retried; repeated failures open the breaker
+[info] OpsAndUnitSpec:
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=35c8c150679d636b159d866c81824f79 traceId=ca5664daf7cafc6010c6a7fddae3d9a9 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a688eaa2ffc67bb80df78a1594710c68 traceId=e9cea528b76e915a30e29e7bad1282e7 route=GET /readyz status=503 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=cab6db6449143bc549fee3804b02da05 traceId=cc630acae3423f5f84eef1438c22ef8f route=GET /readyz status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=708388535aa588eafc854e9c8ba9fea6 traceId=d432c34ea0640d6bb056a17868b3aa7e route=GET /healthz status=200 durationMs=0
+[info] - health and readiness are distinct: live but not ready while a dependency is missing
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2837c9b1b188930e3b70d5a8d246e18e traceId=1dd4717e3a50091779aa2912675cedc8 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=676c1f11c9d69ef9924bf02d703bfde1 traceId=242ba2efabf494d03cafc2cac82ed8b7 route=GET /readyz status=200 durationMs=0
+[info] - readiness and health need no credentials; their bodies hold no secret or env var value
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=a86b59ec4c7d96f162968c2b0afb4870 traceId=7ab71c336ef5488a6d8fb95d8003d31e route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=18652423858276a16554a42f455bac04 traceId=ec349c36c25249cb713f75a018f09a8f route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=889328038ed56873afb10948a39db896 traceId=fbeda1d27cf595431761b233ca1466d4 route=GET /metrics status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2d8d7959638b776f0826f37ad21281f2 traceId=df8d699cf93cb4a82c785da6a9216359 route=GET /metrics status=200 durationMs=0
+[info] - metrics are Prometheus text, need credentials, and count requests by route template
+[info] - circuit breaker: closed -> open -> half-open trial -> closed or open again
+[info] - circuit breaker: release gives back a half-open trial without changing state
+[info] - circuit breaker: a stale success never closes an open breaker or a half-open one
+[info] - circuit breaker: the effective state turns half-open by time alone (readiness)
+[info] - authenticator: constant-time digest comparison, fail closed when unconfigured or short
+[info] - settings from the environment: names only, defaults, and refusals
+[info] - bounded read counts bytes actually read and ignores a lying small Content-Length
+[info] - content type, path segments and router
+[info] - cursor is bound to its query
+[info] - idempotency store: replay, conflict, in-progress, abandon, TTL and bound
+[info] - metrics refuse negative durations
+[info] - abstention messages: none forwards runtime detail, all are fixed text
+[info] QueryApiSpec:
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=68bb33dd6a63676179d783a385eaefce traceId=b009f41a8271368c49ac7c599a4163c3 route=POST /v1/query status=200 durationMs=7
+[info] - successful synchronous query returns the verified answer with evidence links
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=b840f1f94d756dc3afcd24c0d0e549a4 traceId=ea631f79ed747b87be01ed569c8ce8a8 route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d0c9a848d42c72c015ac2cff56af041d traceId=dde3cd491668c0141108626657eac154 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=6dfe0ff1249051f073d6f7590f31c317 traceId=9a6482d6be21a9b651c569602249d233 route=GET /v1/jobs/{jobId}/result status=409 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2cdfe71c593efdd773f277a865dc9578 traceId=7797842bb02e7ca4330db20c0ce5b289 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=84702b3317b622a33bf37b98705dde45 traceId=50a6ee17f947197d909ebba3db8c45be route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=5c4c59a3401f8eb353bb9c650df1e4d6 traceId=2a6b1d089bee1c29aba9960cb8a6e1c7 route=GET /v1/jobs/{jobId}/result status=200 durationMs=1
+[info] - asynchronous query returns 202 with a job reference; the job reports state and result
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=598d962fb63663c1447990ea8151ac25 traceId=b04275993b379647ee260a8ceb6e2eef route=GET /v1/jobs/{jobId} status=404 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=0b2aaad382dc607a5e203880968bf734 traceId=6f21dc462b5fce69027573a8936d1983 route=GET /v1/jobs/{jobId} status=400 durationMs=1
+[info] - unknown and malformed job IDs are 404 and 400
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=5cc7df5e9c6265555c86639049c47c7d traceId=f7f4f6d4df64f76672ae36aa76029f8a route=POST /v1/query status=400 durationMs=6
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=b1e9bec7e57bbfc3ba2d3559b12bf283 traceId=3705cf9aeaf67e740dbb5e834b2d172f route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=763c89986b4c0410eb3ccd33b1dc05aa traceId=a314e61ca4f9dc2ba5105c9db6ee6475 route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ec073b9428cac49d5d52cf739d8cb287 traceId=441233da4e347c46e00a65206186e933 route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2ab2bdc5078413dbe4b1cd83a540a825 traceId=bc14ddde8fded47a7998c4aa29b49f5d route=POST /v1/query status=400 durationMs=2
+[info] - invalid JSON is 400 invalid_json and never reaches the engine
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=6c3f0c8c0164efce25d695ba962301d4 traceId=a65630c0f5a1dd5d3b3ebd228c6b7c63 route=POST /v1/query status=400 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d71120ab5d8aea9f4395140060684e08 traceId=98a622311c3049bc0b721e1378f89c18 route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=e546d80094f2fee8632433b259bad57f traceId=445e2415ddfccd51e311b7edbd3c420f route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=e8bedb9d13be33a0a2f8939ce63ea0eb traceId=e746d72fa765f12a93a57477a5a9c823 route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=c497411977adce518c1d4910f0b29e87 traceId=3b05e310f70ce39779ed86a8cf9492d7 route=POST /v1/query status=400 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=0290713ec29e1874959c651a31065d80 traceId=681c2ca716e4d96b192f18da7a2681da route=POST /v1/query status=400 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=463598aa13afcc426ccb7db7b5cf25ff traceId=4184e8ca995c7cbebee516306ac7c770 route=POST /v1/query status=400 durationMs=0
+[info] - schema violations are typed 400 errors naming the field
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d5c289cb84b79503fc9498960e6c03db traceId=a9a20a30385643e64bb5beea2afb8a7f route=POST /v1/query status=422 durationMs=2
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=75fa368d87c695addd9d2c92a4534ee9 traceId=59124bd0f343e40f62e927274f301bef route=POST /v1/query status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=6c7182ea670691ee34597918d18e815e traceId=34074176dd427375bc76a9c04d0c60d0 route=POST /v1/query status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d5752f6779e12af856f4ba4104a48bd1 traceId=a1015bc1a45f447d9397061a8cc6ad15 route=POST /v1/query status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=2ad22e292fd49de5b2f2913a3dcc6d0c traceId=229f9346714b0b4c4c33f1778c1d3218 route=POST /v1/query status=422 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=d1b951de4db4feb2af08bea55077a08f traceId=d567f4a1718bc1f4ae1979931c834f90 route=POST /v1/query status=200 durationMs=1
+[info] - an unsupported query constraint is 422 unsupported_constraint and is never ignored
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=b9765cde3951802e2557ae88f0bf0326 traceId=40d5da8a030687096099b6fe3f41df29 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ee040461009080c6c34c3f6c21fc44f2 traceId=d4aeaeb7cd95983902d880a4e07e377b route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=58be8462b6314efd89c33f9c59121f5b traceId=37aefa3efce58b6dd36adc9a18fd0763 route=POST /v1/query status=409 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=15a73708de983bedabb2309f2aa5c393 traceId=5e65556b804ac6815e7748f8f40cc305 route=POST /v1/query status=202 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=bc45dea9395e3d38c62a54a435d48dcc traceId=fec3b3ebc67415ea67546dd12c0ed6cf route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=c6ed754e6387de6772cb81e9647a56ba traceId=50bf4845635c789a929a9f41a2755632 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=ef006c22e621b77e7514ead41c3f7140 traceId=48a85628195d9767f9b355498d686a9a route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=7be82ac03819429e692c4ec3d40edbad traceId=552c820ea5ab65eca126d34d7dde2e79 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=c0a309f1b27eaef276968ddaa9bb2916 traceId=f5b15afe0ca4c32df28862b8be0c15bb route=POST /v1/query status=400 durationMs=0
+[info] - a repeated request with the same Idempotency-Key replays the first response
+Nov 25, 2026 6:15:54 PM scholarchain.services.QueryService execute
+WARNING: requestId=0bc26aad8b9698fe5d021f66fa1443d3 queryId=q-91caee1c1e29848c00dfb0fc3bb78a1c engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=0bc26aad8b9698fe5d021f66fa1443d3 traceId=5ba1b3db2688a9c758bd296c1a92263f route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=fccea38bbc060a39f75d4a5ebbd11fb2 traceId=7fd8d121dfe78f0fbe742b51a81babde route=POST /v1/query status=502 durationMs=0
+Nov 25, 2026 6:15:54 PM scholarchain.services.ApiServer handle
+INFO: requestId=273abdf9f0eff37ac1a029a35a80a019 traceId=8cb6f64e181c279c7cb96ef3479deef4 route=POST /v1/query status=200 durationMs=1
+[info] - a request that reached the engine and failed keeps its Idempotency-Key: a retry replays the failure
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=b8fa0eb8107648a513c237617f80078e traceId=99ffdc516e7928d221e73f1be6dedc76 route=POST /v1/query status=504 durationMs=202
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=62d7b92751338c8605a4276c7a3089b8 traceId=2d78145c44bc5d022e87b55ed3e283b6 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=e8335dfc651f0aae4c6cae6bdb120bea traceId=b2c37b00abcbe442d8ae83d997ea5de5 route=GET /v1/jobs/{jobId}/result status=409 durationMs=0
+[info] - a sync query over its timeout is 504 upstream_timeout; the job is marked failed
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=1f2031b1b9fe646cfad459838f614da3 traceId=814656af863c60e3aa85547884f87c25 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=f693be6ea6767794b883d9d9760ae7e8 traceId=2e8988e70f03d259d5b31da5c56549fc route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=66ba658b896a63c1817b7b38c14cf39d traceId=ebfaf74fb49fb7b5011608c81b0601e1 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=6868df022d6cb7c1252b452150cd7f98 traceId=aa6a28a464d19034a3fa4d6fe68967b9 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=09992de7044d43a926267650fc59a6b4 traceId=da71faf8351a99b92b016caacf5f532b route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=e54ab6077c18b870c40413db885c9ed5 traceId=ae05c8a7e8b096228c56fc17c0d6e680 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=a3250fb444ce632a846060c0cd7ce558 traceId=e163ceb55d697497fe89aa4f4bb524c6 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=999043a66771242b7b25b558c4721b51 traceId=116a3a4f732dfc2917449b30b2eadfda route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=a0de2cb44674be3a5b57e9769261dfb3 traceId=95feaaf79bb962910c64ed61e2cfbb13 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=989b25ed960d17bdb2f44ad8e6c35141 traceId=8ea5f733bb5a9a9d43ce2af7fe8a729b route=GET /v1/jobs/{jobId} status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=f29ab4adbeb6c46b503dd93daf80c2ae traceId=f18bcb450176b8d4e126bde2a2344e30 route=GET /v1/jobs/{jobId} status=200 durationMs=0
+[info] - an async job over its timeout is failed with upstream_timeout
+Nov 25, 2026 6:15:55 PM scholarchain.services.QueryService execute
+WARNING: requestId=ec66251d824b36c1396eabd292c87c29 queryId=q-6ebca0748394b1cd0e5d31b4b989ab33 engine failed: java.lang.IllegalStateException
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=ec66251d824b36c1396eabd292c87c29 traceId=7a5485a885b56cf283f2974977523575 route=POST /v1/query status=502 durationMs=1
+[info] - a downstream failure is 502 downstream_failure with no internal detail
+Nov 25, 2026 6:15:55 PM scholarchain.services.QueryService execute
+WARNING: requestId=4309904a1cf08de636137cf70c932103 queryId=q-c27999a6e7c59e58fd7d980cb30e5359 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=4309904a1cf08de636137cf70c932103 traceId=395189ea791df41654d94f47774e3a02 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:55 PM scholarchain.services.QueryService execute
+WARNING: requestId=aee58a110ba37cd30c0786368697306f queryId=q-1ad367d3777662ac23bbdd2c2c71d620 engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=aee58a110ba37cd30c0786368697306f traceId=49c4217ec5831315e39039d94d8f1314 route=POST /v1/query status=502 durationMs=1
+Nov 25, 2026 6:15:55 PM scholarchain.services.QueryService execute
+WARNING: requestId=79fa08c78b504d953fc48384c2548a5d queryId=q-c317d124f17fd465f91316942a63956a engine failed: java.lang.RuntimeException
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=79fa08c78b504d953fc48384c2548a5d traceId=422f69dfa5bfb3b730024efc37296f40 route=POST /v1/query status=502 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=b0db28a832604918dc16d9484c5c45de traceId=0bf9f8299846be12fbd6ff9f54e2f1eb route=POST /v1/query status=503 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=228af38551d92e4e7a50ee90fd1090ff traceId=48fc454e88a457926a6e3d2e9b02dfe1 route=GET /readyz status=503 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=e6ddb603bbe1299235b5b9e8a66d243a traceId=3e933e6d590f33d9ac92fb4b4381fc13 route=GET /healthz status=200 durationMs=0
+[info] - the circuit breaker opens after consecutive downstream failures and sheds with 503
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=f2abd25ccbc67fba5b1bc9fb3620207a traceId=d9dd3ed004cba521ffe06166e61e9d6f route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=aa1f58b6165b60e153cf27c4b5b5f8f6 traceId=e113c44c5c9cbb80a2180e1528987bb1 route=POST /v1/query status=200 durationMs=1
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=727e611ff38afcd7fd715fd76e125ffe traceId=c84ce3593bb71bdc3f3686825771f18b route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=2c5139dc9984a2477c661b166e8bc035 traceId=6f1c205621494f52a016b9fc702a94ab route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=aa73b076c268f60b2111beb96f9292e5 traceId=a3f8005443b60f9e5bc1420340c8b6d4 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=90d3a650c36521c7a1771d64bc79b2da traceId=48d47f9723de69a0d8aed2da54c94987 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=2f3540c531f5aacd4ac99cba875e0ece traceId=233d2e2f7639252ffa69046468f98bf0 route=POST /v1/query status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=efa84c893321df4ba734711f488d0817 traceId=6995be4cbf4a00e82f0812c8fe1e98ed route=POST /v1/query status=200 durationMs=0
+[info] - abstentions with internal_error or audit_failed count as downstream failures; others do not
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=bfc28ba4dbbf0677eb42bb6505009e1c traceId=05bd8d27fee655235a04c223d65e44ac route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=8173f86aecfe38528c95468ae5b8e3ac traceId=69b9d3616dd53f8a44aa29f34391b8f0 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=8c05644fc2590f0f4398f8d22b0bf3ef traceId=29d607c4f5ad7e7e187313c4faa87f14 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=4d62bac2b96021cbaf6f0677c4434615 traceId=0c6a3c6d46f551caf4a54c1d96f504ca route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=635faa40a9391bf4346ef0c8514e21d7 traceId=62f5242852cfb3f8980feb4cf84f8c44 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=522e67b6b68e005b869551c65f27f418 traceId=7ed41fa068d9a5b3b754a530431fffcc route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=fa42caef0e329792e17c096f2623d59c traceId=4d4689d7b39ab74937825642cb9b7534 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=59ca61e7ec66fafecd092cd33bef3d6b traceId=694c080adc934b92a32667f377bcded3 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=a3b0f7133042972f136839fdbac288c4 traceId=79a10122a96901e403d79337da0ac1b1 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=00a8d1fe86a6ccb8267b9dcab05baa44 traceId=af5171bafe4f6a2fa5ec6e47649f870b route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=1c373a3793cd57ab4194e20a2d4617dd traceId=82a18af85a9f4de9c8479b5b930a9d1f route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=2fd9eb3103a97653924ffbc1678faead traceId=a6b341abee3408ee57a618e039a4f8c2 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=b84d59a9702e0e9113ad115cfed01208 traceId=16da59ac809acda62abe200c9c7e5af9 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=f8990e41bbb7487be533d1ba045e9a81 traceId=34d279bd709eb61c1e8d25f77b4ba0a1 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=3ef5cf36124f3abd16f9512f460e2d37 traceId=7c0b157431ad1041de9a795124360aba route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=ac6c98177727609580f38704d8a7db3d traceId=def7ef4631f497a6b2f4a4ad746a1854 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=37895f31715bb25078d9c9f43248a25c traceId=2188cab48962713bd227c2993eef111b route=unmatched status=401 durationMs=5
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=3d579a3d97ff9acc5c4a99ee6f48397e traceId=261bd22aa707e5e2c18005b23723eeba route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=c82b6b3e24fe9ff0b2c8355b2188e726 traceId=0bfb003156d7cf2fbd2e9908bcac58c4 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=163d4abf8593defabf47557e4549913e traceId=29c98a9e06966bce7297f7c7208b71ed route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=730af8c7ce8fa49b716ef724d5e3c217 traceId=aa33e2729482b8187ca0be891b9a122d route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=d18f57162af2675fb1fd9c159311a748 traceId=fbbd151bfb5737ff797e605023a01b9a route=unmatched status=401 durationMs=0
+[info] - requests without valid credentials are 401 with a challenge, for every protected route
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=506512bab7e7c1bfd54c52cfc91b475f traceId=44a6ff12bc6f6c37bed6a20cd81517ae route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=0b15e3e0bde4c054892afe02eb35858d traceId=6f3eb408b9231994f09e4cc7a6a650b7 route=GET /readyz status=503 durationMs=0
+[info] - with no token configured every protected request is refused (fail closed)
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=9311b683ef4bfcba15a9ce11b30f6927 traceId=73ed27eed2ca03a809b14a9b8ee58634 route=unmatched status=401 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=e0374b8ba91b653760e6cb547d627d5a traceId=0c64fc89178c91d84ce51f991ba76376 route=POST /v1/query status=200 durationMs=1
+[info] - the API-key scheme reads X-Api-Key
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=c2acf9b0ddf81a92e981d2e637c0211e traceId=50ce2d824993ec4f3782ee481b001aea route=unmatched status=404 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=8561552007dadc407cdb97b452087017 traceId=cdffb04956a92d57e2829a20da685dd4 route=unmatched status=404 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=2a664328b39c53bba7f288a0bce8af5b traceId=b73a1da6812306c2a53680f0dd145a5d route=unmatched status=405 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=90b2ecf85e9ab6b78ab52d3c39c71c3c traceId=772cd06bdfd5daa04b2dd57817ae7981 route=unmatched status=405 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=5df2ccf6acbf3bef673e56f5457cc99d traceId=a00209ab6d5e8c9b46f64c52f911721c route=unmatched status=405 durationMs=0
+[info] - unknown paths are 404; known paths with another method are 405 with Allow
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=0170d8278d048be241cbaaa4cb38498b traceId=0a200d1ed7629502ae2533859b300b30 route=POST /v1/query status=415 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=c9db7ff215b858c5fabd9ab9aa707c3a traceId=04fb17302b60fd02e70a319ccfc234d1 route=POST /v1/query status=415 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=fcf556bb5dbd9f3a0db53720fb23a2a2 traceId=32dfe508066fe9239a49981d91a06ac3 route=POST /v1/query status=415 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=e0b535752b9b94a043ecff7b64b0babf traceId=276a1da193c3e3eabcc92ee0083ea707 route=POST /v1/query status=200 durationMs=1
+[info] - a POST without application/json is 415
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=539b466c1e501f7ddaac8e2f1880ec8b traceId=f71648c00c32b1bb7179d3bb093a0469 route=POST /v1/query status=413 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=99c35d184d1d3bd0f4f42547b60fd2d1 traceId=38ac5395ac0196c0bfc994bb6b02288e route=POST /v1/query status=413 durationMs=0
+[info] - a body over the limit is 413, counted while reading even without Content-Length
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=client-req-1 traceId=0af7651916cd43dd8448eb211c80319c route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=0c8864bd1b163c38136a8765da72c7ed traceId=ae9621b3846ecbda982242f8d8cddb42 route=GET /healthz status=200 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=client-req-2 traceId=23336948a0452528b9f2875637ebb7ee route=GET /v1/jobs/{jobId} status=400 durationMs=0
+[info] - request and trace IDs are echoed when valid and generated otherwise
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=4fdcbf3b7e3892e8c4f47473bf88604f traceId=27f91701b0faec1f7f8f0051e50d7130 route=GET /healthz status=400 durationMs=0
+[info] - query parameters on routes that take none are refused
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=018c0fed8e83b41dc4b4a110edfc94e0 traceId=1f9940e40bd823a6fb2969e406a4aa3f route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=b5ae511279941a94d4c9e9ac25546feb traceId=752696c2b4af45028524afc07540df95 route=POST /v1/query status=202 durationMs=0
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=ca750f7997f84a98a22df68207c81448 traceId=0487f82770beeb4b80b346f252bd9000 route=POST /v1/query status=503 durationMs=1
+[info] - when the query workers are saturated a new query is shed with 503 overloaded
+Nov 25, 2026 6:15:55 PM scholarchain.services.ApiServer handle
+INFO: requestId=46502dc1e0e245422b458dbba2adf349 traceId=79d09c00b84eeef62e765b2a413211d3 route=POST /v1/query status=503 durationMs=0
+[info] - an unconfigured engine refuses queries with 503 not_ready
+[info] Run completed in 17 seconds, 124 milliseconds.
+[info] Total number of tests run: 111
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 111, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 27 s, completed Nov 25, 2026, 6:15:55 PM

@@ -114,7 +114,13 @@ final case class NeptunePlan(files: List[CsvFile], rejected: List[Rejection]):
   *     `CoauthorEdgeId.of(a, b, window, graph.policyVersion)` recomputed here (the policy version
   *     comes from the manifest provenance parameter; without it the table is refused);
   *   - `vertex_properties` rows attach to an existing vertex of the label; per-window property sets
-  *     are kept apart by property name `<column>__w<start>_<end>`, never overwritten.
+  *     are kept apart by property name `<column>__w<start>_<end>`, never overwritten;
+  *   - every `vertex_properties` value property `P` gets its own run stamp `P__loadRunId`, written
+  *     in the same row with the run ID only when `P` is non-empty in this run (an empty `P` gets an
+  *     empty stamp). A value that is null or missing in this run therefore never carries this run's
+  *     stamp, whether the bulk loader keeps or clears a property on an empty field (UNVERIFIED). A
+  *     table with a column named `loadRunId` or ending in `__loadRunId` is refused. Nothing is
+  *     deleted: staleness is detected on read ([[GraphRunStamps]]).
   *
   * Rejections are returned sorted by (table, key, reason, detail), so identical inputs give an
   * identical rejection report (and report key).
@@ -207,6 +213,21 @@ object NeptunePlanner:
     }
 
     // ---- vertex properties (per window kept apart by property name)
+    val stampClash = tables.collectFirst {
+      case (t, k)
+          if k.element == NeptuneElement.VertexProperties &&
+            t.columns.exists(c =>
+              c.name == RunIdProperty || c.name.endsWith(GraphRunStamps.PropertySuffix)
+            ) =>
+        t.table
+    }
+    if stampClash.isDefined then
+      return Left(
+        LoadRefusal.TableInvalid(
+          stampClash.get,
+          List(s"a column name collides with the run stamp properties ($RunIdProperty)")
+        )
+      )
     val propertyFiles =
       tables.filter(_._2.element == NeptuneElement.VertexProperties).map { (t, k) =>
         val idCol    = k.idColumn.get
@@ -253,14 +274,21 @@ object NeptunePlanner:
         val kept     = valid.filterNot(x => dupKeys.contains((x._1, x._2)))
         val suffixes = kept.map(_._2).distinct.sorted
         val cols     = for sfx <- suffixes; p <- base yield (sfx, p)
-        val hdr = List(":ID", ":LABEL") ++ cols.map((sfx, p) => s"${p.name}$sfx:${p.typeName}") :+
-          s"$RunIdProperty:String"
+        // C-F2: each value property P is followed by its own run stamp P__loadRunId, written in
+        // the same row and only when P is non-empty in this run (see GraphRunStamps).
+        val hdr = List(":ID", ":LABEL") ++ cols.flatMap((sfx, p) =>
+          List(
+            s"${p.name}$sfx:${p.typeName}",
+            s"${GraphRunStamps.propertyStamp(p.name + sfx)}:String"
+          )
+        ) :+ s"$RunIdProperty:String"
         val byId  = kept.groupBy(_._1)
         val lines = byId.keys.toList.sorted(using IdOrder).map { id =>
           val perSfx = byId(id).map(x => x._2 -> x._3).toMap
-          List(id, k.label) ++ cols.map((sfx, p) =>
-            perSfx.get(sfx).map(r => NeptuneCsv.field(p.read(r))).getOrElse("")
-          ) :+ run
+          List(id, k.label) ++ cols.flatMap { (sfx, p) =>
+            val v = perSfx.get(sfx).map(r => NeptuneCsv.field(p.read(r))).getOrElse("")
+            List(v, if v.isEmpty then "" else run)
+          } :+ run
         }
         CsvFile(t.table, "nodes", hdr, lines)
       }

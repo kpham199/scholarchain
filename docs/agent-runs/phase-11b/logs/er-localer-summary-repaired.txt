@@ -1,0 +1,31 @@
+researcher pairs: 7791
+    accepted / deterministic_bibliographic = 1910
+    accepted / exact_id = 315
+    accepted / probabilistic = 157
+    conflict / deterministic_bibliographic = 25
+    conflict / exact_id = 7
+    conflict / probabilistic = 32
+    rejected / deterministic_bibliographic = 229
+    rejected / exact_id = 515
+    rejected / probabilistic = 4279
+    unresolved / deterministic_bibliographic = 10
+    unresolved / probabilistic = 312
+work pairs: 466
+    accepted / exact_id = 456
+    conflict / exact_id = 10
+conflict reasons:
+    researcher / accepted_not_merged_component_split = 47
+    researcher / aligned_position_name_compatible = 25
+    researcher / orcid_differs_strong_evidence = 7
+    researcher / original_outcome_accepted = 47
+    researcher / original_outcome_conflict = 7
+    researcher / original_outcome_rejected = 10
+    researcher / score_at_or_above_accept = 22
+    researcher / score_below_review = 10
+    researcher / transitive_cannot_link = 17
+    work / different_dois_strong_bibliographic_agreement = 10
+conflicts, authoritative-ID: Map(researcher -> 7, work -> 10); cannot-link only (probabilistic): Map(researcher -> 57, work -> 0)
+note: a pair labeled same but turned into a cannot-link conflict drops out of decided recall (strict view and missed list only)
+unresolved rate: researcher 0.0413 work 0.0000
+clusters: researcher 671 (641 with >1 member), work 152 (152 with >1 member)
+[success] Total time: 6 s, completed Nov 25, 2026, 4:21:38 PM

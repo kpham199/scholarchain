@@ -545,15 +545,22 @@ class CollabRuntimeSpec extends AnyFunSuite:
   // ------------------------------------------------------------------ fixture integrity
   test("fixture: edge IDs, evidence and metrics follow the storage contracts") {
     allEdges.foreach(e => assert(IdOrder.lt(e.a, e.b) && e.works.nonEmpty))
-    assert(
-      GraphDecode
-        .metric(
-          NodeView("x", Map("c_r__w2020_2021" -> ujson.Str("5"))),
-          MetricDefs.DistinctCoauthors,
-          "2020-2021"
+    // Phase 11b: a current property stamp, so the refusal is for the value's type, not staleness
+    val typedWrong = GraphDecode.metric(
+      NodeView(
+        "x",
+        Map(
+          "c_r__w2020_2021"            -> ujson.Str("5"),
+          "c_r__w2020_2021__loadRunId" -> ujson.Str(graphRunId.value)
         )
-        .isLeft
+      ),
+      MetricDefs.DistinctCoauthors,
+      "2020-2021",
+      graphRunId.value
     )
+    assert(typedWrong match
+      case Left(MetricRefusal.Malformed(_)) => true
+      case _                                => false)
     assert(
       GraphDecode.strList(ujson.Str("[\"a\"]")).contains(List("a")) && GraphDecode
         .strList(ujson.Str("a"))

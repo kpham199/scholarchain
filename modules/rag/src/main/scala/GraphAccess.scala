@@ -3,7 +3,22 @@ package scholarchain.rag
 import scala.collection.mutable
 import scholarchain.core.*
 import scholarchain.core.Ids.ResearcherId
-import scholarchain.storage.{Clock, GraphReader, ParamValue, QueryTemplate, StoreFailure}
+import scholarchain.storage.{
+  Clock,
+  GraphReader,
+  GraphRunStamps,
+  ParamValue,
+  QueryTemplate,
+  StoreFailure
+}
+
+/** Gap codes of data refused for its run stamp (Phase 11b C-F1, C-F2). */
+object StaleCodes:
+  /** A graph row with a stamp column (edge or vertex `loadRunId`) that is not the request's run. */
+  val Row = "stale_graph_data"
+
+  /** A per-window metric property whose own `P__loadRunId` stamp is not the request's run. */
+  val Metric = "stale_metric"
 
 /** IDs of the parameterized graph-query templates the runtime may run. They name the closed storage
   * [[QueryTemplate]] set (read-only openCypher, values only as parameters, `$limit` from config);
@@ -22,8 +37,15 @@ final case class GraphReadLog(
     error: Option[String]
 )
 
-/** Rows of one read and whether they may have been cut by the configured row limit. */
-final case class ReadResult(rows: List[ujson.Obj], truncated: Boolean, step: String)
+/** Rows of one read and whether they may have been cut by the configured row limit. `stale` counts
+  * rows refused by [[BoundedGraph.readCurrent]] because a run stamp is not the request's run.
+  */
+final case class ReadResult(
+    rows: List[ujson.Obj],
+    truncated: Boolean,
+    step: String,
+    stale: Int = 0
+)
 
 /** Graph access of one request. Every read must use a template the validated plan allows, must
   * start before the request deadline, and is memoized (the same template and parameters are read
@@ -39,10 +61,43 @@ final class BoundedGraph(
     clock: Clock,
     deadlineAtMs: Long
 ):
-  private val memo = mutable.LinkedHashMap.empty[(QueryTemplate, Map[String, String]), ReadResult]
-  private val logs = mutable.ListBuffer.empty[GraphReadLog]
+  private val memo  = mutable.LinkedHashMap.empty[(QueryTemplate, Map[String, String]), ReadResult]
+  private val logs  = mutable.ListBuffer.empty[GraphReadLog]
+  private val stale = mutable.LinkedHashMap.empty[String, Gap]
 
   def log: List[GraphReadLog] = logs.toList
+
+  /** One [[StaleCodes.Row]] gap per read that refused rows (see [[readCurrent]]). */
+  def staleGaps: List[Gap] = stale.values.toList
+
+  /** [[read]], keeping only the rows of graph run `runId`: a row is kept only when EVERY stamp
+    * column of the template (`QueryTemplate.runStamps`: the `loadRunId` of each edge and vertex the
+    * template binds) is exactly `runId` (`GraphRunStamps.foreignStamps`). A missing, null, blank or
+    * other stamp is foreign: the loader only upserts, so an earlier run's elements stay in the
+    * graph. Refused rows are counted in `stale` and recorded once per read as a gap; no fact, count
+    * or path may rest on them. The gap names the template, the parameters and the stamp columns,
+    * never a stored value.
+    */
+  def readCurrent(
+      t: QueryTemplate,
+      params: Map[String, String],
+      runId: String
+  ): Either[String, ReadResult] =
+    read(t, params).map { r =>
+      val checked      = r.rows.map(row => row -> GraphRunStamps.foreignStamps(t, row, runId))
+      val (cur, other) = checked.partition(_._2.isEmpty)
+      if other.nonEmpty then
+        val cols = other.flatMap(_._2).distinct.mkString(", ")
+        stale.getOrElseUpdate(
+          r.step,
+          Gap(
+            StaleCodes.Row,
+            s"${GraphTemplateIds.of(t)} ${params.toList.sorted.map((k, v) => s"$k=$v").mkString(" ")}: " +
+              s"${other.size} rows refused, not from graph run $runId (stale columns: $cols)"
+          )
+        )
+      r.copy(rows = cur.map(_._1), stale = other.size)
+    }
 
   def deadlinePassed: Boolean = clock.nowMillis() > deadlineAtMs
 
@@ -80,6 +135,11 @@ final class BoundedGraph(
               )
               memo((t, params)) = res
               Right(res)
+
+/** Why a stored metric is not used: from another graph run, or of the wrong shape. */
+enum MetricRefusal:
+  case Stale(reason: String)
+  case Malformed(reason: String)
 
 /** A graph vertex as returned by a `RETURN <node>` template. */
 final case class NodeView(id: String, props: Map[String, ujson.Value]):
@@ -184,24 +244,37 @@ object GraphDecode:
       .map(_.map(_.message).mkString("; "))
       .map(w => s"${m.column}__w${w.startYear}_${w.endYear}")
 
-  /** The stored value of a metric, canonical as a string. Right(None): not stored. */
-  def metric(n: NodeView, m: MetricDef, window: String): Either[String, Option[String]] =
-    metricProperty(m, window).flatMap { p =>
-      n.props.get(p) match
-        case None | Some(ujson.Null) => Right(None)
-        case Some(v)                 =>
-          (m.tpe, v) match
-            case (MetricType.IntegerV, x) =>
-              long(x).map(l => Some(l.toString)).toRight(s"$p is not an integer: $x")
-            case (MetricType.DecimalV, ujson.Num(d)) if !d.isNaN && !d.isInfinite =>
-              Right(Some(BigDecimal(d).bigDecimal.stripTrailingZeros.toPlainString))
-            case (MetricType.BooleanV, ujson.Bool(b)) => Right(Some(b.toString))
-            case (MetricType.IdV, ujson.Str(id)) if GraphIds.EvidenceId.parse(id).isRight =>
-              Right(Some(id))
-            case (MetricType.IdListV, x) =>
-              strList(x) match
-                case Some(ids) if ids.forall(GraphIds.EvidenceId.parse(_).isRight) =>
-                  Right(Some(ids.distinct.sorted(using IdOrder).mkString(",")))
-                case _ => Left(s"$p is not a list of IDs")
-            case (_, x) => Left(s"$p has an unexpected value $x")
+  /** The stored value of a metric of graph run `runId`, canonical as a string. Right(None): not
+    * stored. Freshness is the property's OWN stamp `P__loadRunId`
+    * (`GraphRunStamps.currentProperty`), never the vertex `loadRunId`: a vertex re-stamped by a
+    * later run can still carry an earlier run's value of `P` (C-F2). A value with a missing, blank
+    * or foreign stamp, or a current stamp without a value, is [[MetricRefusal.Stale]].
+    */
+  def metric(
+      n: NodeView,
+      m: MetricDef,
+      window: String,
+      runId: String
+  ): Either[MetricRefusal, Option[String]] =
+    metricProperty(m, window).left.map(MetricRefusal.Malformed(_)).flatMap { p =>
+      GraphRunStamps.currentProperty(n.props, p, runId) match
+        case Left(why)      => Left(MetricRefusal.Stale(Redact.short(why, 200)))
+        case Right(None)    => Right(None)
+        case Right(Some(v)) => typed(p, m, v).map(Some(_)).left.map(MetricRefusal.Malformed(_))
     }
+
+  /** A current, non-null stored value in the metric's canonical string form. */
+  private def typed(p: String, m: MetricDef, v: ujson.Value): Either[String, String] =
+    (m.tpe, v) match
+      case (MetricType.IntegerV, x) =>
+        long(x).map(_.toString).toRight(s"$p is not an integer: $x")
+      case (MetricType.DecimalV, ujson.Num(d)) if !d.isNaN && !d.isInfinite =>
+        Right(BigDecimal(d).bigDecimal.stripTrailingZeros.toPlainString)
+      case (MetricType.BooleanV, ujson.Bool(b)) => Right(b.toString)
+      case (MetricType.IdV, ujson.Str(id)) if GraphIds.EvidenceId.parse(id).isRight => Right(id)
+      case (MetricType.IdListV, x)                                                  =>
+        strList(x) match
+          case Some(ids) if ids.forall(GraphIds.EvidenceId.parse(_).isRight) =>
+            Right(ids.distinct.sorted(using IdOrder).mkString(","))
+          case _ => Left(s"$p is not a list of IDs")
+      case (_, x) => Left(s"$p has an unexpected value $x")

@@ -44,7 +44,8 @@ final case class Canonical(
     workMap: DataFrame,
     mentionMap: DataFrame,
     openPairs: DataFrame,
-    rejects: DataFrame
+    rejects: DataFrame,
+    slotShadow: DataFrame // workId, researcherId: see "unresolved cross-source slots" in build
 )
 
 object Canonical:
@@ -322,6 +323,127 @@ object Canonical:
     val selfMerged = apCanon.groupBy("canonWorkId", "researcherId").count().where(col("count") > 1)
     c.add("authored.edges.mergedFromSeveralMentions", selfMerged.count())
 
+    // ---------------------------------------------------------------- unresolved cross-source slots
+    // One author slot of one canonical work (same position in two source records of the work) whose
+    // two mentions entity resolution left OPEN (unresolved or conflict) maps to two researchers.
+    // Spark does not decide that they are one person: both researcher nodes and both authored edges
+    // stay. But the slot is one team position, so for the window graph (team size, pairs, C_r, W_r,
+    // P_r, T_r) exactly one researcher represents the slot on that work: the one whose mention comes
+    // from the preferred source (dblp, crossref, openalex; then the smaller researcher ID). The
+    // others are "shadowed" on that work only (slotShadow), counted, and listed in rejects. A
+    // researcher that also holds an unshadowed slot on the same work is not shadowed. Slot
+    // alignment by position is the assumption entity resolution itself uses for
+    // aligned_slot_name_mismatch.
+    val slotPos = mentionMap
+      .where(col("researcherId").isNotNull)
+      .select(
+        col("mentionRef"),
+        col("workId").as("srcWorkId"),
+        col("position"),
+        col("source"),
+        col("researcherId")
+      )
+      .join(
+        workMap.select(col("memberWorkId").as("srcWorkId"), col("canonWorkId")),
+        Seq("srcWorkId"),
+        "left"
+      )
+      .withColumn("canonWorkId", coalesce(col("canonWorkId"), col("srcWorkId")))
+    def slotSide(s: String): DataFrame =
+      slotPos.select(slotPos.columns.toSeq.map(n => col(n).as(n + s))*)
+    val splitPairs = openPairs
+      .select("mentionRefLeft", "mentionRefRight", "outcome")
+      .join(slotSide("Left"), Seq("mentionRefLeft"))
+      .join(slotSide("Right"), Seq("mentionRefRight"))
+      .where(
+        col("canonWorkIdLeft") === col("canonWorkIdRight") &&
+          col("srcWorkIdLeft") =!= col("srcWorkIdRight") &&
+          col("positionLeft") === col("positionRight") &&
+          col("researcherIdLeft") =!= col("researcherIdRight")
+      )
+    val slotRids = Seq("Left", "Right")
+      .map(s =>
+        splitPairs.select(
+          col(s"canonWorkId$s").as("canonWorkId"),
+          col(s"position$s").as("position"),
+          col(s"researcherId$s").as("researcherId"),
+          col("outcome")
+        )
+      )
+      .reduce(_.unionByName(_))
+    val slots = slotRids
+      .groupBy("canonWorkId", "position")
+      .agg(
+        max((col("outcome") === "unresolved").cast("int")).as("hasUnresolved"),
+        max((col("outcome") === "conflict").cast("int")).as("hasConflict")
+      )
+      .pipe(ck0)
+    // the representative is chosen over every mention of the slot's researchers at that slot
+    val slotReps = slotRids
+      .select("canonWorkId", "position", "researcherId")
+      .distinct()
+      .join(slotPos, Seq("canonWorkId", "position", "researcherId"))
+      .groupBy("canonWorkId", "position")
+      .agg(
+        min_by(col("researcherId"), struct(prio(col("source")), col("researcherId"))).as("repId")
+      )
+    val shadowCand = slotRids
+      .select("canonWorkId", "position", "researcherId")
+      .distinct()
+      .join(slotReps, Seq("canonWorkId", "position"))
+      .where(col("researcherId") =!= col("repId"))
+    val keepsOtherSlot = slotPos
+      .select("canonWorkId", "position", "researcherId")
+      .distinct()
+      .join(shadowCand, Seq("canonWorkId", "position", "researcherId"), "left_anti")
+      .select("canonWorkId", "researcherId")
+      .distinct()
+    val shadowRows = shadowCand
+      .join(keepsOtherSlot, Seq("canonWorkId", "researcherId"), "left_anti")
+      .pipe(ck0)
+    val slotShadow = shadowRows
+      .select(col("canonWorkId").as("workId"), col("researcherId"))
+      .distinct()
+      .pipe(ck0)
+    c.add("canonical.slot.openSplit", slots.count())
+    c.add("canonical.slot.openSplit.unresolved", slots.where(col("hasUnresolved") === 1).count())
+    c.add("canonical.slot.openSplit.conflict", slots.where(col("hasConflict") === 1).count())
+    c.add("canonical.work.unresolvedSlotSplit", slots.select("canonWorkId").distinct().count())
+    c.add("canonical.authored.unresolvedSlotShadowed", slotShadow.count())
+    rejects += rejectsOf(
+      shadowRows,
+      "authorship_unresolved_slot_shadowed",
+      col("researcherId"),
+      concat(
+        lit("work "),
+        col("canonWorkId"),
+        lit(" position "),
+        col("position").cast("string"),
+        lit(" is represented by "),
+        col("repId"),
+        lit(" in the window graph (open decision, no merge); the authored edge is kept")
+      )
+    )
+    // safety net for splits that no open decision names: a canonical work whose team (after the
+    // shadowing above) is larger than the largest team of any of its source records
+    val maxSourceTeam = apCanon
+      .where(col("researcherId").isNotNull)
+      .groupBy("canonWorkId", "workId")
+      .agg(countDistinct(col("researcherId")).as("n"))
+      .groupBy(col("canonWorkId").as("workId"))
+      .agg(max(col("n")).as("maxSourceTeam"))
+    val teamAfterShadow = authoredAll
+      .join(slotShadow, Seq("workId", "researcherId"), "left_anti")
+      .groupBy("workId")
+      .agg(count(lit(1)).as("team"))
+    c.add(
+      "canonical.work.teamSizeAboveMaxSourceTeam",
+      teamAfterShadow
+        .join(maxSourceTeam, Seq("workId"))
+        .where(col("team") > col("maxSourceTeam"))
+        .count()
+    )
+
     val missingWork = authoredAll
       .join(canonWork.select(col("workId")), Seq("workId"), "left_anti")
     val missingResearcher = authoredAll
@@ -434,5 +556,6 @@ object Canonical:
       workMap,
       mentionMap,
       openPairs,
-      allRejects
+      allRejects,
+      slotShadow
     )

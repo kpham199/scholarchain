@@ -20,17 +20,26 @@ object WriteClauseGuard:
 /** Closed set of named, parameterized read-only openCypher templates. Values travel only as
   * openCypher parameters (never interpolated). `$limit` is always supplied by the reader from
   * `storage.neptuneResultRowLimit`, never by the caller.
+  *
+  * Run stamps (Phase 11b C-F1): every template returns the `loadRunId` property of EVERY edge and
+  * vertex variable it binds, under the result columns listed in `runStamps` (see
+  * [[GraphRunStamps]]). The loader only upserts, so elements of earlier graph runs stay in Neptune;
+  * a reader refuses a row unless every stamp column equals the run it serves.
   */
-enum QueryTemplate(val text: String, val params: Set[String]):
+enum QueryTemplate(val text: String, val params: Set[String], val runStamps: List[String]):
   case ResearcherById
       extends QueryTemplate(
-        "MATCH (r:Researcher) WHERE id(r) = $researcherId RETURN r AS researcher LIMIT $limit",
-        Set("researcherId")
+        "MATCH (r:Researcher) WHERE id(r) = $researcherId " +
+          "RETURN r AS researcher, r.loadRunId AS researcherLoadRunId LIMIT $limit",
+        Set("researcherId"),
+        List("researcherLoadRunId")
       )
   case WorkById
       extends QueryTemplate(
-        "MATCH (w:Work) WHERE id(w) = $workId RETURN w AS work LIMIT $limit",
-        Set("workId")
+        "MATCH (w:Work) WHERE id(w) = $workId " +
+          "RETURN w AS work, w.loadRunId AS workLoadRunId LIMIT $limit",
+        Set("workId"),
+        List("workLoadRunId")
       )
   case CoauthorsOf
       extends QueryTemplate(
@@ -38,9 +47,12 @@ enum QueryTemplate(val text: String, val params: Set[String]):
           "RETURN id(c) AS coauthorId, id(e) AS edgeId, e.window AS window, " +
           "e.jointPublicationCount AS jointPublicationCount, " +
           "e.firstCollaborationYear AS firstCollaborationYear, " +
-          "e.lastCollaborationYear AS lastCollaborationYear, e.evidenceWorkIds AS evidenceWorkIds " +
+          "e.lastCollaborationYear AS lastCollaborationYear, e.evidenceWorkIds AS evidenceWorkIds, " +
+          "e.loadRunId AS edgeLoadRunId, r.loadRunId AS researcherLoadRunId, " +
+          "c.loadRunId AS coauthorLoadRunId " +
           "ORDER BY edgeId LIMIT $limit",
-        Set("researcherId")
+        Set("researcherId"),
+        List("edgeLoadRunId", "researcherLoadRunId", "coauthorLoadRunId")
       )
   case CoauthorsInWindow
       extends QueryTemplate(
@@ -49,44 +61,61 @@ enum QueryTemplate(val text: String, val params: Set[String]):
           "RETURN id(c) AS coauthorId, id(e) AS edgeId, e.window AS window, " +
           "e.jointPublicationCount AS jointPublicationCount, " +
           "e.firstCollaborationYear AS firstCollaborationYear, " +
-          "e.lastCollaborationYear AS lastCollaborationYear, e.evidenceWorkIds AS evidenceWorkIds " +
+          "e.lastCollaborationYear AS lastCollaborationYear, e.evidenceWorkIds AS evidenceWorkIds, " +
+          "e.loadRunId AS edgeLoadRunId, r.loadRunId AS researcherLoadRunId, " +
+          "c.loadRunId AS coauthorLoadRunId " +
           "ORDER BY edgeId LIMIT $limit",
-        Set("researcherId", "window")
+        Set("researcherId", "window"),
+        List("edgeLoadRunId", "researcherLoadRunId", "coauthorLoadRunId")
       )
   case CoauthorEdgeById
       extends QueryTemplate(
         "MATCH (a:Researcher)-[e:COAUTHORED_WITH]->(b:Researcher) WHERE id(e) = $edgeId " +
           "RETURN id(a) AS a, id(b) AS b, id(e) AS edgeId, e.window AS window, " +
-          "e.jointPublicationCount AS jointPublicationCount, e.evidenceWorkIds AS evidenceWorkIds " +
+          "e.jointPublicationCount AS jointPublicationCount, e.evidenceWorkIds AS evidenceWorkIds, " +
+          "e.loadRunId AS edgeLoadRunId, a.loadRunId AS aLoadRunId, b.loadRunId AS bLoadRunId " +
           "LIMIT $limit",
-        Set("edgeId")
+        Set("edgeId"),
+        List("edgeLoadRunId", "aLoadRunId", "bLoadRunId")
       )
   case WorksOf
       extends QueryTemplate(
         "MATCH (r:Researcher)-[e:AUTHORED]->(w:Work) WHERE id(r) = $researcherId " +
-          "RETURN id(w) AS workId, w.title AS title, w.year AS year, id(e) AS edgeId " +
+          "RETURN id(w) AS workId, w.title AS title, w.year AS year, id(e) AS edgeId, " +
+          "e.loadRunId AS edgeLoadRunId, r.loadRunId AS researcherLoadRunId, " +
+          "w.loadRunId AS workLoadRunId " +
           "ORDER BY workId LIMIT $limit",
-        Set("researcherId")
+        Set("researcherId"),
+        List("edgeLoadRunId", "researcherLoadRunId", "workLoadRunId")
       )
   case AuthorsOfWork
       extends QueryTemplate(
         "MATCH (r:Researcher)-[e:AUTHORED]->(w:Work) WHERE id(w) = $workId " +
-          "RETURN id(r) AS researcherId, e.position AS position, id(e) AS edgeId " +
+          "RETURN id(r) AS researcherId, e.position AS position, id(e) AS edgeId, " +
+          "e.loadRunId AS edgeLoadRunId, r.loadRunId AS researcherLoadRunId, " +
+          "w.loadRunId AS workLoadRunId " +
           "ORDER BY position LIMIT $limit",
-        Set("workId")
+        Set("workId"),
+        List("edgeLoadRunId", "researcherLoadRunId", "workLoadRunId")
       )
   case VenueOfWork
       extends QueryTemplate(
         "MATCH (w:Work)-[e:PUBLISHED_IN]->(v:Venue) WHERE id(w) = $workId " +
-          "RETURN id(v) AS venueId, v.name AS name, id(e) AS edgeId LIMIT $limit",
-        Set("workId")
+          "RETURN id(v) AS venueId, v.name AS name, id(e) AS edgeId, " +
+          "e.loadRunId AS edgeLoadRunId, w.loadRunId AS workLoadRunId, " +
+          "v.loadRunId AS venueLoadRunId LIMIT $limit",
+        Set("workId"),
+        List("edgeLoadRunId", "workLoadRunId", "venueLoadRunId")
       )
   case AffiliationsOf
       extends QueryTemplate(
         "MATCH (r:Researcher)-[e:AFFILIATED_WITH]->(i:Institution) WHERE id(r) = $researcherId " +
-          "RETURN id(i) AS institutionId, i.name AS name, id(e) AS edgeId " +
+          "RETURN id(i) AS institutionId, i.name AS name, id(e) AS edgeId, " +
+          "e.loadRunId AS edgeLoadRunId, r.loadRunId AS researcherLoadRunId, " +
+          "i.loadRunId AS institutionLoadRunId " +
           "ORDER BY institutionId LIMIT $limit",
-        Set("researcherId")
+        Set("researcherId"),
+        List("edgeLoadRunId", "researcherLoadRunId", "institutionLoadRunId")
       )
 
 object QueryTemplate:
@@ -97,6 +126,50 @@ object QueryTemplate:
     values.toList.map { t =>
       WriteClauseGuard.check(t.text).fold(e => throw new IllegalStateException(s"$t: $e"), _ => t)
     }
+
+/** Read-side run-stamp rules (Phase 11b C-F1, C-F2). Storage makes staleness detectable on read; it
+  * never deletes. Every rule fails closed: a missing, null, blank or non-string stamp is foreign.
+  *
+  *   - Row rule: a row of template `t` is from run `X` only when every column in `t.runStamps` is
+  *     the string `X` ([[foreignStamps]] is empty).
+  *   - Property rule: a vertex-property value `P` written by the Neptune planner from a
+  *     `vertex_properties` table (per window `<column>__w<start>_<end>`, otherwise `<column>`) is
+  *     from run `X` only when the property `P__loadRunId` ([[propertyStamp]]) is `X`. The vertex
+  *     `loadRunId` says nothing about such a value. The planner writes `P__loadRunId` in the same
+  *     CSV row as `P`, and only when `P` is non-empty in that run, so a value that is null or
+  *     missing in run `X` never carries stamp `X`, whatever the loader does with empty fields.
+  */
+object GraphRunStamps:
+  val PropertySuffix: String = "__" + NeptunePlanner.RunIdProperty
+
+  def propertyStamp(property: String): String = property + PropertySuffix
+
+  private def str(v: Option[ujson.Value]): Option[String] =
+    v.collect { case ujson.Str(s) if s.trim.nonEmpty => s }
+
+  /** The stamp columns of `row` that are not exactly `runId` (empty: the row is from `runId`). */
+  def foreignStamps(template: QueryTemplate, row: ujson.Obj, runId: String): List[String] =
+    template.runStamps.filterNot(c => str(row.value.get(c)).contains(runId))
+
+  /** The value of vertex property `property` for run `runId`, from the vertex property map.
+    *   - Right(Some(v)): stamped `runId` and stored;
+    *   - Right(None): no value survives at all (not stored);
+    *   - Left(reason): a value survives that is not stamped `runId` (stale), or a stamp `runId`
+    *     without a value (inconsistent). Never use the value; treat it as not stored in `runId`.
+    */
+  def currentProperty(
+      props: Map[String, ujson.Value],
+      property: String,
+      runId: String
+  ): Either[String, Option[ujson.Value]] =
+    val stamp = str(props.get(propertyStamp(property)))
+    val value = props.get(property).filterNot(_ == ujson.Null)
+    (stamp.contains(runId), value) match
+      case (true, Some(v))  => Right(Some(v))
+      case (true, None)     => Left(s"$property is stamped $runId but has no value")
+      case (false, None)    => Right(None)
+      case (false, Some(_)) =>
+        Left(s"$property is from run ${stamp.getOrElse("<unstamped>")}, not $runId (stale)")
 
 /** A parameter value: string or integer only. */
 enum ParamValue:

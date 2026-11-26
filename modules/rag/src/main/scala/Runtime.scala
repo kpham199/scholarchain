@@ -604,8 +604,11 @@ final class CollaborationRuntime private[rag] (
         entityIds.distinct.take(20),
         Some(start + cfg.limits.graphDeadlineMs) // the request deadline bounds retry sleeps
       )
+    // C-F1: every read that refused rows of another graph run is a stale-data gap
     val readGaps =
-      graph.log.flatMap(l => l.error.map(e => Gap("graph_read_failed", s"${l.templateId}: $e")))
+      graph.log.flatMap(l =>
+        l.error.map(e => Gap("graph_read_failed", s"${l.templateId}: $e"))
+      ) ++ graph.staleGaps
     val prov   = provenance(plan, graph, semProv)
     val bundle = EvidenceBuilder.build(
       plan,

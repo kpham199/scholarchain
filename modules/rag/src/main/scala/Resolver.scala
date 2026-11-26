@@ -62,17 +62,21 @@ final class ResearcherResolver(
     run: GraphRunContext,
     limits: RagLimits
 ):
+  private def runId: String = run.runId.value
+
   private def vertex(rid: String): Either[String, (NodeView, String)] =
-    graph.read(QueryTemplate.ResearcherById, Map("researcherId" -> rid)).flatMap { r =>
-      r.rows match
-        case Nil      => Left(s"no vertex $rid in the loaded graph")
-        case row :: _ =>
-          GraphDecode.node(row, "researcher").flatMap { n =>
-            if n.id != rid then Left(s"graph returned ${n.id} for $rid")
-            else if !n.str("loadRunId").contains(run.runId.value) then
-              Left(s"vertex $rid is not from graph run ${run.runId.value}")
-            else Right((n, r.step))
-          }
+    graph.readCurrent(QueryTemplate.ResearcherById, Map("researcherId" -> rid), runId).flatMap {
+      r =>
+        r.rows match
+          case Nil if r.stale > 0 => Left(s"vertex $rid is not from graph run ${run.runId.value}")
+          case Nil                => Left(s"no vertex $rid in the loaded graph")
+          case row :: _           =>
+            GraphDecode.node(row, "researcher").flatMap { n =>
+              if n.id != rid then Left(s"graph returned ${n.id} for $rid")
+              else if !n.str("loadRunId").contains(run.runId.value) then
+                Left(s"vertex $rid is not from graph run ${run.runId.value}")
+              else Right((n, r.step))
+            }
     }
 
   /** The asked name must be one of the VERTEX's own names, not only the directory entry's. */
@@ -98,16 +102,20 @@ final class ResearcherResolver(
   private def confidenceTooLow(c: Candidate): Boolean =
     c.resolutionConfidence.exists(x => x.isNaN || x.isInfinite || x < limits.minIdentityConfidence)
 
+  /** Affiliations and coauthors that help a person tell candidates apart. Only rows of the
+    * request's graph run are shown (Phase 11b C-F1): `readCurrent` refuses a row whose edge,
+    * researcher, institution or coauthor stamp is another run's, and records the stale gap.
+    */
   private def context(e: DirectoryEntry, n: NodeView, step: String): Candidate =
     val affs = graph
-      .read(QueryTemplate.AffiliationsOf, Map("researcherId" -> e.researcherId))
+      .readCurrent(QueryTemplate.AffiliationsOf, Map("researcherId" -> e.researcherId), runId)
       .toOption
       .toList
       .flatMap(_.rows.flatMap(GraphDecode.affiliation(_).toOption))
       .map(a => a.name.fold(a.institutionId)(nm => s"$nm (${a.institutionId})"))
       .take(3)
     val coas = graph
-      .read(QueryTemplate.CoauthorsOf, Map("researcherId" -> e.researcherId))
+      .readCurrent(QueryTemplate.CoauthorsOf, Map("researcherId" -> e.researcherId), runId)
       .toOption
       .toList
       .flatMap(_.rows.flatMap(GraphDecode.coauthor(_).toOption))

@@ -71,7 +71,19 @@ class ClusterSpec extends AnyFunSuite:
     val k = pair(ms(0), ms(2))
     val c = ds.find(_.key == k).get
     assert(c.outcome == ResolutionOutcome.Conflict && c.reasons.contains("transitive_cannot_link"))
-    assert(ds.count(_.outcome == ResolutionOutcome.Accepted) == 2) // evidence kept
+    // Phase 11b ER-2: this used to expect the two accepted drafts to stay "accepted" although the
+    // output split all three mentions into singletons, so the decisions contradicted the clusters.
+    // An accept that the output does not merge is now a conflict that keeps its evidence: the
+    // original reasons plus `accepted_not_merged_component_split` and `original_outcome_accepted`.
+    assert(ds.count(_.outcome == ResolutionOutcome.Accepted) == 0)
+    val cut = ds.filter(_.reasons.contains("accepted_not_merged_component_split"))
+    assert(cut.map(_.key).toSet == Set(pair(ms(0), ms(1)), pair(ms(1), ms(2))))
+    assert(
+      cut.forall(x =>
+        x.outcome == ResolutionOutcome.Conflict && x.reasons.head == "test_reason" &&
+          x.reasons.contains("original_outcome_accepted")
+      )
+    ) // evidence kept
   }
 
   test("two distinct ORCID iDs in one accepted component are a conflict, never merged") {
@@ -266,6 +278,10 @@ class ClusterSpec extends AnyFunSuite:
     val conflictKeys = o.mention.filter(_.outcome == ResolutionOutcome.Conflict).map(_.key).toSet
     for c <- o.mentionClusters; (a, i) <- c.members.zipWithIndex; b <- c.members.drop(i + 1) do
       assert(!conflictKeys.contains((a, b)), s"conflict pair merged: $a $b")
+    // Phase 11b ER-2: no accepted decision contradicts the clusters
+    val clOf = o.mentionClusters.flatMap(c => c.members.map(_ -> c.resolvedId)).toMap
+    for x <- o.mention if x.outcome == ResolutionOutcome.Accepted do
+      assert(clOf.get(x.left) == clOf.get(x.right), s"accepted but not merged: ${x.key}")
     assert(sm.unresolvedRateResearcher < 0.2)
     // the original outcome of every cannot-link conflict is recorded
     assert(

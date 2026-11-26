@@ -515,7 +515,11 @@ class CollabRepairSpec extends AnyFunSuite:
       "edgeId"                -> edge.edgeId,
       "window"                -> W,
       "jointPublicationCount" -> 1,
-      "evidenceWorkIds"       -> ujson.write(ujson.Arr(ujson.Str(edge.works.head.id)))
+      "evidenceWorkIds"       -> ujson.write(ujson.Arr(ujson.Str(edge.works.head.id))),
+      // Phase 11b: current-run stamps, so the row is refused for its ID, not as stale
+      "edgeLoadRunId"       -> graphRunId.value,
+      "researcherLoadRunId" -> graphRunId.value,
+      "coauthorLoadRunId"   -> graphRunId.value
     )
     def read(t: QueryTemplate, p: Map[String, ParamValue]): Either[StoreFailure, List[ujson.Obj]] =
       (t, p.get("researcherId")) match

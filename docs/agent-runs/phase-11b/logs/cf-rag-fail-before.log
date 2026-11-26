@@ -1,0 +1,90 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\modules\rag)...
+[success] Total time: 4 s, completed Nov 25, 2026, 5:50:39 PM
+[info] compiling 3 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] compiling 4 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] StaleRunSpec:
+[info] - C-F1: a foreign-run A-B edge (B not in R2) yields no coauthor or count fact, and a gap *** FAILED ***
+[info]   StaleRunSpec.this.restsOn(a, stale.edgeId) was true edge: Status: answered. Graph run run:dc7b74c955628d099217f5e05f7c85d03d9375ddc269d69e82c623802292b304; researcher_metrics/export-schema-1/graph.policyVersion=v1/bridge.policyVersion=v1.
+[info]   Verified findings (9 of 9 claims; restated from the cited graph evidence):
+[info]   - display_name of rid:orcid:0000-0002-1825-0097: (stored text) "Alice Archer" [G1]
+[info]   - joint_publications of rid:orcid:0000-0002-1825-0097 and rid:sc:c9d0a0daad59825b4abe9e45b5d8a1d3717fd53a94ba9d8e438e92e6aa1355b6 in 2018-2019: 2 [G3]
+[info]   - joint_publications of rid:orcid:0000-0002-1825-0097 and rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 in 2018-2019: 1 [G4]
+[info]   - joint_publications of rid:orcid:0000-0002-1825-0097 and rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: 1 [G5]
+[info]   - coauthors_listed of rid:orcid:0000-0002-1825-0097 in 2018-2019: 3 [G6]
+[info]   - distinct_coauthors of rid:orcid:0000-0002-1825-0097 in 2018-2019: 2 [G2]
+[info]   - display_name of rid:sc:c9d0a0daad59825b4abe9e45b5d8a1d3717fd53a94ba9d8e438e92e6aa1355b6: (stored text) "Bruno Baker" [G7]
+[info]   - display_name of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859: (stored text) "Chen Cao" [G8]
+[info]   - display_name of rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed: (stored text) "Fatima Farah" [G9]
+[info]   Measures:
+[info]   - Breadth (distinct_coauthors) counts different coauthors; it says nothing about how often they worked together.
+[info]   - Intensity (weighted_degree, joint_publications) counts joint publications, so repeated collaboration with the same people raises it.
+[info]   Identity: 'Alice Archer' -> rid:orcid:0000-0002-1825-0097 (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0) (StaleRunSpec.scala:57)
+[info] - C-F1: no path, hop or path length rests on a foreign-run edge *** FAILED ***
+[info]   StaleRunSpec.this.restsOn(a1, af.edgeId) was true Status: answered. Graph run run:dc7b74c955628d099217f5e05f7c85d03d9375ddc269d69e82c623802292b304; researcher_metrics/export-schema-1/graph.policyVersion=v1/bridge.policyVersion=v1.
+[info]   Verified findings (10 of 10 claims; restated from the cited graph evidence):
+[info]   - display_name of rid:orcid:0000-0002-1825-0097: (stored text) "Alice Archer" [G1]
+[info]   - display_name of rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed: (stored text) "Fatima Farah" [G2]
+[info]   - shortest_path of rid:orcid:0000-0002-1825-0097 and rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: (stored text) "rid:orcid:0000-0002-1825-0097>rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed" [G4]
+[info]   - path_length of rid:orcid:0000-0002-1825-0097 and rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: 1 [G5]
+[info]   - path_exists of rid:orcid:0000-0002-1825-0097 and rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: true [G6]
+[info]   - joint_publications of rid:orcid:0000-0002-1825-0097 and rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: 1 [G3]
+[info]   - component_id of rid:orcid:0000-0002-1825-0097 in 2018-2019: cc:rid:orcid:0000-0002-1825-0097 [G7]
+[info]   - component_size of rid:orcid:0000-0002-1825-0097 in 2018-2019: 3 [G8]
+[info]   - component_id of rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: not stored [G9]
+[info]   - component_size of rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed in 2018-2019: not stored [G10]
+[info]   Measures:
+[info]   - Intensity (weighted_degree, joint_publications) counts joint publications, so repeated collaboration with the same people raises it.
+[info]   - Connectivity (components, coreness, paths) describes reachability in the coauthorship graph of the window.
+[info]   Identity: 'Alice Archer' -> rid:orcid:0000-0002-1825-0097 (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0)
+[info]   Identity: 'Fatima Farah' -> rid:sc:73555b954f41e2cbdb51c4e1275d0c7ea8f410545c2aee8e19b0a174bd4b24ed (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0)
+[info]   Gap (work_unavailable): work:dblp:conf/fixture/R1-alice-fatima: no such work vertex (StaleRunSpec.scala:82)
+[info] - C-F1: a current edge to a coauthor vertex of another run is refused as a whole row *** FAILED ***
+[info]   StaleRunSpec.this.facts(a).exists(((f: scholarchain.rag.Fact) => f.attribute.==("joint_publications").&&(f.subjects.contains[scala.Predef.String](scholarchain.rag.CollabFixture.bruno.rid)))) was true (StaleRunSpec.scala:106)
+[info] - C-F1: a work vertex of another run gives no title or year fact, and a gap *** FAILED ***
+[info]   StaleRunSpec.this.facts(a).exists(((f: scholarchain.rag.Fact) => f.subjects.contains[scala.Predef.String](w4.id).&&(scala.Predef.Set.apply[java.lang.String]("title", "year").apply(f.attribute)))) was true Status: answered. Graph run run:dc7b74c955628d099217f5e05f7c85d03d9375ddc269d69e82c623802292b304; researcher_metrics/export-schema-1/graph.policyVersion=v1/bridge.policyVersion=v1.
+[info]   Verified findings (7 of 7 claims; restated from the cited graph evidence):
+[info]   - display_name of rid:orcid:0000-0002-1825-0097: (stored text) "Alice Archer" [G1]
+[info]   - max_team_size of rid:orcid:0000-0002-1825-0097 in 2020-2021: 5 [G2]
+[info]   - max_team_size_works of rid:orcid:0000-0002-1825-0097 in 2020-2021: work:dblp:conf/fixture/W4 [G3]
+[info]   - mean_team_size of rid:orcid:0000-0002-1825-0097 in 2020-2021: 3.5 [G4]
+[info]   - publications of rid:orcid:0000-0002-1825-0097 in 2020-2021: 2 [G5]
+[info]   - title of work:dblp:conf/fixture/W4: (stored text) "A Five-Author Study of Collaboration Graphs" [G6]
+[info]   - year of work:dblp:conf/fixture/W4: 2020 [G7]
+[info]   Identity: 'Alice Archer' -> rid:orcid:0000-0002-1825-0097 (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0) (StaleRunSpec.scala:118)
+[info] - C-F1: affiliation rows of another run are neither facts nor counted, and leave a gap *** FAILED ***
+[info]   aff.exists(((_$14: scholarchain.rag.Fact) => _$14.subjects.contains[scala.Predef.String](scholarchain.rag.CollabFixture.bruno.rid))) was true edge (StaleRunSpec.scala:144)
+[info] - C-F1: candidate context drops affiliations and coauthors of another run *** FAILED ***
+[info]   List("Westfield University (inst:ror:04west0000)") was not empty Candidate(rid:sc:804c85223bbab9fb393c2517218039e2bddaf21add9133093c2984eb040ea643,Wei Zhang,List(Wei Zhang),List(dblp-person:weiW),List(Westfield University (inst:ror:04west0000)),List(rid:sc:68f957fc99ecd14ce444c6b6436dc9d6a332d15e174d0a0f294782e737037f70),None,0,0,graph:neptune-ro/ResearcherById/v1:0001) (StaleRunSpec.scala:160)
+[info] - C-F2: a metric stamped by run R1 on a vertex of run R2 is not reported, and a gap *** FAILED ***
+[info]   StaleRunSpec.this.facts(a).exists(((f: scholarchain.rag.Fact) => f.attribute.==("distinct_coauthors").&&(f.subjects.==(scala.List.apply[scala.Predef.String](scholarchain.rag.CollabFixture.alice.rid))))) was true R1 (StaleRunSpec.scala:179)
+[info] - C-F2: a current stamp without a value is not 'not stored' evidence, but a gap *** FAILED ***
+[info]   StaleRunSpec.this.facts(a).exists(((_$19: scholarchain.rag.Fact) => _$19.attribute.==("distinct_coauthors"))) was true (StaleRunSpec.scala:197)
+[info] - C-F2: a stale component ID never proves that no path exists *** FAILED ***
+[info]   StaleRunSpec.this.facts(a).exists(((f: scholarchain.rag.Fact) => f.attribute.==("path_exists").&&(f.note.contains("different connected components")))) was true Status: answered. Graph run run:dc7b74c955628d099217f5e05f7c85d03d9375ddc269d69e82c623802292b304; researcher_metrics/export-schema-1/graph.policyVersion=v1/bridge.policyVersion=v1.
+[info]   Verified findings (8 of 8 claims; restated from the cited graph evidence):
+[info]   - display_name of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859: (stored text) "Chen Cao" [G1]
+[info]   - display_name of rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566: (stored text) "Jon Jung" [G2]
+[info]   - path_within_depth_4 of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 and rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 in 2020-2021: false [G3]
+[info]   - path_exists of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 and rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 in 2020-2021: false [G8]
+[info]   - component_id of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 in 2020-2021: cc:rid:orcid:0000-0002-1825-0097 [G4]
+[info]   - component_size of rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 in 2020-2021: 8 [G5]
+[info]   - component_id of rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 in 2020-2021: cc:rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 [G6]
+[info]   - component_size of rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 in 2020-2021: 3 [G7]
+[info]   Identity: 'Chen Cao' -> rid:sc:44709c497e49c7da8f50c55f18bf813d054961101288e5864788724dd002e859 (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0)
+[info]   Identity: 'Jon Jung' -> rid:sc:913476a1056c86803719d9d3ac682c8462a8def1b6d3aa642d9f7042cd4f9566 (unique_name_match; resolution confidence not recorded; unresolved mention pairs 0) (StaleRunSpec.scala:206)
+[info] Run completed in 2 seconds, 802 milliseconds.
+[info] Total number of tests run: 9
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 0, failed 9, canceled 0, ignored 0, pending 0
+[info] *** 9 TESTS FAILED ***
+[error] Failed tests:
+[error] 	scholarchain.rag.StaleRunSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 23 s, completed Nov 25, 2026, 5:51:02 PM

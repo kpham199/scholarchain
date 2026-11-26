@@ -219,7 +219,8 @@ class RepairSpec extends AnyFunSuite:
     val drafts =
       List(dr(ms(0), ms(1), Accepted), dr(ms(1), ms(2), Accepted), dr(ms(0), ms(2), Rejected))
     val (_, ds) = Clusters.mentionClusters(d, drafts)
-    val c       = ds.find(_.outcome == Conflict).get
+    // Phase 11b ER-2: the two cut accepts are now conflicts too, so select the rejected pair by key
+    val c = ds.find(x => x.key == dr(ms(0), ms(2), Rejected).key && x.outcome == Conflict).get
     assert(
       c.reasons == List("score_below_review", "transitive_cannot_link", "original_outcome_rejected")
     )

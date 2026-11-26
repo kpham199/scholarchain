@@ -1,0 +1,41 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] scalafmt: Formatting 1 Scala sources (C:\Users\kalvi\scholarchain\tests)...
+[success] Total time: 5 s, completed Nov 25, 2026, 6:37:29 PM
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[info] P11bErClusterSpec:
+[info] - [guard] ER-1 precondition: the real policy accepts every link of the J. Smith chain
+[info] - [fail-before] ER-1: the real pipeline never merges John Smith and Jane Smith through two initial-only J. Smith mentions
+[info] - [fail-before] ER-1: a three-group W. Zhang chain never joins Wei, Wen and Wu Zhang, and each keeps its aligned initial
+[info] - [fail-before] ER-1 / category 6: two Wei Zhangs on one paper are never one researcher (Spark would count one team member for two slots)
+[info] - [fail-before] ER-2 / category 6: an ORCID chain that joins two iDs keeps the ORCID pair merged under its ORCID id, and no accepted decision is left unmerged
+[info] - [fail-before] category 6 and 9: on the union of every fixture the ER output meets the Spark-facing contract
+[info] - [guard] category 6: the SP-1 Mueller/Müller slot reaches Spark as an OPEN decision with two separate researchers, the other slots merged
+[info] - [guard] category 9: a 120-author paper in two sources resolves to exactly 120 researchers; two common-name slots stay apart
+[info] P11bEvalRunnerSpec:
+[info] - [guard] ER-3 fixture: EvalRunner reads the files, sees 4 labeled rows and splits 2 / 2
+[info] - [fail-before] ER-3: the EvalRunner headline scores the OUTPUT clusters and discloses the labeled pair the pipeline never decided
+[info] Run completed in 3 seconds, 170 milliseconds.
+[info] Total number of tests run: 10
+[info] Suites: completed 2, aborted 0
+[info] Tests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 14 s, completed Nov 25, 2026, 6:37:44 PM
+[info] AdversarialCollabStaleRunSpec:
+[info] - FAKES ONLY: control: with every stamp current, Alice's 2020-2021 coauthors are listed
+[info] - FAKES ONLY: C-F1: a foreign-run Alice-Jon edge, cited by an adversarial model, is no fact, no count and no verified claim
+[info] - FAKES ONLY: C-F1: no path, path length or 'path exists' rests on a foreign-run edge to another component; a negative rests only on current component IDs
+[info] - FAKES ONLY: C-F1: an edge stamp that is a near-miss of the current run (case, whitespace, prefix, null, missing, number) is refused
+[info] - FAKES ONLY: C-F2: a per-window metric left by run R1 (value 999) on a vertex of run R2 is never reported or verified
+[info] - FAKES ONLY: C-F2: control: the same 999 claim against a current c_r of 2 is not verified
+[info] - FAKES ONLY: C-F20: a stale edge and a stale metric together still leave current evidence usable and both gaps recorded
+[info] Run completed in 2 seconds, 826 milliseconds.
+[info] Total number of tests run: 7
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 7, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 4 s, completed Nov 25, 2026, 6:37:47 PM

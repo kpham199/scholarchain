@@ -65,6 +65,12 @@ final case class RunResult(
 object Pipeline:
   val JobName = "spark-collaboration-analysis"
 
+  /** How the window graph treats an author slot of one canonical work that entity resolution left
+    * open across sources (see [[Canonical]] and [[Metrics]]). Recorded in the run provenance.
+    */
+  val UnresolvedSlotPolicy: String =
+    "one-representative-per-slot-v1: a slot (same position, different source records of one canonical work) whose mentions have an open (unresolved or conflict) decision counts once in team size, pairs, C_r and W_r; the researcher of the preferred source (dblp, crossref, openalex, then smaller ID) represents it on that work, the others are shadowed on that work only; no researcher IDs are merged and edges_authored keeps every source authorship."
+
   private def withWindow(df: DataFrame, w: TimeWindow): DataFrame =
     df.withColumn("window", lit(WindowLabel.of(w)))
       .withColumn("windowStart", lit(w.startYear))
@@ -530,6 +536,7 @@ object Pipeline:
       "graph.windows"                -> windows.map(WindowLabel.of).mkString(","),
       "graph.configuredWindow"       -> WindowLabel.of(pol.graphWindow),
       "graph.policyVersion"          -> pol.graphPolicyVersion,
+      "graph.unresolvedSlotPolicy"   -> UnresolvedSlotPolicy,
       "bridge.maxHops"               -> pol.bridgeMaxHops.toString,
       "bridge.minScore"              -> pol.bridgeMinScore.toString,
       "bridge.policyVersion"         -> pol.bridgePolicyVersion,
@@ -721,6 +728,7 @@ object Pipeline:
         "Checkpoints are not cleaned up: the per-nonce checkpoint directory is never deleted by the job, and superseded persisted frames of label propagation are not unpersisted (known limitation; a cleanup policy is deferred to the cluster run).",
         "Label propagation compares summed edge weights exactly: its tie rule is deterministic only because the weights are integer joint-publication counts (known limitation).",
         "C_r and W_r exclude collaborators on works above the Hadoop team size limit (no pair records).",
+        s"Unresolved cross-source author slots: $UnresolvedSlotPolicy Affected works: canonical.work.unresolvedSlotSplit; splits no open decision names are only flagged by canonical.work.teamSizeAboveMaxSourceTeam.",
         "Symbols P_r, C_r, T_r, A_r, M_r, W_r are defined in Metrics.scala; the brief did not define them.",
         "The Phase 4 output has no Topic records and no work_topic links: the Topic table is empty.",
         "Configuration values are PROVISIONAL until the human ratifies them."

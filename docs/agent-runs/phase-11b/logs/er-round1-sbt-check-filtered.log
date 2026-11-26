@@ -1,0 +1,51 @@
+[success] Total time: 3 s, completed Nov 25, 2026, 4:23:22 PM
+[success] Total time: 2 s, completed Nov 25, 2026, 4:23:24 PM
+[success] Total time: 4 s, completed Nov 25, 2026, 4:23:29 PM
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] Passed: Total 0, Failed 0, Errors 0, Passed 0
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] Total number of tests run: 64
+[info] Suites: completed 6, aborted 0
+[info] Tests: succeeded 64, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 375
+[info] Suites: completed 7, aborted 0
+[info] Tests: succeeded 375, failed 0, canceled 0, ignored 0, pending 0
+[success] Total time: 8 s, completed Nov 25, 2026, 4:23:37 PM
+[info] - DynamoDB put carries the condition expression; ConditionalCheckFailed maps to ConditionFailed
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] - condition 3: latencyMs -1 is reported as clockFailed, never as a latency or a metric
+[info] - condition 3 (real runtime): a failing clock gives clockFailed, not -1
+[info] - condition 3: a negative latency is null with clockFailed, in every view and the metrics
+[info] - pending jobs refuse a same-run reload; an unknown job status is FAILED, never skipped
+[info] Total number of tests run: 401
+[info] Suites: completed 9, aborted 0
+[info] Tests: succeeded 401, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 73
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 73, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 137
+[info] Suites: completed 12, aborted 0
+[info] Tests: succeeded 137, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 65
+[info] Suites: completed 15, aborted 0
+[info] Tests: succeeded 65, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 111
+[info] Suites: completed 8, aborted 0
+[info] Tests: succeeded 111, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 57
+[info] Suites: completed 4, aborted 0
+[info] Tests: succeeded 57, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 217
+[info] Suites: completed 17, aborted 0
+[info] Tests: succeeded 217, failed 0, canceled 0, ignored 0, pending 0
+[info] Total number of tests run: 476
+[info] Suites: completed 41, aborted 0
+[info] Tests: succeeded 476, failed 0, canceled 0, ignored 7, pending 4
+[success] Total time: 880 s (0:14:40.0), completed Nov 25, 2026, 4:38:17 PM
+EXIT=0
+
+[exited with code 0]

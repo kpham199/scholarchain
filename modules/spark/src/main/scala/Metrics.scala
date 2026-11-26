@@ -15,7 +15,19 @@ import org.apache.spark.sql.types.*
   *     the window. Collaborators on works whose team is over the Hadoop team limit (no pair
   *     records) are not counted; the run counts such works (`worksWithTeamOver1ButNoPairs`).
   *   - `t_r`: T_r, total team size: sum of the team sizes of the researcher's works (team size =
-  *     number of distinct canonical researchers on the work, the researcher included).
+  *     number of distinct canonical researchers on the work, the researcher included, where an
+  *     unresolved cross-source author slot counts once: see below).
+  *
+  * Unresolved cross-source slots (graph.unresolvedSlotPolicy): when two source records of one
+  * canonical work list different researchers at the same position and entity resolution left that
+  * mention pair open (unresolved or conflict), the slot is ONE team position. On that work only the
+  * researcher from the preferred source (dblp, crossref, openalex, then the smaller ID) takes part
+  * in the window graph; the other is shadowed on that work (no team membership, no pair, so it adds
+  * nothing to anyone's p_r, c_r, t_r or w_r through that work). No researcher IDs are merged; both
+  * nodes and both `edges_authored` rows stay. So C_r counts distinct coauthor IDs, and a split slot
+  * contributes one of them per work. Counters: `canonical.work.unresolvedSlotSplit`,
+  * `canonical.slot.openSplit*`, `canonical.authored.unresolvedSlotShadowed`,
+  * `pair.unresolvedSlotShadowed.dropped`, `canonical.work.teamSizeAboveMaxSourceTeam`.
   *   - `a_r`: A_r, average team size = t_r / p_r.
   *   - `m_r`: M_r, maximum team size over the researcher's works; `m_work_ids` lists every work
   *     that attains it (sorted).

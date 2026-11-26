@@ -4,7 +4,8 @@ import scala.collection.mutable
 import scholarchain.core.*
 import scholarchain.core.Ids.*
 import scholarchain.er.adjudication.*
-import scholarchain.er.features.FeatureVersion
+import scholarchain.er.features.{FeatureVersion, MentionView}
+import scholarchain.er.norm.Norm
 import scholarchain.er.policy.*
 
 /** One resolved cluster before provenance is attached. `members` ascending by [[IdOrder]]. */
@@ -39,11 +40,27 @@ object Clusters:
       .toList
       .sortBy(_.head)(using IdOrder)
 
+  /** Accepted edges that survive a component split, strongest tier first: exact-ID or
+    * deterministic-bibliographic accepts, then exact-ID accepts only.
+    */
+  private val SplitTiers: List[Draft => Boolean] = List(
+    d => d.path == ResolutionPath.ExactId || d.path == ResolutionPath.DeterministicBibliographic,
+    d => d.path == ResolutionPath.ExactId
+  )
+
+  /** Reason added to an accepted decision whose endpoints the output did not merge. */
+  val AcceptedNotMerged = "accepted_not_merged_component_split"
+
   /** Clusters are formed from ACCEPTED edges only. A component is a "conflicted component" when it
-    * transitively joins a pair that has a rejected or conflict decision, or when `extraViolations`
-    * (for example two distinct ORCID iDs) says so. A conflicted component is NOT merged: its
-    * members become singletons and each violating pair gets a `conflict` decision with reason
-    * `transitive_cannot_link` (a missing decision is added). Nothing is merged silently.
+    * transitively joins a pair that has a rejected or conflict decision, or when `violations` (for
+    * example two distinct ORCID iDs, or incompatible names of members that were never a candidate
+    * pair) says so. Each violating pair gets a `conflict` decision with its reason code (a missing
+    * decision is added). A conflicted component is split conservatively: only its exact-ID and
+    * deterministic-bibliographic accepted edges are kept; a part that still has a violation keeps
+    * only its exact-ID edges; a part that still has one becomes singletons. Every accepted decision
+    * whose endpoints end in different clusters becomes a `conflict` with reasons
+    * [[AcceptedNotMerged]] and `original_outcome_accepted`, so no accepted decision contradicts the
+    * clusters. Nothing is merged silently.
     */
   def form(
       kind: EntityKind,
@@ -53,38 +70,54 @@ object Clusters:
       idOf: List[String] => String,
       uniqueOf: List[String] => String
   ): (List[ClusterOut], List[Draft]) =
-    val accepted = drafts.filter(_.outcome == ResolutionOutcome.Accepted).map(_.key)
-    val comps    = components(nodes, accepted)
-    val compOf   = comps.zipWithIndex.flatMap((c, i) => c.map(_ -> i)).toMap
-    val cannot   = drafts.filter(d =>
-      d.outcome == ResolutionOutcome.Rejected || d.outcome == ResolutionOutcome.Conflict
-    )
+    val acceptedDrafts                   = drafts.filter(_.outcome == ResolutionOutcome.Accepted)
+    val comps                            = components(nodes, acceptedDrafts.map(_.key))
+    val compOf                           = comps.zipWithIndex.flatMap((c, i) => c.map(_ -> i)).toMap
+    def inOneComp(d: Draft): Option[Int] =
+      compOf.get(d.left).filter(i => compOf.get(d.right).contains(i))
+    val cannotByComp = drafts
+      .filter(d =>
+        d.outcome == ResolutionOutcome.Rejected || d.outcome == ResolutionOutcome.Conflict
+      )
+      .flatMap(d => inOneComp(d).map(_ -> d))
+      .groupMap(_._1)(_._2)
+    val acceptedByComp =
+      acceptedDrafts.flatMap(d => inOneComp(d).map(_ -> d)).groupMap(_._1)(_._2)
     val viol = mutable.Map.empty[(String, String), String]
-    comps.zipWithIndex.foreach { (c, i) =>
-      cannot
-        .filter(d => compOf.get(d.left).contains(i) && compOf.get(d.right).contains(i))
-        .foreach(d => viol((d.left, d.right)) = "transitive_cannot_link")
-      violations(c).foreach((k, code) => viol.getOrElseUpdate(k, code))
-    }
-    val badComps = comps.zipWithIndex.collect {
-      case (c, i)
-          if viol.keys.exists((l, r) => compOf.get(l).contains(i) && compOf.get(r).contains(i)) =>
-        i
-    }.toSet
+    def resolve(i: Int, c: List[String], tiers: List[Draft => Boolean]): List[List[String]] =
+      val set = c.toSet
+      val vs  = cannotByComp
+        .getOrElse(i, Nil)
+        .filter(d => set(d.left) && set(d.right))
+        .map(_.key -> "transitive_cannot_link") ++ violations(c)
+      if vs.isEmpty then List(c)
+      else
+        vs.foreach((k, code) => viol.getOrElseUpdate(k, code))
+        tiers match
+          case t :: rest =>
+            val edges = acceptedByComp
+              .getOrElse(i, Nil)
+              .filter(d => t(d) && set(d.left) && set(d.right))
+              .map(_.key)
+            components(c, edges).flatMap(resolve(i, _, rest))
+          case Nil => c.map(m => List(m))
+    val clustersRaw = comps.zipWithIndex.flatMap((c, i) => resolve(i, c, SplitTiers))
+    val clusterOf   = clustersRaw.zipWithIndex.flatMap((c, j) => c.map(_ -> j)).toMap
+    def demote(d: Draft, code: String): Draft =
+      val base =
+        if d.path == ResolutionPath.LlmAdjudicated then
+          d.copy(path = ResolutionPath.Probabilistic, adjudication = None)
+        else d
+      base.copy(
+        outcome = ResolutionOutcome.Conflict,
+        // the ORIGINAL outcome stays visible as a reason code
+        reasons = (base.reasons :+ code :+ s"original_outcome_${d.outcome.wire}").distinct
+      )
     val byKey   = drafts.map(d => d.key -> d).toMap
     val updated = viol.toList.sortBy(_._1)(using PairOrd).map { case (k, code) =>
       byKey.get(k) match
-        case Some(d) =>
-          val base =
-            if d.path == ResolutionPath.LlmAdjudicated then
-              d.copy(path = ResolutionPath.Probabilistic, adjudication = None)
-            else d
-          base.copy(
-            outcome = ResolutionOutcome.Conflict,
-            // the ORIGINAL outcome stays visible as a reason code
-            reasons = (base.reasons :+ code :+ s"original_outcome_${d.outcome.wire}").distinct
-          )
-        case None =>
+        case Some(d) => demote(d, code)
+        case None    =>
           Draft(
             kind,
             k._1,
@@ -96,12 +129,15 @@ object Clusters:
             Nil
           )
     }
-    val updKeys   = updated.map(_.key).toSet
+    val updKeys                  = updated.map(_.key).toSet
+    def split(d: Draft): Boolean = (clusterOf.get(d.left), clusterOf.get(d.right)) match
+      case (Some(a), Some(b)) => a != b
+      case _                  => false
+    val notMerged =
+      acceptedDrafts.filter(d => !updKeys(d.key) && split(d)).map(demote(_, AcceptedNotMerged))
+    val changed   = updKeys ++ notMerged.map(_.key)
     val allDrafts =
-      (drafts.filterNot(d => updKeys(d.key)) ++ updated).sortBy(_.key)(using PairOrd)
-    val clustersRaw = comps.zipWithIndex.flatMap { (c, i) =>
-      if badComps(i) then c.map(m => List(m)) else List(c)
-    }
+      (drafts.filterNot(d => changed(d.key)) ++ updated ++ notMerged).sortBy(_.key)(using PairOrd)
     val ids = clustersRaw.map(c => c -> idOf(c))
     val dup = ids.groupBy(_._2).filter(_._2.size > 1).keySet
     val out = ids.map { (c, id) =>
@@ -109,12 +145,26 @@ object Clusters:
     }
     (out.sortBy(_.members.head)(using IdOrder), allDrafts)
 
+  /** Deterministic cannot-link between two mentions that were never a candidate pair: one work at
+    * two positions, different dblp homonym numbers, or incompatible names
+    * ([[Norm.nameCompatible]]).
+    */
+  def mentionCannotLink(a: MentionView, b: MentionView): Option[String] =
+    if a.workId == b.workId && a.position != b.position then
+      Some("transitive_same_work_different_position")
+    else if a.name.homonym.isDefined && b.name.homonym.isDefined && a.name.homonym != b.name.homonym
+    then Some("transitive_dblp_homonym_differs")
+    else if !Norm.nameCompatible(a.name, b.name) then Some("transitive_name_incompatible")
+    else None
+
   /** Researcher clusters. Id: `rid:orcid:` when all members with an ORCID share one, else
     * [[ResearcherId.fromCluster]] of the smallest member mention ref. Two different ORCID iDs in
-    * one component make it a conflicted component.
+    * one component, or two members without a decision between them that [[mentionCannotLink]]
+    * separates, make it a conflicted component.
     */
   def mentionClusters(data: ErData, drafts: List[Draft]): (List[ClusterOut], List[Draft]) =
-    val orcid = (m: String) => data.views.get(m).flatMap(_.orcid)
+    val orcid   = (m: String) => data.views.get(m).flatMap(_.orcid)
+    val decided = drafts.map(_.key).toSet
     def violations(c: List[String]): List[((String, String), String)] =
       val reps = c
         .flatMap(m => orcid(m).map(_ -> m))
@@ -122,7 +172,17 @@ object Clusters:
         .toList
         .sortBy(_._1)
         .map(_._2.map(_._2).min(using IdOrder))
-      reps.zip(reps.drop(1)).map((a, b) => canon(a, b) -> "transitive_orcid_conflict")
+      val orcidViol =
+        reps.zip(reps.drop(1)).map((a, b) => canon(a, b) -> "transitive_orcid_conflict")
+      val vs       = c.flatMap(data.views.get)
+      val pairwise = for
+        (a, i) <- vs.zipWithIndex
+        b      <- vs.drop(i + 1)
+        k = canon(a.ref, b.ref)
+        if !decided(k)
+        code <- mentionCannotLink(a, b)
+      yield k -> code
+      orcidViol ++ pairwise
     def idOf(c: List[String]): String =
       val os = c.flatMap(orcid).distinct
       os match

@@ -1,0 +1,13 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] compiling 3 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[error] -- [E008] Not Found Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\p11b\SparkProbe.scala:5:23 
+[error] 5 |    val s = org.apache.spark.sql.SparkSession.builder().master("local[1]").getOrCreate()
+[error]   |            ^^^^^^^^^^^^^^^^
+[error]   |            value spark is not a member of org.apache
+[error] one error found
+[error] (tests / Test / compileIncremental) Compilation failed
+[error] Total time: 12 s, completed Nov 25, 2026, 6:26:31 PM

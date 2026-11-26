@@ -35,6 +35,11 @@ class PipelineSpec extends AnyFunSuite:
   private val w7 = "work:dblp:t/w7" // 2020: Ann, Gus1
   private val w8 = "work:dblp:t/w8" // 2021: Bob, Gus2 (Gus1 and Gus2 are in conflict, unmerged)
   private val ghost = "work:dblp:t/ghost" // author-paper record without a work record
+  // SP-1 fixture (only with FixtureOpts.slotSplit): one work in dblp (wm) and crossref (wmx), one
+  // work cluster. Slot 0 is "Hans Müller" in dblp and "Hans Mueller" in crossref; entity
+  // resolution left that pair Unresolved (aligned_slot_name_mismatch), so they are two researchers.
+  private val wm  = "work:dblp:t/wm"
+  private val wmx = "work:doi:10.1/wm"
 
   private case class M(work: String, pos: Int, name: String, who: String, source: SourceType)
   private val mentions = List(
@@ -57,7 +62,17 @@ class PipelineSpec extends AnyFunSuite:
     M(w8, 0, "Bob", "Bob", SourceType.Dblp),
     M(w8, 1, "Gus", "Gus2", SourceType.Dblp)
   )
+  private val slotMentions = List(
+    M(wm, 0, "Hans Müller", "HansD", SourceType.Dblp),
+    M(wm, 1, "Ann Lee", "AnnLee", SourceType.Dblp),
+    M(wm, 2, "Bo Chen", "BoChen", SourceType.Dblp),
+    M(wmx, 0, "Hans Mueller", "HansC", SourceType.Crossref),
+    M(wmx, 1, "Ann Lee", "AnnLee", SourceType.Crossref),
+    M(wmx, 2, "Bo Chen", "BoChen", SourceType.Crossref)
+  )
   private val years = Map(
+    wm    -> 2020,
+    wmx   -> 2020,
     w1    -> 2020,
     w1x   -> 2020,
     w2    -> 2021,
@@ -103,7 +118,8 @@ class PipelineSpec extends AnyFunSuite:
       badSchemaPair: Boolean = false,
       badIdPair: Boolean = false,
       teamsVersion: String = "v-test",
-      unmappedPair: Boolean = false
+      unmappedPair: Boolean = false,
+      slotSplit: Boolean = false
   )
 
   private def writeFixture(root: File, opts: FixtureOpts = FixtureOpts()): InputPaths =
@@ -112,10 +128,28 @@ class PipelineSpec extends AnyFunSuite:
     def d(n: String)   = new File(root, n)
     def rid(s: String) =
       ResearcherId.parse(s).fold(e => throw new AssertionError(e.toString), identity)
-    val dblpWorks = List(w1, w2, w3, w4, w5, w6, w7, w8)
+    val ms        = mentions ++ (if opts.slotSplit then slotMentions else Nil)
+    val dblpWorks =
+      List(w1, w2, w3, w4, w5, w6, w7, w8) ++ (if opts.slotSplit then List(wm) else Nil)
+    val slotWorks =
+      if opts.slotSplit then
+        List(
+          WorkRecord(
+            1,
+            wid(wmx),
+            SourceType.Crossref,
+            "10.1/wm",
+            "Title of wm (crossref)",
+            2020,
+            Some("10.1/wm"),
+            None,
+            workProv
+          )
+        )
+      else Nil
     writeNdjsonGz(
       d("work"),
-      dblpWorks.map(w =>
+      slotWorks ++ dblpWorks.map(w =>
         WorkRecord(
           1,
           wid(w),
@@ -141,11 +175,11 @@ class PipelineSpec extends AnyFunSuite:
     )
     writeNdjsonGz(
       d("mention"),
-      mentions.map(m => AuthorMention(1, wid(m.work), m.pos, m.source, m.name, None, None, prov))
+      ms.map(m => AuthorMention(1, wid(m.work), m.pos, m.source, m.name, None, None, prov))
     )
     writeNdjsonGz(
       d("authorPaper"),
-      mentions.map(m =>
+      ms.map(m =>
         AuthorPaperRecord(
           1,
           mref(m.work, m.pos),
@@ -167,10 +201,17 @@ class PipelineSpec extends AnyFunSuite:
         teamsP
       )
     )
-    def m(w: String, pos: Int) = mentions.find(x => x.work == w && x.pos == pos).get
+    def m(w: String, pos: Int) = ms.find(x => x.work == w && x.pos == pos).get
+    val slotPairs              =
+      if opts.slotSplit then
+        for
+          w      <- List(wm, wmx)
+          (i, j) <- List((0, 1), (0, 2), (1, 2))
+        yield pairRecord(m(w, i), m(w, j))
+      else Nil
     writeNdjsonGz(
       d("pair"),
-      List(
+      slotPairs ++ List(
         pairRecord(m(w1, 0), m(w1, 1)),
         pairRecord(m(w1, 0), m(w1, 2)),
         pairRecord(m(w1, 1), m(w1, 2)),
@@ -247,7 +288,7 @@ class PipelineSpec extends AnyFunSuite:
       )
     )
     // Phase 5 output: researcher clusters (every mention once) and the work cluster
-    val clusterRows = mentions.groupBy(_.who).toList.sortBy(_._1).map { (who, ms) =>
+    val clusterRows = ms.groupBy(_.who).toList.sortBy(_._1).map { (who, ms) =>
       ResolvedCluster(
         1,
         EntityKind.Mention,
@@ -271,6 +312,12 @@ class PipelineSpec extends AnyFunSuite:
         )
       else Nil
     writeNdjsonGz(d("researcherCluster"), clusterRows ++ extraMentionCluster)
+    val slotWorkCluster =
+      if opts.slotSplit then
+        List(
+          ResolvedCluster(1, EntityKind.Work, wmx, List(wm, wmx).sorted(using IdOrder), "v1", prov)
+        )
+      else Nil
     val extraWorkCluster =
       if opts.dupWork then List(ResolvedCluster(1, EntityKind.Work, w1, List(w1), "v1", prov))
       else Nil
@@ -278,9 +325,9 @@ class PipelineSpec extends AnyFunSuite:
       d("workCluster"),
       List(
         ResolvedCluster(1, EntityKind.Work, w1x, List(w1, w1x).sorted(using IdOrder), "v1", prov)
-      ) ++ extraWorkCluster
+      ) ++ extraWorkCluster ++ slotWorkCluster
     )
-    def dec(l: String, r: String, outcome: ResolutionOutcome) =
+    def dec(l: String, r: String, outcome: ResolutionOutcome, reason: String = "fixture") =
       val List(lo, hi) = List(l, r).sorted(using IdOrder)
       ResolutionDecision(
         1,
@@ -293,7 +340,7 @@ class PipelineSpec extends AnyFunSuite:
         "v1",
         "er-features-v1",
         Nil,
-        List("fixture"),
+        List(reason),
         None,
         prov
       )
@@ -302,7 +349,16 @@ class PipelineSpec extends AnyFunSuite:
       List(
         dec(mref(w7, 1).value, mref(w8, 1).value, ResolutionOutcome.Conflict),
         dec(mref(w3, 1).value, mref(w6, 0).value, ResolutionOutcome.Unresolved)
-      )
+      ) ++ (if opts.slotSplit then
+              List(
+                dec(
+                  mref(wm, 0).value,
+                  mref(wmx, 0).value,
+                  ResolutionOutcome.Unresolved,
+                  "aligned_slot_name_mismatch"
+                )
+              )
+            else Nil)
     )
     InputPaths(
       d("authorPaper").getPath,
@@ -413,6 +469,67 @@ class PipelineSpec extends AnyFunSuite:
       counter("violation.publishedIn.venueNodeMissing") == 7L
     ) // all but w2 have an unknown venue
     assert(counter("canonical.topic.nodes") == 0L)
+  }
+
+  test("SP-1: an unresolved cross-source author slot does not inflate team size, C_r or edges") {
+    val r                       = runPipeline(opts = FixtureOpts(slotSplit = true)).result
+    def t(n: String): DataFrame = spark.read.parquet(r.tables.find(_.name == n).get.path)
+    val cs                      = r.counters.toMap
+    val a                       = t("researcher_metrics")
+      .where(col("window") === Full && col("researcherId") === canonical("AnnLee"))
+      .head()
+    // team size is the number of slots (3), not the number of identities (4)
+    assert(a.getAs[Long]("p_r") == 1L)
+    assert(a.getAs[Long]("t_r") == 3L, "teamSize of the split-slot work")
+    assert(a.getAs[Int]("m_r") == 3)
+    // Bo Chen and ONE Hans slot: no extra edge to the second Hans identity
+    assert(a.getAs[Long]("c_r") == 2L, "c_r counts the unresolved slot once")
+    assert(a.getAs[Double]("w_r") == 2.0)
+    val onWork = t("edges_coauthored").where(
+      col("window") === Full && array_contains(col("workIds"), wmx)
+    )
+    assert(onWork.count() == 3L, "one edge per pair of slots")
+    // Spark makes no identity decision: both Hans identities remain separate researcher nodes and
+    // keep their source authorship edges; the dblp one (preferred source) represents the slot in
+    // the window graph
+    val nodes = t("nodes_researcher").select("researcherId").collect().map(_.getString(0)).toSet
+    assert(Set(canonical("HansD"), canonical("HansC")).subsetOf(nodes))
+    val authors = t("edges_authored")
+      .where(col("workId") === wmx)
+      .select("researcherId")
+      .collect()
+      .map(_.getString(0))
+      .toSet
+    assert(authors.contains(canonical("HansD")) && authors.contains(canonical("HansC")))
+    val winNodes = t("researcher_metrics")
+      .where(col("window") === Full)
+      .select("researcherId")
+      .collect()
+      .map(_.getString(0))
+      .toSet
+    assert(winNodes.contains(canonical("HansD")) && !winNodes.contains(canonical("HansC")))
+    // every affected work is flagged and counted
+    assert(cs.get("canonical.work.unresolvedSlotSplit").contains(1L), cs.keys.toList.sorted)
+    assert(cs.get("canonical.slot.openSplit").contains(1L))
+    assert(cs.get("canonical.slot.openSplit.unresolved").contains(1L))
+    assert(cs.get("canonical.slot.openSplit.conflict").contains(0L))
+    assert(cs.get("canonical.authored.unresolvedSlotShadowed").contains(1L))
+    assert(cs.get("pair.unresolvedSlotShadowed.dropped").contains(2L)) // HansC-Ann, HansC-Bo
+    assert(cs.get("canonical.work.teamSizeAboveMaxSourceTeam").contains(0L))
+    val rej = t("rejects").where(col("reason") === "authorship_unresolved_slot_shadowed").collect()
+    assert(rej.length == 1 && rej.head.getAs[String]("entity") == canonical("HansC"))
+    assert(rej.head.getAs[String]("detail").contains(wmx))
+    // the counters and the slot policy reach the run record
+    val report = Wire
+      .read[RunReport](readText(r.outputDir, "_RUN.json"))
+      .fold(es => throw new AssertionError(es.toString), identity)
+    assert(
+      report.counters.exists(x => x.name == "canonical.work.unresolvedSlotSplit" && x.value == 1L)
+    )
+    assert(report.manifest.provenance.parameters.values.contains("graph.unresolvedSlotPolicy"))
+    // the shared fixture has no split slot, and says so
+    assert(counter("canonical.work.unresolvedSlotSplit") == 0L)
+    assert(counter("canonical.work.teamSizeAboveMaxSourceTeam") == 0L)
   }
 
   test("pairs: self pair after resolution dropped, order canonical, duplicate works merged") {

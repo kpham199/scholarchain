@@ -187,32 +187,69 @@ object CollabAdv:
   val codeVersion           = "0123abc"
 
   // ------------------------------------------------------------------ FAKE Neptune
+  /** The run ID of an EARLIER graph run (R1) whose leftovers an upsert-only loader keeps. The
+    * fixture graph itself is run R2 ([[graphRunId]]).
+    */
+  val foreignRunId: String = "run:" + "0" * 64
+
   /** FAKE Neptune openCypher endpoint. Only the exact storage template texts are understood;
     * anything else is an error. `displayNames` and `titles` override stored text (to plant
-    * adversarial content in the graph); `staleIds` get a foreign `loadRunId`. A `ResearcherById`
-    * read of an ID in `failReads` returns a fatal store failure; one in `throwReads` throws.
+    * adversarial content in the graph). A `ResearcherById` read of an ID in `failReads` returns a
+    * fatal store failure; one in `throwReads` throws.
+    *
+    * Run identity (Phase 11b, C-F1, C-F2, C-F20): every row carries the storage run-stamp columns
+    * of its template (`QueryTemplate.runStamps`), and every per-window metric property `P` carries
+    * its own `P__loadRunId` stamp, as the storage planner writes them. Every edge row carries its
+    * own edge ID and edge stamp. By default every stamp is the fixture run ([[graphRunId]]); the
+    * knobs plant data of the earlier run R1 ([[foreignRunId]]):
+    *   - `staleIds`: researcher vertices from R1 (the vertex `loadRunId`, every row column that
+    *     stamps that vertex, and its metric property stamps);
+    *   - `extraEdges`: leftover coauthor edges that exist only in the store (not in the fixture
+    *     works), served next to the fixture edges; `staleEdges`: edge IDs stamped R1;
+    *   - `staleWorks`: work vertices from R1;
+    *   - `staleAffiliationsOf` and `staleInstitutions`: affiliation edges of these researchers, and
+    *     institution vertices, from R1;
+    *   - `propStamps` and `propValues`: per-property overrides `(researcherId, property)` of a
+    *     metric stamp (`None` removes the stamp) and of its value.
     */
   final class AdvNeptune(
       staleIds: Set[String] = Set.empty,
       displayNames: Map[String, String] = Map.empty,
       titles: Map[String, String] = Map.empty,
       failReads: Set[String] = Set.empty,
-      throwReads: Set[String] = Set.empty
+      throwReads: Set[String] = Set.empty,
+      extraEdges: List[Edge] = Nil,
+      staleEdges: Set[String] = Set.empty,
+      staleWorks: Set[String] = Set.empty,
+      staleAffiliationsOf: Set[String] = Set.empty,
+      staleInstitutions: Set[String] = Set.empty,
+      propStamps: Map[(String, String), Option[String]] = Map.empty,
+      propValues: Map[(String, String), ujson.Value] = Map.empty
   ) extends GraphQueryPort:
     val calls = mutable.ListBuffer.empty[(String, ujson.Value)]
 
     def templatesCalled: List[QueryTemplate] =
       calls.toList.flatMap((q, _) => QueryTemplate.values.find(_.text == q))
 
+    private def stamp(stale: Boolean): String = if stale then foreignRunId else graphRunId.value
+    private def vStamp(rid: String): String   = stamp(staleIds.contains(rid))
+    // fixture order is kept exactly; planted leftovers come after it
+    private val edgesNow: List[Edge] = allEdges ++ extraEdges
+
     def researcherNode(p: Person): ujson.Obj =
-      val name  = displayNames.getOrElse(p.rid, p.name)
+      val name    = displayNames.getOrElse(p.rid, p.name)
+      val metrics = windows.flatMap(metricProps(p, _)).toMap ++
+        propValues.collect { case ((r, k), v) if r == p.rid => k -> v }
+      val stamps = metrics.keys.toList.flatMap { k =>
+        propStamps
+          .getOrElse((p.rid, k), Some(vStamp(p.rid)))
+          .map(s => GraphRunStamps.propertyStamp(k) -> ujson.Str(s))
+      }
       val props = Map[String, ujson.Value](
         "displayName"  -> ujson.Str(name),
         "nameVariants" -> ujson.Str(ujson.write(ujson.Arr(ujson.Str(p.name)))),
-        "loadRunId"    -> ujson.Str(
-          if staleIds.contains(p.rid) then "run:" + "0" * 64 else graphRunId.value
-        )
-      ) ++ windows.flatMap(metricProps(p, _))
+        "loadRunId"    -> ujson.Str(vStamp(p.rid))
+      ) ++ metrics ++ stamps
       ujson.Obj(
         "~id"         -> p.rid,
         "~entityType" -> "node",
@@ -221,8 +258,9 @@ object CollabAdv:
       )
 
     private def coRow(e: Edge, me: String): ujson.Obj =
+      val other = if e.a == me then e.b else e.a
       ujson.Obj(
-        "coauthorId"             -> (if e.a == me then e.b else e.a),
+        "coauthorId"             -> other,
         "edgeId"                 -> e.edgeId,
         "window"                 -> e.window,
         "jointPublicationCount"  -> e.works.size,
@@ -230,7 +268,10 @@ object CollabAdv:
         "lastCollaborationYear"  -> e.works.map(_.year).max,
         "evidenceWorkIds"        -> ujson.write(
           ujson.Arr.from(e.works.map(x => ujson.Str(x.id)).sortBy(_.str))
-        )
+        ),
+        "edgeLoadRunId"       -> stamp(staleEdges.contains(e.edgeId)),
+        "researcherLoadRunId" -> vStamp(me),
+        "coauthorLoadRunId"   -> vStamp(other)
       )
 
     def execute(query: String, parametersJson: String): Either[StoreFailure, ujson.Value] =
@@ -249,7 +290,12 @@ object CollabAdv:
             ujson.Arr.from(
               people
                 .filter(_.rid == s("researcherId"))
-                .map(x => ujson.Obj("researcher" -> researcherNode(x)))
+                .map(x =>
+                  ujson.Obj(
+                    "researcher"          -> researcherNode(x),
+                    "researcherLoadRunId" -> vStamp(x.rid)
+                  )
+                )
                 .take(limit)
             )
           )
@@ -267,9 +313,10 @@ object CollabAdv:
                       "~properties" -> ujson.Obj(
                         "title"     -> titles.getOrElse(w.id, w.title),
                         "year"      -> w.year,
-                        "loadRunId" -> graphRunId.value
+                        "loadRunId" -> stamp(staleWorks.contains(w.id))
                       )
-                    )
+                    ),
+                    "workLoadRunId" -> stamp(staleWorks.contains(w.id))
                   )
                 )
                 .take(limit)
@@ -279,14 +326,14 @@ object CollabAdv:
           val me = s("researcherId")
           Right(
             ujson.Arr.from(
-              allEdges.filter(e => e.a == me || e.b == me).map(coRow(_, me)).take(limit)
+              edgesNow.filter(e => e.a == me || e.b == me).map(coRow(_, me)).take(limit)
             )
           )
         case Some(QueryTemplate.CoauthorsInWindow) =>
           val me = s("researcherId")
           Right(
             ujson.Arr.from(
-              allEdges
+              edgesNow
                 .filter(e => (e.a == me || e.b == me) && e.window == s("window"))
                 .map(coRow(_, me))
                 .take(limit)
@@ -299,9 +346,12 @@ object CollabAdv:
                 .filter(_.rid == s("researcherId"))
                 .map(x =>
                   ujson.Obj(
-                    "institutionId" -> x.instId,
-                    "name"          -> x.inst,
-                    "edgeId"        -> affiliationEdge(x)
+                    "institutionId"        -> x.instId,
+                    "name"                 -> x.inst,
+                    "edgeId"               -> affiliationEdge(x),
+                    "edgeLoadRunId"        -> stamp(staleAffiliationsOf.contains(x.rid)),
+                    "researcherLoadRunId"  -> vStamp(x.rid),
+                    "institutionLoadRunId" -> stamp(staleInstitutions.contains(x.instId))
                   )
                 )
                 .take(limit)
