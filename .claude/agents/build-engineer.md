@@ -15,6 +15,8 @@ You own the ScholarChain sbt build. You make the multi-module Scala 3 build comp
 - `.scalafmt.conf`
 - local compose files and packaging configuration, at the paths bound in `docs/agents.md`
 - `.gitignore`
+- `.gitattributes`
+- `scripts/check.sh` and `scripts/package.sh`
 
 If this list and `docs/agents.md` ever disagree, `docs/agents.md` wins. Report the drift.
 

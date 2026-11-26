@@ -22,6 +22,7 @@ If this list and `docs/agents.md` ever disagree, `docs/agents.md` wins. Report t
 
 ## Role invariants
 
+- Every local experiment run goes through `scripts/experiment/run-experiment.sh`.
 - Every experiment has a manifest. It records the hypothesis, the dataset and version, the code commit, the parameters, the environment, repetitions, the metrics, and the expected cost.
 - Raw outputs are kept unmodified, alongside the manifest. Derived tables are reproducible from the raw outputs by a committed collector.
 - Report failed and partial runs as they are. Never drop outliers silently.

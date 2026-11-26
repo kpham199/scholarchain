@@ -3,16 +3,24 @@
 #
 # ScholarChain test-stop hook (floor invariant: test-stop hook), three modes.
 #
-#   run     Run by a human in a normal terminal. Runs the real 'sbt check' from the
-#           repository root and writes the marker only if sbt exits 0, the output
-#           shows sbt success and no error marker, and the source fingerprint is
-#           unchanged between start and end of the run. Same marker format as record.
+#   run     The sanctioned way to run the repository test command, for a human in a
+#           terminal or for an agent through the Bash tool. Agents must use exactly
+#           'bash .claude/hooks/verify-tests-ran.sh run' from the repository root
+#           (guard-dangerous.sh rule 8b enforces the form). Runs the real 'sbt check'
+#           and writes the marker only if sbt exits 0, the output shows sbt success
+#           and no error marker, and the source fingerprint is unchanged between
+#           start and end of the run. The marker is written by this script, not by
+#           an observer hook, so it still works when the harness moves the command
+#           to the background. Same marker format as record plus run-started-utc.
 #
 #   record  PostToolUse(Bash). If the Bash command that just ran was exactly the
 #           repository test command (sbt check, optionally prefixed by
 #           'cd <dir> &&', optionally with sbt flags or a leading 'clean') AND its
 #           output shows sbt success and no sbt error, write .claude/.last-test-run
 #           containing a fingerprint of the current source state. Never blocks.
+#           A command the harness moves to the background (longer than about
+#           180 s, which includes every full 'sbt check' today) reaches this hook
+#           without sbt output, so it records nothing; use 'run' instead.
 #
 #   check   Stop and SubagentStop. If any source file differs from HEAD (modified,
 #           added, deleted or untracked), completion is refused (exit 2) unless the
@@ -30,11 +38,18 @@
 #     changed source file), so touching or back-dating the file does not satisfy
 #     the check; it must match the exact source content that was tested;
 #   - guard-dangerous.sh blocks every Bash command that mentions the marker;
+#     it also blocks executed scripts that mention it (except this file), and
+#     rule 8b lets an agent execute this file with arguments only as the exact
+#     command 'bash .claude/hooks/verify-tests-ran.sh run' from the repository
+#     root (no BASH_ENV= or other prefix, no wrapper, no other segment);
 #   - settings.json denies Write/Edit of the marker.
 #
 # No jq. bash, git, grep, sed, tr, date only.
 
 export LC_ALL=C   # byte-oriented, predictable and fast matching under Git Bash
+# Defence in depth: drop inherited shell functions and aliases (for example an
+# exported 'sbt' or 'git' function) so that only executables on PATH are used.
+builtin unset -f $(builtin compgen -A function) 2>/dev/null; builtin unalias -a 2>/dev/null
 TEST_CMD="sbt check"
 MARKER_REL=".claude/.last-test-run"
 mode="${1:-check}"
@@ -51,7 +66,7 @@ to_unix_path() {
 }
 
 if [ "$mode" = run ]; then
-  payload=""   # run mode is started from a terminal: do not wait for hook JSON on stdin
+  payload=""   # run mode is not a hook: never wait for hook JSON on stdin
 else
   payload=$(cat 2>/dev/null)
 fi
@@ -169,20 +184,27 @@ check)
     "  Why: $reason" \
     "  Changed source files ($total, first 10 shown):" \
     "$list" \
-    "  What to do instead: run exactly this from the repository root:" \
-    "      $TEST_CMD" \
-    "  The marker is written automatically when the hook sees that command succeed. Do not create, touch or edit $MARKER_REL. If tests fail, fix them inside your own artifacts, or state BLOCKED-ON with evidence and the required owner." \
-    "  Or run in a normal terminal: bash .claude/hooks/verify-tests-ran.sh run" \
+    "  What to do instead: run exactly this command with the Bash tool, from the repository root, as its own call:" \
+    "      bash .claude/hooks/verify-tests-ran.sh run" \
+    "  It runs '$TEST_CMD' and writes the marker itself if the check passes and no source file changed during the run. The harness may move it to the background (a full check takes about 15 minutes); wait for it to finish, start no other sbt meanwhile, and edit no source file until it ends." \
+    "  Do not create, touch or edit $MARKER_REL. If tests fail, fix them inside your own artifacts, or state BLOCKED-ON with evidence and the required owner." \
+    "  A plain foreground '$TEST_CMD' is still recorded only if it finishes before the harness moves it to the background." \
     ${extra:+"$extra"}
   ;;
 # ---------------------------------------------------------------------------
 run)
-  # Human-run (normal terminal) alternative to record: runs the real test command
-  # from the repository root and writes the marker only if sbt exits 0, the output
-  # shows sbt success and no error marker, and the source fingerprint is the same
-  # before and after the run. The marker is written only by this script.
+  # Sanctioned test run (human terminal or agent Bash tool, exact form enforced by
+  # guard rule 8b): runs the real test command from the repository root and writes
+  # the marker only if sbt exits 0, the output shows sbt success and no error
+  # marker, and the source fingerprint is the same before and after the run. The
+  # marker is written only by this script.
   if [ "$repo_ok" != 1 ]; then
     echo "verify-tests-ran run: cannot open the git repository; no marker written." >&2
+    exit 1
+  fi
+  sbt_bin=$(type -P sbt 2>/dev/null)
+  if [ -z "$sbt_bin" ]; then
+    echo "verify-tests-ran run: no sbt executable on PATH; no marker written." >&2
     exit 1
   fi
   fp_before=$(fingerprint "$(changed_sources)") || fp_before=""
@@ -191,7 +213,8 @@ run)
     exit 1
   fi
   out=$(mktemp 2>/dev/null) || { echo "verify-tests-ran run: mktemp failed; no marker written." >&2; exit 1; }
-  sbt check 2>&1 </dev/null | tee "$out"
+  started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  "$sbt_bin" check 2>&1 </dev/null | tee "$out"
   rc=${PIPESTATUS[0]}
   if [ "$rc" != 0 ]; then
     rm -f "$out"
@@ -223,6 +246,7 @@ run)
     printf 'recorded-by=.claude/hooks/verify-tests-ran.sh run\n'
     printf 'test-command=%s\n' "$TEST_CMD"
     printf 'observed-command=%s\n' "$TEST_CMD"
+    printf 'run-started-utc=%s\n' "$started"
     printf 'recorded-utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     printf 'head=%s\n' "$(git rev-parse -q --verify HEAD 2>/dev/null || echo none)"
     printf 'changed-source-files=%s\n' "$(printf '%s\n' "$changed" | grep -c .)"

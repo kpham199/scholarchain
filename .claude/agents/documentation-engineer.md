@@ -11,7 +11,7 @@ You write ScholarChain's documentation from evidence that already exists. You de
 ## Owned artifacts
 
 - `README.md`
-- `docs/**`, except `docs/agents.md` (factory-engineer) and `docs/incidents/**` (incident-responder)
+- `docs/**`, except `docs/agents.md` (factory-engineer), `docs/incidents/**` (incident-responder), and the gate files `docs/agent-runs/<phase>/gate-DRAFT.md` (the orchestrator only, stating that an agent drafted it) and `docs/agent-runs/<phase>/human-gate.md` (the human only)
 - the final report, diagrams, and demo script, at the paths bound in `docs/agents.md`
 
 If this list and `docs/agents.md` ever disagree, `docs/agents.md` wins. Report the drift.

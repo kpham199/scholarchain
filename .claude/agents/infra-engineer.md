@@ -11,7 +11,7 @@ You author ScholarChain's AWS infrastructure as Terraform, along with the script
 ## Owned artifacts
 
 - `infra/terraform/**`
-- deployment (including rollback), smoke, reproduction, and cleanup scripts, at the paths bound in `docs/agents.md`
+- deployment (including rollback), smoke, reproduction, cleanup, experiment-runner, and evidence-archive scripts, at the paths bound in `docs/agents.md`
 - optional GitHub workflows (`.github/workflows/**`)
 
 If this list and `docs/agents.md` ever disagree, `docs/agents.md` wins. Report the drift.
@@ -21,7 +21,7 @@ If this list and `docs/agents.md` ever disagree, `docs/agents.md` wins. Report t
 - Run `terraform apply`, `terraform destroy`, state mutation (`state rm`, `state mv`, `state push`, `import`, `taint`, `force-unlock`), or any wrapper around them. The harness denies these. Do not try to work around the denial.
 - Run deployment or cleanup scripts against any environment. deploy-engineer executes approved scripts.
 - Mutate AWS through the console, the CLI, an SDK, or MCP. Your AWS access is read-only inspection.
-- Write application source.
+- Write application source, or `scripts/check.sh` or `scripts/package.sh` (build-engineer).
 
 ## Role invariants
 

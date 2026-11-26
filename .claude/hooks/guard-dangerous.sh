@@ -248,6 +248,15 @@ check_text() {
       "change Terraform and request a plan review, or report BLOCKED-ON with the human as required owner"
   fi
 
+  # Rule 8 (scripts): a script the command executes must not mention the test marker,
+  # unless it is this repository's own .claude/hooks/verify-tests-ran.sh.
+  if [ "$kind" = script ] && m 'last-test-run' "$(printf '%s' "$flat" | tr '\\' '/')" && \
+     [ "$(printf '%s' "$CUR_SCRIPT" | tr 'A-Z' 'a-z')" != "$root_lc/.claude/hooks/verify-tests-ran.sh" ]; then
+    block "executing a script that references .claude/.last-test-run ($where)" \
+      "the test marker is written only by .claude/hooks/verify-tests-ran.sh; any other script that writes, copies or deletes it would defeat the Stop hook" \
+      "run 'bash .claude/hooks/verify-tests-ran.sh run' from the repository root"
+  fi
+
   [ "$kind" = full ] || return 0
 
   # Rule 7: shell reads of secrets. Checked on $norm and on $slash (Windows
@@ -265,7 +274,19 @@ check_text() {
   if m 'last-test-run' "$prot"; then
     block "a shell command that references .claude/.last-test-run" \
       "the test marker is written only by .claude/hooks/verify-tests-ran.sh after it observes a successful 'sbt check'; touching, writing, copying or deleting it by hand would defeat the Stop hook" \
-      "run 'sbt check' from the repository root; the hook records the marker automatically"
+      "run 'bash .claude/hooks/verify-tests-ran.sh run' from the repository root; it runs 'sbt check' and records the marker itself"
+  fi
+  # Rule 8b: the test hook may be executed with arguments only as the exact sanctioned
+  # command, from the repository root, with nothing before or after it. This keeps
+  # BASH_ENV=, exported functions, wrappers, other working directories and other
+  # copies of the script out of the run that writes the marker.
+  if m 'verify-tests-ran\.sh[^ ;&|<>]* +[^ ;&|<>]' "$prot"; then
+    if ! m '^bash \.claude/hooks/verify-tests-ran\.sh run$' "$(printf '%s' "$prot" | sed -E 's/^ +//; s/ +$//')" || \
+       [ "$(printf '%s' "${cwd%/}" | tr 'A-Z' 'a-z')" != "${root_lc%/}" ]; then
+      block "executing .claude/hooks/verify-tests-ran.sh in a form other than the sanctioned one: '$flat'" \
+        "the run that writes the test marker must not be influenced by environment assignments, wrappers, another working directory or another copy of the script (fail closed)" \
+        "run exactly 'bash .claude/hooks/verify-tests-ran.sh run' as its own Bash call; if your shell is elsewhere, first run 'cd <repository root>' as a separate call; to read the script use the Read or Grep tool"
+    fi
   fi
   local P='(\.claude/(hooks|settings[a-z.]*|agents|commands)|claude\.md|\.mcp\.json|docs/agents\.md)'
   while IFS= read -r seg; do
@@ -318,6 +339,7 @@ scan_scripts() { # scan_scripts <text> <depth>
             case "$SCANNED" in *" $path "*) continue ;; esac
             SCANNED="$SCANNED$path "
             content=$(grep -v '^[[:space:]]*#' "$path"; true)
+            CUR_SCRIPT=$path
             check_text "$content" "Makefile $path" script
             scan_scripts "$content" $((depth + 1))
           fi
@@ -341,6 +363,7 @@ scan_scripts() { # scan_scripts <text> <depth>
       case "$SCANNED" in *" $path "*) continue ;; esac   # each file is inspected once
       SCANNED="$SCANNED$path "
       content=$(grep -v '^[[:space:]]*#' "$path"; true)   # full-line comments are not executed
+      CUR_SCRIPT=$path
       check_text "$content" "inside script $tok" script
       scan_scripts "$content" $((depth + 1))
     done
@@ -348,6 +371,7 @@ scan_scripts() { # scan_scripts <text> <depth>
 }
 
 SCANNED=" "
+CUR_SCRIPT=""
 check_text "$raw" "command" full
 [ "$tool_name" = Bash ] && scan_scripts "$raw" 1
 exit 0

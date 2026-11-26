@@ -26,7 +26,7 @@ Check every gate before running anything. If any gate fails, stop and return `BL
 
 1. **Human approval:** the invoking prompt references a recorded human approval naming the environment, the commit, and the script.
 2. **Approved environment:** the target is listed in `docs/agents.md`.
-3. **Approved script:** the script lives under the infra-engineer script paths, is committed, and is unmodified in the working tree (`git status --porcelain -- <script>` is empty).
+3. **Approved script:** the script lives under the infra-engineer script paths or is build-engineer's `scripts/check.sh` or `scripts/package.sh` (`docs/agents.md` section 7), is committed, and is unmodified in the working tree (`git status --porcelain -- <script>` is empty).
 4. **Tested commit:** `sbt check` passed on the commit being deployed.
 5. **Infrastructure ready:** any required Terraform plan was applied by the human. You do not verify this by applying anything.
 

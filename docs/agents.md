@@ -11,7 +11,7 @@ This file is constitutional. Only factory-engineer edits it, and every edit need
 3. Reviewers have no write tools.
 4. Infrastructure authors never apply. `terraform apply` and `terraform destroy` are run only by the human.
 5. Deploy operators never author scripts. They run only approved scripts in approved environments.
-6. Tests must run before an agent reports implementation complete. The repository test command is `sbt check`, and the Stop hook enforces it.
+6. Tests must run before an agent reports implementation complete. The repository test command is `sbt check`. Agents run it as `bash .claude/hooks/verify-tests-ran.sh run` (see section 10), and the Stop hook enforces it.
 7. A blocked agent returns `BLOCKED-ON` with evidence and the required owner.
 8. No agent approves its own work.
 9. An agent declines any request outside its own artifacts and names the owner from this file. The orchestrator re-routes the request.
@@ -24,7 +24,7 @@ This is a transcription of the ratified matrix. The roster markers are read by `
 | Agent | Owns | Must not |
 |---|---|---|
 | factory-engineer | CLAUDE.md, docs/agents.md, .claude/agents/*, .claude/hooks/*, .claude/commands/*, .claude/settings.json, .mcp.json | any application, data, build, infra, or deploy work |
-| build-engineer | build.sbt, project/*, .scalafmt.conf, local compose files, packaging, .gitignore | app source, version-only maintenance, Terraform, deployment |
+| build-engineer | build.sbt, project/*, .scalafmt.conf, local compose files, packaging, .gitignore, .gitattributes, scripts/check.sh, scripts/package.sh | app source, version-only maintenance, Terraform, deployment |
 | domain-engineer | modules/core/** (shared records, stable IDs, serialization and config contracts) | dataset retrieval, distributed jobs, storage adapters, routes, infra |
 | dataset-engineer | datasets/** (manifest, scripts, schemas, samples, license records) | Hadoop/Spark analytics, entity-match policy |
 | hadoop-engineer | modules/hadoop/** | Spark jobs, storage clients, service APIs |
@@ -49,9 +49,10 @@ Some cells in section 2 name an artifact class without a path, or can be read mo
 
 | Ratified cell | Proposed concrete reading |
 |---|---|
-| documentation-engineer: "docs/** except docs/agents.md, docs/agent-runs/**, docs/incidents/**" | Owns `README.md` and `docs/**`, including `docs/agent-runs/**`. Excludes `docs/agents.md` (factory-engineer) and `docs/incidents/**` (incident-responder). This follows the one-owner rule and the Phase 1 statement that documentation-engineer normally owns `docs/agent-runs/README.md`. Final report: `docs/final-report/**`. Diagrams: `docs/diagrams/**`. Demo script: `docs/demo/**`. |
+| documentation-engineer: "docs/** except docs/agents.md, docs/agent-runs/**, docs/incidents/**" | Owns `README.md` and `docs/**`, including `docs/agent-runs/**`. Excludes `docs/agents.md` (factory-engineer) and `docs/incidents/**` (incident-responder). This follows the one-owner rule and the Phase 1 statement that documentation-engineer normally owns `docs/agent-runs/README.md`. Final report: `docs/final-report/**`. Diagrams: `docs/diagrams/**`. Demo script: `docs/demo/**`. Exception, gate files: documentation-engineer writes neither `docs/agent-runs/<phase>/gate-DRAFT.md` nor `docs/agent-runs/<phase>/human-gate.md`. The orchestrator alone writes `gate-DRAFT.md`, which states that an agent drafted it. Only the human writes `human-gate.md` (reads, decides, ticks the boxes, signs). |
 | build-engineer: "local compose files, packaging" | `compose*.yaml`, `compose*.yml` and `docker-compose*.yml` at the repo root; `packaging/**` |
-| infra-engineer: "deployment/smoke/reproduction/cleanup scripts" | `scripts/deploy/**` (deployment and rollback), `scripts/smoke/**`, `scripts/reproduce/**`, `scripts/cleanup/**` |
+| build-engineer: ".gitattributes" | Repo-wide `* text=auto eol=lf` with binary exceptions. Committed evidence keeps its filed bytes: the five CRLF/mixed `docs/agent-runs/phase-06/logs/*` files are marked `-text` and never renormalised. |
+| infra-engineer: "deployment/smoke/reproduction/cleanup scripts" | `scripts/deploy/**` (deployment and rollback), `scripts/smoke/**`, `scripts/reproduce/**`, `scripts/cleanup/**`, `scripts/experiment/**`, `scripts/evidence/**` |
 | infra-engineer: "optional GitHub workflows" | `.github/workflows/**` |
 | deploy-engineer: "deployment execution reports and release records" | `reports/deployments/**`, `reports/releases/**` |
 | incident-responder: "diagnosis reports" | `docs/incidents/**` |
@@ -135,7 +136,16 @@ Stop and return `BLOCKED-ON` with the human as required owner, and wait for an e
 | `local` | developer machine, local Hadoop and Spark mode, local compose services | owning agents for tests; deploy-engineer and experiment-engineer for scripted runs |
 | `dev` | the single AWS account and region provisioned from `infra/terraform` by a human apply | deploy-engineer, only through approved scripts and with recorded human approval per run |
 
-Adding an environment is a matrix amendment. An approved script is one under the infra-engineer paths in section 3 that is committed, reviewed by code-reviewer, and unmodified in the working tree.
+Adding an environment is a matrix amendment. An approved script is one under infra-engineer's script paths in section 3 (`scripts/deploy/**`, `scripts/smoke/**`, `scripts/reproduce/**`, `scripts/cleanup/**`, `scripts/experiment/**`, `scripts/evidence/**`) or build-engineer's `scripts/check.sh` or `scripts/package.sh` (section 2), that is committed, reviewed by code-reviewer, and unmodified in the working tree.
+
+| Script | Where | Who may run it |
+|---|---|---|
+| `scripts/check.sh` | `local` | build-engineer, infra-engineer, deploy-engineer; the GitHub workflow |
+| `scripts/package.sh` | `local` | build-engineer (testing); deploy-engineer (approved deployment) |
+| `scripts/experiment/run-experiment.sh` | `local`, `dev` | `local`: experiment-engineer; infra-engineer with `--dry-run` only. `dev`: deploy-engineer only, with recorded human approval |
+| `scripts/evidence/archive-evidence.sh` | `local` | deploy-engineer, experiment-engineer; infra-engineer (testing) |
+
+Every local experiment run by experiment-engineer goes through `scripts/experiment/run-experiment.sh`.
 
 ## 8. Commands
 
@@ -163,16 +173,18 @@ No real tokens are stored anywhere in the repository. Each variable below is set
 The harness enforces:
 
 - `permissions.deny` in `.claude/settings.json` covers secret reads, writes to the test marker and to `settings.local.json`, Terraform apply, destroy and state mutation, force push, and the destructive AWS commands listed there.
-- PreToolUse `guard-dangerous.sh` runs on Bash and on `aws-api` `call_aws`. It fails closed, and it also inspects local scripts and Makefiles that a command executes.
+- PreToolUse `guard-dangerous.sh` runs on Bash and on `aws-api` `call_aws`. It fails closed, and it also inspects local scripts and Makefiles that a command executes. A script that a command executes may not mention the test marker unless it is `.claude/hooks/verify-tests-ran.sh` itself. An agent may run `verify-tests-ran.sh` with arguments only as exactly `bash .claude/hooks/verify-tests-ran.sh run`, from the repository root, with nothing before or after it.
 - PostToolUse `format-scala.sh` formats the single `.scala` or `.sbt` file just written, using scalafmt with the repository `.scalafmt.conf`. It is non-destructive.
 - PostToolUse `validate-agent-files.sh` checks agent frontmatter, tool fences, the roster and commands.
-- PostToolUse `verify-tests-ran.sh record` and Stop/SubagentStop `verify-tests-ran.sh check` refuse completion after source changes unless a successful `sbt check` was observed for the exact current source content.
+- `verify-tests-ran.sh run`, started by an agent or the human, runs `sbt check` and writes the marker itself only if sbt exits 0, the output shows success and no error, and the source fingerprint is the same at the start and end of the run. It still works when the harness moves the call to the background. PostToolUse `verify-tests-ran.sh record` still records a plain `sbt check` that finishes in the foreground.
+- Stop/SubagentStop `verify-tests-ran.sh check` refuses completion after source changes unless the marker's fingerprint matches the exact current source content.
 
 The harness does not enforce:
 
 - Which paths a given agent may write. The `tools` field cannot restrict paths. Ownership is enforced by agent instructions, the one-writer audit, and code review.
 - Pattern matching cannot catch commands that are deliberately obfuscated (built from variables, encoded, or run through an interpreter in ways the guard does not parse). The guard is a safety net, not a sandbox.
-- The test marker proves that a command shaped like `sbt check` printed sbt success for the current content. It cannot prove that the `check` alias is meaningful, or that the `sbt` on `PATH` is genuine. Build review covers the alias.
+- The test marker proves that `sbt check` printed sbt success for the current content. It cannot prove that the `check` alias is meaningful, or that the `sbt`, `bash` or `git` on `PATH` is genuine, and it cannot see code that a user-profile `BASH_ENV` runs before the hook script starts. The content fingerprint can be recomputed by anyone with git, so it stops reuse of a stale result but not a deliberate forgery; the marker deny rules and the guard stop forgery, within the limits of the obfuscation bullet above. Build review covers the alias.
+- The harness moves any Bash command longer than about 180 s to the background, and the Bash tool timeout cannot exceed 10 minutes. A full `sbt check` takes about 15 minutes, so PostToolUse `record` never sees its output. Use `verify-tests-ran.sh run`.
 - Hook timeouts: if a hook runs past the Claude Code hook timeout (60 s by default), Claude Code treats that as a non-blocking error, so the call goes ahead (fail open). The guard avoids slow external regex matching for this reason. Measured latency under Git Bash is about 2 s per guarded call.
 - The guard splits commands on `;`, `&&`, `||`, `|`, `&`, parentheses and backticks without regard to quoting. This is deliberate, so that `bash -c "... && rm -rf /"` is still caught. As a side effect, some harmless quoted arguments are blocked, for example a grep pattern whose alternation is followed by a `*.sh` word, or a plan file named `destroy.plan`. Rephrase the command, or use the Grep, Read or Glob tools.
 - The Stop hook never stops blocking while untested source changes remain. If `sbt check` cannot pass (for example before stage 2 creates `build.sbt`), the agent cannot finish until the human interrupts, or until the changes are committed or reverted by an owner. The hook message tells the agent to state BLOCKED-ON.

@@ -26,7 +26,8 @@ The sbt build has these modules. An arrow means "may depend on". Any dependency 
 ## Definition of done
 
 - `sbt check` is the repository definition of done. It must pass at the repository root before any agent reports implementation work as complete. The `check` command alias is defined in the sbt build by build-engineer, and it must cover formatting checks, compilation of every module, and all tests.
-- The Stop hook enforces this. After any source change, completion is refused until the hook has observed a successful `sbt check` against the exact current source content.
+- The Stop hook enforces this. After any source change, completion is refused until a successful `sbt check` has been recorded against the exact current source content.
+- Run the check as exactly `bash .claude/hooks/verify-tests-ran.sh run`, from the repository root, as its own Bash call. It runs `sbt check` and records the result itself. A full check takes about 15 minutes, and the harness moves any Bash command longer than about 180 s to the background: wait for it to finish, start no other sbt, and edit no source file until it ends. A plain `sbt check` is not recorded once it has been moved to the background.
 - Every behavior change needs a feature test that fails without the change and passes with it. A change without such a test is not done.
 
 ## Ownership
