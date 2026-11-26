@@ -1,3 +1,10 @@
+# Line endings: every text file is stored and checked out as LF on every platform, whatever
+# core.autocrlf says. This keeps checksummed files (dataset samples, frozen fixtures, gold-set
+# artifacts) byte-identical to the index on a Windows checkout. Owner: build-engineer
+# (docs/agents.md section 3). Never run `git add --renormalize` to apply it: committed evidence
+# keeps its filed bytes.
+* text=auto eol=lf
+
 # Pin LF line endings for hash-recorded gold-set artifacts so that a Windows
 # checkout with core.autocrlf cannot change their bytes. The sha256 of
 # review-queue-v2.csv is recorded in its meta file and asserted in QueueSpec;
@@ -5,3 +12,34 @@
 *.csv text eol=lf
 modules/entity-resolution/gold/*.md text eol=lf
 modules/entity-resolution/gold/*.json text eol=lf
+
+# Binary types: never converted, never diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.bz2 binary
+*.xz binary
+*.zst binary
+*.jar binary
+*.class binary
+*.parquet binary
+*.avro binary
+*.orc binary
+*.snappy binary
+*.npy binary
+*.bin binary
+*.tfplan binary
+
+# Committed evidence filed with CRLF or mixed line endings: keep the filed bytes exactly
+# (no conversion on checkout or commit).
+docs/agent-runs/phase-06/logs/check-2026-11-21-2237-build-engineer.log -text
+docs/agent-runs/phase-06/logs/check-contract-2.log -text
+docs/agent-runs/phase-06/logs/check-contract.log -text
+docs/agent-runs/phase-06/logs/check-final.log -text
+docs/agent-runs/phase-06/logs/quick-2026-11-21-2238-build-engineer.log -text
