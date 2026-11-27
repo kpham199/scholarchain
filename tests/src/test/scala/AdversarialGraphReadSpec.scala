@@ -133,3 +133,21 @@ class AdversarialGraphReadSpec extends AnyFunSuite:
       assert(NeptuneEndpoints.reader(n.copy(readerEndpoint = e)).isLeft, s"[$e]")
     }
   }
+
+  // Threat (Phase 13b, found by test-engineer): a port that ignores LIMIT and pads its result with
+  // non-object rows. rag (BoundedGraph) flags a read as possibly truncated only when it returns
+  // exactly `resultRowLimit` rows. If junk rows consume the limit before the objects are kept, a
+  // CUT result comes back shorter than the limit and looks complete. Contract: a read whose rows
+  // were cut either returns `resultRowLimit` object rows (so the cut is visible) or is refused.
+  test("Phase 13b: non-object rows never hide a truncated result from read() callers") {
+    val limit = settings.neptune.resultRowLimit
+    val objs  = (1 to limit + 2).map(i => ujson.Obj("i" -> i))
+    val res   = ujson.Arr.from(ujson.Str("junk") +: objs)
+    val rd    = ReadOnlyGraphReader(FakeGraphQueryPort(res), settings.neptune, retry)
+    val got   = rd.read(QueryTemplate.CoauthorsOf, Map("researcherId" -> ParamValue.Text(r1.value)))
+    assert(
+      got.isLeft || got.exists(_.size == limit),
+      s"${limit + 2} object rows were returned by the port, the reader kept ${got.map(_.size)} " +
+        s"(< limit $limit), so the caller cannot tell the result was cut"
+    )
+  }

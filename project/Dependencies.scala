@@ -38,10 +38,37 @@ object Versions {
   val aircompressor = "2.0.3"
 }
 
+/** Container image settings (structure owned by build-engineer). One image per ECR repository in
+  * infra/terraform (keys query-api and loader); packaging/images.tsv lists the same layout for
+  * scripts. Heap sizes are percentages of the container memory limit, never an absolute -Xmx, so
+  * the heap follows the Fargate task size. ExitOnOutOfMemoryError makes an exhausted JVM exit (ECS
+  * replaces the task, Step Functions sees the failure) instead of running on in a broken state.
+  */
 object Packaging {
-  val dockerBaseImage    = Versions.javaBaseImage
-  val dockerUser         = "scholarchain"                // non-root user inside the image
-  val dockerMemoryOption = "-J-XX:MaxRAMPercentage=75.0" // percentage based, never absolute -Xmx
+  val dockerBaseImage = Versions.javaBaseImage
+  val dockerUser      = "scholarchain" // non-root user inside both images (uid 1001, gid 0)
+
+  // query-api: the services module (ServiceMain), the long-running ECS service on port 8080.
+  // 70 % of the 1024 MiB default task is about 717 MiB of heap, leaving about 307 MiB for
+  // metaspace, thread stacks, code cache and direct buffers.
+  val queryApiImage       = "query-api"
+  val queryApiMainClass   = "scholarchain.services.ServiceMain"
+  val queryApiPort        = 8080
+  val queryApiJavaOptions = Seq(
+    "-J-XX:InitialRAMPercentage=25.0",
+    "-J-XX:MaxRAMPercentage=70.0",
+    "-J-XX:+ExitOnOutOfMemoryError"
+  )
+
+  // loader: the storage module (LoaderMain), the one-off Step Functions task. Human-ordered
+  // heap: MaxRAMPercentage=70 (4096 MiB default task -> about 2.8 GiB), modest initial heap.
+  val loaderImage       = "loader"
+  val loaderMainClass   = "scholarchain.storage.LoaderMain"
+  val loaderJavaOptions = Seq(
+    "-J-XX:InitialRAMPercentage=25.0",
+    "-J-XX:MaxRAMPercentage=70.0",
+    "-J-XX:+ExitOnOutOfMemoryError"
+  )
 }
 
 object Dependencies {

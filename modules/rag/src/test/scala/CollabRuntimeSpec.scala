@@ -226,18 +226,27 @@ class CollabRuntimeSpec extends AnyFunSuite:
   }
 
   test("a directory entry whose names do not match the asked name is dropped") {
-    val wrong = scholarchain.rag.DirectoryEntry(bruno.rid, "Alicia Archer", Nil, Nil, None, 0, 0)
-    val a     = ask(Breadth, env(directory = FixtureDirectory(extra = List(wrong))))
+    val wrong = scholarchain.rag.DirectoryEntry(
+      bruno.rid,
+      "Alicia Archer",
+      Nil,
+      Nil,
+      None,
+      Some(0L),
+      Some(0L)
+    )
+    val a = ask(Breadth, env(directory = FixtureDirectory(extra = List(wrong))))
     assert(a.status == AnswerStatus.Answered && a.identities.map(_.researcherId) == List(alice.rid))
   }
 
   test(
     "conflicting resolution pairs or low recorded confidence abstain; unresolved pairs are stated"
   ) {
-    def base     = DirectoryEntry(alice.rid, alice.name, List(alice.name), Nil, None, 0, 0)
+    def base =
+      DirectoryEntry(alice.rid, alice.name, List(alice.name), Nil, None, Some(0L), Some(0L))
     val conflict = ask(
       Breadth,
-      env(directory = FixtureDirectory(overrides = List(base.copy(conflictPairCount = 2))))
+      env(directory = FixtureDirectory(overrides = List(base.copy(conflictPairCount = Some(2L)))))
     )
     assert(
       conflict.status == AnswerStatus.Abstained && conflict.abstentions.head.detail
@@ -256,7 +265,7 @@ class CollabRuntimeSpec extends AnyFunSuite:
       Breadth,
       env(directory =
         FixtureDirectory(overrides =
-          List(base.copy(resolutionConfidence = Some(0.95), unresolvedPairCount = 3))
+          List(base.copy(resolutionConfidence = Some(0.95), unresolvedPairCount = Some(3L)))
         )
       )
     )

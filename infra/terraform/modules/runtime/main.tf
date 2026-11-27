@@ -161,10 +161,28 @@ locals {
       startPeriod = 60
     } if s.port != null
   }
+
+  # Container "secrets" per task: ARNs only (full secret string, AWSCURRENT), resolved by ECS at
+  # task start with the execution role. Selected by task role: query-api VOYAGE_API_KEY,
+  # ANTHROPIC_API_KEY and SCHOLARCHAIN_API_TOKEN; loader VOYAGE_API_KEY only.
+  container_secrets = {
+    for k, s in local.task_specs : k => [
+      for name in sort(keys(lookup(var.container_secrets, s.role, {}))) :
+      { name = name, valueFrom = var.container_secrets[s.role][name] }
+    ]
+  }
 }
 
 resource "aws_ecs_task_definition" "this" {
   for_each = local.task_specs
+
+  lifecycle {
+    # Defense in depth for the root variable validations: never render a secret without an ARN.
+    precondition {
+      condition     = alltrue([for s in local.container_secrets[each.key] : s.valueFrom != null])
+      error_message = "A container secret has no Secrets Manager ARN; set voyage_api_key_secret_arn, anthropic_api_key_secret_arn and api_token_secret_arn whenever image_tag is set."
+    }
+  }
 
   family                   = var.task_families[each.key]
   requires_compatibilities = ["FARGATE"]
@@ -200,6 +218,7 @@ resource "aws_ecs_task_definition" "this" {
           # set it explicitly so the container, port mapping and probes cannot drift apart.
           each.value.port == null ? [] : [{ name = "SCHOLARCHAIN_SERVICES_PORT", value = tostring(each.value.port) }],
         )
+        secrets      = local.container_secrets[each.key]
         mountPoints  = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
         portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
         logConfiguration = {
@@ -319,7 +338,8 @@ resource "aws_ecs_service" "this" {
   # CreateService fails ("target group ... does not have an associated load balancer") if the
   # rule does not exist yet. Both resources are count/for_each and empty when ingress is off;
   # a depends_on on an empty resource is valid and orders nothing.
-  depends_on = [aws_lb_listener.https, aws_lb_listener_rule.this]
+  # deny_graph is listed so that /v1/graph is refused before the service can receive traffic.
+  depends_on = [aws_lb_listener.https, aws_lb_listener_rule.deny_graph, aws_lb_listener_rule.this]
 }
 
 resource "aws_appautoscaling_target" "this" {

@@ -23,3 +23,19 @@ output "container_health_checks" { value = local.container_health_checks }
 output "probe_paths" {
   value = { readiness = local.readiness_path, liveness = local.liveness_path }
 }
+
+# Secret NAMES and ARNs per task definition: the same local the container definitions use (no
+# values: ECS resolves the ARNs at task start). Used by tests/root.tftest.hcl.
+output "container_secret_refs" {
+  value = { for k, l in local.container_secrets : k => { for s in l : s.name => s.valueFrom } }
+}
+
+# The /v1/graph refusal rule as planned (null while ingress is off). Used by tests/root.tftest.hcl.
+output "graph_block_rule" {
+  value = try({
+    priority    = aws_lb_listener_rule.deny_graph[0].priority
+    paths       = sort(flatten([for c in aws_lb_listener_rule.deny_graph[0].condition : [for p in c.path_pattern : tolist(p.values)]]))
+    status_code = aws_lb_listener_rule.deny_graph[0].action[0].fixed_response[0].status_code
+    forward_min = min([for r in aws_lb_listener_rule.this : r.priority]...)
+  }, null)
+}

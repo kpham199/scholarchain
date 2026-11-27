@@ -19,7 +19,15 @@
 #       --steps-file <repo path to a committed JSON file>
 #       --dataset-id <id> --dataset-version <version>
 #       --approved-cost-ref <reference of the human approval>
-#       [--run-loader]            run the loader task (its image command) after the EMR steps
+#       [--run-loader              run the loader task (LoaderMain) after the EMR steps, with
+#        (--loader-graph-run run-<64 hex> | --loader-manifest-prefix <key prefix>/)   exactly one
+#        [--loader-stages neptune,s3vectors]       default neptune,s3vectors (dynamodb is refused:
+#                                                  LoaderMain has no DynamoDB manifest loader)
+#        [--loader-neptune-confirm-polls <1..1000>]
+#        [--loader-neptune-poll-interval-ms <1..600000>]]
+#                                 --loader-manifest-prefix may contain {{RUN_ID}}, replaced by
+#                                 this run's ID. The state machine validates every loader field
+#                                 again and passes them to LoaderMain as separate arguments.
 #       [--timeout-minutes <n>]   how long this script waits (default 300); the state machine
 #                                 enforces its own budget regardless
 #
@@ -79,6 +87,11 @@ DATASET_ID=""
 DATASET_VERSION=""
 COST_REF=""
 RUN_LOADER=false
+LOADER_GRAPH_RUN=""
+LOADER_MANIFEST_PREFIX=""
+LOADER_STAGES="neptune,s3vectors"
+LOADER_POLLS=""
+LOADER_INTERVAL_MS=""
 TIMEOUT_MIN=300
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -88,9 +101,49 @@ while [ $# -gt 0 ]; do
     --approved-cost-ref) sc_need_arg "$1" "$#" "${2:-}"; COST_REF="$2"; shift 2 ;;
     --timeout-minutes) sc_need_arg "$1" "$#" "${2:-}"; TIMEOUT_MIN="$2"; shift 2 ;;
     --run-loader) RUN_LOADER=true; shift ;;
+    --loader-graph-run) sc_need_arg "$1" "$#" "${2:-}"; LOADER_GRAPH_RUN="$2"; shift 2 ;;
+    --loader-manifest-prefix) sc_need_arg "$1" "$#" "${2:-}"; LOADER_MANIFEST_PREFIX="$2"; shift 2 ;;
+    --loader-stages) sc_need_arg "$1" "$#" "${2:-}"; LOADER_STAGES="$2"; shift 2 ;;
+    --loader-neptune-confirm-polls) sc_need_arg "$1" "$#" "${2:-}"; LOADER_POLLS="$2"; shift 2 ;;
+    --loader-neptune-poll-interval-ms) sc_need_arg "$1" "$#" "${2:-}"; LOADER_INTERVAL_MS="$2"; shift 2 ;;
     *) sc_die "unknown argument: $1" ;;
   esac
 done
+
+# Loader arguments: checked here as a convenience (fail before any AWS call); the state
+# machine's ValidateInput is the control and repeats every check.
+if [ "$RUN_LOADER" = true ]; then
+  if [ -n "$LOADER_GRAPH_RUN" ] && [ -n "$LOADER_MANIFEST_PREFIX" ]; then
+    sc_die "give exactly one of --loader-graph-run and --loader-manifest-prefix"
+  elif [ -n "$LOADER_GRAPH_RUN" ]; then
+    [[ "$LOADER_GRAPH_RUN" =~ ^run-[0-9a-f]{64}$ ]] || sc_die "--loader-graph-run must be run-<64 lowercase hex>"
+  elif [ -z "$LOADER_MANIFEST_PREFIX" ]; then
+    sc_die "--run-loader needs exactly one of --loader-graph-run and --loader-manifest-prefix"
+  fi
+  sc_loader_stages_ok() {
+    local s seen=","
+    [ -n "$1" ] || return 1
+    IFS=',' read -r -a _stages <<<"$1"
+    [ "${1: -1}" != "," ] || return 1
+    for s in "${_stages[@]}"; do
+      case "$s" in neptune | s3vectors) ;; *) return 1 ;; esac
+      case "$seen" in *",$s,"*) return 1 ;; esac
+      seen="$seen$s,"
+    done
+  }
+  sc_loader_stages_ok "$LOADER_STAGES" ||
+    sc_die "--loader-stages must be a comma list of distinct stages from: neptune, s3vectors (dynamodb is refused: no DynamoDB manifest loader)"
+  if [ -n "$LOADER_POLLS" ]; then
+    [[ "$LOADER_POLLS" =~ ^[1-9][0-9]{0,3}$ ]] && [ "$LOADER_POLLS" -le 1000 ] ||
+      sc_die "--loader-neptune-confirm-polls must be an integer in 1..1000"
+  fi
+  if [ -n "$LOADER_INTERVAL_MS" ]; then
+    [[ "$LOADER_INTERVAL_MS" =~ ^[1-9][0-9]{0,5}$ ]] && [ "$LOADER_INTERVAL_MS" -le 600000 ] ||
+      sc_die "--loader-neptune-poll-interval-ms must be an integer in 1..600000"
+  fi
+elif [ -n "$LOADER_GRAPH_RUN$LOADER_MANIFEST_PREFIX$LOADER_POLLS$LOADER_INTERVAL_MS" ] || [ "$LOADER_STAGES" != "neptune,s3vectors" ]; then
+  sc_die "--loader-* options need --run-loader"
+fi
 
 [ -n "$STEPS_FILE" ] || sc_die "--steps-file is required"
 [ -n "$DATASET_ID" ] || sc_die "--dataset-id is required"
@@ -212,11 +265,29 @@ OUTPUTS="$(jq -c --arg db "$DATA_BUCKET" --argjson pfx "$OUT_PREFIXES" '
   printf '==> WARN no step argument names a data-bucket URI under an output prefix; the run record lists no outputs\n' >&2
 sc_info "outputs $OUTPUTS"
 
+# Loader object. Every value enters jq as a --arg string or a regex-checked --argjson integer,
+# never through text interpolation; the state machine turns it into LoaderMain's argv.
+if [ "$RUN_LOADER" = true ]; then
+  if [ -n "$LOADER_MANIFEST_PREFIX" ]; then
+    LOADER_MANIFEST_PREFIX="${LOADER_MANIFEST_PREFIX//\{\{RUN_ID\}\}/$RUN_ID}"
+    [[ "$LOADER_MANIFEST_PREFIX" =~ ^[A-Za-z0-9][A-Za-z0-9._=/-]{0,1000}/$ ]] &&
+      [[ "$LOADER_MANIFEST_PREFIX" != *..* ]] && [[ "$LOADER_MANIFEST_PREFIX" != *//* ]] ||
+      sc_die "--loader-manifest-prefix must be a relative key prefix ending in / (no .., no //): $LOADER_MANIFEST_PREFIX"
+  fi
+  LOADER_JSON="$(jq -nc --arg td "$LOADER_TD_ARN" --arg gr "$LOADER_GRAPH_RUN" --arg mp "$LOADER_MANIFEST_PREFIX" \
+    --arg st "$LOADER_STAGES" --arg polls "$LOADER_POLLS" --arg iv "$LOADER_INTERVAL_MS" '
+    {run: true, taskDefinitionArn: $td, stages: ($st | split(","))}
+    + (if $gr != "" then {graphRun: $gr} else {manifestPrefix: $mp} end)
+    + (if $polls != "" then {neptuneConfirmPolls: ($polls | tonumber)} else {} end)
+    + (if $iv != "" then {neptunePollIntervalMs: ($iv | tonumber)} else {} end)')"
+else
+  LOADER_JSON='{"run":false}'
+fi
+
 INPUT="$(jq -nc --arg run "$RUN_ID" --arg cv "$SHA" --arg di "$DATASET_ID" --arg dv "$DATASET_VERSION" \
-  --arg sf "$STEPS_FILE" --arg ref "$COST_REF" --argjson steps "$STEPS" --argjson loader "$RUN_LOADER" \
-  --arg td "$LOADER_TD_ARN" \
+  --arg sf "$STEPS_FILE" --arg ref "$COST_REF" --argjson steps "$STEPS" --argjson loader "$LOADER_JSON" \
   '{runId: $run, codeVersion: $cv, datasetId: $di, datasetVersion: $dv, stepsFile: $sf, approvedCostRef: $ref, steps: $steps,
-    loader: (if $loader then {run: true, taskDefinitionArn: $td} else {run: false} end)}')"
+    loader: $loader}')"
 printf '==> INPUT %s\n' "$INPUT"
 
 # --- run record: written on every exit path once the execution has started ------------------

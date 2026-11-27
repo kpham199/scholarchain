@@ -115,7 +115,7 @@ final case class ResolvedIdentity(
     displayName: String,
     basis: String,
     confidence: Option[Double],
-    unresolvedPairCount: Long,
+    unresolvedPairCount: Option[Long],
     step: String
 )
 

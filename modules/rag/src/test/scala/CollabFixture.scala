@@ -370,7 +370,15 @@ object CollabFixture:
     val entries: List[DirectoryEntry] =
       people
         .map(p =>
-          DirectoryEntry(p.rid, p.name, List(p.name), List(s"dblp-person:${p.key}"), None, 0, 0)
+          DirectoryEntry(
+            p.rid,
+            p.name,
+            List(p.name),
+            List(s"dblp-person:${p.key}"),
+            None,
+            Some(0L),
+            Some(0L)
+          )
         )
         .map(e => overrides.find(_.researcherId == e.researcherId).getOrElse(e)) ++ extra
     def byName(normalizedName: String, limit: Int): Either[StoreFailure, List[DirectoryEntry]] =

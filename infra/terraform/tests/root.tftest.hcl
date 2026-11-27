@@ -74,8 +74,12 @@ variables {
   emr_core_capacity          = 2
   emr_task_max_spot_capacity = 0
   emr_max_capacity           = 4
+  ingress_allowed_cidr       = null
 
   # human-local values (dummies)
+  voyage_api_key_secret_arn      = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf"
+  anthropic_api_key_secret_arn   = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/anthropic-GhIjKl"
+  api_token_secret_arn           = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/api-token-MnOpQr"
   allowed_account_ids            = ["123456789012"]
   neptune_engine_version         = "1.4.5.0"
   neptune_parameter_group_family = "neptune1.4"
@@ -252,7 +256,7 @@ run "ingress_with_running_query_api_is_flagged_not_ready" {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidrs   = ["203.0.113.0/24"]
+    ingress_allowed_cidr    = "203.0.113.0/24"
   }
   expect_failures = [check.query_api_not_ready_behind_alb]
 }
@@ -303,6 +307,211 @@ run "alarm_topic_without_subscribers_is_flagged" {
   expect_failures = [check.alarm_topic_has_subscribers]
 }
 
+# --- ingress_allowed_cidr: one IPv4 CIDR, never the whole internet ----------------------------
+# Fail on the previous code: the variable did not exist (it was the list ingress_allowed_cidrs).
+
+run "ingress_enabled_without_cidr_rejected" {
+  command = plan
+  variables {
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = null
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+# Review F7: prefix length must be /16 or longer.
+run "ingress_cidr_slash_15_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "10.0.0.0/15"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_slash_8_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "10.0.0.0/8"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_slash_16_accepted" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "10.1.0.0/16"
+  }
+}
+
+run "ingress_cidr_whole_internet_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "0.0.0.0/0"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_two_cidrs_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "203.0.113.0/24,198.51.100.0/24"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_host_bits_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "203.0.113.7/24"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_ipv6_rejected" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "2001:db8::/32"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+run "ingress_cidr_single_host_accepted" {
+  command = plan
+  variables {
+    ingress_allowed_cidr = "198.51.100.7/32"
+  }
+}
+
+# --- secret ARNs: full ARN with the 6-character suffix ----------------------------------------
+
+run "secret_arn_without_suffix_rejected" {
+  command = plan
+  variables {
+    voyage_api_key_secret_arn = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage"
+  }
+  expect_failures = [var.voyage_api_key_secret_arn]
+}
+
+# Secrets are required only while something is deployed (image_tag set).
+run "secret_arns_not_needed_without_image_tag" {
+  command = plan
+  variables {
+    voyage_api_key_secret_arn    = null
+    anthropic_api_key_secret_arn = null
+    api_token_secret_arn         = null
+  }
+
+  assert {
+    condition     = length(output.ecs_service_names) == 0
+    error_message = "with image_tag null and no secret ARNs the plan must succeed and deploy nothing."
+  }
+}
+
+run "deploy_without_anthropic_secret_rejected" {
+  command = plan
+  variables {
+    image_tag                    = "0000000000000000000000000000000000000000"
+    anthropic_api_key_secret_arn = null
+  }
+  expect_failures = [var.anthropic_api_key_secret_arn]
+}
+
+run "deploy_without_voyage_secret_rejected" {
+  command = plan
+  variables {
+    image_tag                 = "0000000000000000000000000000000000000000"
+    voyage_api_key_secret_arn = null
+  }
+  expect_failures = [var.voyage_api_key_secret_arn]
+}
+
+run "deploy_without_api_token_secret_rejected" {
+  command = plan
+  variables {
+    image_tag            = "0000000000000000000000000000000000000000"
+    api_token_secret_arn = null
+  }
+  expect_failures = [var.api_token_secret_arn]
+}
+
+run "secret_arn_not_secretsmanager_rejected" {
+  command = plan
+  variables {
+    api_token_secret_arn = "arn:aws:ssm:us-east-2:123456789012:parameter/scholarchain-token-AbCdEf"
+  }
+  expect_failures = [var.api_token_secret_arn]
+}
+
+# --- providers -----------------------------------------------------------------------------------
+
+run "unknown_embedding_provider_rejected" {
+  command = plan
+  variables {
+    embedding_provider = "openai"
+  }
+  expect_failures = [var.embedding_provider]
+}
+
+run "bedrock_generation_without_model_id_rejected" {
+  command = plan
+  variables {
+    generation_provider = "bedrock"
+  }
+  expect_failures = [var.generation_model_id]
+}
+
+# Fails on the previous code: SCHOLARCHAIN_DYNAMO_TABLE_AUDIT and the provider variables were not
+# set, and SCHOLARCHAIN_LLM_SECRET_NAME was the secret design.
+run "container_environment_audit_table_and_providers" {
+  command = plan
+  variables {
+    embedding_provider  = "voyage"
+    generation_provider = "anthropic"
+    embedding_model_id  = "voyage-test-model"
+    generation_model_id = "anthropic-test-model"
+  }
+
+  assert {
+    condition     = output.container_environment["SCHOLARCHAIN_DYNAMO_TABLE_AUDIT"] == "scholarchain-dev-Audit"
+    error_message = "the containers must receive SCHOLARCHAIN_DYNAMO_TABLE_AUDIT = scholarchain-dev-Audit."
+  }
+  assert {
+    condition     = output.dynamodb_table_names["audit"] == "scholarchain-dev-Audit"
+    error_message = "the Audit table must be named scholarchain-dev-Audit."
+  }
+  assert {
+    condition     = !contains(keys(output.container_environment), "SCHOLARCHAIN_DYNAMO_TTL_AUDIT_SECONDS")
+    error_message = "the audit TTL must come from the application default (no override)."
+  }
+  assert {
+    condition     = !contains(keys(output.container_environment), "SCHOLARCHAIN_LLM_SECRET_NAME")
+    error_message = "the superseded SCHOLARCHAIN_LLM_SECRET_NAME must not be set."
+  }
+  assert {
+    condition     = output.container_environment["SCHOLARCHAIN_EMBEDDING_PROVIDER"] == "voyage" && output.container_environment["SCHOLARCHAIN_GENERATION_PROVIDER"] == "anthropic"
+    error_message = "the provider selections must reach the containers."
+  }
+  assert {
+    condition     = output.container_environment["SCHOLARCHAIN_EMBEDDING_MODEL_ID"] == "voyage-test-model" && output.container_environment["SCHOLARCHAIN_GENERATION_MODEL_ID"] == "anthropic-test-model"
+    error_message = "the model IDs must reach the containers."
+  }
+  assert {
+    # Keys only: some values (Neptune endpoints) are unknown until apply.
+    condition     = length(setintersection(keys(output.container_environment), ["VOYAGE_API_KEY", "ANTHROPIC_API_KEY", "SCHOLARCHAIN_API_TOKEN"])) == 0
+    error_message = "the secrets must not be in the plain container environment (ECS injects them)."
+  }
+}
+
+run "dev_defaults_set_no_provider_variables" {
+  command = plan
+
+  assert {
+    condition     = length([for k in keys(output.container_environment) : k if strcontains(k, "PROVIDER") || strcontains(k, "MODEL_ID")]) == 0
+    error_message = "unset providers and model IDs must not be passed (the application defaults apply)."
+  }
+}
+
 # --- dashboard body (module.observability.dashboard_body) ---------------------------------------
 # CloudWatch PutDashboard rejects a metric widget whose metrics list is empty. The body is
 # rendered by jsonencode from names that are configured values (known at plan, also under the
@@ -337,9 +546,9 @@ run "dashboard_dev_defaults_has_no_empty_metric_widget" {
   assert {
     condition = length([
       for w in jsondecode(module.observability.dashboard_body).widgets : w
-      if w.properties.title == "DynamoDB consumed capacity and throttles" && length(w.properties.metrics) == 20
+      if w.properties.title == "DynamoDB consumed capacity and throttles" && length(w.properties.metrics) == 24
     ]) == 1
-    error_message = "the DynamoDB widget must have exactly 20 metric rows at dev defaults (5 tables x 4 metrics)."
+    error_message = "the DynamoDB widget must have exactly 24 metric rows at dev defaults (6 tables x 4 metrics)."
   }
 }
 
@@ -376,9 +585,9 @@ run "dashboard_with_service_renders_ecs_widget" {
   assert {
     condition = length([
       for w in jsondecode(module.observability.dashboard_body).widgets : w
-      if w.properties.title == "DynamoDB consumed capacity and throttles" && length(w.properties.metrics) == 20
+      if w.properties.title == "DynamoDB consumed capacity and throttles" && length(w.properties.metrics) == 24
     ]) == 1
-    error_message = "the DynamoDB widget must have exactly 20 metric rows (5 tables x 4 metrics)."
+    error_message = "the DynamoDB widget must have exactly 24 metric rows (6 tables x 4 metrics)."
   }
 }
 
@@ -419,7 +628,7 @@ run "ingress_probes_readyz_and_container_probes_healthz" {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidrs   = ["203.0.113.0/24"]
+    ingress_allowed_cidr    = "203.0.113.0/24"
   }
   expect_failures = [check.query_api_not_ready_behind_alb]
 
@@ -465,5 +674,152 @@ run "budget_zero_needs_no_subscribers" {
   assert {
     condition     = module.foundation.budget_name == null
     error_message = "budget_limit_usd = 0 must create no budget."
+  }
+}
+
+# --- Phase 13b: audit table, secrets, Bedrock gating, graph refusal (child-module outputs) ------
+
+# Fails on the previous code: there was no audit table.
+run "audit_table_matches_dynamo_schema" {
+  command = plan
+
+  assert {
+    condition     = module.dynamodb.table_settings["audit"].hash_key == "auditId" && module.dynamodb.table_settings["audit"].range_key == null
+    error_message = "Audit must have hash key auditId and no sort key (DynamoSchemas.Audit)."
+  }
+  assert {
+    condition     = module.dynamodb.table_settings["audit"].ttl == "expiresAt"
+    error_message = "Audit TTL must be enabled on expiresAt."
+  }
+  assert {
+    condition     = module.dynamodb.table_settings["audit"].pitr == true && module.dynamodb.table_settings["audit"].billing == "PAY_PER_REQUEST"
+    error_message = "Audit must be on-demand with PITR, like the other non-disposable tables."
+  }
+  # Encryption is not asserted: the data key ARN is unknown until apply under the mock. Every
+  # table, Audit included, gets the same server_side_encryption block (modules/dynamodb).
+}
+
+# Fails on the previous code: the model IDs alone produced Bedrock grants.
+run "model_ids_without_bedrock_provider_grant_no_bedrock" {
+  command = plan
+  variables {
+    embedding_model_id  = "voyage-test-model"
+    generation_model_id = "anthropic-test-model"
+    bedrock_inference_profiles = [{
+      profile_arn         = "arn:aws:bedrock:us-east-2:123456789012:inference-profile/us.test-model"
+      model_id            = "test-model"
+      destination_regions = ["us-east-1", "us-east-2"]
+      used_by_loader      = true
+    }]
+  }
+
+  assert {
+    condition     = alltrue([for k, v in module.identity.bedrock_grants : length(v) == 0])
+    error_message = "with no provider set to bedrock, no Bedrock model or profile may be granted."
+  }
+}
+
+run "bedrock_generation_grants_runtime_only" {
+  command = plan
+  variables {
+    generation_provider = "bedrock"
+    generation_model_id = "test.generation-model"
+    embedding_model_id  = "voyage-test-model"
+  }
+
+  assert {
+    condition     = jsonencode(module.identity.bedrock_grants.runtime_models) == jsonencode(["arn:aws:bedrock:us-east-2::foundation-model/test.generation-model"])
+    error_message = "bedrock generation must grant exactly the generation model to the runtime (not the voyage embedding model ID)."
+  }
+  assert {
+    condition     = length(module.identity.bedrock_grants.loader_models) == 0
+    error_message = "the loader only embeds; a bedrock generation provider grants it nothing."
+  }
+}
+
+run "bedrock_embedding_grants_runtime_and_loader" {
+  command = plan
+  variables {
+    embedding_provider = "bedrock"
+    embedding_model_id = "test.embedding-model"
+  }
+
+  assert {
+    condition     = jsonencode(module.identity.bedrock_grants.runtime_models) == jsonencode(["arn:aws:bedrock:us-east-2::foundation-model/test.embedding-model"]) && jsonencode(module.identity.bedrock_grants.loader_models) == jsonencode(["arn:aws:bedrock:us-east-2::foundation-model/test.embedding-model"])
+    error_message = "bedrock embedding must grant the embedding model to runtime and loader."
+  }
+}
+
+# Fails on the previous code: no container had a secrets entry.
+run "no_secret_grant_or_injection_without_image_tag" {
+  command = plan
+
+  assert {
+    condition     = length(module.identity.execution_secret_arns) == 0
+    error_message = "with image_tag null the execution role must get no secretsmanager grant."
+  }
+  assert {
+    condition     = length(module.runtime.container_secret_refs) == 0
+    error_message = "with image_tag null there are no task definitions and no injected secrets."
+  }
+}
+
+run "container_secrets_per_task_and_execution_role" {
+  command = plan
+  variables {
+    image_tag = "0000000000000000000000000000000000000000"
+  }
+
+  assert {
+    condition = module.runtime.container_secret_refs["query-api"] == {
+      VOYAGE_API_KEY         = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf"
+      ANTHROPIC_API_KEY      = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/anthropic-GhIjKl"
+      SCHOLARCHAIN_API_TOKEN = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/api-token-MnOpQr"
+    }
+    error_message = "query-api must receive exactly VOYAGE_API_KEY, ANTHROPIC_API_KEY and SCHOLARCHAIN_API_TOKEN from their ARNs."
+  }
+  assert {
+    condition = module.runtime.container_secret_refs["loader"] == {
+      VOYAGE_API_KEY = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf"
+    }
+    error_message = "the loader must receive only VOYAGE_API_KEY."
+  }
+  assert {
+    condition     = length(module.identity.execution_secret_arns) == 3 && alltrue([for a in module.identity.execution_secret_arns : can(regex(":secret:scholarchain/dev/", a))])
+    error_message = "the execution role must be granted exactly the three supplied secret ARNs."
+  }
+}
+
+# Fails on the previous code: /v1/graph/* was forwarded by the /* rule.
+run "alb_refuses_graph_api_before_forward" {
+  command = plan
+  variables {
+    image_tag               = "0000000000000000000000000000000000000000"
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "203.0.113.0/24"
+  }
+  expect_failures = [check.query_api_not_ready_behind_alb]
+
+  assert {
+    condition     = module.runtime.graph_block_rule.priority < module.runtime.graph_block_rule.forward_min
+    error_message = "the /v1/graph refusal must be evaluated before the /* forward rule."
+  }
+  assert {
+    condition     = jsonencode(module.runtime.graph_block_rule.paths) == jsonencode(["/v1/graph", "/v1/graph/*"])
+    error_message = "the refusal must cover /v1/graph and /v1/graph/*."
+  }
+  assert {
+    condition     = module.runtime.graph_block_rule.status_code == "404"
+    error_message = "the refusal must answer 404."
+  }
+}
+
+run "dev_defaults_no_graph_rule" {
+  command = plan
+
+  assert {
+    condition     = module.runtime.graph_block_rule == null
+    error_message = "with ingress off there is no listener and no graph refusal rule."
   }
 }

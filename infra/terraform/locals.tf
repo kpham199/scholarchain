@@ -34,6 +34,17 @@ locals {
     query_session     = { name = "${local.name_prefix}-QuerySession", hash_key = "sessionId", range_key = null, ttl = "expiresAt", pitr = false }
     evidence_bundle   = { name = "${local.name_prefix}-EvidenceBundle", hash_key = "bundleId", range_key = null, ttl = null, pitr = true }
     artifact_registry = { name = "${local.name_prefix}-ArtifactRegistry", hash_key = "runId", range_key = "artifactKey", ttl = null, pitr = true }
+    # Runtime audit log (modules/storage Audit.scala, DynamoSchemas.Audit). Append-only is the
+    # APPLICATION's guarantee (conditional put, attribute_not_exists); the runtime role's IAM
+    # PutItem could overwrite an item (modules/identity). Items carry their own expiry (expiresAt,
+    # epoch seconds; app default 30 days). PITR stays on: unlike QuerySession, audit entries are
+    # evidence, not disposable state.
+    # HUMAN DECISION (retention, not decided here): TTL deletes an entry about 30 days after it
+    # is written (TTL deletion is asynchronous, so later in practice), while PITR (provider
+    # default recovery window, 35 days, INFERRED) can restore the table to any second in the last
+    # 35 days, so deleted entries remain recoverable for up to about 35 days. Whether audit
+    # evidence should live longer (a longer TTL, export to S3) or shorter is for the human.
+    audit = { name = "${local.name_prefix}-Audit", hash_key = "auditId", range_key = null, ttl = "expiresAt", pitr = true }
   }
 
   vector_non_filterable_keys = ["docRecord", "evidenceIds", "runId", "textKey", "textSha256"]

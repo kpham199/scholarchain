@@ -1,0 +1,12 @@
+# ScholarChain container images (owner: build-engineer). One row per ECR repository key in
+# infra/terraform (var.image_names). Tab-separated, '#' starts a comment line.
+#
+# Every image is built by sbt-native-packager; there is no hand-written Dockerfile. To build:
+#   1. sbt -batch -no-colors <sbt_project>/Docker/stage    (or `sbt dockerStage` for all rows)
+#   2. docker build -t <repository url>:<tag> <context_dir>
+# <context_dir> then holds the generated Dockerfile and the files it copies; it is the whole
+# build context (no repository files are sent to Docker).
+#
+# image	sbt_project	context_dir	entrypoint
+query-api	services	modules/services/target/docker/stage	/opt/docker/bin/query-api
+loader	storage	modules/storage/target/docker/stage	/opt/docker/bin/loader --

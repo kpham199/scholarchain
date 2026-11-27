@@ -1,0 +1,47 @@
+# PROPOSAL ONLY: a minimal, bounded EMR size for one pipeline run in dev. NOT ACTIVE.
+#
+# Nothing in this file is read by Terraform or by the scripts (they pass only
+# environments/<env>.tfvars and SCHOLARCHAIN_LOCAL_TFVARS), and every line is commented out.
+# Enabling EMR is an EXPENSIVE SCALE CHANGE: the human approves the size, duration and cost
+# below, then sets the values in environments/dev.tfvars (emr_enabled stays false until then).
+#
+# --- size -------------------------------------------------------------------------------------
+# One primary + two on-demand core nodes, no Spot task fleet, no managed scale-out (max = core),
+# so the cluster is a fixed 3 x m5.xlarge (4 vCPU, 16 GiB each).
+#
+# emr_release_label          = "emr-spark-8.1.0"  # see RELEASE LABEL below: rejected by today's validation
+# emr_primary_instance_type  = "m5.xlarge"
+# emr_core_instance_type     = "m5.xlarge"
+# emr_core_capacity          = 2
+# emr_task_max_spot_capacity = 0
+# emr_max_capacity           = 2      # equal to core capacity: managed scaling cannot add nodes
+#
+# --- time bounds ------------------------------------------------------------------------------
+# pipeline_timeout_seconds        = 7200  # 2 h run budget (cluster start + every step); a timeout terminates the cluster
+# emr_idle_timeout_seconds        = 900   # 15 min auto-termination safety net if TerminateCluster never ran
+# pipeline_loader_timeout_seconds = 3600  # LoadStores Fargate task, after the cluster is gone
+#
+# --- cost (INFERRED, not measured; no live pricing call was made) -------------------------------
+# Assumptions: us-east-1 on-demand list prices from memory, Linux:
+#   m5.xlarge EC2 0.192 USD/h + EMR uplift 0.048 USD/h = 0.240 USD/h per node;
+#   EBS gp3 about 64 GiB per node at 0.08 USD/GB-month ~ 0.007 USD/h per node;
+#   Fargate loader 1 vCPU / 4 GiB ~ 0.06 USD/h; per-second billing (1-minute minimum).
+#   NAT gateway, Neptune, DynamoDB and S3 costs are excluded (they exist with or without EMR).
+#   dev.tfvars deploys to us-east-2; m5 prices there are INFERRED to equal us-east-1.
+# Per hour (3 nodes running):            about 0.74 USD/h
+# Per run, worst case (2 h budget + 15 min idle + 1 h loader): about 1.70 USD
+# Per run, expected for the sample data (about 45 min including ~10 min provisioning): about 0.60 USD
+#
+# --- RELEASE LABEL (UNVERIFIED; blocks enabling as-is) -----------------------------------------
+# The job jars compile against Spark 4.1.4 (Scala 2.13 artifacts) and Hadoop client 3.4.x
+# (project/Dependencies.scala). Every EMR 7.x release ships Scala 2.12 (Spark 3.5.x), so it
+# cannot run them. The EMR Release Guide lists emr-spark-8.1.0 (LTS, released 2026-09-08) with
+# Spark 4.1.1-amzn-0 and Scala 2.13.17 (emr/latest/ReleaseGuide/emr-spark810-release.html).
+# Open before enabling:
+#   1. var.emr_release_label accepts only ^emr-X.Y.Z$; "emr-spark-8.1.0" needs that validation
+#      widened (infra-engineer, with a test).
+#   2. That page lists no "Hadoop" application, while modules/pipeline requests
+#      Applications = [Hadoop, Spark] and runs Hadoop MapReduce steps: UNVERIFIED that
+#      emr-spark-8.x runs them on EMR on EC2.
+#   3. Spark 4.1.1 on the cluster vs 4.1.4 at compile time (Provided scope): patch-level
+#      difference, compatibility UNVERIFIED (build-engineer / spark-engineer).

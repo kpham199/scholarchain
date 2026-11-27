@@ -74,14 +74,23 @@ locals {
 
 # --- ALB -------------------------------------------------------------------------------------
 
+# Exactly one rule: HTTPS from the single approved client CIDR (root variable
+# ingress_allowed_cidr, validated as one IPv4 CIDR, never 0.0.0.0/0).
 resource "aws_vpc_security_group_ingress_rule" "alb_https" {
-  for_each          = var.ingress_enabled ? toset(var.ingress_allowed_cidrs) : toset([])
+  count             = var.ingress_enabled ? 1 : 0
   security_group_id = aws_security_group.alb.id
-  description       = "HTTPS from approved client CIDR"
+  description       = "HTTPS from the approved client CIDR"
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
-  cidr_ipv4         = each.value
+  cidr_ipv4         = var.ingress_allowed_cidr
+
+  lifecycle {
+    precondition {
+      condition     = var.ingress_allowed_cidr != null
+      error_message = "ingress_enabled needs ingress_allowed_cidr."
+    }
+  }
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_runtime" {
@@ -115,12 +124,18 @@ resource "aws_vpc_security_group_ingress_rule" "runtime_internal" {
   referenced_security_group_id = aws_security_group.runtime.id
 }
 
-# --- workloads: HTTPS egress to AWS APIs and Neptune access ----------------------------------
+# --- workloads: HTTPS egress (AWS APIs and third-party model APIs) and Neptune access --------
 
+# NETWORK EXPOSURE: this rule is not limited to AWS. Security groups cannot filter by host name,
+# so 443 to 0.0.0.0/0 (through the NAT gateway) also carries the third-party model API calls:
+# Voyage AI (embeddings; query-api and loader) and Anthropic (generation; query-api), with the
+# API keys injected from Secrets Manager. The application allowlists the hosts (Config.scala:
+# api.voyageai.com, api.anthropic.com), but the network does not. Restricting egress by domain
+# would need a filtering proxy or AWS Network Firewall (not built; a human decision).
 resource "aws_vpc_security_group_egress_rule" "workload_https" {
   for_each          = local.workload_sgs
   security_group_id = each.value
-  description       = "HTTPS to AWS APIs (S3, DynamoDB, S3 Vectors, Bedrock, ECR, logs) via NAT or endpoints"
+  description       = "HTTPS via NAT or endpoints: AWS APIs and third-party model APIs (Voyage AI, Anthropic)"
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443

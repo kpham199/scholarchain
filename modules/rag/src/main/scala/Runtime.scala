@@ -436,15 +436,17 @@ final class CollaborationRuntime private[rag] (
           List(i.researcherId),
           i.step,
           0,
-          s"resolved from '${i.name}' by ${i.basis}; resolution confidence ${i.confidence.fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount}"
+          s"resolved from '${i.name}' by ${i.basis}; resolution confidence ${i.confidence.fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount.fold("not recorded")(_.toString)}"
         )
       ),
       identities
-        .filter(_.unresolvedPairCount > 0)
+        .filter(_.unresolvedPairCount.forall(_ > 0))
         .map(i =>
           Gap(
             "identity_uncertain",
-            s"${i.researcherId}: ${i.unresolvedPairCount} unresolved mention pairs in entity resolution"
+            i.unresolvedPairCount.fold(
+              s"${i.researcherId}: unresolved mention pairs are not recorded in entity resolution"
+            )(k => s"${i.researcherId}: $k unresolved mention pairs in entity resolution")
           )
         )
     )
@@ -809,7 +811,8 @@ final class CollaborationRuntime private[rag] (
     p.identities.foreach(i =>
       line(
         s"Identity: '${i.name}' -> ${AnswerText.value(i.researcherId)} (${i.basis}; resolution confidence ${i.confidence
-            .fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount})"
+            .fold("not recorded")(_.toString)}; unresolved mention pairs ${i.unresolvedPairCount
+            .fold("not recorded")(_.toString)})"
       )
     )
     p.bundle.toList.flatMap(_.gaps).foreach(g => line(s"Gap (${g.code}): ${g.detail}"))

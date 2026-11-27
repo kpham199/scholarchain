@@ -3,11 +3,13 @@
 #
 # Separation:
 #   runtime  (query-api)        read-only on stores, plus its own sessions and evidence bundles
+#                               and the audit log (PutItem/GetItem; append-only is enforced by
+#                               the app's conditional put, not by IAM)
 #                               (no worker role and no queue grants: Phase 10 has one container)
 #   loader   (one-off ECS task) writes the stores from pipeline outputs
 #   neptune-loader (assumed by Neptune itself) reads the bulk-load staging prefix only
 #   emr-service / emr-ec2 (pipeline clusters) and sfn (pipeline orchestration), only if emr_enabled
-#   ecs-execution (ECS agent) pulls images and writes logs
+#   ecs-execution (ECS agent) pulls images, writes logs, and reads the injected container secrets
 # Operator roles (operators.tf), each created only when its principal list is non-empty:
 #   plan-verify        terraform init/plan/output and read-only checks; state read + lock file
 #   deployment         publishes images and job jars; state read only
@@ -37,15 +39,26 @@ locals {
 
   vector_index_arns = values(var.vector_index_arns)
 
-  # In-Region foundation models invoked directly by model ID.
-  model_ids         = compact([var.embedding_model_id, var.generation_model_id])
-  runtime_model_arn = [for m in local.model_ids : "arn:${local.p}:bedrock:${var.region}::foundation-model/${m}"]
-  loader_model_arn  = var.embedding_model_id == null ? [] : ["arn:${local.p}:bedrock:${var.region}::foundation-model/${var.embedding_model_id}"]
+  # Bedrock grants follow the SELECTED provider, not the model IDs: a model ID is also set for the
+  # external providers (Voyage, Anthropic) and must never turn into a Bedrock grant. A model ID
+  # becomes an in-Region foundation-model ARN only when its provider is "bedrock".
+  embedding_bedrock  = var.embedding_provider == "bedrock"
+  generation_bedrock = var.generation_provider == "bedrock"
+  any_bedrock        = local.embedding_bedrock || local.generation_bedrock
+
+  runtime_model_ids = compact([
+    local.embedding_bedrock ? var.embedding_model_id : null,
+    local.generation_bedrock ? var.generation_model_id : null,
+  ])
+  runtime_model_arn = [for m in local.runtime_model_ids : "arn:${local.p}:bedrock:${var.region}::foundation-model/${m}"]
+  loader_model_arn  = local.embedding_bedrock && var.embedding_model_id != null ? ["arn:${local.p}:bedrock:${var.region}::foundation-model/${var.embedding_model_id}"] : []
 
   # Cross-Region inference profiles: the profile ARN, plus the model in every destination Region
-  # (conditioned on the profile). Bedrock docs: geographic-cross-region-inference.html.
-  runtime_profiles = { for i, p in var.inference_profiles : tostring(i) => p }
-  loader_profiles  = { for i, p in var.inference_profiles : tostring(i) => p if p.used_by_loader }
+  # (conditioned on the profile). Bedrock docs: geographic-cross-region-inference.html. Granted
+  # only while a Bedrock provider is selected; the loader only embeds, so its profiles need the
+  # embedding provider to be Bedrock.
+  runtime_profiles = local.any_bedrock ? { for i, p in var.inference_profiles : tostring(i) => p } : {}
+  loader_profiles  = local.embedding_bedrock ? { for i, p in var.inference_profiles : tostring(i) => p if p.used_by_loader } : {}
   profile_model_arns = { for i, p in var.inference_profiles : tostring(i) => [
     for r in p.destination_regions : "arn:${local.p}:bedrock:${r}::foundation-model/${p.model_id}"
   ] }
@@ -150,6 +163,25 @@ data "aws_iam_policy_document" "ecs_execution" {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
     resources = [for k in var.image_names : "${local.log_group_arns[k]}:*"]
   }
+  # ECS injects the API keys and the service token into the containers at task start (task
+  # definition "secrets"). The ECS agent reads them with THIS role, so neither task role can read
+  # any secret. GetSecretValue on exactly the supplied full ARNs (with the 6-character suffix).
+  # No kms:Decrypt: the secrets must use the AWS managed key aws/secretsmanager. ECS docs
+  # (AmazonECS/latest/developerguide/task_execution_IAM_role.html): kms:Decrypt is "required only
+  # if your secret uses a custom KMS key and not the default key". A customer managed key would
+  # need kms:Decrypt on that key ARN added here (a security change).
+  # This role is shared by the query-api and loader task definitions, so it can read all three
+  # secrets; only the containers named in each task definition receive them (modules/runtime).
+  # Present only while task definitions exist (root image_tag set); an empty resource list would
+  # be an invalid statement.
+  dynamic "statement" {
+    for_each = length(var.container_secret_arns) > 0 ? [1] : []
+    content {
+      sid       = "InjectContainerSecrets"
+      actions   = ["secretsmanager:GetSecretValue"]
+      resources = var.container_secret_arns
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "ecs_execution" {
@@ -182,6 +214,16 @@ data "aws_iam_policy_document" "runtime" {
     sid       = "SessionsAndEvidence"
     actions   = ["dynamodb:GetItem", "dynamodb:PutItem"]
     resources = [var.table_arns["query_session"], var.table_arns["evidence_bundle"]]
+  }
+  # Audit log: PutItem plus GetItem read-back (modules/storage Audit.scala). No UpdateItem,
+  # DeleteItem, Query or Scan. IAM does NOT make the table append-only: PutItem can overwrite an
+  # existing item. Append-only is enforced by the application, whose every put carries
+  # attribute_not_exists(auditId). (A dynamodb:Attributes / ReturnValues condition cannot
+  # require that ConditionExpression, so IAM alone cannot enforce it.)
+  statement {
+    sid       = "AuditAppend"
+    actions   = ["dynamodb:PutItem", "dynamodb:GetItem"]
+    resources = [var.table_arns["audit"]]
   }
   statement {
     sid       = "ReadOperationalTables"
@@ -230,21 +272,8 @@ data "aws_iam_policy_document" "runtime" {
     }
   }
 
-  # The LLM secret grant is GetSecretValue on this exact ARN and nothing else. Two consequences
-  # for the human who creates the secret (see the root variable llm_secret_arn):
-  #   - The ARN must be the FULL ARN with the 6-character suffix (...:secret:<name>-AbCdEf); a
-  #     partial ARN does not match the secret's real ARN in the IAM resource check.
-  #   - The secret must be encrypted with the AWS managed key aws/secretsmanager (the default).
-  #     The runtime role's only kms:Decrypt is on the data key (data_key_use above), so a secret
-  #     under any other customer managed key cannot be read by the runtime role.
-  dynamic "statement" {
-    for_each = var.llm_secret_arn == null ? [] : [var.llm_secret_arn]
-    content {
-      sid       = "LlmSecret"
-      actions   = ["secretsmanager:GetSecretValue"]
-      resources = [statement.value]
-    }
-  }
+  # No secretsmanager grant on the runtime (task) role: the API keys and the service token are
+  # injected by ECS through the execution role (see ecs_execution above).
 }
 
 resource "aws_iam_role" "runtime" {

@@ -110,6 +110,12 @@ if [ -z "$IMAGE_TAG" ]; then
     sc_info "image_tag not given and none in state: runtime task definitions and services stay absent"
   fi
 fi
+# A plan that deploys (image_tag set) also needs the container secret ARNs in the local tfvars
+# (Terraform refuses them as null then; this fails earlier with a clearer message).
+if [ -n "$IMAGE_TAG" ]; then
+  sc_local_tfvars "$ENVIRONMENT" deploy >/dev/null || exit 1
+  sc_check "deploy-keys" PASS "container secret ARNs set in the human-local tfvars"
+fi
 
 sc_step "plan"
 mkdir -p "$SC_TF_DIR/plans"
@@ -185,6 +191,40 @@ if [ -n "$SAFETY" ]; then
   printf '==> PLAN SAFETY %s safety-reducing item(s): explicit human sign-off required\n' "$(grep -c '^==> SAFETY-REDUCING' <<<"$SAFETY")"
 else
   printf '==> PLAN SAFETY none\n'
+fi
+
+# Security changes (docs/agents.md section 6: IAM, KMS, security groups, network exposure,
+# secrets handling), flagged in every action including in-place updates: every change to an
+# IAM, KMS, security-group (rules included), load-balancer / listener / listener-rule, secrets,
+# or resource-policy resource, plus a task definition whose injected container secrets change.
+# Flagged for human approval; nothing is judged safe here.
+SECURITY="$(jq -r '
+  def sectype:
+    test("^aws_iam_")
+    or test("^aws_kms_")
+    or test("^aws_security_group")
+    or test("^aws_vpc_security_group_(ingress|egress)_rule$")
+    or test("^aws_lb$|^aws_lb_listener|^aws_lb_target_group$")
+    or test("^aws_secretsmanager_")
+    or test("^aws_(s3_bucket|sns_topic|s3vectors_vector_bucket|ecr_repository|cloudwatch_log_resource|sqs_queue)_policy$")
+    or test("^aws_s3_bucket_public_access_block$");
+  def secrets_of($v):
+    try ([($v.container_definitions // "[]") | fromjson | .[] | {name, secrets: (.secrets // [])}] | tojson) catch "unparsed";
+  .resource_changes[]?
+  | select(.change.actions != ["no-op"] and .change.actions != ["read"])
+  | . as $r
+  | if ($r.type | sectype) then
+      "==> SECURITY-CHANGE \($r.address) actions=\($r.change.actions | join(","))"
+    elif $r.type == "aws_ecs_task_definition"
+         and (secrets_of($r.change.before // {}) != secrets_of($r.change.after // {})) then
+      "==> SECURITY-CHANGE \($r.address) actions=\($r.change.actions | join(",")) container secrets changed"
+    else empty end
+' <<<"$PLAN_JSON")"
+if [ -n "$SECURITY" ]; then
+  printf '%s\n' "$SECURITY"
+  printf '==> PLAN SECURITY %s security change(s): human approval required (IAM, KMS, network exposure or secrets)\n' "$(grep -c '^==> SECURITY-CHANGE' <<<"$SECURITY")"
+else
+  printf '==> PLAN SECURITY none\n'
 fi
 
 printf '==> PLAN FILE %s/%s\n' "$SC_TF_DIR" "$PLAN_REL"

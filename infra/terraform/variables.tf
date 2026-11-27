@@ -327,22 +327,56 @@ variable "vector_admin_principal_arns" {
 # Models and secrets (referenced by ID or ARN only; never values)
 # ---------------------------------------------------------------------------------------------
 
-variable "embedding_model_id" {
-  description = "Bedrock embedding model ID (models.embeddingModelId). null = no Bedrock embedding permission is granted."
+variable "embedding_provider" {
+  description = "Embedding provider (models.embeddingProvider, SCHOLARCHAIN_EMBEDDING_PROVIDER): voyage | bedrock. null = the variable is not set and the application default applies (voyage). Bedrock embedding permissions (runtime and loader) are granted ONLY when this is \"bedrock\"."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.embedding_provider == null || contains(["voyage", "bedrock"], coalesce(var.embedding_provider, "-"))
+    error_message = "embedding_provider must be voyage or bedrock (the values Config.scala accepts), or null."
+  }
+}
+
+variable "generation_provider" {
+  description = "Answer generation provider (models.generationProvider, SCHOLARCHAIN_GENERATION_PROVIDER): anthropic | bedrock. null = the variable is not set and the application default applies (anthropic). Bedrock generation permissions are granted ONLY when this is \"bedrock\"."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.generation_provider == null || contains(["anthropic", "bedrock"], coalesce(var.generation_provider, "-"))
+    error_message = "generation_provider must be anthropic or bedrock (the values Config.scala accepts), or null."
+  }
+}
+
+variable "embedding_model_id" {
+  description = "Embedding model ID of the selected provider (models.embeddingModelId, SCHOLARCHAIN_EMBEDDING_MODEL_ID). null = not set (application config decides). Becomes a Bedrock foundation-model grant ONLY when embedding_provider = \"bedrock\"; for voyage it is passed to the container and grants nothing."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.embedding_provider != "bedrock" || var.embedding_model_id != null
+    error_message = "embedding_provider = \"bedrock\" needs embedding_model_id (the Bedrock grant is built from it)."
+  }
 }
 
 variable "generation_model_id" {
-  description = "Bedrock answer generation model ID (models.generationModelId). null = no Bedrock generation permission is granted."
+  description = "Answer generation model ID of the selected provider (models.generationModelId, SCHOLARCHAIN_GENERATION_MODEL_ID). null = not set (application config decides). Becomes a Bedrock foundation-model grant ONLY when generation_provider = \"bedrock\"; for anthropic it is passed to the container and grants nothing."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.generation_provider != "bedrock" || var.generation_model_id != null
+    error_message = "generation_provider = \"bedrock\" needs generation_model_id (the Bedrock grant is built from it)."
+  }
 }
 
 variable "bedrock_inference_profiles" {
   description = <<-EOT
     Bedrock cross-Region inference profiles the runtime (and, with used_by_loader, the loader)
-    may invoke. Per the Bedrock docs, invoking a geographic cross-Region profile needs
+    may invoke. Granted only while a Bedrock provider is selected: the runtime needs
+    embedding_provider or generation_provider = "bedrock", the loader needs
+    embedding_provider = "bedrock"; otherwise the list grants nothing. Per the Bedrock docs, invoking a geographic cross-Region profile needs
     bedrock:InvokeModel on (1) the inference profile ARN and (2) the foundation model in the
     source Region and in EVERY destination Region of the profile; (2) is granted only with the
     condition bedrock:InferenceProfileArn = profile_arn. destination_regions must list every
@@ -368,14 +402,67 @@ variable "bedrock_inference_profiles" {
   }
 }
 
-variable "llm_secret_arn" {
-  description = "ARN of an existing Secrets Manager secret for an external LLM provider (secrets.llmSecretName). The human creates the secret and its value; Terraform never sees the value. null = no secret access granted. REQUIREMENTS (not checked by the validation below): (1) give the FULL ARN including the 6-character suffix Secrets Manager appends to the name (...:secret:<name>-AbCdEf); the runtime role's GetSecretValue grant matches this exact ARN, so a partial ARN grants nothing usable. (2) Encrypt the secret with the AWS managed key aws/secretsmanager (the default); the runtime role has kms:Decrypt only on the data key, so a secret under any other customer managed key cannot be read."
+# Container secrets. ECS injects each secret's full string value into the named environment
+# variable at task start (task definition "secrets"); the ECS execution role (not a task role)
+# reads them. The human creates every secret and its value; Terraform sees only the ARN. The
+# three are REQUIRED ONLY WHILE THE SERVICE AND LOADER ARE DEPLOYED (image_tag set): with
+# image_tag = null no task definition exists, nothing is injected, the execution role gets no
+# secretsmanager grant, and plans (plan.sh, rollback.sh plan, cleanup.sh) do not need them. They
+# belong in the human-local tfvars (the ARNs embed the account ID). For each:
+#   (1) the FULL ARN including the 6-character suffix Secrets Manager appends to the name
+#       (...:secret:<name>-AbCdEf); the validation enforces this, because the IAM grant matches
+#       the exact ARN and a partial ARN grants nothing usable;
+#   (2) a plaintext secret string holding only the value (no JSON key selector is used);
+#   (3) encrypted with the AWS managed key aws/secretsmanager (the default): the execution role
+#       has no kms:Decrypt (see modules/identity).
+# A rotated value reaches a container only when a new task starts (ECS docs,
+# secrets-envvar-secrets-manager.html).
+
+variable "voyage_api_key_secret_arn" {
+  description = "Full ARN of the Secrets Manager secret holding the Voyage AI API key. Injected as VOYAGE_API_KEY into the query-api and loader containers (the application default name of models.embeddingApiKeyEnvVar)."
   type        = string
   default     = null
 
   validation {
-    condition     = var.llm_secret_arn == null || can(regex("^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:.+$", var.llm_secret_arn))
-    error_message = "llm_secret_arn must be a Secrets Manager secret ARN."
+    condition     = var.voyage_api_key_secret_arn == null || can(regex("^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$", coalesce(var.voyage_api_key_secret_arn, "-")))
+    error_message = "voyage_api_key_secret_arn must be a FULL Secrets Manager secret ARN ending in -<6-character suffix>."
+  }
+
+  validation {
+    condition     = var.image_tag == null || var.voyage_api_key_secret_arn != null
+    error_message = "image_tag is set (query-api and loader are deployed), so voyage_api_key_secret_arn is required."
+  }
+}
+
+variable "anthropic_api_key_secret_arn" {
+  description = "Full ARN of the Secrets Manager secret holding the Anthropic API key. Injected as ANTHROPIC_API_KEY into the query-api container only (the application default name of models.generationApiKeyEnvVar)."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.anthropic_api_key_secret_arn == null || can(regex("^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$", coalesce(var.anthropic_api_key_secret_arn, "-")))
+    error_message = "anthropic_api_key_secret_arn must be a FULL Secrets Manager secret ARN ending in -<6-character suffix>."
+  }
+
+  validation {
+    condition     = var.image_tag == null || var.anthropic_api_key_secret_arn != null
+    error_message = "image_tag is set (query-api is deployed), so anthropic_api_key_secret_arn is required."
+  }
+}
+
+variable "api_token_secret_arn" {
+  description = "Full ARN of the Secrets Manager secret holding the query-api bearer token (Phase 12 condition 10). Injected as SCHOLARCHAIN_API_TOKEN into the query-api container only (the default of SCHOLARCHAIN_SERVICES_AUTH_TOKEN_ENV_VAR in modules/services ServiceSettings.scala)."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.api_token_secret_arn == null || can(regex("^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$", coalesce(var.api_token_secret_arn, "-")))
+    error_message = "api_token_secret_arn must be a FULL Secrets Manager secret ARN ending in -<6-character suffix>."
+  }
+
+  validation {
+    condition     = var.image_tag == null || var.api_token_secret_arn != null
+    error_message = "image_tag is set (query-api is deployed), so api_token_secret_arn is required."
   }
 }
 
@@ -489,10 +576,24 @@ variable "ingress_enabled" {
   default     = false
 }
 
-variable "ingress_allowed_cidrs" {
-  description = "Client CIDRs allowed to reach the load balancer on 443. Required (non-empty) when ingress_enabled."
-  type        = list(string)
-  default     = []
+variable "ingress_allowed_cidr" {
+  description = "The ONE client IPv4 CIDR allowed to reach the load balancer on 443 (one security group rule). No default, on purpose: every environment states it explicitly. Set it to null while ingress_enabled = false (environments/dev.tfvars does); a valid IPv4 CIDR is required when ingress_enabled = true. Prefix length /16 or longer; 0.0.0.0/0 and anything wider than /16 are refused. NETWORK EXPOSURE: security change, human approval required."
+  type        = string
+
+  validation {
+    condition     = var.ingress_allowed_cidr == null || (can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$", coalesce(var.ingress_allowed_cidr, "-"))) && try(cidrsubnet(var.ingress_allowed_cidr, 0, 0) == var.ingress_allowed_cidr, false))
+    error_message = "ingress_allowed_cidr must be a single IPv4 CIDR in network form (host bits zero) such as 203.0.113.0/24 or 198.51.100.7/32, or null."
+  }
+
+  validation {
+    condition     = var.ingress_allowed_cidr == null || try(tonumber(split("/", var.ingress_allowed_cidr)[1]) >= 16, false)
+    error_message = "ingress_allowed_cidr must have a prefix length of at least /16 (/0 to /15 open the load balancer too widely)."
+  }
+
+  validation {
+    condition     = !var.ingress_enabled || var.ingress_allowed_cidr != null
+    error_message = "ingress_enabled = true needs ingress_allowed_cidr (one IPv4 CIDR)."
+  }
 }
 
 variable "ingress_certificate_arn" {
@@ -501,8 +602,8 @@ variable "ingress_certificate_arn" {
   default     = null
 
   validation {
-    condition     = !var.ingress_enabled || (var.ingress_certificate_arn != null && length(var.ingress_allowed_cidrs) > 0)
-    error_message = "ingress_enabled needs ingress_certificate_arn and a non-empty ingress_allowed_cidrs."
+    condition     = !var.ingress_enabled || var.ingress_certificate_arn != null
+    error_message = "ingress_enabled needs ingress_certificate_arn."
   }
 }
 

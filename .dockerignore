@@ -1,0 +1,73 @@
+# .dockerignore for any Docker build that uses the repository root as its context (owner:
+# build-engineer). The ScholarChain images do NOT: each is built from its sbt-native-packager
+# context directory (packaging/images.tsv), which holds only the generated Dockerfile and the
+# staged jars and scripts. This file is defence in depth against an accidental root-context
+# build sending VCS data, agent state, secrets, local state or build output to a daemon.
+
+# Version control and agent state
+.git
+.gitattributes
+.gitignore
+.github
+.claude
+.mcp.json
+
+# Secrets, keys and credentials (placeholders *.example are not needed in images either)
+**/.env
+**/.env.*
+**/*.env
+**/*.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/*.crt
+**/id_rsa*
+**/id_ed25519*
+**/credentials
+**/credentials.*
+**/.aws
+**/secrets
+**/secrets.*
+**/*.secret
+
+# Build output and tool caches
+**/target
+**/project/project
+.bsp
+.bloop
+.metals
+.scala-build
+.sbtserver
+.idea
+.vscode
+**/*.iml
+
+# Documentation, reports, infrastructure and data that never belong in an image
+docs
+reports
+README.md
+CLAUDE.md
+infra
+**/.terraform
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/*.tfvars
+datasets
+experiments
+load-tests
+
+# Scratch files, logs and OS junk
+**/*.log
+**/hs_err_pid*
+**/*.swp
+**/*~
+**/*.tmp
+**/tmp
+**/scratch
+**/.DS_Store
+**/Thumbs.db
+**/desktop.ini

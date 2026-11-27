@@ -49,5 +49,5 @@ output "alarm_topic_arn" { value = module.observability.alarm_topic_arn }
 output "dashboard_name" { value = module.observability.dashboard_name }
 
 # The container environment, for local configuration files and the deploy record. No secrets:
-# the LLM secret is referenced by ARN.
+# API keys and the service token are injected by ECS from Secrets Manager and are not in this map.
 output "container_environment" { value = local.container_environment }

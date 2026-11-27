@@ -35,7 +35,8 @@ locals {
   runtime_ports = distinct(compact([for k, s in var.ecs_services : s.role == "runtime" && s.port != null ? tostring(s.port) : ""]))
 
   # Non-secret deployment settings for every container. Names are the environment variables of
-  # modules/core Config.scala. Secrets are passed by ARN (the app resolves them at runtime).
+  # modules/core Config.scala. No secret is in here: secrets are injected by ECS (container_secrets
+  # below).
   container_environment = merge(
     {
       SCHOLARCHAIN_AWS_REGION                             = local.region
@@ -52,6 +53,7 @@ locals {
       SCHOLARCHAIN_DYNAMO_TABLE_QUERY_SESSION             = module.dynamodb.table_names["query_session"]
       SCHOLARCHAIN_DYNAMO_TABLE_EVIDENCE_BUNDLE           = module.dynamodb.table_names["evidence_bundle"]
       SCHOLARCHAIN_DYNAMO_TABLE_ARTIFACT_REGISTRY         = module.dynamodb.table_names["artifact_registry"]
+      SCHOLARCHAIN_DYNAMO_TABLE_AUDIT                     = module.dynamodb.table_names["audit"]
       SCHOLARCHAIN_S3_PREFIX_RAW                          = var.data_prefixes.raw
       SCHOLARCHAIN_S3_PREFIX_CURATED                      = var.data_prefixes.curated
       SCHOLARCHAIN_S3_PREFIX_GRAPH                        = var.data_prefixes.graph
@@ -66,11 +68,36 @@ locals {
       SCHOLARCHAIN_VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY = module.vectors.index_names["topic_institution_summary"]
       SCHOLARCHAIN_EMBEDDING_DIMENSIONS                   = tostring(var.embedding_dimensions)
     },
+    # Provider selection and model IDs are plain settings: setting them never adds an IAM grant by
+    # itself (Bedrock grants follow embedding_provider / generation_provider = "bedrock" only, in
+    # modules/identity). Unset (null) = the application default applies.
+    # SCHOLARCHAIN_DYNAMO_TTL_AUDIT_SECONDS is deliberately not set: the application default
+    # (2592000 s, 30 days) applies.
+    var.embedding_provider == null ? {} : { SCHOLARCHAIN_EMBEDDING_PROVIDER = var.embedding_provider },
+    var.generation_provider == null ? {} : { SCHOLARCHAIN_GENERATION_PROVIDER = var.generation_provider },
     var.embedding_model_id == null ? {} : { SCHOLARCHAIN_EMBEDDING_MODEL_ID = var.embedding_model_id },
     var.generation_model_id == null ? {} : { SCHOLARCHAIN_GENERATION_MODEL_ID = var.generation_model_id },
-    # Secrets Manager accepts the ARN wherever a secret name is accepted; the value is never here.
-    var.llm_secret_arn == null ? {} : { SCHOLARCHAIN_LLM_SECRET_NAME = var.llm_secret_arn },
   )
+
+  # Secret values never pass through Terraform: each entry maps a container environment variable
+  # to a Secrets Manager ARN, and ECS resolves it at task start with the execution role. Keyed by
+  # task role (modules/runtime task_specs). The variable names are the application defaults:
+  # VOYAGE_API_KEY (models.embeddingApiKeyEnvVar), ANTHROPIC_API_KEY
+  # (models.generationApiKeyEnvVar), SCHOLARCHAIN_API_TOKEN (SCHOLARCHAIN_SERVICES_AUTH_TOKEN_ENV_VAR).
+  # Only while image_tag is set (task definitions exist); otherwise empty, so the ARN variables
+  # may stay null and the execution role gets no secretsmanager statement. The variables'
+  # validations refuse a null ARN when image_tag is set; modules/runtime repeats the check.
+  container_secrets = var.image_tag == null ? {} : {
+    runtime = {
+      VOYAGE_API_KEY         = var.voyage_api_key_secret_arn
+      ANTHROPIC_API_KEY      = var.anthropic_api_key_secret_arn
+      SCHOLARCHAIN_API_TOKEN = var.api_token_secret_arn
+    }
+    loader = {
+      VOYAGE_API_KEY = var.voyage_api_key_secret_arn
+    }
+  }
+  container_secret_arns = sort(distinct(compact(flatten([for role, m in local.container_secrets : values(m)]))))
 }
 
 module "foundation" {
@@ -113,7 +140,7 @@ module "network" {
   log_bucket_arn         = module.data_lake.log_bucket_arn
   neptune_port           = var.neptune_port
   ingress_enabled        = var.ingress_enabled
-  ingress_allowed_cidrs  = var.ingress_allowed_cidrs
+  ingress_allowed_cidr   = var.ingress_allowed_cidr
   runtime_ingress_ports  = [for k, s in var.ecs_services : s.port if s.role == "runtime" && s.ingress && s.port != null]
   runtime_internal_ports = [for p in local.runtime_ports : tonumber(p)]
 }
@@ -186,10 +213,12 @@ module "identity" {
   pipeline_state_machine_name = local.pipeline_state_machine_name
   metrics_namespace           = local.metrics_namespace
 
-  embedding_model_id  = var.embedding_model_id
-  generation_model_id = var.generation_model_id
-  inference_profiles  = var.bedrock_inference_profiles
-  llm_secret_arn      = var.llm_secret_arn
+  embedding_provider    = var.embedding_provider
+  generation_provider   = var.generation_provider
+  embedding_model_id    = var.embedding_model_id
+  generation_model_id   = var.generation_model_id
+  inference_profiles    = var.bedrock_inference_profiles
+  container_secret_arns = local.container_secret_arns
 
   emr_enabled                         = var.emr_enabled
   neptune_loader_trust_source_account = var.neptune_loader_trust_source_account
@@ -223,6 +252,7 @@ module "runtime" {
   execution_role_arn = module.identity.ecs_execution_role_arn
   task_role_arns     = module.identity.task_role_arns
   environment        = local.container_environment
+  container_secrets  = local.container_secrets
 
   vpc_id             = module.network.vpc_id
   app_subnet_ids     = module.network.app_subnet_ids

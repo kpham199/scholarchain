@@ -203,12 +203,25 @@ enum ParamValue:
 trait GraphQueryPort:
   def execute(query: String, parametersJson: String): Either[StoreFailure, ujson.Value]
 
+/** Result rows of one read plus how many raw result rows were not JSON objects (dropped). */
+final case class GraphRows(rows: List[ujson.Obj], nonObject: Int)
+
 /** Runtime read-only graph access (separate from [[GraphBulkLoader]]). */
 trait GraphReader:
   def read(
       template: QueryTemplate,
       params: Map[String, ParamValue]
   ): Either[StoreFailure, List[ujson.Obj]]
+
+  /** Like [[read]], and also counts the result rows that were not JSON objects, which `read` drops.
+    * The default reports 0; a reader that sees the raw results ([[ReadOnlyGraphReader]]) overrides
+    * it, so callers can count those rows as invalid instead of losing them silently.
+    */
+  def readCounted(
+      template: QueryTemplate,
+      params: Map[String, ParamValue]
+  ): Either[StoreFailure, GraphRows] =
+    read(template, params).map(GraphRows(_, 0))
 
 /** The only [[GraphReader]]: closed templates, guard re-check, exact parameter set, `$limit` from
   * config, and results truncated to the same limit.
@@ -241,13 +254,24 @@ final class ReadOnlyGraphReader(port: GraphQueryPort, neptune: NeptuneSettings, 
       template: QueryTemplate,
       params: Map[String, ParamValue]
   ): Either[StoreFailure, List[ujson.Obj]] =
+    readCounted(template, params).map(_.rows)
+
+  /** The JSON object rows of the result, at most `resultRowLimit` of them (non-object rows never
+    * take a slot, so a cut result still has exactly `resultRowLimit` rows); every non-object row of
+    * the whole result is dropped and counted in [[GraphRows.nonObject]].
+    */
+  override def readCounted(
+      template: QueryTemplate,
+      params: Map[String, ParamValue]
+  ): Either[StoreFailure, GraphRows] =
     for
       q    <- WriteClauseGuard.check(template.text).left.map(StoreFailure.Fatal(_))
       json <- parametersJson(template, params)
       res  <- retry.run(port.execute(q, json))
       rows <- res match
         case ujson.Arr(xs) =>
-          Right(xs.toList.collect { case o: ujson.Obj => o }.take(neptune.resultRowLimit))
+          val objs = xs.toList.collect { case o: ujson.Obj => o }
+          Right(GraphRows(objs.take(neptune.resultRowLimit), xs.size - objs.size))
         case other =>
           Left(
             StoreFailure.Fatal(s"unexpected openCypher results: ${other.getClass.getSimpleName}")
@@ -266,7 +290,8 @@ final case class ResearcherNameRow(
 )
 
 /** Rows of run `runId`, plus how many rows were dropped as stale (a stamp column is not `runId`) or
-  * invalid (missing ID, mismatching name, undecodable variants).
+  * invalid (a result row that is not a JSON object, missing ID, mismatching name, undecodable
+  * variants).
   */
 final case class ResearcherNameLookup(rows: List[ResearcherNameRow], stale: Int, invalid: Int)
 
@@ -290,10 +315,11 @@ object ResearcherNames:
     else if runId == null || runId.isBlank then Left(StoreFailure.Fatal("run ID is blank"))
     else
       val t = QueryTemplate.ResearcherByNormalizedName
-      reader.read(t, Map("normalizedName" -> ParamValue.Text(n))).map { rows =>
-        val (current, stale) = rows.partition(GraphRunStamps.foreignStamps(t, _, runId).isEmpty)
-        val parsed           = current.map(row(_, n))
-        ResearcherNameLookup(parsed.flatten, stale.size, parsed.count(_.isEmpty))
+      reader.readCounted(t, Map("normalizedName" -> ParamValue.Text(n))).map { got =>
+        val (current, stale) =
+          got.rows.partition(GraphRunStamps.foreignStamps(t, _, runId).isEmpty)
+        val parsed = current.map(row(_, n))
+        ResearcherNameLookup(parsed.flatten, stale.size, parsed.count(_.isEmpty) + got.nonObject)
       }
 
   private def str(o: ujson.Obj, k: String): Option[String] =

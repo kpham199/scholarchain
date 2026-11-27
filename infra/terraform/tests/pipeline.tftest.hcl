@@ -76,11 +76,11 @@ run "definition_validates_types_and_pins_loader_revision" {
   command = plan
 
   assert {
-    condition     = strcontains(aws_sfn_state_machine.this[0].definition, "$type($inp.steps) = 'array'")
+    condition     = strcontains(aws_sfn_state_machine.this[0].definition, "$type($steps) = 'array'")
     error_message = "ValidateInput must require steps to be an array (a single object would fail later in the JSONPath Map with an uncaught States.Runtime)."
   }
   assert {
-    condition     = strcontains(aws_sfn_state_machine.this[0].definition, "$type($s.args) = 'array'")
+    condition     = strcontains(aws_sfn_state_machine.this[0].definition, "$type($args) = 'array'")
     error_message = "ValidateInput must require step args to be an array when present."
   }
   assert {
@@ -88,7 +88,7 @@ run "definition_validates_types_and_pins_loader_revision" {
     error_message = "ValidateInput must restrict the loader task definition to revisions of this environment's loader family."
   }
   assert {
-    condition     = strcontains(aws_sfn_state_machine.this[0].definition, "\"TaskDefinition.$\":\"$.loader.taskDefinitionArn\"")
+    condition     = jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.TaskDefinition == "{% $states.input.loader.taskDefinitionArn %}"
     error_message = "LoadStores must run the validated task definition revision from the input, not the family's latest ACTIVE revision."
   }
   assert {
@@ -117,4 +117,91 @@ run "release_label_required_when_enabled" {
     release_label = null
   }
   expect_failures = [aws_sfn_state_machine.this]
+}
+
+# --- loader arguments (LoaderMain usage, modules/storage LoaderMain.scala) ----------------------
+# Fails on the previous definition: LoadStores passed only SCHOLARCHAIN_RUN_ID and no Command, so
+# LoaderMain exited with a usage error. The JSONata itself is not executed here (Step Functions
+# evaluates it); these asserts pin the structure and the validation clauses.
+run "loader_command_built_from_validated_input" {
+  module {
+    source = "./modules/pipeline"
+  }
+  command = plan
+
+  assert {
+    condition     = jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.QueryLanguage == "JSONata"
+    error_message = "LoadStores must be a JSONata state (variable-length argument list)."
+  }
+  assert {
+    condition = alltrue([for frag in [
+      "['--graph-run', $l.graphRun]",
+      "['--manifest-prefix', $l.manifestPrefix]",
+      "['--stages', $stages]",
+      "'neptune,s3vectors'",
+      "['--neptune-confirm-polls', $string($l.neptuneConfirmPolls)]",
+      "['--neptune-poll-interval-ms', $string($l.neptunePollIntervalMs)]",
+    ] : strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.Overrides.ContainerOverrides[0].Command, frag)])
+    error_message = "the loader Command must hold LoaderMain's arguments as separate elements, defaulting --stages to neptune,s3vectors."
+  }
+  assert {
+    condition     = jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.Overrides.ContainerOverrides[0].Environment[0].Name == "SCHOLARCHAIN_RUN_ID"
+    error_message = "the loader must still receive SCHOLARCHAIN_RUN_ID."
+  }
+  assert {
+    condition     = !strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.Overrides.ContainerOverrides[0].Command, "dynamodb")
+    error_message = "the default stages must not include dynamodb (LoaderMain refuses it)."
+  }
+  assert {
+    condition = alltrue([for frag in [
+      "/^run-[0-9a-f]{64}$/",
+      "$not($exists($inp.loader.manifestPrefix))",
+      "$not($exists($inp.loader.graphRun))",
+      "$not($contains($inp.loader.manifestPrefix, '..'))",
+      "$allowedStages := [\"neptune\",\"s3vectors\"]",
+      "$count($distinct($stagesIn)) = $count($stagesIn)",
+      "$inp.loader.neptuneConfirmPolls <= 1000",
+      "$inp.loader.neptunePollIntervalMs <= 600000",
+    ] : strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.ValidateInput.Choices[0].Condition, frag)])
+    error_message = "ValidateInput must require exactly one of graphRun / manifestPrefix and bound stages and the poll arguments as LoaderMain does."
+  }
+  assert {
+    condition     = !strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.ValidateInput.Choices[0].Condition, "dynamodb")
+    error_message = "ValidateInput must not accept the dynamodb stage."
+  }
+}
+
+# Review F2: JSONata unwraps a one-element PATH sequence, so $type($inp.steps) was 'object' for
+# a one-step run (and $type($inp.loader.stages) 'string' for one stage): valid input refused.
+# The arrays are now read with $lookup (raw field value). These asserts pin the text only; the
+# runtime behaviour is UNVERIFIED until the human's read-only `aws stepfunctions test-state`.
+run "single_element_arrays_read_with_lookup" {
+  module {
+    source = "./modules/pipeline"
+  }
+  command = plan
+
+  assert {
+    condition = alltrue([for frag in [
+      "$steps := $lookup($inp, 'steps')",
+      "$type($steps) = 'array'",
+      "$args := $type($s) = 'object' ? $lookup($s, 'args')",
+      "$type($args) = 'array'",
+      "$stagesIn := $lookup($lookup($inp, 'loader'), 'stages')",
+      "$type($stagesIn) = 'array'",
+    ] : strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.ValidateInput.Choices[0].Condition, frag)])
+    error_message = "steps, step args and loader.stages must be read with $lookup so one-element arrays stay arrays."
+  }
+  assert {
+    condition = !anytrue([for frag in [
+      "$type($inp.steps)",
+      "$type($s.args)",
+      "$type($inp.loader.stages)",
+    ] : strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.ValidateInput.Choices[0].Condition, frag)])
+    error_message = "no array type check may read the array through a path (singleton unwrapping)."
+  }
+  assert {
+    condition     = strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.Overrides.ContainerOverrides[0].Command, "$st := $lookup($l, 'stages')")
+    error_message = "the loader command must read loader.stages with $lookup too."
+  }
 }

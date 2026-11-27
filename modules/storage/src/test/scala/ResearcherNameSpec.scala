@@ -124,3 +124,43 @@ class ResearcherNameSpec extends AnyFunSuite:
   }
 
   extension (o: ujson.Obj) private def tap(f: ujson.Obj => Unit): ujson.Obj = { f(o); o }
+
+  test("lookup: result rows that are not JSON objects are counted as invalid, not dropped") {
+    val run = runId("names-4").value
+    val ok  = ujson.Obj(
+      "researcherId"            -> r1.value,
+      "displayName"             -> "Alice Example",
+      "normalizedName"          -> "alice example",
+      "researcherLoadRunId"     -> run,
+      "normalizedNameLoadRunId" -> run
+    )
+    val port   = FakeGraphQueryPort(ujson.Arr(ok, ujson.Num(1), ujson.Str("row")))
+    val reader = ReadOnlyGraphReader(port, settings.neptune, retry)
+    val got    = reader.readCounted(t, Map("normalizedName" -> ParamValue.Text("alice example")))
+    assert(got.map(_.nonObject) == Right(2))
+    assert(reader.read(t, Map("normalizedName" -> ParamValue.Text("x"))).map(_.size) == Right(1))
+    val out =
+      ResearcherNames.lookup(reader, "Alice Example", run).fold(f => fail(f.toString), identity)
+    assert(out.rows.map(_.researcherId) == List(r1.value))
+    assert(out.stale == 0 && out.invalid == 2)
+  }
+
+  test("readCounted: junk rows never take a limit slot and are all counted over the full result") {
+    val limit       = settings.neptune.resultRowLimit
+    def obj(i: Int) = ujson.Obj("researcherId" -> s"r$i")
+    val junk        = List.fill(limit)(ujson.Num(0))
+    val params      = Map("normalizedName" -> ParamValue.Text("x"))
+    // junk first, then one object: the object is kept
+    val r1 = ReadOnlyGraphReader(
+      FakeGraphQueryPort(ujson.Arr.from(junk :+ obj(1))),
+      settings.neptune,
+      retry
+    )
+    assert(r1.readCounted(t, params) == Right(GraphRows(List(obj(1)), limit)))
+    // more objects than the limit, mixed with junk: exactly `limit` objects (the truncation signal)
+    // and every junk row counted, including those after the cut
+    val mixed = (0 until limit + 2).toList.flatMap(i => List(ujson.Str("j"), obj(i)))
+    val r2 = ReadOnlyGraphReader(FakeGraphQueryPort(ujson.Arr.from(mixed)), settings.neptune, retry)
+    assert(r2.read(t, params).map(_.size) == Right(limit))
+    assert(r2.readCounted(t, params).map(_.nonObject) == Right(limit + 2))
+  }

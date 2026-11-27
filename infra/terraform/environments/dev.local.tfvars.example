@@ -44,11 +44,21 @@ alarm_emails               = ["<address for alarm notifications>"]
 # pipeline_operator_principal_arns = ["<principal arn>"] # run-bounded-pipeline.sh (needs emr_enabled)
 # vector_admin_principal_arns      = ["<principal arn>"] # exempt from the S3 Vectors deny-delete policy
 
+# --- container secrets (REQUIRED for a plan that deploys; SECURITY CHANGE: human approval) ----
+# Needed whenever image_tag is set (plan.sh --image-tag, deploy.sh plan, rollback.sh plan, or a
+# plan that keeps the deployed tag); Terraform and plan.sh refuse such a plan without them. Not
+# needed while nothing is deployed (image_tag null) or by cleanup.sh. Uncomment and fill them
+# before the first deployment. The human creates each secret in Secrets Manager (plaintext secret string, value only, in the
+# deployment Region) and pastes its FULL ARN here, including the 6-character suffix Secrets
+# Manager appends (arn:aws:secretsmanager:<region>:<account>:secret:<name>-AbCdEf). Encrypt with
+# the default AWS managed key aws/secretsmanager: the ECS execution role has no kms:Decrypt for
+# any customer managed key. ECS injects the values at task start; Terraform sees only the ARNs.
+# voyage_api_key_secret_arn    = "<full arn: Voyage AI API key; injected as VOYAGE_API_KEY (query-api, loader)>"
+# anthropic_api_key_secret_arn = "<full arn: Anthropic API key; injected as ANTHROPIC_API_KEY (query-api)>"
+# api_token_secret_arn         = "<full arn: query-api bearer token; injected as SCHOLARCHAIN_API_TOKEN (query-api)>"
+
 # --- other ARNs that embed the account ID (optional) ------------------------------------------
-# llm_secret_arn: the FULL ARN including the 6-character suffix Secrets Manager appends
-# (arn:aws:secretsmanager:<region>:<account>:secret:<name>-AbCdEf), and the secret must be
-# encrypted with the default AWS managed key aws/secretsmanager (the runtime role has no
-# kms:Decrypt on any customer managed key except the data key).
-# llm_secret_arn          = "<full arn of a Secrets Manager secret the human created>"
 # ingress_certificate_arn = "<ACM certificate arn>"
-# ingress_allowed_cidrs   = ["<client cidr>"]
+# ingress_allowed_cidr is set to null in environments/dev.tfvars; to enable ingress, override it
+# here with ONE IPv4 CIDR (network exposure: human approval).
+# ingress_allowed_cidr    = "<one client IPv4 cidr, e.g. a /32>"

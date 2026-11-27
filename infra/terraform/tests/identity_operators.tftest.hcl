@@ -45,6 +45,7 @@ variables {
     query_session     = "arn:aws:dynamodb:us-east-2:123456789012:table/scholarchain-dev-QuerySession"
     evidence_bundle   = "arn:aws:dynamodb:us-east-2:123456789012:table/scholarchain-dev-EvidenceBundle"
     artifact_registry = "arn:aws:dynamodb:us-east-2:123456789012:table/scholarchain-dev-ArtifactRegistry"
+    audit             = "arn:aws:dynamodb:us-east-2:123456789012:table/scholarchain-dev-Audit"
   }
   vector_bucket_arn = "arn:aws:s3vectors:us-east-2:123456789012:bucket/scholarchain-dev-vectors"
   vector_index_arns = {
@@ -71,10 +72,14 @@ variables {
   pipeline_state_machine_name = "scholarchain-dev-pipeline"
   metrics_namespace           = "ScholarChain"
 
+  embedding_provider  = null
+  generation_provider = null
   embedding_model_id  = null
   generation_model_id = null
   inference_profiles  = []
-  llm_secret_arn      = null
+  container_secret_arns = [
+    "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf",
+  ]
 
   emr_enabled                         = false
   neptune_loader_trust_source_account = false

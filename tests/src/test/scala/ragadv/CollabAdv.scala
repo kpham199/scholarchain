@@ -372,8 +372,8 @@ object CollabAdv:
       p.name :: variants,
       List(s"dblp-person:${p.key}"),
       confidence,
-      0,
-      conflicts
+      Some(0L),
+      Some(conflicts)
     )
 
   /** FAKE entity-resolution name lookup. By default it filters `entries` by normalized name; `raw`

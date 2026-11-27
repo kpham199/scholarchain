@@ -9,9 +9,12 @@
 #                  so no later JSONPath state (RunSteps ItemsPath, LoadStores) can hit a
 #                  States.Runtime error after the cluster exists: States.Runtime is not caught
 #                  by States.ALL, so such an error would skip TerminateClusterOnFailure.
+#                  Array fields are read with $lookup so that one-element arrays (a one-step run,
+#                  one loader stage) are not unwrapped by JSONata path semantics (see input_rule).
 #                  Remaining gap: the JSONata type checks were not executed this session
-#                  (UNVERIFIED, see the note at the end of this header); if $type() behaves
-#                  differently than read, valid input is rejected here (fail closed, no cluster).
+#                  (UNVERIFIED, see the note at the end of this header); if $type() or $lookup
+#                  behave differently than read, valid input is rejected here (fail closed, no
+#                  cluster).
 #   CreateCluster  transient EMR cluster (Hadoop + Spark) with a fixed, bounded fleet shape:
 #                  1 on-demand primary, emr_core_capacity on-demand core units (HDFS), optional
 #                  Spot task fleet; managed scaling capped at emr_max_capacity units, with core
@@ -26,20 +29,38 @@
 #                  deploy.sh publish-jobs) can run; the jar's manifest Main-Class is the entry
 #                  point; no shell command, spark option or main class comes from the input.
 #   TerminateCluster always: on success, and from every failure path (with retries).
-#   LoadStores     optional ECS Fargate loader task with the image's FIXED command. It runs the
-#                  exact task definition REVISION named in the input (loader.taskDefinitionArn),
-#                  which must be a revision of this environment's loader family; the script
-#                  checks that revision's image tag before starting the execution, so the
-#                  checked revision is the one that runs (no "latest ACTIVE" resolution).
+#   LoadStores     optional ECS Fargate loader task. It runs the exact task definition REVISION
+#                  named in the input (loader.taskDefinitionArn), which must be a revision of
+#                  this environment's loader family; the script checks that revision's image tag
+#                  before starting the execution, so the checked revision is the one that runs
+#                  (no "latest ACTIVE" resolution). Its container Command is LoaderMain's
+#                  argument list, built by the state machine from validated loader fields, one
+#                  array element per argument (no shell). SCHOLARCHAIN_RUN_ID is set as before.
+#                  packaging/images.tsv (build-engineer) declares the loader ENTRYPOINT as
+#                  "/opt/docker/bin/loader --", so the Command elements arrive after "--" as
+#                  LoaderMain's arguments; deploy.sh build-push refuses to push an image whose
+#                  entrypoint differs from that table. Pass-through by the start script is
+#                  checked by scripts/package.sh, not by these tests.
 #
 # Input contract (validated in ValidateInput):
 #   runId        ^[a-z0-9][a-z0-9-]{0,79}$
 #   codeVersion  40 lowercase hex characters (the Git commit of the published jars)
 #   steps        ARRAY of 1..10 objects { name ^[A-Za-z0-9 ._-]{1,100}$, kind spark|hadoop,
 #                job ^[a-z0-9][a-z0-9-]{0,40}$, args: array of strings (optional) }
-#   loader       optional object { run: boolean, taskDefinitionArn: string }; when run is true,
-#                taskDefinitionArn must be
-#                arn:<partition>:ecs:<region>:<account>:task-definition/<loader family>:<revision>
+#   loader       optional object { run: boolean, taskDefinitionArn, graphRun | manifestPrefix,
+#                stages, neptuneConfirmPolls, neptunePollIntervalMs }; when run is true:
+#                  taskDefinitionArn  arn:<partition>:ecs:<region>:<account>:task-definition/
+#                                     <loader family>:<revision>
+#                  EXACTLY ONE of
+#                    graphRun         ^run-[0-9a-f]{64}$                   -> --graph-run
+#                    manifestPrefix   ^[A-Za-z0-9][A-Za-z0-9._=/-]{0,1000}/$, no "..", no "//"
+#                                                                          -> --manifest-prefix
+#                  stages             optional array, 1..2 distinct of neptune | s3vectors
+#                                     (default neptune,s3vectors; dynamodb is refused because
+#                                     LoaderMain has no DynamoDB manifest loader) -> --stages
+#                  neptuneConfirmPolls    optional integer 1..1000      -> --neptune-confirm-polls
+#                  neptunePollIntervalMs  optional integer 1..600000    -> --neptune-poll-interval-ms
+#                The bounds are LoaderMain's (LoaderArgs); a mismatch fails here, before a cluster.
 #   Other fields (datasetId, datasetVersion, stepsFile, approvedCostRef) are provenance only.
 #
 # Cost bound (see variables pipeline_timeout_seconds and emr_idle_timeout_seconds):
@@ -104,33 +125,69 @@ locals {
     { Key = "ManagedBy", Value = "terraform-step-functions" },
   ]
 
+  # Loader stages the input may ask for (modules/storage LoaderMain.scala, LoaderStage). dynamodb
+  # is deliberately NOT accepted: LoaderMain refuses it ("no DynamoDB manifest loader"), so a run
+  # asking for it would fail only after the cluster has run. Add it here once that loader exists.
+  loader_allowed_stages = ["neptune", "s3vectors"]
+  # Used when the input gives no loader.stages.
+  loader_default_stages = ["neptune", "s3vectors"]
+
+  # The loader container's command: LoaderMain's arguments as SEPARATE array elements (ECS passes
+  # them to the image's entry point as argv; no shell parses them), built only from values that
+  # ValidateInput has already checked:
+  #   (--graph-run <graphRun> | --manifest-prefix <manifestPrefix>) --stages <a,b>
+  #   [--neptune-confirm-polls <n>] [--neptune-poll-interval-ms <ms>]
+  loader_command = <<-EOT
+    (
+      $l := $states.input.loader;
+      $src := $exists($l.graphRun) ? ['--graph-run', $l.graphRun] : ['--manifest-prefix', $l.manifestPrefix];
+      $st := $lookup($l, 'stages');
+      $stages := $exists($st) ? $join($st, ',') : '${join(",", local.loader_default_stages)}';
+      $polls := $exists($l.neptuneConfirmPolls) ? ['--neptune-confirm-polls', $string($l.neptuneConfirmPolls)] : [];
+      $interval := $exists($l.neptunePollIntervalMs) ? ['--neptune-poll-interval-ms', $string($l.neptunePollIntervalMs)] : [];
+      $append($append($append($src, ['--stages', $stages]), $polls), $interval)
+    )
+  EOT
+
   # Prefix every accepted loader task definition ARN must start with (followed by a revision).
   loader_task_def_prefix = "arn:${var.partition}:ecs:${var.region}:${var.account_id}:task-definition/${var.loader_task_family}:"
 
-  # JSONata (Step Functions JSONata 2.0.6). Types are checked explicitly with $type(): a field
-  # read directly from the input keeps its JSON type, including a one-element array (INFERRED
-  # from the JSONata path semantics: singleton unwrapping applies to sequences built by path
-  # navigation over arrays, not to an array value read as the last step of a path). A single
-  # object passed as "steps" is therefore rejected here instead of failing later in the JSONPath
-  # Map (States.Runtime, which no Catch handles).
+  # JSONata (Step Functions JSONata 2.0.6). Types are checked explicitly with $type().
+  # Singleton arrays: a PATH such as $inp.steps yields a sequence, and JSONata unwraps a
+  # one-element sequence to its only item, so $type($inp.steps) would be 'object' for a one-step
+  # run and a valid input would be refused. Every array field (steps, a step's args,
+  # loader.stages) is therefore read with $lookup(<object>, '<field>'), which returns the
+  # field's value itself rather than a path sequence, so a one-element array stays an array,
+  # while a single object passed as "steps" is still rejected here instead of failing later in
+  # the JSONPath Map (States.Runtime, which no Catch handles). UNVERIFIED: no JSONata was
+  # executed this session; that $lookup keeps a one-element array must be confirmed by the
+  # human's read-only `aws stepfunctions test-state` on ValidateInput with a one-step input and
+  # a one-stage loader (both should take the CreateCluster branch). If it does not hold, those
+  # inputs are refused here (fail closed, no cluster is created).
   input_rule = <<-EOT
     (
       $inp := $states.input;
       $isStr := function($v) { $type($v) = 'string' };
+      $isInt := function($v) { $type($v) = 'number' and $v = $floor($v) };
       $loaderPrefix := '${local.loader_task_def_prefix}';
+      $allowedStages := ${jsonencode(local.loader_allowed_stages)};
+      $steps := $lookup($inp, 'steps');
       $isStr($inp.runId) and $contains($inp.runId, /^[a-z0-9][a-z0-9-]{0,79}$/)
       and $isStr($inp.codeVersion) and $contains($inp.codeVersion, /^[0-9a-f]{40}$/)
-      and $type($inp.steps) = 'array'
-      and $count($inp.steps) >= 1 and $count($inp.steps) <= 10
-      and $count($filter($inp.steps, function($s) {
-        $not(
-          $type($s) = 'object'
-          and $isStr($s.name) and $contains($s.name, /^[A-Za-z0-9 ._-]{1,100}$/)
-          and ($s.kind = 'spark' or $s.kind = 'hadoop')
-          and $isStr($s.job) and $contains($s.job, /^[a-z0-9][a-z0-9-]{0,40}$/)
-          and (
-            $not($exists($s.args))
-            or ($type($s.args) = 'array' and $count($filter($s.args, function($a) { $not($isStr($a)) })) = 0)
+      and $type($steps) = 'array'
+      and $count($steps) >= 1 and $count($steps) <= 10
+      and $count($filter($steps, function($s) {
+        (
+          $args := $type($s) = 'object' ? $lookup($s, 'args');
+          $not(
+            $type($s) = 'object'
+            and $isStr($s.name) and $contains($s.name, /^[A-Za-z0-9 ._-]{1,100}$/)
+            and ($s.kind = 'spark' or $s.kind = 'hadoop')
+            and $isStr($s.job) and $contains($s.job, /^[a-z0-9][a-z0-9-]{0,40}$/)
+            and (
+              $not($exists($args))
+              or ($type($args) = 'array' and $count($filter($args, function($a) { $not($isStr($a)) })) = 0)
+            )
           )
         )
       })) = 0
@@ -144,6 +201,37 @@ locals {
               $isStr($inp.loader.taskDefinitionArn)
               and $substring($inp.loader.taskDefinitionArn, 0, $length($loaderPrefix)) = $loaderPrefix
               and $contains($substring($inp.loader.taskDefinitionArn, $length($loaderPrefix)), /^[0-9]{1,9}$/)
+              and (
+                (
+                  $isStr($inp.loader.graphRun) and $contains($inp.loader.graphRun, /^run-[0-9a-f]{64}$/)
+                  and $not($exists($inp.loader.manifestPrefix))
+                )
+                or (
+                  $isStr($inp.loader.manifestPrefix)
+                  and $contains($inp.loader.manifestPrefix, /^[A-Za-z0-9][A-Za-z0-9._=\/-]{0,1000}\/$/)
+                  and $not($contains($inp.loader.manifestPrefix, '..'))
+                  and $not($contains($inp.loader.manifestPrefix, '//'))
+                  and $not($exists($inp.loader.graphRun))
+                )
+              )
+              and (
+                $stagesIn := $lookup($lookup($inp, 'loader'), 'stages');
+                $not($exists($stagesIn))
+                or (
+                  $type($stagesIn) = 'array'
+                  and $count($stagesIn) >= 1 and $count($stagesIn) <= ${length(local.loader_allowed_stages)}
+                  and $count($filter($stagesIn, function($g) { $not($g in $allowedStages) })) = 0
+                  and $count($distinct($stagesIn)) = $count($stagesIn)
+                )
+              )
+              and (
+                $not($exists($inp.loader.neptuneConfirmPolls))
+                or ($isInt($inp.loader.neptuneConfirmPolls) and $inp.loader.neptuneConfirmPolls >= 1 and $inp.loader.neptuneConfirmPolls <= 1000)
+              )
+              and (
+                $not($exists($inp.loader.neptunePollIntervalMs))
+                or ($isInt($inp.loader.neptunePollIntervalMs) and $inp.loader.neptunePollIntervalMs >= 1 and $inp.loader.neptunePollIntervalMs <= 600000)
+              )
             )
           )
         )
@@ -296,15 +384,18 @@ locals {
         }]
         Default = "Succeeded"
       }
+      # JSONata state (the loader command is a variable-length argument list). The cluster is
+      # already terminated here, so no Catch path needs the input; failures go to PipelineFailed.
       LoadStores = {
         Type           = "Task"
+        QueryLanguage  = "JSONata"
         Resource       = "arn:${var.partition}:states:::ecs:runTask.sync"
         TimeoutSeconds = var.loader_timeout_seconds
-        Parameters = {
+        Arguments = {
           Cluster = var.ecs_cluster_arn
           # The exact revision validated in ValidateInput (never "latest ACTIVE").
-          "TaskDefinition.$" = "$.loader.taskDefinitionArn"
-          LaunchType         = "FARGATE"
+          TaskDefinition = "{% $states.input.loader.taskDefinitionArn %}"
+          LaunchType     = "FARGATE"
           NetworkConfiguration = {
             AwsvpcConfiguration = {
               Subnets        = var.subnet_ids
@@ -312,17 +403,19 @@ locals {
               AssignPublicIp = "DISABLED"
             }
           }
-          # The image's own command runs; only the (validated) run ID is passed in.
+          # Command replaces the image's CMD and is passed to its ENTRYPOINT as argv (exec form,
+          # no shell). The run ID stays an environment variable (LoaderMain.PipelineRunEnvVar).
           Overrides = {
             ContainerOverrides = [{
               Name        = "loader"
-              Environment = [{ Name = "SCHOLARCHAIN_RUN_ID", "Value.$" = "$.runId" }]
+              Command     = "{% ${trimspace(local.loader_command)} %}"
+              Environment = [{ Name = "SCHOLARCHAIN_RUN_ID", Value = "{% $states.input.runId %}" }]
             }]
           }
         }
-        ResultPath = null
-        Next       = "Succeeded"
-        Catch      = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "PipelineFailed" }]
+        Output = "{% $states.input %}"
+        Next   = "Succeeded"
+        Catch  = [{ ErrorEquals = ["States.ALL"], Next = "PipelineFailed" }]
       }
       TerminateClusterOnFailure = {
         Type           = "Task"

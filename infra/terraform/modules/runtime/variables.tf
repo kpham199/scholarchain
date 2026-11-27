@@ -40,6 +40,11 @@ variable "environment" {
   type        = map(string)
 }
 
+variable "container_secrets" {
+  description = "Per task role (runtime, loader): container environment variable name => Secrets Manager ARN. ECS injects the value at task start using the execution role; the value never passes through Terraform."
+  type        = map(map(string))
+}
+
 variable "vpc_id" { type = string }
 variable "app_subnet_ids" { type = list(string) }
 variable "public_subnet_ids" { type = list(string) }

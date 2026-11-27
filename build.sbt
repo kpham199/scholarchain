@@ -2,6 +2,8 @@
 // Module edges follow the boundary table in CLAUDE.md exactly. Nothing depends on services.
 // Environment variables read by this build: none.
 
+import com.typesafe.sbt.packager.docker.ExecCmd
+
 ThisBuild / scalaVersion := Versions.scala3
 ThisBuild / organization := "org.scholarchain"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
@@ -26,6 +28,18 @@ lazy val jobAssemblySettings = Seq(
     case "module-info.class"                  => MergeStrategy.discard
     case _                                    => MergeStrategy.first
   }
+)
+
+// Image build step for query-api: /bin/bash must exist and support /dev/tcp, because the ECS
+// liveness check is `/bin/bash -c "exec 3<>/dev/tcp/127.0.0.1/<port> ..."`. A connect to closed
+// port 1 on loopback answers "Connection refused" when /dev/tcp works, and "No such file or
+// directory" when it does not. Exec form, so no /bin/sh is involved; no double quotes inside.
+lazy val bashDevTcpCheck = ExecCmd(
+  "RUN",
+  "/bin/bash",
+  "-c",
+  "out=$( (exec 3<>/dev/tcp/127.0.0.1/1) 2>&1 ) && exit 0; case $out in *refused*) exit 0 ;; esac; " +
+    "echo bash-dev-tcp-check failed: $out >&2; exit 1"
 )
 
 lazy val core = (project in file("modules/core"))
@@ -77,6 +91,7 @@ lazy val sparkAnalytics = (project in file("modules/spark"))
 // storage holds the only AWS SDK dependencies (S3, DynamoDB, Neptune data API, S3 Vectors)
 // and the Parquet reader for job outputs.
 lazy val storage = (project in file("modules/storage"))
+  .enablePlugins(JavaAppPackaging, DockerPlugin)
   .dependsOn(core)
   .settings(
     commonSettings,
@@ -85,7 +100,19 @@ lazy val storage = (project in file("modules/storage"))
     libraryDependencies ++= Dependencies.parquetStorage,
     // Belt and braces with the per-dependency exclusions in the ledger: url-connection-client only.
     excludeDependencies ++= Dependencies.awsSdkHttpClientExclusions,
-    dependencyOverrides ++= Dependencies.runtimeOverrides
+    dependencyOverrides ++= Dependencies.runtimeOverrides,
+    // The loader image (LoaderMain). Packaging adds no module edge and changes no library jar.
+    Compile / mainClass  := Some(Packaging.loaderMainClass),
+    executableScriptName := Packaging.loaderImage,
+    Docker / packageName := Packaging.loaderImage,
+    dockerBaseImage      := Packaging.dockerBaseImage,
+    Docker / daemonUser  := Packaging.dockerUser,
+    dockerExposedPorts   := Nil,
+    // Exec form; the trailing "--" makes the start script stop reading its own options, so every
+    // container Command argument (Step Functions overrides CMD) reaches LoaderMain unchanged.
+    dockerEntrypoint := Seq(s"/opt/docker/bin/${Packaging.loaderImage}", "--"),
+    dockerCmd        := Nil,
+    Universal / javaOptions ++= Packaging.loaderJavaOptions
   )
 
 lazy val rag = (project in file("modules/rag"))
@@ -93,7 +120,8 @@ lazy val rag = (project in file("modules/rag"))
   .settings(commonSettings, dependencyOverrides ++= Dependencies.runtimeOverrides)
 
 // services is the only HTTP layer. No HTTP library is declared yet: service-engineer chooses one
-// and asks for it to be added to the ledger. It is also the only module packaged as a container.
+// and asks for it to be added to the ledger. It is packaged as the query-api image; storage is
+// packaged as the loader image. Both are sbt-native-packager images (packaging/images.tsv).
 lazy val services = (project in file("modules/services"))
   .enablePlugins(JavaAppPackaging, DockerPlugin)
   .dependsOn(core, rag, storage)
@@ -101,10 +129,24 @@ lazy val services = (project in file("modules/services"))
     commonSettings,
     libraryDependencies += Dependencies.logback,
     dependencyOverrides ++= Dependencies.runtimeOverrides,
-    Docker / packageName := "scholarchain-services",
+    Compile / mainClass  := Some(Packaging.queryApiMainClass),
+    executableScriptName := Packaging.queryApiImage,
+    Docker / packageName := Packaging.queryApiImage,
     dockerBaseImage      := Packaging.dockerBaseImage,
     Docker / daemonUser  := Packaging.dockerUser,
-    Universal / javaOptions += Packaging.dockerMemoryOption
+    dockerExposedPorts   := Seq(Packaging.queryApiPort),
+    dockerEntrypoint     := Seq(s"/opt/docker/bin/${Packaging.queryApiImage}"),
+    dockerCmd            := Nil,
+    // The ECS liveness check runs /bin/bash with /dev/tcp (infra/terraform/modules/runtime).
+    // This build step fails the image build unless exactly that works in the image.
+    dockerCommands := {
+      val (before, after) = dockerCommands.value.span {
+        case ExecCmd("ENTRYPOINT", _*) => false
+        case _                         => true
+      }
+      before ++ Seq(bashDevTcpCheck) ++ after
+    },
+    Universal / javaOptions ++= Packaging.queryApiJavaOptions
   )
 
 // Top-level tests/ project: may depend on any module (CLAUDE.md). Core, hadoop, storage,
@@ -172,5 +214,8 @@ addCommandAlias(
 addCommandAlias("quick", "Test/compile; testQuick")
 // packageJobs: fat jars for the Hadoop and Spark jobs (Provided dependencies excluded).
 addCommandAlias("packageJobs", "hadoop/assembly; sparkAnalytics/assembly")
-// dockerLocal: builds the services image into the local Docker daemon. Needs Docker; not part of check.
-addCommandAlias("dockerLocal", "services/Docker/publishLocal")
+// dockerStage: writes both image build contexts (Dockerfile + files) without Docker:
+// modules/services/target/docker/stage (query-api) and modules/storage/target/docker/stage (loader).
+addCommandAlias("dockerStage", "services/Docker/stage; storage/Docker/stage")
+// dockerLocal: builds both images into the local Docker daemon. Needs Docker; not part of check.
+addCommandAlias("dockerLocal", "services/Docker/publishLocal; storage/Docker/publishLocal")

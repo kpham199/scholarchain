@@ -13,8 +13,8 @@ final case class Candidate(
     affiliations: List[String],
     coauthorIds: List[String],
     resolutionConfidence: Option[Double],
-    unresolvedPairCount: Long,
-    conflictPairCount: Long,
+    unresolvedPairCount: Option[Long],
+    conflictPairCount: Option[Long],
     step: String
 ):
   def toJson: ujson.Obj = ujson.Obj(
@@ -24,8 +24,8 @@ final case class Candidate(
     "affiliations"         -> ujson.Arr.from(affiliations.map(ujson.Str(_))),
     "coauthorIds"          -> ujson.Arr.from(coauthorIds.map(ujson.Str(_))),
     "resolutionConfidence" -> resolutionConfidence.fold(ujson.Null)(ujson.Num(_)),
-    "unresolvedPairCount"  -> unresolvedPairCount.toDouble,
-    "conflictPairCount"    -> conflictPairCount.toDouble
+    "unresolvedPairCount"  -> unresolvedPairCount.fold(ujson.Null)(c => ujson.Num(c.toDouble)),
+    "conflictPairCount"    -> conflictPairCount.fold(ujson.Null)(c => ujson.Num(c.toDouble))
   )
 
 /** Outcome of resolving one name or ORCID iD from the question. */
@@ -50,8 +50,14 @@ enum Resolution:
   *     question;
   *   - a confirmed candidate next to a REFUSED one (name mismatch, read failure, deadline, stale
   *     run) is Ambiguous: the refused entry may be the person asked about, so nothing is picked;
-  *   - one candidate with conflicting entity-resolution pairs, or with a recorded resolution
-  *     confidence that is below `minIdentityConfidence` or not a finite number: Ambiguous;
+  *   - one candidate with conflicting entity-resolution pairs, with an UNKNOWN conflict count, or
+  *     with a recorded resolution confidence that is below `minIdentityConfidence` or not a finite
+  *     number: Ambiguous. Pair counts come from the directory entry and from the confirmed vertex
+  *     (`unresolvedPairCount` / `conflictPairCount`, loaded from the Spark `nodes_researcher`
+  *     export); the larger known value wins, a malformed vertex value makes the count unknown, and
+  *     an unknown count is never shown or used as 0. An unknown conflict count is Ambiguous because
+  *     a known positive one is (the fail-closed choice: a person with possibly conflicting mentions
+  *     is never picked silently);
   *   - a directory result at the lookup bound (`maxCandidates + 1`) is Ambiguous: more people may
   *     carry the name than were shown;
   *   - a directory that throws or returns no list is a failed lookup (NotFound), never a guess.
@@ -94,13 +100,30 @@ final class ResearcherResolver(
       Nil,
       Nil,
       e.resolutionConfidence,
-      e.unresolvedPairCount,
-      e.conflictPairCount,
+      Option(e.unresolvedPairCount).flatten,
+      Option(e.conflictPairCount).flatten,
       "directory:unconfirmed"
     )
 
   private def confidenceTooLow(c: Candidate): Boolean =
     c.resolutionConfidence.exists(x => x.isNaN || x.isInfinite || x < limits.minIdentityConfidence)
+
+  /** A pair count of the confirmed vertex: `Right(None)` when the vertex has no such property,
+    * `Left` when the property is present but not a non-negative whole number.
+    */
+  private def vertexCount(n: NodeView, k: String): Either[String, Option[Long]] =
+    n.props.get(k) match
+      case None | Some(ujson.Null)                                  => Right(None)
+      case Some(ujson.Num(d)) if d >= 0 && d.isWhole && d <= 9.0e15 => Right(Some(d.toLong))
+      case Some(other) => Left(s"vertex property $k is not a count: $other")
+
+  /** The pair count shown and used: the larger KNOWN value of the directory entry and the vertex;
+    * `None` (not recorded) when neither knows it, or when the vertex value is malformed.
+    */
+  private def pairCount(fromDirectory: Option[Long], n: NodeView, k: String): Option[Long] =
+    vertexCount(n, k) match
+      case Left(_)  => None
+      case Right(v) => (Option(fromDirectory).flatten.toList ++ v.toList).maxOption
 
   /** Affiliations and coauthors that help a person tell candidates apart. Only rows of the
     * request's graph run are shown (Phase 11b C-F1): `readCurrent` refuses a row whose edge,
@@ -131,8 +154,8 @@ final class ResearcherResolver(
       affs,
       coas,
       e.resolutionConfidence,
-      e.unresolvedPairCount,
-      e.conflictPairCount,
+      pairCount(e.unresolvedPairCount, n, "unresolvedPairCount"),
+      pairCount(e.conflictPairCount, n, "conflictPairCount"),
       step
     )
 
@@ -147,7 +170,15 @@ final class ResearcherResolver(
         case Left(e)          => Resolution.NotFound(orcid, e)
         case Right((n, step)) =>
           val e =
-            DirectoryEntry(rid, n.str("displayName").getOrElse(orcid), Nil, List(rid), None, 0, 0)
+            DirectoryEntry(
+              rid,
+              n.str("displayName").getOrElse(orcid),
+              Nil,
+              List(rid),
+              None,
+              None,
+              None
+            )
           Resolution.Resolved(orcid, context(e, n, step), "orcid_in_question")
 
   def resolveName(name: String, orcids: List[String]): Resolution =
@@ -210,11 +241,13 @@ final class ResearcherResolver(
               confirmed ++ refused.map((e, c, _) => c.getOrElse(unchecked(e))),
               s"${refused.size} of ${matched.size} directory candidates could not be confirmed, so none is chosen: ${reasons.mkString("; ")}"
             )
-          case List(c) if c.conflictPairCount > 0 =>
+          case List(c) if c.conflictPairCount.forall(_ > 0) =>
             Resolution.Ambiguous(
               name,
               List(c),
-              s"entity resolution recorded ${c.conflictPairCount} conflicting mention pairs"
+              c.conflictPairCount.fold(
+                "entity-resolution conflict pairs are not recorded for this researcher, so the identity is not confirmed"
+              )(k => s"entity resolution recorded $k conflicting mention pairs")
             )
           case List(c) if confidenceTooLow(c) =>
             Resolution.Ambiguous(

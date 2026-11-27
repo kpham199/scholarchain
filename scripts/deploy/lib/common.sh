@@ -48,11 +48,22 @@ SC_TF_DIR="infra/terraform"
 # Must equal var.project (infra/terraform/variables.tf); checked against the `project` and
 # `name_prefix` outputs before any listing or plan, so a state from another project is refused.
 SC_EXPECTED_PROJECT="scholarchain"
-# Required variables (no default). The account ID is local-only (never committed); the others
-# may be set in the committed environments/<env>.tfvars (preferred: they are not
-# account-specific, and committing them helps reproduction) or in the local tfvars.
-SC_LOCAL_ONLY_KEYS="allowed_account_ids"
-SC_REQUIRED_KEYS="neptune_engine_version neptune_parameter_group_family embedding_dimensions vector_distance_metric"
+# Key lists checked by sc_local_tfvars:
+#   SC_LOCAL_ONLY_KEYS     refused in the committed environments/<env>.tfvars (they embed the
+#                          account ID); never required by themselves.
+#   SC_LOCAL_REQUIRED_KEYS required in the local tfvars for every plan.
+#   SC_DEPLOY_KEYS         required in the local tfvars only for a plan that deploys (image_tag
+#                          set: `sc_local_tfvars <env> deploy`). With image_tag null no task
+#                          definition exists and Terraform does not need them, so cleanup.sh and
+#                          a plan without an image tag work without the secrets.
+#   SC_REQUIRED_KEYS       required (no default) in either file; preferably committed, since
+#                          they are not account-specific and help reproduction.
+#                          ingress_allowed_cidr is committed as null in dev.tfvars while ingress
+#                          is off; a personal /32 may be set in the local file instead.
+SC_LOCAL_ONLY_KEYS="allowed_account_ids voyage_api_key_secret_arn anthropic_api_key_secret_arn api_token_secret_arn"
+SC_LOCAL_REQUIRED_KEYS="allowed_account_ids"
+SC_DEPLOY_KEYS="voyage_api_key_secret_arn anthropic_api_key_secret_arn api_token_secret_arn"
+SC_REQUIRED_KEYS="neptune_engine_version neptune_parameter_group_family embedding_dimensions vector_distance_metric ingress_allowed_cidr"
 
 export AWS_PAGER=""
 
@@ -163,23 +174,40 @@ sc_backend_file() {
 }
 
 sc_tfvars_has() { grep -Eq "^[[:space:]]*$2[[:space:]]*=" "$1"; } # <file> <key>
+# <file> <key>: the key is set (uncommented) to a quoted FULL Secrets Manager secret ARN with the
+# 6-character suffix; null, empty, a placeholder or a partial ARN does not count. CR-tolerant.
+sc_tfvars_secret_arn() {
+  tr -d '\r' <"$1" | grep -Eq "^[[:space:]]*$2[[:space:]]*=[[:space:]]*\"arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}\"[[:space:]]*(#.*)?$"
+}
 
 # The human-local tfvars file for the environment. Fails loudly if a required key is missing
 # (from both files where either is allowed), if a local-only key is committed, or if a template
 # placeholder ("<...>") was left in. The file content is never printed (it holds the account ID
-# and personal email addresses, though no secrets).
+# and personal email addresses, though no secrets; the secret ARNs are references, not values).
+# Usage: sc_local_tfvars <env> [deploy]. With "deploy" (a plan that sets image_tag) the
+# SC_DEPLOY_KEYS (the container secret ARNs) are required too.
 sc_local_tfvars() {
-  local f k committed="$SC_TF_DIR/environments/$1.tfvars" missing=""
+  local f k committed="$SC_TF_DIR/environments/$1.tfvars" missing="" mode="${2:-}"
+  case "$mode" in "" | deploy) ;; *) sc_die "sc_local_tfvars: unknown mode '$mode' (expected nothing or 'deploy')" ;; esac
   f="$(sc_human_local_file SCHOLARCHAIN_LOCAL_TFVARS "$1.local.tfvars" "$SC_TF_DIR/environments/dev.local.tfvars.example")" || exit 1
   [ -f "$committed" ] || sc_die "missing $committed"
   for k in $SC_LOCAL_ONLY_KEYS; do
     ! sc_tfvars_has "$committed" "$k" || sc_die "$k is set in the committed $committed; it belongs only in SCHOLARCHAIN_LOCAL_TFVARS"
+  done
+  for k in $SC_LOCAL_REQUIRED_KEYS; do
     sc_tfvars_has "$f" "$k" || missing="$missing $k"
   done
+  if [ "$mode" = deploy ]; then
+    # Presence is not enough: each must be an uncommented, non-null, non-placeholder FULL
+    # Secrets Manager ARN (the same pattern the Terraform variables validate).
+    for k in $SC_DEPLOY_KEYS; do
+      sc_tfvars_secret_arn "$f" "$k" || missing="$missing $k"
+    done
+  fi
   for k in $SC_REQUIRED_KEYS; do
     sc_tfvars_has "$f" "$k" || sc_tfvars_has "$committed" "$k" || missing="$missing $k"
   done
-  [ -z "$missing" ] || sc_die "required key(s) not set:$missing (allowed_account_ids only in SCHOLARCHAIN_LOCAL_TFVARS=$f; the others there or in $committed)"
+  [ -z "$missing" ] || sc_die "required key(s) not set or not valid:$missing (allowed_account_ids and, for a plan that deploys, the *_secret_arn keys as full Secrets Manager ARNs, only in SCHOLARCHAIN_LOCAL_TFVARS=$f; the others there or in $committed)"
   if grep -Eq '^[^#]*<[^<>]+>' "$f"; then
     sc_die "SCHOLARCHAIN_LOCAL_TFVARS ($f) still contains a template placeholder <...>; replace every one with a real value"
   fi

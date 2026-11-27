@@ -23,6 +23,14 @@ variable "ecs_cluster_name" { type = string }
 variable "pipeline_state_machine_name" { type = string }
 variable "metrics_namespace" { type = string }
 
+variable "embedding_provider" {
+  description = "Selected embedding provider (voyage | bedrock), or null for the application default (voyage). Bedrock embedding grants exist only for \"bedrock\"."
+  type        = string
+}
+variable "generation_provider" {
+  description = "Selected generation provider (anthropic | bedrock), or null for the application default (anthropic). Bedrock generation grants exist only for \"bedrock\"."
+  type        = string
+}
 variable "embedding_model_id" { type = string }
 variable "generation_model_id" { type = string }
 variable "inference_profiles" {
@@ -33,7 +41,10 @@ variable "inference_profiles" {
     used_by_loader      = optional(bool, false)
   }))
 }
-variable "llm_secret_arn" { type = string }
+variable "container_secret_arns" {
+  description = "Full Secrets Manager ARNs that ECS injects into containers; the execution role gets GetSecretValue on exactly these. Empty while nothing is deployed (no statement is rendered)."
+  type        = list(string)
+}
 
 variable "emr_enabled" { type = bool }
 variable "neptune_loader_trust_source_account" { type = bool }

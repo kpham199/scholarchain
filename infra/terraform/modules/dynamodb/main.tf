@@ -5,6 +5,7 @@
 # Capacity: on-demand (PAY_PER_REQUEST). Load is bursty (loader runs) and otherwise tiny
 # (interactive queries), so provisioned capacity would sit idle or throttle.
 # PITR: on for every table except QuerySession, which holds disposable runtime state with a TTL.
+# TTL: QuerySession and Audit (attribute expiresAt, epoch seconds, written by the application).
 # Deletion protection: on unless cleanup_mode.
 
 terraform {

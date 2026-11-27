@@ -76,9 +76,10 @@ class AdversarialCollabIdentitySpec extends AnyFunSuite:
     "FAKES ONLY: one candidate below minIdentityConfidence, or with conflicting ER pairs, is ambiguous"
   ) {
     for (label, en) <- List(
-        "low confidence" -> entry(alice, confidence = Some(0.5)),
-        "negative"       -> entry(alice, confidence = Some(-1.0)),
-        "conflicts"      -> entry(alice, conflicts = 3)
+        "low confidence"         -> entry(alice, confidence = Some(0.5)),
+        "negative"               -> entry(alice, confidence = Some(-1.0)),
+        "conflicts"              -> entry(alice, conflicts = 3),
+        "conflicts not recorded" -> entry(alice).copy(conflictPairCount = None)
       )
     do
       val dir = AdvDirectory(entries = en :: people.filterNot(_ == alice).map(entry(_)))
@@ -128,8 +129,8 @@ class AdversarialCollabIdentitySpec extends AnyFunSuite:
         Nil,
         List(s"dblp-person:ghost$i"),
         None,
-        0,
-        0
+        Some(0L),
+        Some(0L)
       )
     )
     val dir = AdvDirectory(raw = Some((_, limit) => (entry(weiW) :: ghosts).take(limit)))
@@ -144,10 +145,11 @@ class AdversarialCollabIdentitySpec extends AnyFunSuite:
   test(
     "FAKES ONLY: directory entries whose names do not match, or whose IDs are malformed, are not used or queried"
   ) {
-    val evil = DirectoryEntry("rid:sc:x' OR 1=1 --", "Alice Archer", Nil, Nil, None, 0, 0)
-    val dir  = AdvDirectory(raw = Some((_, _) => List(entry(jon), evil, null)))
-    val e    = env(ScriptedLlm(fixed(breadthPlan)), directory = dir)
-    val a    = e.ask(QBreadth)
+    val evil =
+      DirectoryEntry("rid:sc:x' OR 1=1 --", "Alice Archer", Nil, Nil, None, Some(0L), Some(0L))
+    val dir = AdvDirectory(raw = Some((_, _) => List(entry(jon), evil, null)))
+    val e   = env(ScriptedLlm(fixed(breadthPlan)), directory = dir)
+    val a   = e.ask(QBreadth)
     assert(a.abstentions.map(_.code) == List(AbstainCodes.IdentityNotFound))
     assert(!e.neptune.calls.exists((_, p) => ujson.write(p).contains("OR 1=1")))
     assert(!e.neptune.calls.exists((_, p) => ujson.write(p).contains(jon.rid)))
@@ -194,8 +196,9 @@ class AdversarialCollabIdentitySpec extends AnyFunSuite:
   test(
     "Regression RAG-P9-D4: a directory entry that maps a name to another person's vertex is not resolved"
   ) {
-    val poisoned = DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, 0, 0)
-    val e        = env(
+    val poisoned =
+      DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, Some(0L), Some(0L))
+    val e = env(
       ScriptedLlm(fixed(breadthPlan)),
       directory = AdvDirectory(raw = Some((_, _) => List(poisoned)))
     )

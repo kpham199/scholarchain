@@ -47,11 +47,19 @@ neptune_instance_count = 1
 # embedding_dimensions   = <integer 1..4096>
 # vector_distance_metric = "<cosine|euclidean>"
 
-# --- models (IDs only) -----------------------------------------------------------------------
-# HUMAN: Bedrock model IDs after model access is granted in the account; null = no Bedrock access.
-# Model IDs are not account-specific. llm_secret_arn embeds the account ID: dev.local.tfvars.
-# embedding_model_id  = "<bedrock embedding model id>"
-# generation_model_id = "<bedrock generation model id>"
+# --- models (provider selection and IDs only) ------------------------------------------------
+# Unset (null) = the application defaults apply: embeddings voyage, generation anthropic, and NO
+# Bedrock permission is granted. Bedrock grants exist only when a provider below is "bedrock"
+# (then its model ID is required). Model IDs are not account-specific.
+# embedding_provider  = "<voyage|bedrock>"
+# generation_provider = "<anthropic|bedrock>"
+# embedding_model_id  = "<model id of the selected embedding provider>"
+# generation_model_id = "<model id of the selected generation provider>"
+#
+# The API keys and the query-api token are injected from Secrets Manager. Their ARNs embed the
+# account ID, so voyage_api_key_secret_arn, anthropic_api_key_secret_arn and
+# api_token_secret_arn (required whenever image_tag is set; the scripts refuse them here) go in
+# dev.local.tfvars only.
 
 # --- runtime ---------------------------------------------------------------------------------
 # image_tag is set per deployment by scripts/deploy (the Git SHA of the pushed images). While it
@@ -64,6 +72,10 @@ neptune_instance_count = 1
 # answers 503 until production adapters exist, so a query-api behind the load balancer is
 # replaced as unhealthy and its deployment fails (see modules/runtime/main.tf).
 ingress_enabled = false
+# REQUIRED (no default): the one client IPv4 CIDR allowed to reach the load balancer. Stated
+# explicitly as null while ingress is off. Turning ingress on means setting ONE CIDR here (or in
+# dev.local.tfvars if it identifies a person's network): a network-exposure change for the human.
+ingress_allowed_cidr = null
 
 # --- EMR pipeline: OFF (expensive scale change; needs explicit human approval) --------------
 emr_enabled = false

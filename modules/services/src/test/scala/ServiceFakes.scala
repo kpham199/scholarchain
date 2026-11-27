@@ -124,7 +124,7 @@ object Fx:
   def directory(): FakeDirectory = FakeDirectory(
     Map(
       Names.normalize("Alice Archer") -> List(
-        DirectoryEntry(alice, "Alice Archer", Nil, List(alice), Some(0.95), 0, 0)
+        DirectoryEntry(alice, "Alice Archer", Nil, List(alice), Some(0.95), Some(0L), Some(0L))
       )
     )
   )

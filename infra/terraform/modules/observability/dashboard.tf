@@ -4,7 +4,7 @@
 # dynamodb_table_names is guarded the same way for safety) are therefore added only when the map
 # is non-empty, like the pipeline and ingress widgets below. The ECS case is covered by
 # tests/root.tftest.hcl (dashboard_* runs); the DynamoDB map is never empty from the root module
-# (five fixed tables), so its guard is defensive and not reachable from a root test.
+# (six fixed tables), so its guard is defensive and not reachable from a root test.
 locals {
   region = var.region
 

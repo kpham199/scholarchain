@@ -14,8 +14,15 @@
 #
 # Usage:
 #   scripts/deploy/deploy.sh <env> build-push
-#       Build every image (one per ECR repository) from packaging/docker/<image>/Dockerfile,
-#       tag it with the full Git SHA of HEAD and push it. Idempotent: an image whose SHA tag
+#       Build every image listed in packaging/images.tsv (build-engineer's layout: one row per
+#       ECR repository; the table and the repositories in state must match exactly). For each
+#       image still missing its SHA tag: `sbt -batch -no-colors <sbt_project>/Docker/stage`
+#       (sbt-native-packager generates the Dockerfile; there is none in the repository), then
+#       `docker build -t <repository url>:<full HEAD SHA> --label ... <context_dir>` with the
+#       staged directory as the whole context (no -f). Before the push, the built image's config
+#       must match the package contract (check_image_contract: the table's entrypoint, CMD [],
+#       USER 1001:0, EXPOSE 8080 for query-api only, revision label). Prints each context's SHA-256 (same
+#       listing as scripts/package.sh image-context.sha256). Idempotent: an image whose SHA tag
 #       already exists is skipped (repositories are IMMUTABLE). Waits for the scan on push and
 #       fails on CRITICAL findings.
 #   scripts/deploy/deploy.sh <env> publish-jobs --jar <name>=<path> [--jar <name>=<path>]...
@@ -50,7 +57,7 @@
 #                                keeps the alert emails and account-specific values)
 #
 # Every subcommand except verify refuses a dirty working tree. Requires: git, jq, aws,
-# terraform; build-push also docker; publish-jobs also sha256sum.
+# terraform; build-push also docker, sbt and sha256sum; publish-jobs also sha256sum.
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -93,34 +100,134 @@ image_exists() { # <repository name> <tag>
   aws ecr describe-images --repository-name "$1" --image-ids "imageTag=$2" >/dev/null 2>&1
 }
 
+# Image layout (owner: build-engineer): packaging/images.tsv, columns image, sbt_project,
+# context_dir, entrypoint; '#' lines are comments. Parsed with the same rules as
+# scripts/package.sh. Fills IMG_NAMES, IMG_PROJECTS, IMG_CONTEXTS, IMG_ENTRYPOINTS.
+IMAGES_TSV="packaging/images.tsv"
+read_images_tsv() {
+  local iname iproj ictx ientry rest
+  [ -f "$IMAGES_TSV" ] || sc_die "$IMAGES_TSV is missing (packaging is owned by build-engineer)"
+  IMG_NAMES=()
+  IMG_PROJECTS=()
+  IMG_CONTEXTS=()
+  IMG_ENTRYPOINTS=()
+  while IFS=$'\t' read -r iname iproj ictx ientry rest || [ -n "$iname" ]; do
+    iname="${iname%$'\r'}"
+    case "$iname" in '' | '#'*) continue ;; esac
+    ientry="${ientry%$'\r'}"
+    [ -n "$iproj" ] && [ -n "$ictx" ] && [ -n "$ientry" ] && [ -z "${rest:-}" ] ||
+      sc_die "$IMAGES_TSV: malformed row for image '$iname' (need image, sbt_project, context_dir, entrypoint)"
+    [[ "$iname" =~ ^[a-z0-9][a-z0-9-]*$ ]] || sc_die "$IMAGES_TSV: bad image name '$iname'"
+    [[ "$iproj" =~ ^[A-Za-z][A-Za-z0-9]*$ ]] || sc_die "$IMAGES_TSV: bad sbt project '$iproj'"
+    case "/$ictx/" in */../* | //*) sc_die "$IMAGES_TSV: bad context_dir '$ictx'" ;; esac
+    [[ "$ictx" == */target/* ]] || sc_die "$IMAGES_TSV: context_dir '$ictx' is not a build output under a target/ directory"
+    IMG_NAMES+=("$iname")
+    IMG_PROJECTS+=("$iproj")
+    IMG_CONTEXTS+=("$ictx")
+    IMG_ENTRYPOINTS+=("$ientry")
+  done <"$IMAGES_TSV"
+  [ "${#IMG_NAMES[@]}" -gt 0 ] || sc_die "$IMAGES_TSV lists no image"
+}
+
+# check_image_contract <image name> <local image ref> <entrypoint from images.tsv> <sha>
+# The built image's runtime config must carry the contract scripts/package.sh checks in the
+# generated Dockerfile (build-engineer): ENTRYPOINT = the table's entrypoint, no default
+# arguments (CMD []), non-root USER 1001:0, EXPOSE 8080/tcp only for query-api and no exposed
+# port otherwise, plus this script's revision label. Read with one `docker image inspect`
+# (local, no registry call); any mismatch stops before the push.
+check_image_contract() {
+  local name="$1" ref="$2" want_entry="$3" sha="$4" cfg got want
+  cfg="$(docker image inspect --format '{{json .Config}}' "$ref")" || sc_die "docker image inspect failed for $ref"
+  want="$(jq -cn --arg e "$want_entry" '$e | split(" ")')"
+  got="$(jq -c '.Entrypoint' <<<"$cfg")"
+  [ "$got" = "$want" ] || sc_die "image $name: entrypoint $got, but $IMAGES_TSV declares $want; not pushed"
+  # Docker records an exec-form `CMD []` as [] (an ENTRYPOINT without CMD resets it to null);
+  # both mean "no default arguments", anything else is refused.
+  got="$(jq -c '.Cmd' <<<"$cfg")"
+  [ "$got" = "[]" ] || [ "$got" = "null" ] || sc_die "image $name: Cmd is $got, expected [] (no default arguments); not pushed"
+  got="$(jq -r '.User // ""' <<<"$cfg")"
+  [ "$got" = "1001:0" ] || sc_die "image $name: User is '$got', expected 1001:0 (non-root); not pushed"
+  got="$(jq -c '(.ExposedPorts // {}) | keys' <<<"$cfg")"
+  case "$name" in
+    query-api) want='["8080/tcp"]' ;;
+    *) want='[]' ;;
+  esac
+  [ "$got" = "$want" ] || sc_die "image $name: exposed ports $got, expected $want; not pushed"
+  got="$(jq -r '.Labels["org.opencontainers.image.revision"] // ""' <<<"$cfg")"
+  [ "$got" = "$sha" ] || sc_die "image $name: revision label '$got', expected $sha; not pushed"
+  sc_check "image-contract-$name" PASS "entrypoint $(jq -c '.Entrypoint' <<<"$cfg"); cmd []; user 1001:0; ports $want; revision $sha"
+}
+
 cmd_build_push() {
-  sc_require_cmd docker
+  sc_require_cmd docker sbt sha256sum
   sc_step "preflight build-push"
   sc_require_clean_tree
-  local sha url name registry dockerfile digest crit
+  local sha url name registry digest crit i idx ctx ctx_sum stage_tasks="" repos
+  local -a todo=()
   sha="$(sc_git_sha)"
+  read_images_tsv
   sc_load_outputs "$ENVIRONMENT"
   sc_require_account
   sc_info "commit $sha"
 
-  registry="$(sc_out '.ecr_repository_urls.value | to_entries[0].value' | cut -d/ -f1)"
-  sc_step "registry-login $registry"
-  aws ecr get-login-password | docker login --username AWS --password-stdin "$registry" >/dev/null ||
-    sc_die "docker login to $registry failed"
+  # One ECR repository per image, and one image row per repository (no image is skipped and no
+  # image without a repository is built).
+  repos="$(sc_out '.ecr_repository_urls.value | keys[]' | LC_ALL=C sort)"
+  [ "$repos" = "$(printf '%s\n' "${IMG_NAMES[@]}" | LC_ALL=C sort)" ] ||
+    sc_die "images in $IMAGES_TSV ($(printf '%s ' "${IMG_NAMES[@]}")) do not match the ECR repositories in state ($(printf '%s ' $repos))"
+  sc_check "image-table" PASS "$IMAGES_TSV matches the ECR repositories: $(printf '%s ' $repos)"
 
-  while IFS=$'\t' read -r name url; do
-    sc_step "image $name"
+  # Which images still need building (repositories are IMMUTABLE: an existing SHA tag is kept).
+  for i in "${!IMG_NAMES[@]}"; do
+    url="$(sc_out ".ecr_repository_urls.value[\"${IMG_NAMES[$i]}\"]")"
     if image_exists "$(repo_name_of "$url")" "$sha"; then
-      sc_info "skip: $url:$sha already exists (immutable tag)"
+      sc_info "skip build: $url:$sha already exists (immutable tag)"
     else
-      dockerfile="packaging/docker/$name/Dockerfile"
-      [ -f "$dockerfile" ] || sc_die "missing $dockerfile (packaging is owned by build-engineer)"
-      docker build --pull -f "$dockerfile" \
-        --label "org.opencontainers.image.revision=$sha" \
-        --label "org.opencontainers.image.source=scholarchain" \
-        -t "$url:$sha" . || sc_die "docker build failed for $name"
-      docker push "$url:$sha" || sc_die "docker push failed for $name"
+      todo+=("$i")
+      stage_tasks="$stage_tasks ${IMG_PROJECTS[$i]}/Docker/stage"
     fi
+  done
+
+  if [ "${#todo[@]}" -gt 0 ]; then
+    # sbt-native-packager generates each Dockerfile and its context from the clean tree at HEAD
+    # (base image eclipse-temurin:17.0.21_9-jre, set in the build). Docker/stage recreates the
+    # stage directory, so no file from an earlier stage is sent (INFERRED from native-packager's
+    # stager; the per-image context checksum below records exactly what was sent).
+    sc_step "sbt-stage$stage_tasks"
+    # Word splitting of stage_tasks is intended: each task is one sbt argument.
+    # shellcheck disable=SC2086
+    sbt -batch -no-colors $stage_tasks || sc_die "sbt$stage_tasks failed"
+    sc_require_clean_tree
+
+    registry="$(sc_out '.ecr_repository_urls.value | to_entries[0].value' | cut -d/ -f1)"
+    sc_step "registry-login $registry"
+    aws ecr get-login-password | docker login --username AWS --password-stdin "$registry" >/dev/null ||
+      sc_die "docker login to $registry failed"
+  fi
+
+  for idx in ${todo[@]+"${todo[@]}"}; do
+    name="${IMG_NAMES[$idx]}"
+    ctx="${IMG_CONTEXTS[$idx]}"
+    url="$(sc_out ".ecr_repository_urls.value[\"$name\"]")"
+    sc_step "image $name (context $ctx)"
+    [ -f "$ctx/Dockerfile" ] || sc_die "$ctx/Dockerfile is missing after ${IMG_PROJECTS[$idx]}/Docker/stage"
+    # Same listing as scripts/package.sh image-context.sha256 (paths prefixed <image>/), so the
+    # deploy log can be compared with the package record.
+    ctx_sum="$( (cd "$ctx" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) | sed "s#  \./#  $name/#" | sha256sum | cut -d' ' -f1)"
+    sc_info "context_sha256=$ctx_sum"
+    # The context is the staged directory only (no -f, no repository files sent to Docker).
+    docker build --pull \
+      --label "org.opencontainers.image.revision=$sha" \
+      --label "org.opencontainers.image.source=scholarchain" \
+      --label "org.opencontainers.image.title=$name" \
+      -t "$url:$sha" "$ctx" || sc_die "docker build failed for $name"
+    check_image_contract "$name" "$url:$sha" "${IMG_ENTRYPOINTS[$idx]}" "$sha"
+    docker push "$url:$sha" || sc_die "docker push failed for $name"
+  done
+
+  for i in "${!IMG_NAMES[@]}"; do
+    name="${IMG_NAMES[$i]}"
+    url="$(sc_out ".ecr_repository_urls.value[\"$name\"]")"
     aws ecr wait image-scan-complete --repository-name "$(repo_name_of "$url")" --image-id "imageTag=$sha" ||
       sc_die "scan on push did not complete for $name:$sha"
     digest="$(aws ecr describe-images --repository-name "$(repo_name_of "$url")" --image-ids "imageTag=$sha" --query 'imageDetails[0].imageDigest' --output text)"
@@ -128,7 +235,7 @@ cmd_build_push() {
     [ "$crit" = "None" ] && crit=0
     sc_check "image-$name" "$([ "$crit" -eq 0 ] && echo PASS || echo FAIL)" "$url:$sha digest=$digest critical=$crit"
     [ "$crit" -eq 0 ] || sc_die "image $name:$sha has $crit CRITICAL scan findings"
-  done < <(sc_out '.ecr_repository_urls.value | to_entries[] | "\(.key)\t\(.value)"')
+  done
 
   printf '==> RESULT images pushed for %s\n' "$sha"
 }

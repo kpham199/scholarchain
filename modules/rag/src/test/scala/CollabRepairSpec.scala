@@ -90,9 +90,10 @@ class CollabRepairSpec extends AnyFunSuite:
 
   // ------------------------------------------------------------------ B1 identity
   test("B1: a directory entry mapping the asked name to another person's vertex is refused") {
-    val poisoned = DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, 0, 0)
-    val e        = env(llm = ScriptedFake(), rawDirectory = Some(onlyDirectory(List(poisoned))))
-    val a        = e.runtime.answer(Breadth, "req-b1")
+    val poisoned =
+      DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, Some(0L), Some(0L))
+    val e = env(llm = ScriptedFake(), rawDirectory = Some(onlyDirectory(List(poisoned))))
+    val a = e.runtime.answer(Breadth, "req-b1")
     assert(a.status == AnswerStatus.Abstained)
     assert(a.abstentions.map(_.code) == List(AbstainCodes.IdentityNotFound))
     assert(a.abstentions.head.detail.contains("is named 'Jon Jung' in the graph"))
@@ -102,8 +103,9 @@ class CollabRepairSpec extends AnyFunSuite:
   }
 
   test("B1+B3: a poisoned entry next to the real person makes the name ambiguous, not resolved") {
-    val poisoned = DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, 0, 0)
-    val a        = env(directory = FixtureDirectory(extra = List(poisoned))).runtime
+    val poisoned =
+      DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, Some(0L), Some(0L))
+    val a = env(directory = FixtureDirectory(extra = List(poisoned))).runtime
       .answer(Breadth, "req-b1b")
     assert(a.status == AnswerStatus.Abstained)
     assert(a.abstentions.map(_.code) == List(AbstainCodes.IdentityAmbiguous))
@@ -119,8 +121,8 @@ class CollabRepairSpec extends AnyFunSuite:
       List("Alice Archer"),
       List("dblp-person:ghost"),
       None,
-      0,
-      0
+      Some(0L),
+      Some(0L)
     )
     val e = env(directory = FixtureDirectory(extra = List(ghost)))
     val a = e.runtime.answer(Breadth, "req-b3")
@@ -134,8 +136,9 @@ class CollabRepairSpec extends AnyFunSuite:
   }
 
   test("B3: a candidate refused for a stale vertex also blocks a silent pick") {
-    val twin = DirectoryEntry(bruno.rid, "Bruno Baker", List("Alice Archer"), Nil, None, 0, 0)
-    val e    = env(
+    val twin =
+      DirectoryEntry(bruno.rid, "Bruno Baker", List("Alice Archer"), Nil, None, Some(0L), Some(0L))
+    val e = env(
       directory = FixtureDirectory(overrides = List(twin)),
       neptune = FixtureNeptune(staleIds = Set(bruno.rid))
     )
@@ -147,9 +150,10 @@ class CollabRepairSpec extends AnyFunSuite:
   // ------------------------------------------------------------------ M1 non-finite confidence
   test("M1: a NaN or infinite resolution confidence is treated as insufficient") {
     for c <- List(Double.NaN, Double.PositiveInfinity) do
-      val en = DirectoryEntry(alice.rid, alice.name, List(alice.name), Nil, Some(c), 0, 0)
-      val e  = env(llm = ScriptedFake(), directory = FixtureDirectory(overrides = List(en)))
-      val a  = e.runtime.answer(Breadth, "req-m1")
+      val en =
+        DirectoryEntry(alice.rid, alice.name, List(alice.name), Nil, Some(c), Some(0L), Some(0L))
+      val e = env(llm = ScriptedFake(), directory = FixtureDirectory(overrides = List(en)))
+      val a = e.runtime.answer(Breadth, "req-m1")
       assert(a.status == AnswerStatus.Abstained, c)
       assert(a.abstentions.map(_.code) == List(AbstainCodes.IdentityAmbiguous), c)
       assert(e.llm.asInstanceOf[ScriptedFake].synthRequests.isEmpty, c)
