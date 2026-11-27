@@ -62,6 +62,17 @@ final case class ConfigKey(name: String, envVar: String, doc: String)
   *     `SCHOLARCHAIN_VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY`,
   *     `SCHOLARCHAIN_VECTOR_WRITE_BATCH_SIZE`, `SCHOLARCHAIN_STORAGE_RETRY_MAX_ATTEMPTS`,
   *     `SCHOLARCHAIN_STORAGE_RETRY_BASE_BACKOFF_MS`
+  *   - External model clients (see [[ModelClientSettings]], loaded by
+  *     [[ConfigLoader.modelClients]]): `SCHOLARCHAIN_EMBEDDING_PROVIDER`,
+  *     `SCHOLARCHAIN_GENERATION_PROVIDER`, `SCHOLARCHAIN_EMBEDDING_ENDPOINT`,
+  *     `SCHOLARCHAIN_GENERATION_ENDPOINT`, `SCHOLARCHAIN_EMBEDDING_API_KEY_ENV_VAR`,
+  *     `SCHOLARCHAIN_GENERATION_API_KEY_ENV_VAR` (both hold an env var NAME, never a key),
+  *     `SCHOLARCHAIN_MODEL_REQUEST_TIMEOUT_MS`, `SCHOLARCHAIN_MODEL_MAX_RETRIES`
+  *   - Spend caps (see [[SpendCaps]], loaded by [[ConfigLoader.spendCaps]]):
+  *     `SCHOLARCHAIN_LIMIT_MAX_MODEL_CALLS`, `SCHOLARCHAIN_LIMIT_MAX_INPUT_TOKENS`,
+  *     `SCHOLARCHAIN_LIMIT_MAX_OUTPUT_TOKENS`, `SCHOLARCHAIN_LIMIT_MAX_EMBED_TOKENS`
+  *   - Audit table (see [[AuditTableSettings]], loaded by [[ConfigLoader.auditTable]]):
+  *     `SCHOLARCHAIN_DYNAMO_TABLE_AUDIT`, `SCHOLARCHAIN_DYNAMO_TTL_AUDIT_SECONDS`
   */
 object ConfigKeys:
   val ConfigFileEnvVar = "SCHOLARCHAIN_CONFIG_FILE"
@@ -264,6 +275,16 @@ object ConfigKeys:
       "DYNAMO_TTL_QUERY_SESSION_SECONDS",
       "QuerySession item time to live in seconds"
     ),
+    // Audit (Phase 13b): the table name is a deployment value, required and not shipped, like the
+    // other table names. Audit entries carry a TTL; the default 2592000 (30 days) is shipped in
+    // scholarchain-defaults.json. Read only by ConfigLoader.auditTable, so StorageSettings and
+    // every existing storage configuration are unchanged.
+    k("storage.table.audit", "DYNAMO_TABLE_AUDIT", "Audit table name"),
+    k(
+      "storage.ttl.auditSeconds",
+      "DYNAMO_TTL_AUDIT_SECONDS",
+      "Audit item time to live in seconds"
+    ),
     // S3 Vectors: the bucket is the existing storage.vectorBucket. Proposed index names:
     // researcher-profile-v1, collaboration-community-v1, paper-abstract-v1,
     // collaboration-path-v1, topic-institution-summary-v1. They are deployment values, so they
@@ -303,7 +324,64 @@ object ConfigKeys:
       "storage.retry.baseBackoffMs",
       "STORAGE_RETRY_BASE_BACKOFF_MS",
       "base retry backoff in milliseconds"
-    )
+    ),
+    // External model clients (Phase 13b). Additive: no existing key changed. Read only by
+    // ConfigLoader.modelClients and ConfigLoader.spendCaps. The defaults below are human-approved
+    // and are shipped in scholarchain-defaults.json (defaults layer), not as code defaults; any
+    // higher layer replaces them key by key.
+    //  - embeddingProvider: voyage | bedrock (default voyage). Unknown values are rejected.
+    //  - generationProvider: anthropic | bedrock (default anthropic). Unknown values are rejected.
+    //    Bedrock stays selectable, but its adapters fail closed (not implemented; quota denied).
+    k("models.embeddingProvider", "EMBEDDING_PROVIDER", "embedding provider: voyage | bedrock"),
+    k(
+      "models.generationProvider",
+      "GENERATION_PROVIDER",
+      "generation provider: anthropic | bedrock"
+    ),
+    //  - embeddingEndpoint default https://api.voyageai.com/v1/embeddings (UNVERIFIED against
+    //    Voyage AI's official docs in this session).
+    //  - generationEndpoint default https://api.anthropic.com/v1/messages (UNVERIFIED against
+    //    Anthropic's official docs in this session).
+    //    Each is checked only against the provider actually selected (a bedrock selection does
+    //    not require, use or validate its endpoint). The host is allowlisted per provider: voyage
+    //    only api.voyageai.com, anthropic only api.anthropic.com (both host names UNVERIFIED
+    //    against the vendors' official docs in this session), over https. The one exception is a
+    //    loopback host (127.0.0.1, localhost, [::1]) over http or https, so tests can use local
+    //    fakes. The port, if given, is in 1..65535. No user info, query or fragment is allowed
+    //    (a URL must never carry a credential).
+    k("models.embeddingEndpoint", "EMBEDDING_ENDPOINT", "embedding API endpoint URL"),
+    k("models.generationEndpoint", "GENERATION_ENDPOINT", "generation API endpoint URL"),
+    //  - embeddingApiKeyEnvVar default VOYAGE_API_KEY, generationApiKeyEnvVar default
+    //    ANTHROPIC_API_KEY: the NAME of the environment variable that holds the API key, matching
+    //    [A-Z][A-Z0-9_]{2,63} and not starting with AWS_ or SCHOLARCHAIN_ (so config can never
+    //    point an adapter at AWS credentials or at another setting). The key VALUE is never a
+    //    config key and is never read by core.
+    k(
+      "models.embeddingApiKeyEnvVar",
+      "EMBEDDING_API_KEY_ENV_VAR",
+      "NAME of the env var holding the embedding API key (never the key)"
+    ),
+    k(
+      "models.generationApiKeyEnvVar",
+      "GENERATION_API_KEY_ENV_VAR",
+      "NAME of the env var holding the generation API key (never the key)"
+    ),
+    //  - requestTimeoutMs 30000 (integer in 1..600000); maxRetries 2 (integer in 0..5).
+    k(
+      "models.requestTimeoutMs",
+      "MODEL_REQUEST_TIMEOUT_MS",
+      "external model request timeout in milliseconds"
+    ),
+    k("models.maxRetries", "MODEL_MAX_RETRIES", "external model call retries (0..5)"),
+    // Per-run spend caps (human-approved defaults; ceilings in SpendCaps are hard bounds):
+    //  - maxModelCalls 300 (1..SpendCaps.MaxModelCallsCeiling)
+    //  - maxInputTokens 1500000 (1..SpendCaps.MaxInputTokensCeiling)
+    //  - maxOutputTokens 300000 (1..SpendCaps.MaxOutputTokensCeiling)
+    //  - maxEmbedTokens 20000000 (1..SpendCaps.MaxEmbedTokensCeiling)
+    k("limits.maxModelCalls", "LIMIT_MAX_MODEL_CALLS", "max generation model calls per run"),
+    k("limits.maxInputTokens", "LIMIT_MAX_INPUT_TOKENS", "max generation input tokens per run"),
+    k("limits.maxOutputTokens", "LIMIT_MAX_OUTPUT_TOKENS", "max generation output tokens per run"),
+    k("limits.maxEmbedTokens", "LIMIT_MAX_EMBED_TOKENS", "max embedding input tokens per run")
   )
   val byName: Map[String, ConfigKey] = all.map(c => c.name -> c).toMap
 
@@ -443,6 +521,14 @@ final case class DynamoTables(
     querySessionTtlSeconds: Int
 )
 
+/** The Audit DynamoDB table name and its item TTL. Loaded with [[ConfigLoader.auditTable]]; not
+  * part of [[DynamoTables]], so the arity of [[StorageSettings]] is unchanged.
+  */
+final case class AuditTableSettings(tableName: String, ttlSeconds: Int)
+object AuditTableSettings:
+  /** The shipped default of `storage.ttl.auditSeconds`: 30 days. */
+  val DefaultTtlSeconds: Int = 2592000
+
 /** The five S3 Vectors index names. */
 final case class VectorIndexes(
     researcherProfile: String,
@@ -486,26 +572,128 @@ final case class StorageSettings(
     retry: RetrySettings
 )
 
+/** External embedding provider. Wire names are the `models.embeddingProvider` config values. */
+enum EmbeddingProvider(val wire: String):
+  case Voyage  extends EmbeddingProvider("voyage")
+  case Bedrock extends EmbeddingProvider("bedrock")
+object EmbeddingProvider:
+  def fromWire(s: String): Option[EmbeddingProvider] = values.find(_.wire == s)
+
+/** External generation provider. Wire names are the `models.generationProvider` config values. */
+enum GenerationProvider(val wire: String):
+  case Anthropic extends GenerationProvider("anthropic")
+  case Bedrock   extends GenerationProvider("bedrock")
+object GenerationProvider:
+  def fromWire(s: String): Option[GenerationProvider] = values.find(_.wire == s)
+
+/** Per-run spend caps for external model calls. Every value is >= 1 and <= its ceiling. Loaded with
+  * [[ConfigLoader.spendCaps]].
+  */
+final case class SpendCaps(
+    maxModelCalls: Int,
+    maxInputTokens: Long,
+    maxOutputTokens: Long,
+    maxEmbedTokens: Long
+)
+object SpendCaps:
+  /** Hard upper bounds, human-approved in Phase 13b (2026-11-27): 2x the approved default for model
+    * calls, input tokens and output tokens, and 2.5x for embedding tokens. A configured cap above
+    * its ceiling is rejected, never clamped.
+    *
+    * The caps are counted per process: separate processes (or restarts) each get their own budget,
+    * so these are not a global spend limit. The spend limit configured with each provider is the
+    * true hard cap.
+    */
+  val MaxModelCallsCeiling: Int    = 600
+  val MaxInputTokensCeiling: Long  = 3000000L
+  val MaxOutputTokensCeiling: Long = 600000L
+  val MaxEmbedTokensCeiling: Long  = 50000000L
+
+/** Everything an external model client (embedding or generation adapter) needs. Loaded with
+  * [[ConfigLoader.modelClients]]; not part of [[Settings]], [[DeploymentSettings]] or
+  * [[StorageSettings]], so their arities are unchanged.
+  *
+  * The `*ApiKeyEnvVar` fields hold the NAME of an environment variable. The API key VALUE is never
+  * a config key, is never read by core, and therefore never appears in this class's `toString` or
+  * in any validation error. Adapters read the named variable themselves at call time.
+  *
+  * `embeddingModelId`, `embeddingDimensions` and `generationModelId` are the existing `models.*`
+  * keys (required, no shipped default), repeated here so adapters need no other reader.
+  * `embeddingDimensions` is deliberately not defaulted (it must match the vector index dimension, a
+  * deployment value); 1024 for voyage-4-lite is UNVERIFIED, and adapters check vector length at
+  * runtime.
+  *
+  * `embeddingEndpoint` is `Some` (a validated, allowlisted URI) only when the embedding provider is
+  * voyage, and `generationEndpoint` only when the generation provider is anthropic; for bedrock
+  * they are `None`, so adapters never re-parse or misuse an endpoint.
+  */
+final case class ModelClientSettings(
+    embeddingProvider: EmbeddingProvider,
+    generationProvider: GenerationProvider,
+    embeddingModelId: String,
+    embeddingDimensions: Int,
+    generationModelId: String,
+    embeddingEndpoint: Option[java.net.URI],
+    generationEndpoint: Option[java.net.URI],
+    embeddingApiKeyEnvVar: String,
+    generationApiKeyEnvVar: String,
+    requestTimeoutMs: Int,
+    maxRetries: Int,
+    caps: SpendCaps
+)
+object ModelClientSettings:
+  /** Inclusive bound of `models.maxRetries`. */
+  val MaxRetriesCeiling: Int = 5
+
+  /** Inclusive bound of `models.requestTimeoutMs` (10 minutes). */
+  val MaxRequestTimeoutMs: Int = 600000
+
+  /** The only non-loopback endpoint host allowed for voyage (UNVERIFIED against Voyage AI docs). */
+  val VoyageHost: String = "api.voyageai.com"
+
+  /** The only non-loopback endpoint host allowed for anthropic (UNVERIFIED against Anthropic docs).
+    */
+  val AnthropicHost: String = "api.anthropic.com"
+
+  /** API key env var names may not start with these prefixes. */
+  val ForbiddenKeyVarPrefixes: List[String] = List("AWS_", "SCHOLARCHAIN_")
+
 final case class Settings(policy: PolicySettings, deployment: DeploymentSettings)
 
 /** Layered configuration loader.
   *
   * Precedence, lowest to highest: (1) defaults file (classpath resource
-  * `scholarchain-defaults.json`, policy version labels only), (2) environment-specific file (path
-  * from `SCHOLARCHAIN_CONFIG_FILE`), (3) environment variables, (4) explicit overrides. A higher
-  * layer replaces a lower one key by key.
+  * `scholarchain-defaults.json`: policy version labels, plus the human-approved external model
+  * client and spend cap defaults read by [[ConfigLoader.modelClients]]; no deployment value), (2)
+  * environment-specific file (path from `SCHOLARCHAIN_CONFIG_FILE`), (3) environment variables, (4)
+  * explicit overrides. A higher layer replaces a lower one key by key.
   *
   * File format (JSON, versioned):
   * `{"configVersion": 1, "values": {"<key>": <string|number|bool>}}`. An unsupported
   * `configVersion`, an unknown key, a non-scalar value, or a value that looks like a credential
-  * (AWS access key ID, PEM private key) is rejected. Required settings have no code defaults; a
-  * missing required value is an error naming the key and its environment variable.
+  * (AWS access key ID, PEM private key, or a `sk-ant-` or `pa-` prefixed API key token) is rejected
+  * in every layer and every key, including model IDs and endpoint paths; the error never echoes the
+  * value. Required settings have no code defaults; a missing required value is an error naming the
+  * key and its environment variable.
   */
 object ConfigLoader:
   private def err(path: String, code: ValidationCode, msg: String) =
     ValidationError(path, code, msg)
 
-  private val Credential = """(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----""".r
+  /** Credential shapes: AWS access key IDs, PEM private keys, and API key tokens with the `sk-ant-`
+    * (Anthropic) or `pa-` (Voyage AI) prefix followed by at least 16 token chars and not preceded
+    * by a letter or digit. The two API key prefixes are UNVERIFIED against vendor docs.
+    *
+    * A `pa-` token must also contain an upper-case letter or an underscore. `pa-` is a common word
+    * fragment, and a lower-case hyphenated label (letters, digits and `-` only, the repository's
+    * naming style for indexes, prefixes and model IDs) can therefore never be rejected as a
+    * credential, while a mixed-case random token still is. Assumption (UNVERIFIED against Voyage AI
+    * docs): Voyage keys are mixed-case; an all-lower-case key would not be caught by this pattern.
+    */
+  private val Credential =
+    ("""(AKIA|ASIA)[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----""" +
+      """|(?<![A-Za-z0-9])(sk-ant-[A-Za-z0-9_-]{16,}""" +
+      """|pa-(?=[A-Za-z0-9_-]*[A-Z_])[A-Za-z0-9_-]{16,})""").r
 
   private def checkValue(path: String, v: String): List[ValidationError] =
     if Credential.findFirstIn(v).isDefined then
@@ -659,6 +847,10 @@ object ConfigLoader:
       if present(key) then errors += err(key, ValidationCode.InvalidValue, "not an integer")
       0
     }
+    def lng(key: String): Long = str(key).toLongOption.getOrElse {
+      if present(key) then errors += err(key, ValidationCode.InvalidValue, "not an integer")
+      0L
+    }
     def dbl(key: String): Double = str(key).toDoubleOption.getOrElse {
       if present(key) then errors += err(key, ValidationCode.InvalidValue, "not a number")
       Double.NaN
@@ -669,6 +861,9 @@ object ConfigLoader:
       case _       =>
         if present(key) then errors += err(key, ValidationCode.InvalidValue, "not true or false")
         false
+
+    /** [[str]] when `needed`; otherwise the key is not read and an empty string is returned. */
+    def strIf(needed: Boolean, key: String): String = if needed then str(key) else ""
 
   def policy(cfg: ResolvedConfig): Either[List[ValidationError], PolicySettings] =
     val x = Extract(cfg)
@@ -1059,6 +1254,193 @@ object ConfigLoader:
           Validation.token("match.adjudication.promptVersion", a.promptVersion) ++
           AdjudicationTrace.modelVersionErrors("match.adjudication.modelVersion", a.modelVersion)
       if errs.isEmpty then Right(s) else Left(errs)
+
+  private val EnvVarName = "[A-Z][A-Z0-9_]{2,63}".r
+
+  private val LoopbackHosts = Set("127.0.0.1", "localhost", "::1", "[::1]")
+
+  /** Endpoint URL for one provider: absolute, with a host and without user info, query or fragment;
+    * a port, if any, in 1..65535. The host is `allowedHost` over https, or a loopback host over
+    * http or https. Errors never echo the value, which could carry a credential.
+    */
+  private def endpoint(
+      key: String,
+      v: String,
+      allowedHost: String
+  ): Either[List[ValidationError], java.net.URI] =
+    def bad(msg: String) = Left(List(err(key, ValidationCode.InvalidValue, msg)))
+    try
+      val u      = new java.net.URI(v)
+      val scheme = Option(u.getScheme).map(_.toLowerCase(java.util.Locale.ROOT))
+      val host   = Option(u.getHost).map(_.toLowerCase(java.util.Locale.ROOT))
+      val port   = u.getPort
+      if !u.isAbsolute || u.isOpaque || host.forall(_.isEmpty) then
+        bad("must be an absolute URI with a host")
+      else if u.getRawUserInfo != null || u.getRawQuery != null || u.getRawFragment != null then
+        bad("must not contain user info, a query or a fragment")
+      else if port != -1 && (port < 1 || port > 65535) then bad("port must be in 1..65535")
+      else
+        val loopback = host.exists(LoopbackHosts.contains)
+        scheme match
+          case Some("https") if loopback || host.contains(allowedHost) => Right(u)
+          case Some("http") if loopback                                => Right(u)
+          case Some("https")                                           =>
+            bad(s"host must be $allowedHost or a loopback host (127.0.0.1, localhost, [::1])")
+          case Some("http") =>
+            bad("http is allowed only to a loopback host (127.0.0.1, localhost, [::1]); use https")
+          case _ => bad("scheme must be https")
+    catch case scala.util.control.NonFatal(_) => bad("not a valid URI")
+
+  /** Reads ONLY the `limits.*` keys. All four are required (shipped in the defaults file). */
+  def spendCaps(cfg: ResolvedConfig): Either[List[ValidationError], SpendCaps] =
+    val x = Extract(cfg)
+    val c = SpendCaps(
+      x.int("limits.maxModelCalls"),
+      x.lng("limits.maxInputTokens"),
+      x.lng("limits.maxOutputTokens"),
+      x.lng("limits.maxEmbedTokens")
+    )
+    if x.errors.nonEmpty then Left(x.errors.toList)
+    else
+      def range(key: String, v: Long, ceiling: Long) =
+        if v >= 1 && v <= ceiling then Nil
+        else List(err(key, ValidationCode.InvalidValue, s"must be in 1..$ceiling"))
+      val errs = range("limits.maxModelCalls", c.maxModelCalls, SpendCaps.MaxModelCallsCeiling) ++
+        range("limits.maxInputTokens", c.maxInputTokens, SpendCaps.MaxInputTokensCeiling) ++
+        range("limits.maxOutputTokens", c.maxOutputTokens, SpendCaps.MaxOutputTokensCeiling) ++
+        range("limits.maxEmbedTokens", c.maxEmbedTokens, SpendCaps.MaxEmbedTokensCeiling)
+      if errs.isEmpty then Right(c) else Left(errs)
+
+  /** The DynamoDB table name rule [[storage]] applies, as an error message. */
+  private val TableNameRule = "DynamoDB table name must be 3..255 of [A-Za-z0-9_.-]"
+
+  /** The other table name keys; the audit table name must differ from each one that is set. */
+  private val AuditDistinctFrom = List(
+    "storage.table.runLedger",
+    "storage.table.entityLinkCache",
+    "storage.table.querySession",
+    "storage.table.evidenceBundle",
+    "storage.table.artifactRegistry"
+  )
+
+  /** Reads ONLY `storage.table.audit` and `storage.ttl.auditSeconds`, plus the other
+    * `storage.table.*` names for a distinctness check when they are set. The table name is required
+    * (a deployment value with no shipped default) and follows the DynamoDB name rule of
+    * [[storage]]. The TTL is required and >= 1; its approved default
+    * [[AuditTableSettings.DefaultTtlSeconds]] (30 days) is shipped in the defaults file, not in
+    * code.
+    */
+  def auditTable(cfg: ResolvedConfig): Either[List[ValidationError], AuditTableSettings] =
+    val x = Extract(cfg)
+    val a = AuditTableSettings(x.str("storage.table.audit"), x.int("storage.ttl.auditSeconds"))
+    if x.errors.nonEmpty then Left(x.errors.toList)
+    else
+      val key   = "storage.table.audit"
+      val clash = AuditDistinctFrom.filter(k => x.opt(k).exists(_.trim == a.tableName))
+      val errs  =
+        (if a.tableName.matches("[A-Za-z0-9_.-]{3,255}") then Nil
+         else List(err(key, ValidationCode.InvalidValue, TableNameRule))) ++
+          clash.map(k => err(key, ValidationCode.InvalidValue, s"must differ from $k")) ++
+          (if a.ttlSeconds >= 1 then Nil
+           else List(err("storage.ttl.auditSeconds", ValidationCode.InvalidValue, "must be >= 1")))
+      if errs.isEmpty then Right(a) else Left(errs)
+
+  /** Reads ONLY the `models.*` keys and the `limits.*` keys (no aws, storage, policy, match or
+    * hadoop keys). Provider, endpoint, key env var NAME, timeout, retry and cap values come from
+    * the shipped defaults file unless a higher layer replaces them. The model IDs and
+    * `models.embeddingDimensions` are required and have no shipped default. Never reads any API key
+    * value.
+    */
+  def modelClients(cfg: ResolvedConfig): Either[List[ValidationError], ModelClientSettings] =
+    val x                    = Extract(cfg)
+    val embeddingProviderRaw = x.str("models.embeddingProvider").trim
+    val generationProvRaw    = x.str("models.generationProvider").trim
+    val embeddingModelId     = x.str("models.embeddingModelId")
+    val embeddingDimensions  = x.int("models.embeddingDimensions")
+    val generationModelId    = x.str("models.generationModelId")
+    val voyageSelected       = embeddingProviderRaw == EmbeddingProvider.Voyage.wire
+    val anthropicSelected    = generationProvRaw == GenerationProvider.Anthropic.wire
+    val embeddingEndpoint    = x.strIf(voyageSelected, "models.embeddingEndpoint").trim
+    val generationEndpoint   = x.strIf(anthropicSelected, "models.generationEndpoint").trim
+    val embeddingKeyVar      = x.str("models.embeddingApiKeyEnvVar").trim
+    val generationKeyVar     = x.str("models.generationApiKeyEnvVar").trim
+    val requestTimeoutMs     = x.int("models.requestTimeoutMs")
+    val maxRetries           = x.int("models.maxRetries")
+    val caps                 = spendCaps(cfg)
+    val extractErrs          = x.errors.toList ++ caps.left.getOrElse(Nil)
+    if extractErrs.nonEmpty then Left(extractErrs)
+    else
+      def bad(key: String, msg: String)   = List(err(key, ValidationCode.InvalidValue, msg))
+      val ep                              = EmbeddingProvider.fromWire(embeddingProviderRaw)
+      val gp                              = GenerationProvider.fromWire(generationProvRaw)
+      def envName(key: String, v: String) =
+        if !EnvVarName.matches(v) then
+          bad(key, "must be an environment variable NAME ([A-Z][A-Z0-9_]{2,63})")
+        else if ModelClientSettings.ForbiddenKeyVarPrefixes.exists(v.startsWith) then
+          bad(key, "must not start with AWS_ or SCHOLARCHAIN_")
+        else Nil
+      // Each endpoint is read and validated only for the provider that uses it; bedrock reads
+      // neither.
+      val embedUri: Either[List[ValidationError], Option[java.net.URI]] = ep match
+        case Some(EmbeddingProvider.Voyage) =>
+          endpoint("models.embeddingEndpoint", embeddingEndpoint, ModelClientSettings.VoyageHost)
+            .map(Some(_))
+        case _ => Right(None)
+      val genUri: Either[List[ValidationError], Option[java.net.URI]] = gp match
+        case Some(GenerationProvider.Anthropic) =>
+          endpoint(
+            "models.generationEndpoint",
+            generationEndpoint,
+            ModelClientSettings.AnthropicHost
+          ).map(Some(_))
+        case _ => Right(None)
+      val errs =
+        (if ep.isEmpty then
+           bad(
+             "models.embeddingProvider",
+             s"must be one of ${EmbeddingProvider.values.map(_.wire).mkString(", ")}"
+           )
+         else Nil) ++
+          (if gp.isEmpty then
+             bad(
+               "models.generationProvider",
+               s"must be one of ${GenerationProvider.values.map(_.wire).mkString(", ")}"
+             )
+           else Nil) ++
+          (if embeddingDimensions > 0 then Nil
+           else bad("models.embeddingDimensions", "must be > 0")) ++
+          embedUri.left.getOrElse(Nil) ++
+          genUri.left.getOrElse(Nil) ++
+          envName("models.embeddingApiKeyEnvVar", embeddingKeyVar) ++
+          envName("models.generationApiKeyEnvVar", generationKeyVar) ++
+          (if requestTimeoutMs >= 1 && requestTimeoutMs <= ModelClientSettings.MaxRequestTimeoutMs
+           then Nil
+           else
+             bad(
+               "models.requestTimeoutMs",
+               s"must be in 1..${ModelClientSettings.MaxRequestTimeoutMs}"
+             )) ++
+          (if maxRetries >= 0 && maxRetries <= ModelClientSettings.MaxRetriesCeiling then Nil
+           else bad("models.maxRetries", s"must be in 0..${ModelClientSettings.MaxRetriesCeiling}"))
+      (ep, gp, caps, embedUri, genUri) match
+        case (Some(e), Some(g), Right(c), Right(eu), Right(gu)) if errs.isEmpty =>
+          Right(
+            ModelClientSettings(
+              e,
+              g,
+              embeddingModelId,
+              embeddingDimensions,
+              generationModelId,
+              eu,
+              gu,
+              embeddingKeyVar,
+              generationKeyVar,
+              requestTimeoutMs,
+              maxRetries,
+              c
+            )
+          )
+        case _ => Left(errs)
 
   /** Both sections; errors from both are reported together. */
   def settings(cfg: ResolvedConfig): Either[List[ValidationError], Settings] =

@@ -118,6 +118,23 @@ enum QueryTemplate(val text: String, val params: Set[String], val runStamps: Lis
         List("edgeLoadRunId", "researcherLoadRunId", "institutionLoadRunId")
       )
 
+  /** Researcher vertices by `normalizedName` ([[ResearcherName]]; the caller normalizes with
+    * `Names.normalize`, see [[ResearcherNames.lookup]]). The name travels only as the
+    * `$normalizedName` parameter. Stamps: the vertex `loadRunId` and the property stamp
+    * `normalizedName__loadRunId`, so a name surviving from an earlier run is foreign.
+    */
+  case ResearcherByNormalizedName
+      extends QueryTemplate(
+        "MATCH (r:Researcher) WHERE r.normalizedName = $normalizedName " +
+          "RETURN id(r) AS researcherId, r.displayName AS displayName, " +
+          "r.normalizedName AS normalizedName, r.nameVariants AS nameVariants, " +
+          "r.loadRunId AS researcherLoadRunId, " +
+          "r.normalizedName__loadRunId AS normalizedNameLoadRunId " +
+          "ORDER BY researcherId LIMIT $limit",
+        Set("normalizedName"),
+        List("researcherLoadRunId", "normalizedNameLoadRunId")
+      )
+
 object QueryTemplate:
   val LimitParam = "limit"
 
@@ -236,3 +253,64 @@ final class ReadOnlyGraphReader(port: GraphQueryPort, neptune: NeptuneSettings, 
             StoreFailure.Fatal(s"unexpected openCypher results: ${other.getClass.getSimpleName}")
           )
     yield rows
+
+/** One researcher vertex found by normalized name (storage-level; rag maps it to its own directory
+  * entry). `nameVariants` is the JSON-array string property decoded; an undecodable value is
+  * reported in [[ResearcherNameLookup.invalid]] and the row is dropped.
+  */
+final case class ResearcherNameRow(
+    researcherId: String,
+    displayName: Option[String],
+    normalizedName: String,
+    nameVariants: List[String]
+)
+
+/** Rows of run `runId`, plus how many rows were dropped as stale (a stamp column is not `runId`) or
+  * invalid (missing ID, mismatching name, undecodable variants).
+  */
+final case class ResearcherNameLookup(rows: List[ResearcherNameRow], stale: Int, invalid: Int)
+
+object ResearcherNames:
+  /** Bound on the asked name (characters, after normalization). */
+  val MaxNameLength: Int = 512
+
+  /** Normalizes `name` with `Names.normalize`, reads [[QueryTemplate.ResearcherByNormalizedName]]
+    * (row limit from config, via the reader) and keeps only rows whose every stamp column is
+    * `runId` ([[GraphRunStamps.foreignStamps]]).
+    */
+  def lookup(
+      reader: GraphReader,
+      name: String,
+      runId: String
+  ): Either[StoreFailure, ResearcherNameLookup] =
+    val n = Option(name).map(scholarchain.core.Names.normalize).getOrElse("")
+    if n.isEmpty then Left(StoreFailure.Fatal("researcher name is blank"))
+    else if n.length > MaxNameLength then
+      Left(StoreFailure.Fatal(s"researcher name longer than $MaxNameLength characters"))
+    else if runId == null || runId.isBlank then Left(StoreFailure.Fatal("run ID is blank"))
+    else
+      val t = QueryTemplate.ResearcherByNormalizedName
+      reader.read(t, Map("normalizedName" -> ParamValue.Text(n))).map { rows =>
+        val (current, stale) = rows.partition(GraphRunStamps.foreignStamps(t, _, runId).isEmpty)
+        val parsed           = current.map(row(_, n))
+        ResearcherNameLookup(parsed.flatten, stale.size, parsed.count(_.isEmpty))
+      }
+
+  private def str(o: ujson.Obj, k: String): Option[String] =
+    o.value.get(k).collect { case ujson.Str(s) => s }
+
+  private def row(o: ujson.Obj, asked: String): Option[ResearcherNameRow] =
+    val variants: Option[List[String]] = o.value.get("nameVariants") match
+      case None | Some(ujson.Null) => Some(Nil)
+      case Some(ujson.Str(s))      =>
+        try
+          ujson.read(s) match
+            case ujson.Arr(xs) if xs.forall(_.isInstanceOf[ujson.Str]) => Some(xs.map(_.str).toList)
+            case _                                                     => None
+        catch case scala.util.control.NonFatal(_) => None
+      case _ => None
+    for
+      id <- str(o, "researcherId").filter(_.nonEmpty)
+      nn <- str(o, "normalizedName").filter(_ == asked)
+      vs <- variants
+    yield ResearcherNameRow(id, str(o, "displayName"), nn, vs)

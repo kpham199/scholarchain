@@ -231,7 +231,7 @@ class ConfigContractSpec extends AnyFunSuite:
     assert(r.values("bridge.maxHops") == "3")
   }
 
-  test("the shipped defaults resource loads and holds only policy version labels") {
+  test("the shipped defaults resource holds policy labels and model client defaults only") {
     val src = scala.io.Source.fromResource("scholarchain-defaults.json")(using scala.io.Codec.UTF8)
     val txt = try src.mkString
     finally src.close()
@@ -242,9 +242,28 @@ class ConfigContractSpec extends AnyFunSuite:
         "match.policyVersion",
         "match.adjudication.promptVersion",
         "bridge.policyVersion",
-        "hadoop.policyVersion"
+        "hadoop.policyVersion",
+        "models.embeddingProvider",
+        "models.generationProvider",
+        "models.embeddingEndpoint",
+        "models.generationEndpoint",
+        "models.embeddingApiKeyEnvVar",
+        "models.generationApiKeyEnvVar",
+        "models.requestTimeoutMs",
+        "models.maxRetries",
+        "limits.maxModelCalls",
+        "limits.maxInputTokens",
+        "limits.maxOutputTokens",
+        "limits.maxEmbedTokens",
+        "storage.ttl.auditSeconds"
       )
     )
+    // no deployment value and no model ID or dimension is shipped; the only storage key is the
+    // approved Audit TTL (30 days), never a table name
+    assert(!m.keySet.exists(k => k.startsWith("aws.")))
+    assert(m.keySet.filter(_.startsWith("storage.")) == Set("storage.ttl.auditSeconds"))
+    assert(m("storage.ttl.auditSeconds") == "2592000")
+    assert(!m.contains("models.embeddingDimensions") && !m.contains("models.embeddingModelId"))
     assert(m("hadoop.policyVersion") == "v1")
     assert(m("match.adjudication.promptVersion") == "adj-prompt-v1")
     // environment independent: resolve with an injected empty env, never the real process env

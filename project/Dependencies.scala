@@ -16,17 +16,26 @@ object Versions {
   val upickle      = "4.4.3"  // the one JSON library
   val scalatest    = "3.2.20" // the one test framework
   val spark        = "4.1.4"  // Scala 2.13 artifacts, used from Scala 3 via for3Use2_13
-  val hadoopClient = "3.4.3"  // hadoop-client-api (compile-time API jar only)
+  val hadoopClient = "3.4.3"  // hadoop-client-api: Provided in hadoop, compile scope in storage
   val logback      = "1.5.38" // logging implementation, Runtime scope
-  val slf4j        = "2.0.17" // slf4j-api and jcl-over-slf4j, Test scope for local MapReduce tests
+  val slf4j        = "2.0.17" // jcl-over-slf4j (storage compile, hadoop Test) and slf4j-api
   // Deliberately differs from hadoopClient: 3.4.2 is the release in the local cache, and the
   // runtime jar holds only shaded and third-party classes, so it works with the 3.4.3 API jar.
-  // dependency-updater may align it with hadoopClient later (about 30 MB download).
-  val hadoopClientRuntime = "3.4.2" // hadoop-client-runtime, Test scope only
+  // Since the Parquet change it is also compile scope in storage and ships in the services
+  // container next to hadoop-client-api 3.4.3: the mismatch is now a production-runtime one.
+  // Aligning it with hadoopClient belongs to dependency-updater (about 30 MB download).
+  val hadoopClientRuntime = "3.4.2" // hadoop-client-runtime: Test in hadoop, compile in storage
   val javaBaseImage = "eclipse-temurin:17.0.21_9-jre" // pinned container base image
   // AWS SDK for Java v2, one value for every software.amazon.awssdk artifact. 2.57.11 was published
   // on Maven Central 2026-11-06 (over two weeks old at pin time) and resolves s3vectors/neptunedata.
   val awsSdk = "2.57.11"
+  // Parquet reading in storage. parquet is the version Spark 4.1.4 ships
+  // (spark-parent_2.13-4.1.4.pom, property parquet.version). The two codec values are the
+  // versions spark-parent pins (property snappy.version and its aircompressor entry); they
+  // replace parquet's own 1.1.10.7 and 2.0.2.
+  val parquet       = "1.16.0"
+  val snappyJava    = "1.1.10.8"
+  val aircompressor = "2.0.3"
 }
 
 object Packaging {
@@ -81,6 +90,48 @@ object Dependencies {
   val awsUrlConnectionClient = awsSdk("url-connection-client")
   // Runtime: the default credential provider chain loads STS reflectively (web identity, assume role).
   val awsSts = awsSdk("sts") % Runtime
+
+  // Parquet reading for the storage module (example Group record reader: ParquetReader and
+  // GroupReadSupport). Not Provided: storage runs inside services, which has no cluster runtime.
+  // Exclusions:
+  //   - parquet-avro and all of org.apache.avro: no Avro (approved spec). Belt and braces:
+  //     parquet-hadoop 1.16.0 declares neither.
+  //   - zstd-jni: 7.4 MB of native libraries, needed only for ZSTD-compressed files. spark-parent
+  //     excludes it from parquet-hadoop too. The project writes Spark's default codec (snappy).
+  //   - commons-pool 1.6: spark-parent excludes it from parquet-hadoop; not on the read path.
+  //   - javax.annotation-api: spark-parent excludes it; only source-retention @Generated on
+  //     the Thrift classes.
+  val parquetExclusions: Seq[ExclusionRule] = Seq(
+    ExclusionRule("org.apache.parquet", "parquet-avro"),
+    ExclusionRule("org.apache.avro"),
+    ExclusionRule("com.github.luben", "zstd-jni"),
+    ExclusionRule("commons-pool", "commons-pool"),
+    ExclusionRule("javax.annotation", "javax.annotation-api")
+  )
+  val parquetHadoop =
+    ("org.apache.parquet" % "parquet-hadoop" % Versions.parquet).excludeAll(parquetExclusions: _*)
+  // Codec jars parquet-hadoop needs at compile scope, declared directly at Spark's versions so any
+  // module that sees both Spark and storage resolves a single version (and the cached one).
+  val snappyJava    = "org.xerial.snappy" % "snappy-java"   % Versions.snappyJava
+  val aircompressor = "io.airlift"        % "aircompressor" % Versions.aircompressor
+  // parquet-hadoop marks Hadoop as provided. The smallest Hadoop set that loads Configuration, Path
+  // and the local FileSystem: the client API jar at the pinned API version, plus the shaded
+  // third-party jar (woodstox, Hadoop's Guava), intransitive as in the hadoop module.
+  // jcl-over-slf4j supplies org.apache.commons.logging, which ReflectionUtils in
+  // hadoop-client-api references.
+  val storageHadoopClientApi     = "org.apache.hadoop" % "hadoop-client-api" % Versions.hadoopClient
+  val storageHadoopClientRuntime =
+    ("org.apache.hadoop" % "hadoop-client-runtime" % Versions.hadoopClientRuntime).intransitive()
+  val storageJclOverSlf4j = "org.slf4j" % "jcl-over-slf4j" % Versions.slf4j
+
+  val parquetStorage: Seq[ModuleID] = Seq(
+    parquetHadoop,
+    snappyJava,
+    aircompressor,
+    storageHadoopClientApi,
+    storageHadoopClientRuntime,
+    storageJclOverSlf4j
+  )
 
   val awsSdkStorage: Seq[ModuleID] =
     Seq(awsS3, awsDynamoDb, awsNeptuneData, awsS3Vectors, awsUrlConnectionClient, awsSts)

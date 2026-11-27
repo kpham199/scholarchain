@@ -100,6 +100,45 @@ class AwsAdapterSpec extends AnyFunSuite:
     )
   }
 
+  test("S3 list: ListObjectsV2 pages by continuation token, with prefix, owner check and bound") {
+    val xml = Map("Content-Type" -> "application/xml")
+
+    def page(keys: List[(String, Long)], next: Option[String]): String =
+      val body  = keys.map((k, s) => s"<Contents><Key>$k</Key><Size>$s</Size></Contents>")
+      val token = next.map(t => s"<NextContinuationToken>$t</NextContinuationToken>").getOrElse("")
+      val more  = s"<IsTruncated>${next.isDefined}</IsTruncated>$token"
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+        "<ListBucketResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">" +
+        "<Name>example-data-bucket</Name><Prefix>t/</Prefix>" + more + body.mkString +
+        "</ListBucketResult>"
+    def query(r: SdkHttpFullRequest): Map[String, List[String]] =
+      r.rawQueryParameters().asScala.toMap.map((k, v) => k -> v.asScala.toList)
+
+    val stub = StubHttpClient { r =>
+      if query(r).get("continuation-token").contains(List("tok-1")) then
+        (200, xml, page(List("t/b.parquet" -> 7L), None))
+      else (200, xml, page(List("t/a.parquet" -> 5L), Some("tok-1")))
+    }
+    val s3     = S3ObjectStore(AwsClients.s3(settings, wiring(stub)), settings.awsAccountId)
+    val listed = s3.list("example-data-bucket", "t/", 10)
+    assert(listed == Right(List(ListedObject("t/a.parquet", 5L), ListedObject("t/b.parquet", 7L))))
+    assert(stub.requests.size == 2)
+    stub.requests.foreach { (req, _) =>
+      assert(req.method().name() == "GET")
+      assert(query(req).get("list-type").contains(List("2")))
+      assert(query(req).get("prefix").contains(List("t/")))
+      assert(header(req, "x-amz-expected-bucket-owner").contains("123456789012"))
+    }
+
+    // the listing stops once it holds maxKeys + 1 keys
+    val two     = page(List("t/a.parquet" -> 5L, "t/b.parquet" -> 7L), Some("tok-1"))
+    val bounded = StubHttpClient(_ => (200, xml, two))
+    val s3b     = S3ObjectStore(AwsClients.s3(settings, wiring(bounded)), None)
+    assert(s3b.list("example-data-bucket", "t/", 1).map(_.size) == Right(2))
+    assert(bounded.requests.size == 1)
+    assert(query(bounded.requests.head._1).get("max-keys").contains(List("2")))
+  }
+
   test(
     "DynamoDB put carries the condition expression; ConditionalCheckFailed maps to ConditionFailed"
   ) {

@@ -48,6 +48,10 @@ class GraphRunStampSpec extends AnyFunSuite:
       "e.loadRunId" -> "edgeLoadRunId",
       "r.loadRunId" -> "researcherLoadRunId",
       "i.loadRunId" -> "institutionLoadRunId"
+    ),
+    QueryTemplate.ResearcherByNormalizedName -> List(
+      "r.loadRunId"                 -> "researcherLoadRunId",
+      "r.normalizedName__loadRunId" -> "normalizedNameLoadRunId"
     )
   )
 

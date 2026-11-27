@@ -7,6 +7,7 @@ import scholarchain.core.*
 final class InMemoryObjectStore extends ObjectStore with LocalFake:
   val objects = mutable.LinkedHashMap.empty[(String, String), (Array[Byte], ObjectMeta)]
   var puts    = 0
+  var lists   = 0
 
   def putIfAbsent(bucket: String, key: String, bytes: Array[Byte], meta: ObjectMeta) =
     puts += 1
@@ -18,19 +19,29 @@ final class InMemoryObjectStore extends ObjectStore with LocalFake:
   def head(bucket: String, key: String) = Right(objects.get((bucket, key)).map(_._2))
   def get(bucket: String, key: String)  = Right(objects.get((bucket, key)).map(_._1.clone()))
 
+  override def list(bucket: String, prefix: String, maxKeys: Int) =
+    lists += 1
+    val all = objects.toList.collect {
+      case ((b, k), (bytes, _)) if b == bucket && k.startsWith(prefix) =>
+        ListedObject(k, bytes.length.toLong)
+    }
+    Right(all.sortBy(_.key).take(if maxKeys == Int.MaxValue then maxKeys else maxKeys + 1))
+
   def text(key: String): String =
     new String(objects.collectFirst { case ((_, k), v) if k == key => v._1 }.get, "UTF-8")
   def keys: List[String] = objects.keys.map(_._2).toList
 
 /** Evaluates [[Condition.holds]], the reference semantics of the DynamoDB adapter's expressions. */
-final class InMemoryKeyValueStore(tables: DynamoTables) extends KeyValueStore with LocalFake:
+final class InMemoryKeyValueStore(tables: DynamoTables, extra: Map[String, TableSchema] = Map.empty)
+    extends KeyValueStore
+    with LocalFake:
   private val schemas: Map[String, TableSchema] = Map(
     tables.runLedger        -> DynamoSchemas.RunLedger,
     tables.entityLinkCache  -> DynamoSchemas.EntityLinkCache,
     tables.querySession     -> DynamoSchemas.QuerySession,
     tables.evidenceBundle   -> DynamoSchemas.EvidenceBundle,
     tables.artifactRegistry -> DynamoSchemas.ArtifactRegistry
-  )
+  ) ++ extra
   val data       = mutable.Map.empty[(String, List[Attr]), Item]
   var conditions = List.empty[(String, Condition)]
 

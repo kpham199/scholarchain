@@ -5,6 +5,19 @@
     "match.policyVersion": "v1",
     "match.adjudication.promptVersion": "adj-prompt-v1",
     "bridge.policyVersion": "v1",
-    "hadoop.policyVersion": "v1"
+    "hadoop.policyVersion": "v1",
+    "models.embeddingProvider": "voyage",
+    "models.generationProvider": "anthropic",
+    "models.embeddingEndpoint": "https://api.voyageai.com/v1/embeddings",
+    "models.generationEndpoint": "https://api.anthropic.com/v1/messages",
+    "models.embeddingApiKeyEnvVar": "VOYAGE_API_KEY",
+    "models.generationApiKeyEnvVar": "ANTHROPIC_API_KEY",
+    "models.requestTimeoutMs": 30000,
+    "models.maxRetries": 2,
+    "limits.maxModelCalls": 300,
+    "limits.maxInputTokens": 1500000,
+    "limits.maxOutputTokens": 300000,
+    "limits.maxEmbedTokens": 20000000,
+    "storage.ttl.auditSeconds": 2592000
   }
 }

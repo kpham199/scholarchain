@@ -39,6 +39,7 @@ import software.amazon.awssdk.services.s3.S3Client
 import software.amazon.awssdk.services.s3.model.{
   GetObjectRequest,
   HeadObjectRequest,
+  ListObjectsV2Request,
   NoSuchKeyException,
   PutObjectRequest
 }
@@ -195,7 +196,7 @@ object AwsClients:
     case ujson.Obj(m)  => Document.fromMap(m.map((k, x) => k -> jsonToDocument(x)).toMap.asJava)
 
 /** [[ObjectStore]] over S3 `PutObject` (`If-None-Match: *`, SHA-256 checksum, `sc-*` user
-  * metadata), `HeadObject` and `GetObject`. No delete.
+  * metadata), `HeadObject`, `GetObject` and `ListObjectsV2`. No delete.
   */
 final class S3ObjectStore(client: S3Client, expectedOwner: Option[String]) extends ObjectStore:
   private def hexToBase64(hex: String): String =
@@ -239,6 +240,34 @@ final class S3ObjectStore(client: S3Client, expectedOwner: Option[String]) exten
       case _: NoSuchKeyException                           => Right(None)
       case e: AwsServiceException if e.statusCode() == 404 => Right(None)
       case e: Exception                                    => Left(AwsClients.classify(e))
+
+  /** `ListObjectsV2` pages (at most 1000 keys each) until the listing ends or holds `maxKeys + 1`
+    * keys. Read only.
+    */
+  override def list(
+      bucket: String,
+      prefix: String,
+      maxKeys: Int
+  ): Either[StoreFailure, List[ListedObject]] =
+    AwsClients.attempt {
+      val out   = List.newBuilder[ListedObject]
+      var n     = 0L
+      var token = Option.empty[String]
+      var more  = true
+      while more do
+        val page = math.min(1000L, maxKeys.toLong + 1L - n).toInt
+        val b    = ListObjectsV2Request.builder().bucket(bucket).prefix(prefix).maxKeys(page)
+        token.foreach(b.continuationToken)
+        expectedOwner.foreach(b.expectedBucketOwner)
+        val r = client.listObjectsV2(b.build())
+        r.contents().asScala.foreach { o =>
+          out += ListedObject(o.key(), o.size().longValue())
+          n += 1
+        }
+        token = Option(r.nextContinuationToken())
+        more = java.lang.Boolean.TRUE.equals(r.isTruncated()) && token.isDefined && n <= maxKeys
+      out.result()
+    }
 
 /** Low-level [[Attr]] to DynamoDB `AttributeValue` mapping (no dynamodb-enhanced). */
 object AttributeValues:

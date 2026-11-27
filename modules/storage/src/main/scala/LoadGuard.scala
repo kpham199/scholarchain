@@ -104,7 +104,14 @@ object LoadGuard:
       case Left(errs) => Left(LoadRefusal.ManifestInvalid(errs))
       case Right(m)   => admit(m, expected, mode, ports)
 
-  /** Read and check every table of an admitted manifest. */
+  /** Read and check every table of an admitted manifest.
+    *
+    * Heap: every table's rows are held at once until the load ends, so the loader needs about the
+    * sum over `manifest.tables` of `rows` times the decoded row size (JVM objects of every cell,
+    * typically several times the Parquet bytes), plus the transient per-file bound of
+    * [[ParquetRowSource]] (`maxObjectBytes` plus `maxUncompressedBytes`). There is deliberately no
+    * limit here: size the loader task's memory from the manifests' `rows`.
+    */
   def readTables(
       manifest: LoadManifest,
       source: TableRowSource

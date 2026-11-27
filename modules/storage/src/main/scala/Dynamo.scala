@@ -114,13 +114,18 @@ final case class TableSchema(
 
 /** The operational tables. All key attributes are strings (S). */
 object DynamoSchemas:
-  val RunLedger              = TableSchema("RunLedger", "runId", Some("entry"), None)
-  val EntityLinkCache        = TableSchema("EntityLinkCache", "sourceRef", Some("linkType"), None)
-  val QuerySession           = TableSchema("QuerySession", "sessionId", None, Some("expiresAt"))
-  val EvidenceBundle         = TableSchema("EvidenceBundle", "bundleId", None, None)
-  val ArtifactRegistry       = TableSchema("ArtifactRegistry", "runId", Some("artifactKey"), None)
+  val RunLedger        = TableSchema("RunLedger", "runId", Some("entry"), None)
+  val EntityLinkCache  = TableSchema("EntityLinkCache", "sourceRef", Some("linkType"), None)
+  val QuerySession     = TableSchema("QuerySession", "sessionId", None, Some("expiresAt"))
+  val EvidenceBundle   = TableSchema("EvidenceBundle", "bundleId", None, None)
+  val ArtifactRegistry = TableSchema("ArtifactRegistry", "runId", Some("artifactKey"), None)
+
+  /** Append-only runtime audit log ([[DynamoAuditStore]]): hash key `auditId` (S), no sort key, TTL
+    * attribute `expiresAt` (epoch seconds).
+    */
+  val Audit                  = TableSchema("Audit", "auditId", None, Some("expiresAt"))
   val all: List[TableSchema] =
-    List(RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry)
+    List(RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry, Audit)
 
 object DynamoLimits:
   /** UNVERIFIED (AWS docs not retrieved this session): the DynamoDB item size limit is believed to
@@ -431,7 +436,8 @@ final case class QuerySessionItem(
 
 /** QuerySession table (PK `sessionId`, TTL attribute `expiresAt`). Created with
   * `attribute_not_exists`, updated with an optimistic `version` check. The TTL is
-  * `storage.ttl.querySessionSeconds` from config. This is the only table with a TTL.
+  * `storage.ttl.querySessionSeconds` from config. It and the Audit table ([[DynamoAuditStore]]) are
+  * the only tables with a TTL.
   */
 final class QuerySessions(
     store: KeyValueStore,

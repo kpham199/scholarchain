@@ -45,11 +45,17 @@ class DynamoContractSpec extends AnyFunSuite:
     assert(Condition.AttrEquals("version", Attr.num(1L)).render._1 == "#a = :v")
   }
 
-  test("schemas: explicit keys; only QuerySession has a TTL attribute") {
+  test("schemas: explicit keys; only QuerySession and Audit have a TTL attribute") {
     assert(DynamoSchemas.RunLedger == TableSchema("RunLedger", "runId", Some("entry"), None))
     assert(DynamoSchemas.EntityLinkCache.sortKey.contains("linkType"))
     assert(DynamoSchemas.ArtifactRegistry.sortKey.contains("artifactKey"))
-    assert(DynamoSchemas.all.flatMap(_.ttlAttribute) == List("expiresAt"))
+    assert(DynamoSchemas.all.flatMap(_.ttlAttribute) == List("expiresAt", "expiresAt"))
+    assert(
+      DynamoSchemas.all.filter(_.ttlAttribute.isDefined).map(_.logicalName) == List(
+        "QuerySession",
+        "Audit"
+      )
+    )
     assert(DynamoSchemas.QuerySession.ttlAttribute.contains("expiresAt"))
     assert(DynamoSchemas.EvidenceBundle.ttlAttribute.isEmpty)
   }

@@ -205,11 +205,35 @@ object NeptunePlanner:
       vertexFiles.groupMapReduce(_._2.label)(_._3.map(_._1).toSet)(_ ++ _)
     val allVertexIds = vertexIds.values.flatten.toSet
 
+    val nameClash = vertexFiles.collectFirst {
+      case (t, k, _, _)
+          if k.label == ResearcherName.Label &&
+            t.columns.exists(c => ResearcherName.ReservedColumns.contains(c.name)) =>
+        t.table
+    }
+    if nameClash.isDefined then
+      return Left(
+        LoadRefusal.TableInvalid(
+          nameClash.get,
+          List(s"a column name collides with ${ResearcherName.ReservedColumns.mkString(", ")}")
+        )
+      )
+
     val renderedVertices = vertexFiles.map { (t, k, ok, ps) =>
+      val named = ResearcherName.applies(k.label, t)
       val lines = ok.sortBy(_._1)(using IdOrder).map { (id, r) =>
-        List(id, k.label) ++ ps.map(p => NeptuneCsv.field(p.read(r))) :+ run
+        val name =
+          if named then
+            val n = ResearcherName.normalized(r)
+            List(n, if n.isEmpty then "" else run)
+          else Nil
+        (List(id, k.label) ++ ps.map(p => NeptuneCsv.field(p.read(r))) ++ name) :+ run
       }
-      CsvFile(t.table, "nodes", header(List(":ID", ":LABEL"), ps), lines.toList)
+      val hdr0 = header(List(":ID", ":LABEL"), ps)
+      val hdr  =
+        if named then hdr0.init ++ ResearcherName.headerFields :+ hdr0.last
+        else hdr0
+      CsvFile(t.table, "nodes", hdr, lines.toList)
     }
 
     // ---- vertex properties (per window kept apart by property name)
@@ -495,6 +519,35 @@ object NeptunePlanner:
                 )
               )
             case Right(_) => None
+
+/** Normalized researcher name, written by the planner on every `Researcher` vertex file whose table
+  * has a `displayName` column (the Phase 6 Spark `nodes_researcher` export carries `displayName`
+  * and `nameVariants`, but no normalized name):
+  *
+  *   - `normalizedName` = `scholarchain.core.Names.normalize(displayName)`; an empty field when
+  *     `displayName` is null or normalizes to the empty string;
+  *   - `normalizedName__loadRunId` = the run ID, written in the same row only when `normalizedName`
+  *     is non-empty (the C-F2 property stamp rule of [[GraphRunStamps]]), so a name left over from
+  *     an earlier run never carries the current run's stamp.
+  *
+  * Only `displayName` is normalized; `nameVariants` are not indexed by this property. A Researcher
+  * table that already has a column named like either property is refused.
+  */
+object ResearcherName:
+  val Label: String                 = "Researcher"
+  val DisplayNameColumn             = "displayName"
+  val Property: String              = "normalizedName"
+  val StampProperty: String         = GraphRunStamps.propertyStamp(Property)
+  val ReservedColumns: List[String] = List(Property, StampProperty)
+
+  def headerFields: List[String] = List(s"$Property:String", s"$StampProperty:String")
+
+  def applies(label: String, t: LoadTable): Boolean =
+    label == Label && t.columns.exists(c =>
+      c.name == DisplayNameColumn && c.`type` == ColumnType.StringType
+    )
+
+  def normalized(r: Row): String = r.str(DisplayNameColumn).map(Names.normalize).getOrElse("")
 
 /** Neptune bulk-loader request. `format` is `opencypher`. */
 final case class BulkLoadRequest(

@@ -48,9 +48,9 @@ final case class Row(cells: Map[String, Cell]):
     case Cell.StrArr(v) => Some(v)
     case _              => None
 
-/** Port: reads the rows of one exported table of a load manifest. The Parquet-backed adapter is a
-  * recorded known gap (decision 3, Phase 7): only in-memory sources exist so far. A source returns
-  * every row of the table; the loaders check the count against [[LoadTable.rows]].
+/** Port: reads the rows of one exported table of a load manifest. The production adapter is
+  * [[ParquetRowSource]]. A source returns every row of the table or none; the loaders check the
+  * count against [[LoadTable.rows]].
   */
 trait TableRowSource:
   def rows(manifest: LoadManifest, table: LoadTable): Either[String, Seq[Row]]

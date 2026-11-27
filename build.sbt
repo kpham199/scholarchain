@@ -74,12 +74,15 @@ lazy val sparkAnalytics = (project in file("modules/spark"))
     )
   )
 
-// storage holds the only AWS SDK dependencies (S3, DynamoDB, Neptune data API, S3 Vectors).
+// storage holds the only AWS SDK dependencies (S3, DynamoDB, Neptune data API, S3 Vectors)
+// and the Parquet reader for job outputs.
 lazy val storage = (project in file("modules/storage"))
   .dependsOn(core)
   .settings(
     commonSettings,
     libraryDependencies ++= Dependencies.awsSdkStorage,
+    // Parquet reading: parquet-hadoop at Spark's version, no Avro, no hadoop-aws. See the ledger.
+    libraryDependencies ++= Dependencies.parquetStorage,
     // Belt and braces with the per-dependency exclusions in the ledger: url-connection-client only.
     excludeDependencies ++= Dependencies.awsSdkHttpClientExclusions,
     dependencyOverrides ++= Dependencies.runtimeOverrides

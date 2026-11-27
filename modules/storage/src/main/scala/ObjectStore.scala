@@ -55,8 +55,19 @@ enum PutResult:
   case Created
   case AlreadyExists
 
+/** One key of a listing and its size in bytes. */
+final case class ListedObject(key: String, size: Long)
+
 /** Port: ordinary S3 objects. There is no delete and no unconditional overwrite. */
 trait ObjectStore:
+
+  /** Read only: the keys under `prefix` with their sizes, in key order, at most `maxKeys + 1` of
+    * them (so a caller can tell a listing over its bound from a complete one). A store that cannot
+    * list refuses, so a reader that needs a listing fails closed.
+    */
+  def list(bucket: String, prefix: String, maxKeys: Int): Either[StoreFailure, List[ListedObject]] =
+    Left(StoreFailure.Fatal(s"${getClass.getName} cannot list objects"))
+
   /** Create the object only when the key does not exist (`If-None-Match: *`). */
   def putIfAbsent(
       bucket: String,
