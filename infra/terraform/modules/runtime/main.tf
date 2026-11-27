@@ -162,6 +162,25 @@ locals {
     } if s.port != null
   }
 
+  # Container environment per task: the shared settings, the service name, the code version, the
+  # listen port (containers with a port) and the settings of the task's role only.
+  # SCHOLARCHAIN_CODE_VERSION is image_tag, which the root variable validates as a full
+  # 40-character lowercase commit SHA (the images are tagged with the commit they were built
+  # from), so it always satisfies the services' [0-9a-f]{7,40} rule.
+  task_environment = {
+    for k, s in local.task_specs : k => concat(
+      local.env_list,
+      [
+        { name = "SCHOLARCHAIN_SERVICE_NAME", value = k },
+        { name = "SCHOLARCHAIN_CODE_VERSION", value = var.image_tag },
+      ],
+      # ServiceSettings reads its listen port from SCHOLARCHAIN_SERVICES_PORT (default 8080);
+      # set it explicitly so the container, port mapping and probes cannot drift apart.
+      s.port == null ? [] : [{ name = "SCHOLARCHAIN_SERVICES_PORT", value = tostring(s.port) }],
+      [for name in sort(keys(lookup(var.role_environment, s.role, {}))) : { name = name, value = var.role_environment[s.role][name] }],
+    )
+  }
+
   # Container "secrets" per task: ARNs only (full secret string, AWSCURRENT), resolved by ECS at
   # task start with the execution role. Selected by task role: query-api VOYAGE_API_KEY,
   # ANTHROPIC_API_KEY and SCHOLARCHAIN_API_TOKEN; loader VOYAGE_API_KEY only.
@@ -208,19 +227,10 @@ resource "aws_ecs_task_definition" "this" {
         image                  = "${aws_ecr_repository.this[each.key].repository_url}:${var.image_tag}"
         essential              = true
         readonlyRootFilesystem = true
-        environment = concat(
-          local.env_list,
-          [
-            { name = "SCHOLARCHAIN_SERVICE_NAME", value = each.key },
-            { name = "SCHOLARCHAIN_CODE_VERSION", value = var.image_tag },
-          ],
-          # ServiceSettings reads its listen port from SCHOLARCHAIN_SERVICES_PORT (default 8080);
-          # set it explicitly so the container, port mapping and probes cannot drift apart.
-          each.value.port == null ? [] : [{ name = "SCHOLARCHAIN_SERVICES_PORT", value = tostring(each.value.port) }],
-        )
-        secrets      = local.container_secrets[each.key]
-        mountPoints  = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
-        portMappings = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
+        environment            = local.task_environment[each.key]
+        secrets                = local.container_secrets[each.key]
+        mountPoints            = [{ sourceVolume = "tmp", containerPath = "/tmp", readOnly = false }]
+        portMappings           = each.value.port == null ? [] : [{ containerPort = each.value.port, protocol = "tcp" }]
         logConfiguration = {
           logDriver = "awslogs"
           options = {

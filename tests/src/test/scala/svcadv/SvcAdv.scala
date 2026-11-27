@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.logging.{Handler, Level, LogRecord, Logger}
 import scala.collection.mutable
 import scholarchain.core.NeptuneSettings
-import scholarchain.core.Ids.ResearcherId
+import scholarchain.core.Ids.{ResearcherId, RunId}
 import scholarchain.rag.*
 import scholarchain.services.*
 import scholarchain.storage.{Clock, GraphReader, ParamValue, QueryTemplate, StoreFailure}
@@ -53,6 +53,18 @@ object SvcAdv:
     breakerOpenMs = 60000
   )
 
+  /** The same settings with the graph exploration API switched ON (it is OFF by default, Phase 13b
+    * step 5). Every test that exercises a `/v1/graph` route uses these.
+    */
+  val graphOn: ServiceSettings = settings.copy(graphApiEnabled = true)
+
+  /** The graph run the test service serves, and an EARLIER run whose leftovers an upsert-only
+    * loader keeps in Neptune (Phase 11b N1).
+    */
+  val servedRun: RunId    = RunId.parse("run:" + "5e" * 32).toOption.get
+  val foreignRun: String  = "run:" + "0" * 64
+  val servedStamp: String = servedRun.value
+
   val neptune: NeptuneSettings = NeptuneSettings(
     "writer.example.invalid",
     "reader.example.invalid",
@@ -76,13 +88,14 @@ object SvcAdv:
       s: ServiceSettings = settings,
       graph: Option[GraphReader] = Some(NodeGraph()),
       token: Option[String] = Some(Token),
-      clock: Clock = Clock.system
+      clock: Clock = Clock.system,
+      storeOf: GraphReader => GraphStore = GraphStore.of(_, neptune, servedRun)
   ): Application =
     val ids = Ids()
     Application(
       s,
       engine,
-      graph.map(GraphStore.of(_, neptune)),
+      graph.map(storeOf),
       Authenticator(s.auth, () => token),
       clock,
       _ => (),
@@ -96,9 +109,10 @@ object SvcAdv:
       engine: QueryEngine,
       s: ServiceSettings = settings,
       graph: Option[GraphReader] = Some(NodeGraph()),
-      token: Option[String] = Some(Token)
+      token: Option[String] = Some(Token),
+      storeOf: GraphReader => GraphStore = GraphStore.of(_, neptune, servedRun)
   )(f: Application => A): A =
-    val a = app(engine, s, graph, token)
+    val a = app(engine, s, graph, token, storeOf = storeOf)
     a.start()
     try f(a)
     finally a.stop(0)
@@ -224,7 +238,9 @@ object Answers:
     )
 
 /** FAKE graph store (stands in for Neptune behind the storage `GraphReader` port): one researcher
-  * node, no edges. Records every parameter value it is asked for.
+  * node, no edges, stamped with the served graph run ([[SvcAdv.servedRun]]) as the storage planner
+  * stamps it (vertex `loadRunId` and the row column `researcherLoadRunId`). Records every parameter
+  * value it is asked for.
   */
 final class NodeGraph extends GraphReader:
   val asked = mutable.ListBuffer.empty[String]
@@ -241,9 +257,103 @@ final class NodeGraph extends GraphReader:
             ujson.Obj(
               "researcher" -> ujson.Obj(
                 "~id"         -> SvcAdv.alice,
-                "~properties" -> ujson.Obj("displayName" -> "Alice Archer")
-              )
+                "~properties" -> ujson.Obj(
+                  "displayName" -> "Alice Archer",
+                  "loadRunId"   -> SvcAdv.servedStamp
+                )
+              ),
+              "researcherLoadRunId" -> SvcAdv.servedStamp
             )
+          )
+        )
+      case _ => Right(Nil)
+
+/** FAKE Neptune after two loads (an upsert-only loader keeps the earlier run's elements). Served
+  * run R2 = [[SvcAdv.servedRun]], earlier run R1 = [[SvcAdv.foreignRun]].
+  *
+  *   - `alice` (stamped `aliceStamp`, R2 by default) carries a current per-window property
+  *     `p_r__w2020_2021` = 3 (stamped R2), a STALE one `c_r__w2020_2021` = 424242 (stamped R1) and
+  *     a per-window `componentId__w2020_2021` = "STALE-COMPONENT-MARKER" with no stamp at all (so
+  *     not of R2);
+  *   - `carol` is a current coauthor (edge and vertex R2);
+  *   - `bob` exists ONLY in R1 ("Bob Stale-Run"), and his edge to alice is R1;
+  *   - `dave` is R1 while his edge to alice is stamped R2 (a half-stale row).
+  */
+final class TwoRunGraph(aliceStamp: String = SvcAdv.servedStamp) extends GraphReader:
+  import scholarchain.core.{Ids as CoreIds, SourceType, TimeWindow}
+  import scholarchain.core.Ids.{CoauthorEdgeId, WorkId}
+  val asked = mutable.ListBuffer.empty[(QueryTemplate, Map[String, String])]
+
+  private def rid(n: String) = ResearcherId.fromIdentity(SourceType.Dblp, n, n).value
+  val carol: String          = rid("Carol Current")
+  val bob: String            = rid("Bob Stale-Run")
+  val dave: String           = rid("Dave Half-Stale")
+  val work: String           = WorkId.fromDblpKey("conf/svcadv/W1").toOption.get.value
+
+  def edgeId(other: String): String =
+    val a      = ResearcherId.parse(SvcAdv.alice).toOption.get
+    val b      = ResearcherId.parse(other).toOption.get
+    val (x, y) = CoreIds.canonicalPair(a, b).toOption.get
+    CoauthorEdgeId.of(x, y, TimeWindow(2020, 2021), "v1").toOption.get.value
+
+  private val names = Map(
+    SvcAdv.alice -> ("Alice Archer", aliceStamp),
+    carol        -> ("Carol Current", SvcAdv.servedStamp),
+    bob          -> ("Bob Stale-Run", SvcAdv.foreignRun),
+    dave         -> ("Dave Half-Stale", SvcAdv.foreignRun)
+  )
+
+  private def vertex(id: String): ujson.Obj =
+    val (name, stamp)                      = names(id)
+    val extra: List[(String, ujson.Value)] =
+      if id == SvcAdv.alice then
+        List(
+          "p_r__w2020_2021"            -> ujson.Num(3),
+          "p_r__w2020_2021__loadRunId" -> ujson.Str(SvcAdv.servedStamp),
+          "c_r__w2020_2021"            -> ujson.Num(424242),
+          "c_r__w2020_2021__loadRunId" -> ujson.Str(SvcAdv.foreignRun),
+          "componentId__w2020_2021"    -> ujson.Str("STALE-COMPONENT-MARKER")
+        )
+      else Nil
+    ujson.Obj(
+      "researcher" -> ujson.Obj(
+        "~id"         -> id,
+        "~properties" -> ujson.Obj.from(
+          List("displayName" -> ujson.Str(name), "loadRunId" -> ujson.Str(stamp)) ++ extra
+        )
+      ),
+      "researcherLoadRunId" -> stamp
+    )
+
+  private def co(other: String, edgeStamp: String): ujson.Obj = ujson.Obj(
+    "coauthorId"             -> other,
+    "edgeId"                 -> edgeId(other),
+    "window"                 -> "2020-2021",
+    "jointPublicationCount"  -> 1,
+    "firstCollaborationYear" -> 2020,
+    "lastCollaborationYear"  -> 2020,
+    "evidenceWorkIds"        -> ujson.write(ujson.Arr(work)),
+    "edgeLoadRunId"          -> edgeStamp,
+    "researcherLoadRunId"    -> aliceStamp,
+    "coauthorLoadRunId"      -> names(other)._2
+  )
+
+  def read(
+      template: QueryTemplate,
+      params: Map[String, ParamValue]
+  ): Either[StoreFailure, List[ujson.Obj]] =
+    val p = params.collect { case (k, ParamValue.Text(v)) => k -> v }
+    asked.synchronized(asked += (template -> p))
+    template match
+      case QueryTemplate.ResearcherById =>
+        Right(p.get("researcherId").filter(names.contains).map(vertex).toList)
+      case QueryTemplate.CoauthorsOf | QueryTemplate.CoauthorsInWindow
+          if p.get("researcherId").contains(SvcAdv.alice) =>
+        Right(
+          List(
+            co(carol, SvcAdv.servedStamp),
+            co(bob, SvcAdv.foreignRun),
+            co(dave, SvcAdv.servedStamp)
           )
         )
       case _ => Right(Nil)

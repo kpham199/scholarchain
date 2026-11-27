@@ -570,6 +570,39 @@ variable "loader_memory" {
   default     = 4096
 }
 
+variable "services_graph_run_id" {
+  description = "The graph run that query-api (API and runtime) serves: SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID, \"run:\" or \"run-\" followed by 64 lowercase hex characters (modules/services ServiceSettings). /readyz needs it. Required only while query-api is deployed (image_tag set), like the container secret ARNs; null otherwise. Not account-specific: may be committed in environments/<env>.tfvars or set in the human-local tfvars."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.services_graph_run_id == null || can(regex("^run[:-][0-9a-f]{64}$", coalesce(var.services_graph_run_id, "-")))
+    error_message = "services_graph_run_id must be run:<64 lowercase hex> or run-<64 lowercase hex>."
+  }
+
+  validation {
+    condition     = var.image_tag == null || var.services_graph_run_id != null
+    error_message = "image_tag is set (query-api is deployed), so services_graph_run_id is required (/readyz needs the served graph run)."
+  }
+}
+
+variable "services_graph_api_enabled" {
+  description = "Turns on the query-api graph routes /v1/graph/* (SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED; the application default is off). Passed to the container only when true. REFUSED in dev (Phase 11b condition 1: the graph API stays off; GraphService can serve stale data) and refused whenever ingress_enabled is true, so the graph API is never reachable through the public load balancer from this configuration. Lifting either rule is a human decision."
+  type        = bool
+  default     = false
+  nullable    = false
+
+  validation {
+    condition     = !var.services_graph_api_enabled || var.environment != "dev"
+    error_message = "services_graph_api_enabled must stay false in dev (Phase 11b condition 1: the graph API stays off)."
+  }
+
+  validation {
+    condition     = !var.services_graph_api_enabled || !var.ingress_enabled
+    error_message = "services_graph_api_enabled cannot be true while ingress_enabled is true (the graph API must not be behind the public load balancer)."
+  }
+}
+
 variable "ingress_enabled" {
   description = "Create the internet-facing HTTPS load balancer for services marked ingress = true. Network exposure: security change, human approval required."
   type        = bool
@@ -624,13 +657,26 @@ variable "emr_enabled" {
 }
 
 variable "emr_release_label" {
-  description = "EMR release label (for example an emr-7.x label). Required when emr_enabled; not verified this session, so no default. Its Spark and Scala versions must match the job jars built by build-engineer."
+  description = <<-EOT
+    EMR release label of the pipeline clusters. Required when emr_enabled; no default. ALLOWLIST,
+    human-approved: only "emr-spark-8.1.0" (EMR Release Guide emr-spark810-release.html: Spark
+    4.1.1-amzn-0, Scala 2.13.17; Hadoop 3.4.2 per the human). The job jars are built for Spark
+    4.1.x on Scala 2.13 (project/Dependencies.scala), so every classic emr-X.Y.Z label is
+    refused: EMR 7.x ships Scala 2.12 / Spark 3.5.x, 6.x and older are older still. Other 8.x
+    labels (for example emr-spark-8.2.0, Spark 4.1.3, listed in the Release Guide) are refused
+    until the human adds them here; adding one is an explicit, reviewed change.
+  EOT
   type        = string
   default     = null
 
   validation {
-    condition     = !var.emr_enabled || (var.emr_release_label != null && can(regex("^emr-[0-9]+\\.[0-9]+\\.[0-9]+$", coalesce(var.emr_release_label, "-"))))
-    error_message = "emr_release_label (emr-X.Y.Z) is required when emr_enabled is true."
+    condition     = var.emr_release_label == null || contains(["emr-spark-8.1.0"], coalesce(var.emr_release_label, "-"))
+    error_message = "emr_release_label must be emr-spark-8.1.0 (Spark 4.1 on Scala 2.13). Classic emr-X.Y.Z labels (EMR 7.x: Scala 2.12 / Spark 3.5) cannot run the Spark jobs; other labels need human approval."
+  }
+
+  validation {
+    condition     = !var.emr_enabled || var.emr_release_label != null
+    error_message = "emr_release_label is required when emr_enabled is true."
   }
 }
 

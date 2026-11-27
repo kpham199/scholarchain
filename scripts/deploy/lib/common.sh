@@ -56,6 +56,9 @@ SC_EXPECTED_PROJECT="scholarchain"
 #                          set: `sc_local_tfvars <env> deploy`). With image_tag null no task
 #                          definition exists and Terraform does not need them, so cleanup.sh and
 #                          a plan without an image tag work without the secrets.
+#   SC_DEPLOY_EITHER_KEYS  required only for a plan that deploys, in EITHER file (not
+#                          account-specific): services_graph_run_id, which must be run:<64 hex>
+#                          or run-<64 hex> (the Terraform validation's pattern).
 #   SC_REQUIRED_KEYS       required (no default) in either file; preferably committed, since
 #                          they are not account-specific and help reproduction.
 #                          ingress_allowed_cidr is committed as null in dev.tfvars while ingress
@@ -63,6 +66,7 @@ SC_EXPECTED_PROJECT="scholarchain"
 SC_LOCAL_ONLY_KEYS="allowed_account_ids voyage_api_key_secret_arn anthropic_api_key_secret_arn api_token_secret_arn"
 SC_LOCAL_REQUIRED_KEYS="allowed_account_ids"
 SC_DEPLOY_KEYS="voyage_api_key_secret_arn anthropic_api_key_secret_arn api_token_secret_arn"
+SC_DEPLOY_EITHER_KEYS="services_graph_run_id"
 SC_REQUIRED_KEYS="neptune_engine_version neptune_parameter_group_family embedding_dimensions vector_distance_metric ingress_allowed_cidr"
 
 export AWS_PAGER=""
@@ -174,6 +178,11 @@ sc_backend_file() {
 }
 
 sc_tfvars_has() { grep -Eq "^[[:space:]]*$2[[:space:]]*=" "$1"; } # <file> <key>
+# <file> <key>: the key is set (uncommented) to a quoted graph run ID, run:<64 hex> or
+# run-<64 hex>; null, empty or a placeholder does not count. CR-tolerant.
+sc_tfvars_graph_run() {
+  tr -d '\r' <"$1" | grep -Eq "^[[:space:]]*$2[[:space:]]*=[[:space:]]*\"run[:-][0-9a-f]{64}\"[[:space:]]*(#.*)?$"
+}
 # <file> <key>: the key is set (uncommented) to a quoted FULL Secrets Manager secret ARN with the
 # 6-character suffix; null, empty, a placeholder or a partial ARN does not count. CR-tolerant.
 sc_tfvars_secret_arn() {
@@ -185,7 +194,8 @@ sc_tfvars_secret_arn() {
 # placeholder ("<...>") was left in. The file content is never printed (it holds the account ID
 # and personal email addresses, though no secrets; the secret ARNs are references, not values).
 # Usage: sc_local_tfvars <env> [deploy]. With "deploy" (a plan that sets image_tag) the
-# SC_DEPLOY_KEYS (the container secret ARNs) are required too.
+# SC_DEPLOY_KEYS (the container secret ARNs, local file) and SC_DEPLOY_EITHER_KEYS (the served
+# graph run, either file) are required too.
 sc_local_tfvars() {
   local f k committed="$SC_TF_DIR/environments/$1.tfvars" missing="" mode="${2:-}"
   case "$mode" in "" | deploy) ;; *) sc_die "sc_local_tfvars: unknown mode '$mode' (expected nothing or 'deploy')" ;; esac
@@ -202,6 +212,9 @@ sc_local_tfvars() {
     # Secrets Manager ARN (the same pattern the Terraform variables validate).
     for k in $SC_DEPLOY_KEYS; do
       sc_tfvars_secret_arn "$f" "$k" || missing="$missing $k"
+    done
+    for k in $SC_DEPLOY_EITHER_KEYS; do
+      sc_tfvars_graph_run "$f" "$k" || sc_tfvars_graph_run "$committed" "$k" || missing="$missing $k"
     done
   fi
   for k in $SC_REQUIRED_KEYS; do

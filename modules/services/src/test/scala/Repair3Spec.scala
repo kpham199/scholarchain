@@ -155,7 +155,7 @@ class Repair3Spec extends AnyFunSuite:
     val app      = Application(
       settings,
       eng,
-      Some(GraphStore.of(Fx.graph(), Fx.neptune)),
+      Some(GraphStore.of(Fx.graph(), Fx.neptune, Fx.runId)),
       Authenticator(settings.auth, () => Some(Token)),
       Clock.system,
       _ => (),

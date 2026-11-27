@@ -57,6 +57,13 @@ alarm_emails               = ["<address for alarm notifications>"]
 # anthropic_api_key_secret_arn = "<full arn: Anthropic API key; injected as ANTHROPIC_API_KEY (query-api)>"
 # api_token_secret_arn         = "<full arn: query-api bearer token; injected as SCHOLARCHAIN_API_TOKEN (query-api)>"
 
+# --- query-api graph run (REQUIRED for a plan that deploys, here OR in environments/dev.tfvars) --
+# The graph run query-api serves (SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID; /readyz needs it). Not
+# account-specific, so committing it in dev.tfvars is preferred for reproduction.
+# services_graph_run_id = "<run-<64 lowercase hex>>"
+# services_graph_api_enabled is NOT set here: it stays false (committed in dev.tfvars; Phase 11b
+# condition 1), and the variable refuses true in dev.
+
 # --- other ARNs that embed the account ID (optional) ------------------------------------------
 # ingress_certificate_arn = "<ACM certificate arn>"
 # ingress_allowed_cidr is set to null in environments/dev.tfvars; to enable ingress, override it

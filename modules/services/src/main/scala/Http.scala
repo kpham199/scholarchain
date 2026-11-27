@@ -124,6 +124,14 @@ object HttpSupport:
         .filterNot(_.exists(Character.isISOControl))
     catch case _: IllegalArgumentException => None
 
+  /** The percent-decoded path segments, or None (answered 404 like an unknown path) when there is
+    * no leading `/`, an empty segment (`//`, a trailing `/`), malformed percent-encoding or a
+    * control character. Routes match these DECODED segments exactly and case-sensitively, so
+    * `/v1/gr%61ph` is `/v1/graph`, while `/v1/GRAPH` is an unknown path. Dot segments (`.`, `..`,
+    * also as `%2e`) are NEVER resolved: they stay literal segments, which match no literal route
+    * segment, so `/v1/./graph` or `/v1/x/../graph` can never be routed as `/v1/graph`; in a
+    * parameter position they are an ordinary value that the route's ID validation refuses.
+    */
   def segments(rawPath: String): Option[List[String]] =
     val p = Option(rawPath).getOrElse("")
     if !p.startsWith("/") then None

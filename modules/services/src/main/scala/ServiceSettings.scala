@@ -1,6 +1,7 @@
 package scholarchain.services
 
 import scholarchain.core.RetrySettings
+import scholarchain.core.Ids.RunId
 
 /** How a caller proves it may use the API. The secret VALUE is never configured here: only the NAME
   * of the environment variable that holds it (`tokenEnvVar`). In the container that variable is
@@ -41,6 +42,17 @@ final case class AuthSettings(scheme: AuthScheme, tokenEnvVar: String)
   * by [[ServiceMain]] as the JVM-wide `jdk.httpserver.maxConnections` (UNVERIFIED on the image
   * JDK).
   *
+  * Graph exploration API (`/v1/graph` and every path below it): OFF by default (`graphApiEnabled =
+  * false`, `SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED`). While off, its routes are not registered at
+  * all, so every `/v1/graph` path, in any encoding the router decodes, gets exactly the response of
+  * an unknown path. Services-local because core has no `services.*` keys (domain-engineer
+  * follow-up).
+  *
+  * Graph run (`graphRunId`, `SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID`, optional): the graph run this
+  * process serves, as `run:<64 hex>` or `run-<64 hex>`. [[ServiceMain]] reads that run's `neptune`
+  * load manifest, and the graph API serves only rows stamped with that run; unset means the runtime
+  * and the graph store stay unconfigured (not ready).
+  *
   * Stores: `maxStoredJobs` and `maxStoredQueries` must hold every job that can be in flight
   * (`jobThreads + jobQueueCapacity`); `idempotencyTtlMs` must exceed both query timeouts, so a key
   * cannot expire while its request may still be running.
@@ -76,8 +88,14 @@ final case class ServiceSettings(
     metricsRequireAuth: Boolean = true,
     maxConnections: Int = 512,
     drainLimitBytes: Int = 64 * 1024,
-    drainTimeoutMs: Long = 200
+    drainTimeoutMs: Long = 200,
+    graphApiEnabled: Boolean = false,
+    graphRunId: Option[String] = None
 ):
+  /** The parsed graph run, when one is set and valid. */
+  def graphRun: Option[RunId] =
+    Option(graphRunId).flatten.flatMap(ServiceSettings.parseRun(_).toOption)
+
   /** Requests other than the probes that may run at once. */
   def admissionPermits: Int = requestThreads - probeReserveThreads
 
@@ -128,6 +146,9 @@ final case class ServiceSettings(
       ),
       Option.when(!ServiceSettings.EnvNamePattern.matches(Option(auth.tokenEnvVar).getOrElse("")))(
         "auth.tokenEnvVar must be an environment variable NAME ([A-Z_][A-Z0-9_]{0,127})"
+      ),
+      Option.when(graphRunId == null || graphRunId.exists(ServiceSettings.parseRun(_).isLeft))(
+        "graphRunId must be run:<64 lower-case hex> or run-<64 lower-case hex>"
       )
     ).flatten
 
@@ -137,11 +158,33 @@ object ServiceSettings:
 
   private type S = ServiceSettings
 
-  /** One environment variable: its name, how to render a value, how to apply one. */
+  /** A graph run in its canonical (`run:<hex>`) or path-segment (`run-<hex>`) form. */
+  def parseRun(s: String): Either[String, RunId] =
+    RunId
+      .parse(s)
+      .orElse(RunId.parsePathSegment(s))
+      .left
+      .map(_ => "not a graph run ID")
+
+  private def bool(n: String, g: S => Boolean, c: (S, Boolean) => S) =
+    Field(
+      Prefix + n,
+      s => g(s).toString,
+      (s, v) =>
+        v.trim match
+          case "true"  => Right(c(s, true))
+          case "false" => Right(c(s, false))
+          case _       => Left(s"${Prefix + n} must be true or false")
+    )
+
+  /** One environment variable: its name, how to render a value, how to apply one, and (for an
+    * optional setting) when [[toEnv]] leaves the variable out because the setting is unset.
+    */
   private final case class Field(
       env: String,
       get: S => String,
-      set: (S, String) => Either[String, S]
+      set: (S, String) => Either[String, S],
+      unset: S => Boolean = _ => false
   )
 
   private def int(n: String, g: S => Int, c: (S, Int) => S) =
@@ -225,6 +268,18 @@ object ServiceSettings:
       _.auth.tokenEnvVar,
       (s, v) => Right(s.copy(auth = s.auth.copy(tokenEnvVar = v.trim)))
     ),
+    bool("GRAPH_API_ENABLED", _.graphApiEnabled, (s, v) => s.copy(graphApiEnabled = v)),
+    // Phase 11 contract: an ABSENT variable means unset (here: no graph run, not ready); a variable
+    // that is SET blank or whitespace is refused, never read as unset or defaulted. The value is
+    // never echoed (it may be a misplaced secret).
+    Field(
+      Prefix + "GRAPH_RUN_ID",
+      _.graphRunId.getOrElse(""),
+      (s, v) =>
+        if v.trim.isEmpty then Left(s"${Prefix}GRAPH_RUN_ID is set but blank")
+        else Right(s.copy(graphRunId = Some(v.trim))),
+      _.graphRunId.isEmpty
+    ),
     Field(
       Prefix + "METRICS_REQUIRE_AUTH",
       _.metricsRequireAuth.toString,
@@ -240,7 +295,8 @@ object ServiceSettings:
   val envNames: List[String] = fields.map(_.env)
 
   /** The environment that reproduces `s` through [[fromEnv]]. */
-  def toEnv(s: ServiceSettings): Map[String, String] = fields.map(f => f.env -> f.get(s)).toMap
+  def toEnv(s: ServiceSettings): Map[String, String] =
+    fields.filterNot(_.unset(s)).map(f => f.env -> f.get(s)).toMap
 
   /** Settings from an environment lookup (`sys.env.get` in production, a map in tests). Every field
     * is read; a value that does not parse or is out of bounds is an error, never silently replaced

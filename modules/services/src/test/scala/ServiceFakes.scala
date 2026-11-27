@@ -451,7 +451,9 @@ object Harness:
     asyncJobTimeoutMs = 10000,
     graphTimeoutMs = 2000,
     breakerFailureThreshold = 3,
-    breakerOpenMs = 60000
+    breakerOpenMs = 60000,
+    // the graph API is OFF by default (GraphSwitchSpec covers that); these suites exercise it
+    graphApiEnabled = true
   )
 
   def withApp[A](
@@ -466,7 +468,7 @@ object Harness:
     val app = Application(
       settings,
       engine,
-      graph.map(GraphStore.of(_, neptune)),
+      graph.map(GraphStore.of(_, neptune, Fx.runId)),
       Authenticator(settings.auth, () => token),
       clock,
       sleeper,

@@ -507,7 +507,9 @@ class Repair1Spec extends AnyFunSuite with org.scalatest.BeforeAndAfterAll:
       metricsRequireAuth = false,
       maxConnections = 600,
       drainLimitBytes = 32768,
-      drainTimeoutMs = 300
+      drainTimeoutMs = 300,
+      graphApiEnabled = true,
+      graphRunId = Some(Fx.runId.value)
     )
     // every field differs from its default, so a field fromEnv ignores would stay at the default
     t.productIterator.zip(d.productIterator).zip(t.productElementNames).foreach {
@@ -519,7 +521,7 @@ class Repair1Spec extends AnyFunSuite with org.scalatest.BeforeAndAfterAll:
     assert(t.auth.scheme != d.auth.scheme && t.auth.tokenEnvVar != d.auth.tokenEnvVar)
     val env = ServiceSettings.toEnv(t)
     assert(env.keySet == ServiceSettings.envNames.toSet)
-    assert(env.size == 33)
+    assert(env.size == 35)
     assert(ServiceSettings.fromEnv(env.get) == Right(t))
     // each variable is validated
     assert(

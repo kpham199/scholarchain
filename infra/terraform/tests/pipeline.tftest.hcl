@@ -32,7 +32,7 @@ variables {
   data_key_arn       = "arn:aws:kms:us-east-2:123456789012:key/00000000-0000-0000-0000-000000000000"
   log_bucket_name    = "scholarchain-dev-logs-123456789012-us-east-2"
 
-  release_label            = "emr-7.0.0"
+  release_label            = "emr-spark-8.1.0"
   primary_instance_type    = "m5.xlarge"
   core_instance_type       = "m5.xlarge"
   core_capacity            = 2
@@ -204,4 +204,33 @@ run "single_element_arrays_read_with_lookup" {
     condition     = strcontains(jsondecode(aws_sfn_state_machine.this[0].definition).States.LoadStores.Arguments.Overrides.ContainerOverrides[0].Command, "$st := $lookup($l, 'stages')")
     error_message = "the loader command must read loader.stages with $lookup too."
   }
+}
+
+# --- release label (human order: emr-spark-8.1.0 only) -------------------------------------------
+
+run "emr_spark_8_1_0_requests_spark_only" {
+  module {
+    source = "./modules/pipeline"
+  }
+  command = plan
+
+  assert {
+    condition     = jsondecode(aws_sfn_state_machine.this[0].definition).States.CreateCluster.Parameters.ReleaseLabel == "emr-spark-8.1.0"
+    error_message = "CreateCluster must use the configured emr-spark-8.1.0 label."
+  }
+  assert {
+    condition     = jsonencode(jsondecode(aws_sfn_state_machine.this[0].definition).States.CreateCluster.Parameters.Applications) == jsonencode([{ Name = "Spark" }])
+    error_message = "for an emr-spark label only Spark is requested (the release lists no Hadoop application; Hadoop is its base)."
+  }
+}
+
+run "emr_7_label_refused_by_module" {
+  module {
+    source = "./modules/pipeline"
+  }
+  command = plan
+  variables {
+    release_label = "emr-7.0.0"
+  }
+  expect_failures = [aws_sfn_state_machine.this]
 }

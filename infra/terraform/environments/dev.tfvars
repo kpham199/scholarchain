@@ -77,9 +77,18 @@ ingress_enabled = false
 # dev.local.tfvars if it identifies a person's network): a network-exposure change for the human.
 ingress_allowed_cidr = null
 
+# query-api graph settings (modules/services ServiceSettings).
+# The graph API (/v1/graph/*) stays OFF in dev (Phase 11b condition 1). Stated explicitly; the
+# variable validation refuses true in dev and whenever ingress_enabled is true.
+services_graph_api_enabled = false
+# REQUIRED whenever image_tag is set (/readyz needs it): the graph run query-api serves,
+# run:<64 hex> or run-<64 hex>. Not account-specific: set it here (committed, reproducible) or in
+# dev.local.tfvars. plan.sh refuses a deploying plan without it.
+# services_graph_run_id = "<run-<64 hex> of the published graph run>"
+
 # --- EMR pipeline: OFF (expensive scale change; needs explicit human approval) --------------
 emr_enabled = false
-# emr_release_label = "<emr-x.y.z>"
+# emr_release_label = "emr-spark-8.1.0"   # the only accepted label (see environments/emr-proposal.tfvars.example)
 emr_core_capacity          = 2
 emr_task_max_spot_capacity = 0
 emr_max_capacity           = 4

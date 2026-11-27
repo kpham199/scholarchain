@@ -40,6 +40,12 @@ variable "environment" {
   type        = map(string)
 }
 
+variable "role_environment" {
+  description = "Per task role (runtime, loader): extra non-secret environment variables for that role's containers only (added after the shared environment)."
+  type        = map(map(string))
+  default     = {}
+}
+
 variable "container_secrets" {
   description = "Per task role (runtime, loader): container environment variable name => Secrets Manager ARN. ECS injects the value at task start using the execution role; the value never passes through Terraform."
   type        = map(map(string))

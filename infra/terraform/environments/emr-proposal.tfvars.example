@@ -9,7 +9,7 @@
 # One primary + two on-demand core nodes, no Spot task fleet, no managed scale-out (max = core),
 # so the cluster is a fixed 3 x m5.xlarge (4 vCPU, 16 GiB each).
 #
-# emr_release_label          = "emr-spark-8.1.0"  # see RELEASE LABEL below: rejected by today's validation
+# emr_release_label          = "emr-spark-8.1.0"  # the only label the validation accepts (see RELEASE LABEL)
 # emr_primary_instance_type  = "m5.xlarge"
 # emr_core_instance_type     = "m5.xlarge"
 # emr_core_capacity          = 2
@@ -32,16 +32,25 @@
 # Per run, worst case (2 h budget + 15 min idle + 1 h loader): about 1.70 USD
 # Per run, expected for the sample data (about 45 min including ~10 min provisioning): about 0.60 USD
 #
-# --- RELEASE LABEL (UNVERIFIED; blocks enabling as-is) -----------------------------------------
-# The job jars compile against Spark 4.1.4 (Scala 2.13 artifacts) and Hadoop client 3.4.x
-# (project/Dependencies.scala). Every EMR 7.x release ships Scala 2.12 (Spark 3.5.x), so it
-# cannot run them. The EMR Release Guide lists emr-spark-8.1.0 (LTS, released 2026-09-08) with
-# Spark 4.1.1-amzn-0 and Scala 2.13.17 (emr/latest/ReleaseGuide/emr-spark810-release.html).
-# Open before enabling:
-#   1. var.emr_release_label accepts only ^emr-X.Y.Z$; "emr-spark-8.1.0" needs that validation
-#      widened (infra-engineer, with a test).
-#   2. That page lists no "Hadoop" application, while modules/pipeline requests
-#      Applications = [Hadoop, Spark] and runs Hadoop MapReduce steps: UNVERIFIED that
-#      emr-spark-8.x runs them on EMR on EC2.
-#   3. Spark 4.1.1 on the cluster vs 4.1.4 at compile time (Provided scope): patch-level
-#      difference, compatibility UNVERIFIED (build-engineer / spark-engineer).
+# --- RELEASE LABEL -----------------------------------------------------------------------------
+# The job jars compile against Spark 4.1.4 (Scala 2.13 artifacts) and hadoop-client-api 3.4.3,
+# both Provided (project/Dependencies.scala), so the cluster's Spark and Hadoop are used at run
+# time. Every EMR 7.x release ships Scala 2.12 (Spark 3.5.x) and cannot run them.
+# var.emr_release_label accepts ONLY "emr-spark-8.1.0" (human order): LTS, released 2026-09-08,
+# Spark 4.1.1-amzn-0, Scala 2.13.17 (emr/latest/ReleaseGuide/emr-spark810-release.html); Hadoop
+# 3.4.2 per the human (that version is not in the part of the page read). emr-spark-8.2.0 (Spark
+# 4.1.3) also exists and stays refused until the human adds it.
+# Still open before enabling (UNVERIFIED):
+#   1. Applications: the release page lists no "Hadoop" application, so modules/pipeline requests
+#      only Spark for emr-spark labels. Hadoop/YARN/HDFS/MapReduce are INFERRED to be the release
+#      base (the page's Java table lists Hadoop; its core-site classification restarts HDFS, YARN
+#      and the MapReduce-HistoryServer). Confirm with the read-only
+#        aws emr describe-release-label --release-label emr-spark-8.1.0
+#      and by a first bounded run whose hadoop-kind (MapReduce JAR) step succeeds.
+#   2. Version skew: Spark 4.1.4 compile vs 4.1.1 cluster, hadoop-client-api 3.4.3 compile vs
+#      3.4.2 cluster. No API introduced after 4.1.1 was found in modules/spark (checked: imports
+#      are long-standing org.apache.spark.sql classes; none of the 4.x additions try_*, variant,
+#      collation or st_* functions is used); patch releases are INFERRED to add no public API.
+#      Not proven by a run (build-engineer / spark-engineer).
+#   3. The hadoop job assembly bundles logback-classic (Runtime scope, build.sbt:58), which may
+#      clash with the cluster's own SLF4J binding (UNVERIFIED; build-engineer).

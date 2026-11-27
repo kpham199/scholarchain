@@ -84,6 +84,16 @@ locals {
   # task role (modules/runtime task_specs). The variable names are the application defaults:
   # VOYAGE_API_KEY (models.embeddingApiKeyEnvVar), ANTHROPIC_API_KEY
   # (models.generationApiKeyEnvVar), SCHOLARCHAIN_API_TOKEN (SCHOLARCHAIN_SERVICES_AUTH_TOKEN_ENV_VAR).
+  # Settings for one task role only (modules/services ServiceSettings reads them in query-api;
+  # the loader does not). The graph run ID is passed only while query-api is deployed; the
+  # graph-API switch only when true (refused in dev by its variable validation).
+  role_environment = {
+    runtime = merge(
+      var.services_graph_run_id == null ? {} : { SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID = var.services_graph_run_id },
+      var.services_graph_api_enabled ? { SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED = "true" } : {},
+    )
+  }
+
   # Only while image_tag is set (task definitions exist); otherwise empty, so the ARN variables
   # may stay null and the execution role gets no secretsmanager statement. The variables'
   # validations refuse a null ARN when image_tag is set; modules/runtime repeats the check.
@@ -253,6 +263,7 @@ module "runtime" {
   task_role_arns     = module.identity.task_role_arns
   environment        = local.container_environment
   container_secrets  = local.container_secrets
+  role_environment   = local.role_environment
 
   vpc_id             = module.network.vpc_id
   app_subnet_ids     = module.network.app_subnet_ids

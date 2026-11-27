@@ -44,7 +44,7 @@ class AdversarialSvcRoutingSpec extends AnyFunSuite:
 
   test("every route: every other method is 405 method_not_allowed with Allow, after auth") {
     val eng = StubEngine()
-    withApp(eng) { a =>
+    withApp(eng, graphOn) { a =>
       for (routeMethod, path) <- routes; m <- methods if m != routeMethod do
         val r = Raw.send(a.port, Raw.request(m, path, Seq(AuthH, JsonH)))
         assert(r.status == 405, s"$m $path: ${r.status} ${r.body}")
@@ -58,7 +58,7 @@ class AdversarialSvcRoutingSpec extends AnyFunSuite:
 
   test("protected routes: a wrong method without credentials is 401 and reveals no Allow") {
     val eng = StubEngine()
-    withApp(eng) { a =>
+    withApp(eng, graphOn) { a =>
       for
         (routeMethod, path) <- routes if !Set("/healthz", "/readyz").contains(path)
         m                   <- methods if m != routeMethod && m != "HEAD"
@@ -87,7 +87,7 @@ class AdversarialSvcRoutingSpec extends AnyFunSuite:
 
   test("traversal, encoding tricks, trailing slashes and case are typed 400 or 404, never 5xx") {
     val eng = StubEngine()
-    withApp(eng) { a =>
+    withApp(eng, graphOn) { a =>
       // (path, allowed statuses, typed error codes allowed)
       val nf                                             = Set(404) -> Set("not_found")
       val bad                                            = Set(400) -> Set("invalid_id")
@@ -190,7 +190,7 @@ class AdversarialSvcRoutingSpec extends AnyFunSuite:
 
   test("look-alike, invisible and normalisation-variant IDs never resolve to the real node") {
     val graph = NodeGraph()
-    withApp(StubEngine(), graph = Some(graph)) { a =>
+    withApp(StubEngine(), graphOn, graph = Some(graph)) { a =>
       val real = Raw.get(a.port, "/v1/graph/nodes/" + enc(alice), AuthH)
       assert(real.status == 200, real.body)
       val variants = List(
@@ -238,7 +238,7 @@ class AdversarialSvcRoutingSpec extends AnyFunSuite:
 
   test("neighbour query-string abuse is a typed 400, never a 5xx or an unbounded read") {
     val graph = NodeGraph()
-    withApp(StubEngine(), graph = Some(graph)) { a =>
+    withApp(StubEngine(), graphOn, graph = Some(graph)) { a =>
       val base  = s"/v1/graph/nodes/${enc(alice)}/neighbors"
       val cases = List(
         "limit=-1",

@@ -15,7 +15,9 @@
 #                  (UNVERIFIED, see the note at the end of this header); if $type() or $lookup
 #                  behave differently than read, valid input is rejected here (fail closed, no
 #                  cluster).
-#   CreateCluster  transient EMR cluster (Hadoop + Spark) with a fixed, bounded fleet shape:
+#   CreateCluster  transient EMR cluster (release emr-spark-8.1.0: Spark requested, Hadoop/YARN/
+#                  HDFS/MapReduce as the release base, see emr_applications) with a fixed,
+#                  bounded fleet shape:
 #                  1 on-demand primary, emr_core_capacity on-demand core units (HDFS), optional
 #                  Spot task fleet; managed scaling capped at emr_max_capacity units, with core
 #                  and on-demand capacity pinned so that scaling only ever adds Spot task units.
@@ -100,6 +102,20 @@ locals {
   execution_timeout_seconds = var.pipeline_timeout_seconds + 2 * local.terminate_timeout_seconds + var.loader_timeout_seconds + 600
 
   jobs_prefix = "s3://${var.artifacts_bucket_name}/jobs/"
+
+  # Applications requested at CreateCluster. The emr-spark-8.1.0 Release Guide page
+  # (emr/latest/ReleaseGuide/emr-spark810-release.html) lists its applications as
+  # AmazonCloudWatchAgent, Delta, Hudi, Iceberg, JupyterEnterpriseGateway, Livy and Spark: NO
+  # "Hadoop" application. The same page lists Hadoop in its default-Java table and a core-site
+  # classification that restarts HDFS, YARN and the MapReduce-HistoryServer, so Hadoop (HDFS,
+  # YARN, MapReduce) is INFERRED to be installed as the base of every emr-spark cluster rather than
+  # requested. Requesting "Hadoop" for an emr-spark label is therefore NOT done: an application
+  # the release does not list may be rejected by CreateCluster (UNVERIFIED either way).
+  # UNVERIFIED, for the human before enabling EMR, with read-only calls:
+  #   aws emr describe-release-label --release-label emr-spark-8.1.0   (Applications list)
+  # and that a hadoop-kind JAR step (MapReduce) runs on such a cluster (first bounded run).
+  # Classic emr-X.Y.Z labels (refused by the root variable) keep Hadoop + Spark.
+  emr_applications = startswith(coalesce(var.release_label, "-"), "emr-spark-") ? [{ Name = "Spark" }] : [{ Name = "Hadoop" }, { Name = "Spark" }]
 
   task_fleet = var.task_max_spot_capacity > 0 ? [{
     Name                   = "task-spot"
@@ -278,7 +294,7 @@ locals {
         Parameters = {
           "Name.$"              = "States.Format('${var.name_prefix}-{}', $.runId)"
           ReleaseLabel          = var.release_label
-          Applications          = [{ Name = "Hadoop" }, { Name = "Spark" }]
+          Applications          = local.emr_applications
           ServiceRole           = var.emr_service_role_arn
           JobFlowRole           = var.emr_instance_profile_arn
           LogUri                = "s3://${var.log_bucket_name}/emr/"
@@ -491,6 +507,11 @@ resource "aws_sfn_state_machine" "this" {
     precondition {
       condition     = var.release_label != null
       error_message = "emr_release_label is required when emr_enabled."
+    }
+    # Repeats the root allowlist where the cluster is defined (the root variable is the gate).
+    precondition {
+      condition     = contains(["emr-spark-8.1.0"], coalesce(var.release_label, "-"))
+      error_message = "The pipeline runs Spark 4.1 / Scala 2.13 jobs: release_label must be emr-spark-8.1.0 (EMR 7.x ships Scala 2.12 / Spark 3.5)."
     }
   }
 }

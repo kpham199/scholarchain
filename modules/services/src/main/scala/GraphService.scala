@@ -7,7 +7,14 @@ import java.util.concurrent.atomic.{AtomicBoolean, AtomicReference}
 import scholarchain.core.{Hashing, IdOrder, WindowLabel}
 import scholarchain.core.Ids.{ResearcherId, WorkId}
 import scholarchain.rag.{GraphDecode, NodeView}
-import scholarchain.storage.{GraphReader, ParamValue, QueryTemplate, Retry, StoreFailure}
+import scholarchain.storage.{
+  GraphReader,
+  GraphRunStamps,
+  ParamValue,
+  QueryTemplate,
+  Retry,
+  StoreFailure
+}
 
 /** Edge types the exploration API can follow. Each maps to one closed storage [[QueryTemplate]] per
   * node kind; no query text is built here.
@@ -102,10 +109,25 @@ object Cursor:
   *     (default `graphTimeoutMs`, at most that value);
   *   - each read is retried by the storage [[Retry]] (bounded, `graphRetry`) on a retryable failure
   *     only; reads go through the graph circuit breaker.
+  *
+  * Graph run (Phase 11b N1): the loader only upserts, so elements and property values of earlier
+  * graph runs stay in Neptune. Every row is checked against the run this service serves (`runId`,
+  * the deployment's graph run, [[GraphStore]]) with the storage rules in [[GraphRunStamps]]:
+  *   - a row any of whose stamp columns (`QueryTemplate.runStamps`: the `loadRunId` of every edge
+  *     and vertex the template binds) is not exactly `runId` is REFUSED: it is never returned and
+  *     never expanded, and the node endpoints answer 404 for a node that exists only in another
+  *     run. The neighbourhood reports the refused rows as `staleRowsRefused`;
+  *   - a node property that carries its own stamp `P__loadRunId`, or is a per-window property
+  *     (`<column>__w<start>_<end>`), is returned only when `GraphRunStamps.currentProperty` says it
+  *     is stored in `runId`. A stale (or stamped-but-empty) value is withheld and only its NAME is
+  *     listed in `staleProperties`. Other properties come from the vertex row itself and are
+  *     covered by the vertex stamp (the planner writes no stamp of their own);
+  *   - with no graph run configured (`runId` blank) every row is refused.
   */
 final class GraphService(
     reader: GraphReader,
     rowLimit: Int,
+    runId: String,
     settings: ServiceSettings,
     val breaker: CircuitBreaker,
     retry: Retry,
@@ -238,11 +260,17 @@ final class GraphService(
           Left(ApiError(ErrorCode.DownstreamFailure, "the graph request did not complete"))
     }
 
+  /** The rows of `t` whose every stamp column is the served run; (current rows, refused count). */
+  private def current(t: QueryTemplate, rows: List[ujson.Obj]): (List[ujson.Obj], Int) =
+    val (cur, stale) = rows.partition(GraphRunStamps.foreignStamps(t, _, runId).isEmpty)
+    (cur, stale.size)
+
   def node(nodeId: String): Either[ApiError, Response] =
     for
       kind <- kindOf(nodeId)
-      rows <- bounded(settings.graphTimeoutMs)(read(kind.template, Map(kind.param -> nodeId)))
-      n    <- rows.headOption
+      raw  <- bounded(settings.graphTimeoutMs)(read(kind.template, Map(kind.param -> nodeId)))
+      rows = current(kind.template, raw)._1
+      n <- rows.headOption
         .toRight(ApiError(ErrorCode.NodeNotFound, "no such node"))
         .flatMap(r =>
           GraphDecode
@@ -253,14 +281,16 @@ final class GraphService(
             )
         )
       _ <- Either.cond(n.id == nodeId, (), ApiError(ErrorCode.NodeNotFound, "no such node"))
+      (props, staleProps) = GraphService.currentProperties(n.props, runId)
     yield Response.json(
       200,
       ujson.Obj(
-        "nodeId"     -> n.id,
-        "label"      -> kind.label,
-        "properties" -> ujson.Obj.from(n.props.toList.sortBy(_._1).take(200)),
-        "edgeTypes"  -> ujson.Arr.from(kind.edgeTypes.map(e => ujson.Str(e.wire))),
-        "links"      -> ujson.Obj(
+        "nodeId"          -> n.id,
+        "label"           -> kind.label,
+        "properties"      -> ujson.Obj.from(props.toList.sortBy(_._1).take(200)),
+        "staleProperties" -> ujson.Arr.from(staleProps.take(200).map(ujson.Str(_))),
+        "edgeTypes"       -> ujson.Arr.from(kind.edgeTypes.map(e => ujson.Str(e.wire))),
+        "links"           -> ujson.Obj(
           "neighbors" -> s"/v1/graph/nodes/${java.net.URLEncoder.encode(n.id, UTF_8)}/neighbors"
         )
       )
@@ -357,9 +387,9 @@ final class GraphService(
     for
       nq  <- parseNeighbours(nodeId, q)
       res <- bounded(nq.timeoutMs)(expand(nq))
-      (all, truncated, possiblyTruncated) = res
-      page                                = all.slice(nq.offset, nq.offset + nq.limit)
-      next                                = Option.when(nq.offset + nq.limit < all.size)(
+      (all, truncated, possiblyTruncated, staleRows) = res
+      page                                           = all.slice(nq.offset, nq.offset + nq.limit)
+      next                                           = Option.when(nq.offset + nq.limit < all.size)(
         Cursor.encode(nq.offset + nq.limit, nq.fingerprint)
       )
     yield Response.json(
@@ -373,21 +403,26 @@ final class GraphService(
         "count"             -> page.size,
         "nextCursor"        -> next.fold(ujson.Null)(ujson.Str(_)),
         "truncated"         -> truncated,
-        "possiblyTruncated" -> possiblyTruncated
+        "possiblyTruncated" -> possiblyTruncated,
+        "staleRowsRefused"  -> staleRows
       )
     )
 
-  /** All edges up to the depth, in a stable order; (edges, expansion cap hit, row limit hit). */
+  /** All edges up to the depth, in a stable order; (edges, expansion cap hit, row limit hit, rows
+    * refused as another graph run's).
+    */
   private def expand(
       nq: NeighbourQuery
-  )(using Ctx): Either[ApiError, (List[NeighbourEdge], Boolean, Boolean)] =
-    // the node must exist before its neighbourhood is reported as empty
-    read(nq.kind.template, Map(nq.kind.param -> nq.nodeId)).flatMap { rows =>
-      if rows.isEmpty then Left(ApiError(ErrorCode.NodeNotFound, "no such node"))
+  )(using Ctx): Either[ApiError, (List[NeighbourEdge], Boolean, Boolean, Int)] =
+    // the node must exist IN THE SERVED RUN before its neighbourhood is reported as empty
+    read(nq.kind.template, Map(nq.kind.param -> nq.nodeId)).flatMap { raw =>
+      if current(nq.kind.template, raw)._1.isEmpty then
+        Left(ApiError(ErrorCode.NodeNotFound, "no such node"))
       else
         var expansions = 0
         var capHit     = false
         var rowHit     = false
+        var staleRows  = 0
         var seen       = Set(nq.nodeId)
         val out        = List.newBuilder[NeighbourEdge]
         @annotation.tailrec
@@ -402,8 +437,9 @@ final class GraphService(
                   Right(())
                 else
                   expansions += 1
-                  edgesOf(id, kind, nq, d).map { (es, hit) =>
+                  edgesOf(id, kind, nq, d).map { (es, hit, stale) =>
                     rowHit = rowHit || hit
+                    staleRows += stale
                     val fresh = es.filterNot(e => seen.contains(e.target))
                     out ++= fresh
                     fresh.foreach(e => e.targetKind.foreach(k => next += (e.target -> k)))
@@ -420,7 +456,7 @@ final class GraphService(
             .sortBy(e => (e.depth, e.edgeType.ordinal, e.edgeId, e.target))(using
               Ordering.Tuple4(Ordering.Int, Ordering.Int, IdOrder, IdOrder)
             )
-          (sorted, capHit, rowHit)
+          (sorted, capHit, rowHit, staleRows)
         }
     }
 
@@ -429,11 +465,11 @@ final class GraphService(
       kind: NodeKind,
       nq: NeighbourQuery,
       depth: Int
-  )(using Ctx): Either[ApiError, (List[NeighbourEdge], Boolean)] =
+  )(using Ctx): Either[ApiError, (List[NeighbourEdge], Boolean, Int)] =
     val types = nq.edgeTypes.filter(kind.edgeTypes.contains)
-    types.foldLeft[Either[ApiError, (List[NeighbourEdge], Boolean)]](Right((Nil, false))) {
-      case (Left(e), _)           => Left(e)
-      case (Right((acc, hit)), t) =>
+    types.foldLeft[Either[ApiError, (List[NeighbourEdge], Boolean, Int)]](Right((Nil, false, 0))) {
+      case (Left(e), _)                  => Left(e)
+      case (Right((acc, hit, stale)), t) =>
         val (tpl, params) = (kind, t) match
           case (NodeKind.Researcher, EdgeType.CoauthoredWith) =>
             nq.window match
@@ -446,10 +482,13 @@ final class GraphService(
           case (NodeKind.Work, EdgeType.Authored) =>
             (QueryTemplate.AuthorsOfWork, Map("workId" -> id))
           case (NodeKind.Work, _) => (QueryTemplate.VenueOfWork, Map("workId" -> id))
-        read(tpl, params).map { rows =>
+        read(tpl, params).map { raw =>
+          val (rows, refused) = current(tpl, raw)
           (
             acc ++ rows.flatMap(decode(id, kind, t, depth, _)),
-            hit || rows.size >= rowLimit
+            // the row limit applies to what the store returned, refused rows included
+            hit || raw.size >= rowLimit,
+            stale + refused
           )
         }
     }
@@ -550,3 +589,34 @@ final class GraphService(
 
   def readiness: Either[String, Unit] =
     Either.cond(breaker.effectiveState != "open", (), s"${breaker.name} circuit is open")
+
+object GraphService:
+  /** A per-window vertex property as the storage Neptune planner names it. */
+  private val WindowedProperty = """.*__w\d{4}_\d{4}""".r
+
+  /** The node properties that may be served for graph run `runId`, and the sorted NAMES of the
+    * properties withheld as stale (see the class comment). A stamp property `P__loadRunId` is kept
+    * only next to a current value `P`.
+    */
+  def currentProperties(
+      props: Map[String, ujson.Value],
+      runId: String
+  ): (Map[String, ujson.Value], List[String]) =
+    val suffix    = GraphRunStamps.PropertySuffix
+    val stampKeys = props.keySet.filter(k => k.endsWith(suffix) && k.length > suffix.length)
+    val bases     = (props.keySet -- stampKeys) ++ stampKeys.map(_.dropRight(suffix.length))
+    val kept      = Map.newBuilder[String, ujson.Value]
+    val stale     = List.newBuilder[String]
+    bases.foreach { p =>
+      val stampKey = GraphRunStamps.propertyStamp(p)
+      if !props.contains(stampKey) && !WindowedProperty.matches(p) then
+        props.get(p).foreach(v => kept += p -> v)
+      else
+        GraphRunStamps.currentProperty(props, p, runId) match
+          case Right(Some(v)) =>
+            kept += p -> v
+            props.get(stampKey).foreach(s => kept += stampKey -> s)
+          case Right(None) => ()
+          case Left(_)     => stale += p
+    }
+    (kept.result(), stale.result().distinct.sorted)

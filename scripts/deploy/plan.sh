@@ -114,7 +114,7 @@ fi
 # (Terraform refuses them as null then; this fails earlier with a clearer message).
 if [ -n "$IMAGE_TAG" ]; then
   sc_local_tfvars "$ENVIRONMENT" deploy >/dev/null || exit 1
-  sc_check "deploy-keys" PASS "container secret ARNs set in the human-local tfvars"
+  sc_check "deploy-keys" PASS "container secret ARNs and the served graph run ID set"
 fi
 
 sc_step "plan"

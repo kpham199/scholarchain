@@ -39,3 +39,13 @@ output "graph_block_rule" {
     forward_min = min([for r in aws_lb_listener_rule.this : r.priority]...)
   }, null)
 }
+
+# Environment variable names per task definition, and the values of a few settings that are
+# known at plan time (non-secret; the same local the container definitions use). Used by
+# tests/root.tftest.hcl.
+output "task_environment_names" {
+  value = { for k, l in local.task_environment : k => sort([for e in l : e.name]) }
+}
+output "task_environment_known" {
+  value = { for k, l in local.task_environment : k => { for e in l : e.name => e.value if contains(["SCHOLARCHAIN_CODE_VERSION", "SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID", "SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED", "SCHOLARCHAIN_SERVICE_NAME"], e.name) } }
+}

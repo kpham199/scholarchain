@@ -80,6 +80,7 @@ variables {
   voyage_api_key_secret_arn      = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf"
   anthropic_api_key_secret_arn   = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/anthropic-GhIjKl"
   api_token_secret_arn           = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/api-token-MnOpQr"
+  services_graph_run_id          = "run-0000000000000000000000000000000000000000000000000000000000000abc"
   allowed_account_ids            = ["123456789012"]
   neptune_engine_version         = "1.4.5.0"
   neptune_parameter_group_family = "neptune1.4"
@@ -289,6 +290,43 @@ run "emr_enabled_requires_release_label" {
   expect_failures = [var.emr_release_label]
 }
 
+# Human order: emr-spark-8.1.0 is the only accepted label; classic EMR 7.x (Scala 2.12 /
+# Spark 3.5) and unreviewed 8.x labels are refused.
+run "emr_release_label_emr_spark_8_1_0_accepted" {
+  command = plan
+  variables {
+    emr_enabled       = true
+    emr_release_label = "emr-spark-8.1.0"
+  }
+  # Passing = the plan succeeds with no validation or precondition failure.
+}
+
+run "emr_release_label_emr_7_refused" {
+  command = plan
+  variables {
+    emr_enabled       = true
+    emr_release_label = "emr-7.14.0"
+  }
+  expect_failures = [var.emr_release_label]
+}
+
+run "emr_release_label_emr_6_refused_even_when_disabled" {
+  command = plan
+  variables {
+    emr_release_label = "emr-6.15.0"
+  }
+  expect_failures = [var.emr_release_label]
+}
+
+run "emr_release_label_unreviewed_8_2_0_refused" {
+  command = plan
+  variables {
+    emr_enabled       = true
+    emr_release_label = "emr-spark-8.2.0"
+  }
+  expect_failures = [var.emr_release_label]
+}
+
 # --- check blocks (warnings; a plan is still produced) -----------------------------------------
 
 run "budget_without_subscribers_is_flagged" {
@@ -433,6 +471,69 @@ run "deploy_without_api_token_secret_rejected" {
     api_token_secret_arn = null
   }
   expect_failures = [var.api_token_secret_arn]
+}
+
+# --- query-api graph settings (step 5 service settings) ---------------------------------------
+
+run "graph_run_id_not_needed_without_image_tag" {
+  command = plan
+  variables {
+    services_graph_run_id = null
+  }
+}
+
+run "deploy_without_graph_run_id_rejected" {
+  command = plan
+  variables {
+    image_tag             = "0000000000000000000000000000000000000000"
+    services_graph_run_id = null
+  }
+  expect_failures = [var.services_graph_run_id]
+}
+
+run "graph_run_id_short_hex_rejected" {
+  command = plan
+  variables {
+    services_graph_run_id = "run-abc"
+  }
+  expect_failures = [var.services_graph_run_id]
+}
+
+run "graph_run_id_uppercase_hex_rejected" {
+  command = plan
+  variables {
+    services_graph_run_id = "run:000000000000000000000000000000000000000000000000000000000000ABCD"
+  }
+  expect_failures = [var.services_graph_run_id]
+}
+
+run "graph_run_id_colon_form_accepted" {
+  command = plan
+  variables {
+    services_graph_run_id = "run:0000000000000000000000000000000000000000000000000000000000000abc"
+  }
+}
+
+# Phase 11b condition 1: the graph API stays off in dev. (dev is the only approved
+# environment, so the separate "not with ingress" rule cannot be isolated in a root test; with
+# ingress on as well, both validations of the same variable fail.)
+run "graph_api_enabled_refused_in_dev" {
+  command = plan
+  variables {
+    services_graph_api_enabled = true
+  }
+  expect_failures = [var.services_graph_api_enabled]
+}
+
+run "graph_api_enabled_refused_with_ingress" {
+  command = plan
+  variables {
+    services_graph_api_enabled = true
+    ingress_enabled            = true
+    ingress_certificate_arn    = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr       = "203.0.113.0/24"
+  }
+  expect_failures = [var.services_graph_api_enabled]
 }
 
 run "secret_arn_not_secretsmanager_rejected" {
@@ -751,6 +852,36 @@ run "bedrock_embedding_grants_runtime_and_loader" {
 }
 
 # Fails on the previous code: no container had a secrets entry.
+# Fails on the previous code: no SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID was passed, and the
+# environment was the same for every container.
+run "query_api_graph_settings_and_code_version" {
+  command = plan
+  variables {
+    image_tag = "0123456789abcdef0123456789abcdef01234567"
+  }
+
+  assert {
+    condition     = module.runtime.task_environment_known["query-api"]["SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID"] == "run-0000000000000000000000000000000000000000000000000000000000000abc"
+    error_message = "query-api must receive SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID."
+  }
+  assert {
+    condition     = !contains(module.runtime.task_environment_names["query-api"], "SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED")
+    error_message = "the graph API switch must not be passed while it is false (the application default is off)."
+  }
+  assert {
+    condition     = !contains(module.runtime.task_environment_names["loader"], "SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID")
+    error_message = "the loader must not receive query-api's service settings."
+  }
+  assert {
+    condition     = alltrue([for k in ["query-api", "loader"] : can(regex("^[0-9a-f]{7,40}$", module.runtime.task_environment_known[k]["SCHOLARCHAIN_CODE_VERSION"]))])
+    error_message = "SCHOLARCHAIN_CODE_VERSION must be a git commit ([0-9a-f]{7,40}) in every container."
+  }
+  assert {
+    condition     = module.runtime.task_environment_known["query-api"]["SCHOLARCHAIN_CODE_VERSION"] == "0123456789abcdef0123456789abcdef01234567"
+    error_message = "SCHOLARCHAIN_CODE_VERSION must be the image tag (the commit the images were built from)."
+  }
+}
+
 run "no_secret_grant_or_injection_without_image_tag" {
   command = plan
 
