@@ -39,14 +39,31 @@
 #      assume-unchanged or skip-worktree do not hide an edit).
 #   2. The manifest's SHA-256 equals --approved-sha256.
 #   3. --approval-ref is a human gate file: its path matches docs/agent-runs/<phase>/human-gate.md,
-#      it is committed, unmodified and not a symlink, it contains a "Decision:" line, it does NOT
-#      contain "AWAITING HUMAN SIGNATURE", and it contains this exact line (leading and trailing
-#      blanks ignored; path, hash and environment on the same line):
-#          APPROVED-EXPERIMENT <manifest path> sha256=<manifest SHA-256> env=<env>
-#      PROPOSAL: binding experiment approval to the human gate file is pending human confirmation
-#      and the M6 matrix amendment (the new script paths and this record are not yet in
-#      docs/agents.md). LIMITATION: git shows that the gate file is committed and carries the
-#      line; it cannot prove that the human wrote it. That rests on review and commit history.
+#      it is committed, unmodified and not a symlink, and:
+#        a. it has exactly one line "## Signature" (column 1, trailing blanks or CR allowed). The
+#           Signature section runs from that line to the next level-1 or level-2 heading
+#           ("# " or "## ") or the end of the file; "### " sub-headings stay inside it. No such
+#           line, or more than one, is a refusal.
+#        b. the Signature section has a "Name: <signer>" line (column 1).
+#        c. the Signature section has exactly one decision line (any line whose first letters
+#           are "decision", in any case and after any markdown decoration), and that line is
+#           exactly "Decision: ACCEPT" (blanks after the colon, trailing blanks or CR allowed).
+#           Every other value is refused, including ACCEPTED, ACCEPT WITH CONDITIONS, APPROVE
+#           and REJECT (Phase 13 gate condition 1, finding F4).
+#        d. the Signature section does NOT contain "AWAITING HUMAN SIGNATURE". The phrase is
+#           allowed elsewhere (the drafted header "Status: AWAITING HUMAN SIGNATURE" stays in
+#           signed gates).
+#        e. the file contains this exact line anywhere (leading and trailing blanks ignored;
+#           path, hash and environment on the same line):
+#             APPROVED-EXPERIMENT <manifest path> sha256=<manifest SHA-256> env=<env>
+#      Example Signature section that passes:
+#          ## Signature
+#          Name: <signer>, Date: <date>
+#          Decision: ACCEPT
+#      The format was adopted by the human in Phase 13 gate condition 1; scripts/experiment/** is
+#      bound to infra-engineer in docs/agents.md section 3 (ratified 2026-11-27). LIMITATION: git shows that the gate file
+#      is committed and carries the lines; it cannot prove that the human wrote them. That rests
+#      on review and commit history.
 #   4. The manifest carries `approval: human-approved` and `approved_commit`, the commit the human
 #      approved. It must be HEAD or an ancestor of HEAD, and EVERY committed path must be
 #      identical between it and HEAD except exactly three: the manifest, the --approval-ref gate
@@ -59,10 +76,13 @@
 #   6. The code the manifest names is bound by hash as well: script_sha256 (local-script) or
 #      steps_file_sha256 (bounded-pipeline) equals the SHA-256 of that committed, unmodified,
 #      non-symlink file.
-#   7. Every field below is present and valid; dataset_id must be an `- id:` of
-#      datasets/dataset-manifest.yaml.
+#   7. Every field below is present and valid. dataset_type manifest (the default): dataset_id
+#      must be an `- id:` of datasets/dataset-manifest.yaml. dataset_type repo-file (local runs
+#      only): dataset_id is a repository-relative path under modules/ or experiments/ (no "..",
+#      no "//", no backslash, no ":", not absolute, no leading "./") of a committed, unmodified,
+#      non-symlink file, and dataset_sha256 equals the SHA-256 of its working-tree content.
 #   8. results_use: reported (any environment) needs conditions_ref: a human gate file (same
-#      rules as item 3) containing the exact line
+#      rules as item 3, a-d) containing the exact line
 #          CONDITIONS-CLEARED <manifest path> sha256=<manifest SHA-256>
 #      recording the human decision on the Phase 11 gate conditions (condition 2: no live
 #      entity-resolution or graph build is used for reported results until ER-1, ER-2, ER-3 and
@@ -90,8 +110,13 @@
 #   steps_file           (bounded-pipeline) committed JSON steps file under experiments/ (the
 #                        contract is in scripts/reproduce/run-bounded-pipeline.sh)
 #   steps_file_sha256    (bounded-pipeline) SHA-256 of that steps file
-#   dataset_id           an `- id:` value of datasets/dataset-manifest.yaml (checked)
-#   dataset_version      dataset version or snapshot label
+#   dataset_type         (optional) manifest | repo-file; default manifest. repo-file is refused
+#                        for dev (run-bounded-pipeline.sh accepts only dataset-manifest IDs).
+#   dataset_id           manifest: an `- id:` value of datasets/dataset-manifest.yaml (checked).
+#                        repo-file: a repository path under modules/ or experiments/ (item 7)
+#   dataset_sha256       (repo-file only, required there; refused for manifest) SHA-256 of the
+#                        dataset file
+#   dataset_version      dataset version or snapshot label (a label only; not checked)
 #   max_runtime_minutes  1..720. Local: the script is stopped by timeout after this many minutes.
 #                        Dev: only how long this script waits (run-bounded-pipeline.sh
 #                        --timeout-minutes); the cloud execution is bounded by the state
@@ -122,8 +147,8 @@
 #
 # RUN RECORD: <record dir>/<experiment_id>/<run id>/run-record.json with commit SHA, tree state
 # (treeDirty and the git status --porcelain list), manifest path and SHA-256, approval path,
-# environment, Region, resource limits, start and end times (UTC), exit status, metrics location
-# and output paths. Written by an EXIT trap on every exit path after the run directory is
+# environment, Region, dataset ID, type (datasetType) and, for repo-file, datasetSha256, resource
+# limits, start and end times (UTC), exit status, metrics location and output paths. Written by an EXIT trap on every exit path after the run directory is
 # created; a SIGKILL of this script leaves no record.
 #
 # Exit status: 0 run finished with status 0 (or --dry-run with every check passing); 1 failure
@@ -360,10 +385,12 @@ else
 fi
 
 # approval_record_check <check name> <path> <required line>: the record must be a committed,
-# unmodified human gate file docs/agent-runs/<phase>/human-gate.md with a "Decision:" line, no
-# "AWAITING HUMAN SIGNATURE", and the required line (leading and trailing blanks ignored).
+# unmodified human gate file docs/agent-runs/<phase>/human-gate.md with exactly one "## Signature"
+# section that holds a "Name:" line, exactly one decision line, which is "Decision: ACCEPT", and
+# no "AWAITING HUMAN SIGNATURE"; and the file must hold the required line anywhere (leading and
+# trailing blanks ignored).
 approval_record_check() {
-  local name="$1" path="$2" want="$3" text
+  local name="$1" path="$2" want="$3" text raw sig nsig ndec
   if ! [[ "$path" =~ ^docs/agent-runs/[A-Za-z0-9._-]+/human-gate\.md$ ]]; then
     refuse "$name" "$path is not a human gate file docs/agent-runs/<phase>/human-gate.md"
     return 0
@@ -373,16 +400,39 @@ approval_record_check() {
     return 0
   }
   committed_file_check "$name-committed" "$path" "a human gate file must be committed" || return 0
-  text="$(tr -d '\r' <"$path" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-  if grep -a -q -F 'AWAITING HUMAN SIGNATURE' <<<"$text"; then
-    refuse "$name-signed" "$path still says AWAITING HUMAN SIGNATURE"
-  else
-    ok "$name-signed" "$path has no AWAITING HUMAN SIGNATURE"
+  # raw: CR and trailing blanks removed (headings and signature lines must start in column 1).
+  # text: leading blanks removed as well (for the required line only).
+  raw="$(tr -d '\r' <"$path" | sed -e 's/[[:space:]]*$//')"
+  text="$(sed -e 's/^[[:space:]]*//' <<<"$raw")"
+  # The Signature section: from the single line "## Signature" up to (not including) the next
+  # level-1 or level-2 heading ("# ..." or "## ..."), or the end of the file. "### ..." headings
+  # stay inside the section. No such heading, or more than one, is a refusal (fail closed).
+  nsig="$(awk '$0 == "## Signature" { n++ } END { print n + 0 }' <<<"$raw")"
+  if [ "$nsig" != "1" ]; then
+    refuse "$name-signature-section" "$path has $nsig '## Signature' heading lines; exactly one is required"
+    return 0
   fi
-  if grep -a -q -E '^Decision:' <<<"$text"; then
-    ok "$name-decision" "$path has a Decision: line"
+  sig="$(awk '$0 == "## Signature" { in_s = 1; next } in_s && /^##?([[:space:]]|$)/ { in_s = 0 } in_s' <<<"$raw")"
+  ok "$name-signature-section" "$path has one '## Signature' section"
+  if grep -a -q -F 'AWAITING HUMAN SIGNATURE' <<<"$sig"; then
+    refuse "$name-signed" "$path Signature section still says AWAITING HUMAN SIGNATURE"
   else
-    refuse "$name-decision" "$path has no 'Decision:' line"
+    ok "$name-signed" "$path Signature section has no AWAITING HUMAN SIGNATURE"
+  fi
+  if grep -a -q -E '^Name:[[:space:]]*[^[:space:]]' <<<"$sig"; then
+    ok "$name-name" "$path Signature section has a Name: line"
+  else
+    refuse "$name-name" "$path Signature section has no 'Name: <signer>' line"
+  fi
+  # Every line in the section that mentions a decision (any case, any markdown decoration)
+  # counts; exactly one is allowed, and it must be exactly "Decision: ACCEPT".
+  ndec="$(grep -a -c -i -E '^[^[:alnum:]]*decision' <<<"$sig" || true)"
+  if [ "$ndec" != "1" ]; then
+    refuse "$name-decision" "$path Signature section has $ndec Decision lines; exactly one 'Decision: ACCEPT' is required"
+  elif grep -a -q -x -E 'Decision:[[:blank:]]+ACCEPT' <<<"$sig"; then
+    ok "$name-decision" "$path Signature section has Decision: ACCEPT"
+  else
+    refuse "$name-decision" "$path Signature section decision is not exactly 'Decision: ACCEPT' (found: $(grep -a -i -E '^[^[:alnum:]]*decision' <<<"$sig" | head -n 1))"
   fi
   if grep -a -q -x -F -- "$want" <<<"$text"; then
     ok "$name-line" "$path contains: $want"
@@ -394,7 +444,7 @@ approval_record_check approval-record "$APPROVAL_REF" "APPROVED-EXPERIMENT $MANI
 
 # Parse the flat manifest. Prints "key<TAB>value" lines; fails on malformed, unknown or
 # duplicate keys.
-KNOWN_KEYS="manifest_version experiment_id title owner approval approved_commit environment runner script script_sha256 script_args steps_file steps_file_sha256 dataset_id dataset_version max_runtime_minutes max_cost_usd resource_limits results_use conditions_ref metrics_location"
+KNOWN_KEYS="manifest_version experiment_id title owner approval approved_commit environment runner script script_sha256 script_args steps_file steps_file_sha256 dataset_type dataset_id dataset_sha256 dataset_version max_runtime_minutes max_cost_usd resource_limits results_use conditions_ref metrics_location"
 PARSED=""
 if PARSED="$(awk -v known=" $KNOWN_KEYS " '
   { sub(/\r$/, "") }
@@ -462,12 +512,45 @@ else
 fi
 require_field environment "^$ENVIRONMENT\$" "the <env> argument ($ENVIRONMENT)"
 require_field runner '^(local-script|bounded-pipeline)$' "local-script or bounded-pipeline"
-require_field dataset_id '^[A-Za-z0-9._-]{1,64}$' "a dataset ID"
+DATASET_TYPE="$(field dataset_type)"
+[ -n "$DATASET_TYPE" ] || DATASET_TYPE=manifest
 DATASET_ID="$(field dataset_id)"
-CR=$'\r'
-if [ -n "$DATASET_ID" ] && ! grep -q -x -F -e "  - id: $DATASET_ID" -e "  - id: $DATASET_ID$CR" datasets/dataset-manifest.yaml; then
-  refuse field-dataset_id "'$(field dataset_id)' is not an id in datasets/dataset-manifest.yaml"
-fi
+DATASET_SHA="$(field dataset_sha256)"
+case "$DATASET_TYPE" in
+  manifest)
+    ok field-dataset_type "manifest"
+    require_field dataset_id '^[A-Za-z0-9._-]{1,64}$' "a dataset ID"
+    CR=$'\r'
+    if [ -n "$DATASET_ID" ] && ! grep -q -x -F -e "  - id: $DATASET_ID" -e "  - id: $DATASET_ID$CR" datasets/dataset-manifest.yaml; then
+      refuse field-dataset_id "'$DATASET_ID' is not an id in datasets/dataset-manifest.yaml"
+    fi
+    [ -z "$DATASET_SHA" ] || refuse field-dataset_sha256 "dataset_sha256 is allowed only with dataset_type: repo-file"
+    ;;
+  repo-file)
+    ok field-dataset_type "repo-file"
+    [ "$ENVIRONMENT" = "local" ] || refuse field-dataset_type "dataset_type: repo-file is allowed only for local runs; the bounded pipeline accepts only datasets/dataset-manifest.yaml IDs"
+    if [ -z "$DATASET_ID" ]; then
+      refuse field-dataset_id "missing"
+    elif ! [[ "$DATASET_ID" =~ ^[A-Za-z0-9._/-]{1,200}$ ]] || [[ "$DATASET_ID" == *//* ]] || ! in_tree "$DATASET_ID" modules experiments; then
+      refuse field-dataset_id "'$DATASET_ID' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')"
+    elif [ ! -f "$DATASET_ID" ]; then
+      refuse field-dataset_id "$DATASET_ID is not a file"
+    else
+      committed_file_check field-dataset_id "$DATASET_ID" "a repo-file dataset must be committed" || true
+      if ! [[ "$DATASET_SHA" =~ ^[0-9a-f]{64}$ ]]; then
+        refuse field-dataset_sha256 "missing or not 64 lowercase hex characters (required for dataset_type: repo-file)"
+      else
+        got_ds="$(sha256sum "$DATASET_ID" | cut -d' ' -f1)"
+        if [ "$got_ds" = "$DATASET_SHA" ]; then
+          ok field-dataset_sha256 "$DATASET_ID sha256 $got_ds"
+        else
+          refuse field-dataset_sha256 "$DATASET_ID has sha256 $got_ds, the manifest approves $DATASET_SHA"
+        fi
+      fi
+    fi
+    ;;
+  *) refuse field-dataset_type "'$DATASET_TYPE' is not manifest or repo-file" ;;
+esac
 require_field dataset_version '^[A-Za-z0-9._:-]{1,64}$' "a version label"
 require_field max_runtime_minutes '^([1-9][0-9]{0,2})$' "a whole number of minutes"
 require_field max_cost_usd '^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$' "a number such as 0, 12 or 12.50"
@@ -572,6 +655,7 @@ METRICS="${METRICS//\{\{RUN_DIR\}\}/$RUN_DIR}"
 if $DRY_RUN; then
   sc_step "dry-run (nothing is executed or written)"
   sc_info "run id $RUN_ID; run directory $RUN_DIR; tree dirty: $TREE_DIRTY"
+  sc_info "dataset: type $DATASET_TYPE, id $DATASET_ID${DATASET_SHA:+, sha256 $DATASET_SHA}"
   if [ "$RUNNER" = "local-script" ]; then
     sc_info "would run: timeout --kill-after=30s ${MAX_MIN}m bash $(field script) $(field script_args)"
   else
@@ -586,6 +670,8 @@ mkdir -p "$RUN_DIR"
 cp -- "$MANIFEST" "$RUN_DIR/manifest.txt"
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 RUN_RC=""
+DATASET_SHA_JSON=""
+[ -z "$DATASET_SHA" ] || DATASET_SHA_JSON=$'\n'"  \"datasetSha256\": \"$DATASET_SHA\","
 REGION="none (local run)"
 [ "$ENVIRONMENT" = "local" ] || REGION="UNKNOWN (not found in the pipeline run record)"
 
@@ -615,7 +701,8 @@ write_record() {
   "approvalRef": $(json_str "$APPROVAL_REF"),
   "codeFile": $(json_str "$(field script)$(field steps_file)"),
   "codeFileSha256": $(json_str "$(field script_sha256)$(field steps_file_sha256)"),
-  "datasetId": $(json_str "$(field dataset_id)"),
+  "datasetType": $(json_str "$DATASET_TYPE"),
+  "datasetId": $(json_str "$(field dataset_id)"),${DATASET_SHA_JSON}
   "datasetVersion": $(json_str "$(field dataset_version)"),
   "resourceLimits": {
     "maxRuntimeMinutes": $MAX_MIN,

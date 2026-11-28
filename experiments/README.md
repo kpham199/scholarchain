@@ -6,22 +6,22 @@ no network, and no embedding or LLM provider. Every run goes through
 
 | Group | Directory | State |
 |---|---|---|
-| 1. Entity-resolution metrics from the gold set | `phase16-er-gold/` | scripts ready; manifest DRAFT, awaiting human approval; not run |
-| 2. Graph correctness on the hand-checkable fixture | `phase16-graph-fixture/` | expected values, comparator and script ready; BLOCKED on a fixture hook from spark-engineer; not run |
+| 1. Entity-resolution metrics from the gold set | `phase16-er-gold/` | scripts ready; dataset named as repo-file (gold CSV, sha256 `dab52323...`); manifest DRAFT, awaiting human approval; not run (skipped under human order 3: no human APPROVED-EXPERIMENT line) |
+| 2. Graph correctness on the hand-checkable fixture | `phase16-graph-fixture/` | hook provided by spark-engineer (reviewed APPROVE WITH CONDITIONS); P2-1 path fix in the script; dataset named as repo-file (`PipelineFixture.scala`); manifest DRAFT, awaiting commit and human approval; not run |
 
 ## Files
 
 `phase16-er-gold/`
-- `manifest.txt`: runner manifest (DRAFT). Its comments record the hypothesis, dataset, parameters, repetitions, metrics and cost.
+- `manifest.txt`: runner manifest (DRAFT; dataset `dataset_type: repo-file` on `modules/entity-resolution/gold/review-queue-v2.csv`, pinned by sha256). Its comments record the hypothesis, dataset, parameters, repetitions, metrics and cost.
 - `inputs.sha256`: pinned SHA-256 of the gold CSV, the queue meta and md, the ER config, and the Hadoop part files the evaluator reads.
 - `run-er-eval.sh`: the experiment. It checks the pins, writes `raw/provenance.json`, runs the existing evaluator `scholarchain.er.eval.EvalRunner` with the Phase 5 arguments, and hashes and freezes `raw/`.
 - `collect-er-eval.sh`: the derived tables (`derived/summary.csv`, `derived/summary.md`), built from `raw/evaluation-raw.txt` only.
 
 `phase16-graph-fixture/`
-- `manifest.txt`: runner manifest (DRAFT; the writer class is a placeholder).
+- `manifest.txt`: runner manifest (DRAFT). Names `scholarchain.spark.FixtureWriter` and `scholarchain.spark.TableDumper`; dataset `dataset_type: repo-file` on `modules/spark/src/test/scala/PipelineFixture.scala` (the fixture definition), pinned by sha256.
 - `expected.tsv`: hand-derived expected values (counters, edges, nodes per window).
 - `derivation.md`: the step-by-step derivation of every value in `expected.tsv`, and the independence statement.
-- `run-graph-fixture.sh`: the experiment. The owner's hook writes the fixture, the unchanged `scholarchain.spark.Main` runs on it, and the optional table dump follows.
+- `run-graph-fixture.sh`: the experiment. The owner's hook writes the fixture, the unchanged `scholarchain.spark.Main` runs on it, and the table dump follows. Every path handed to sbt is absolute and converted with `cygpath -m` when available (code-reviewer finding P2-1: the runner passes `{{RUN_DIR}}` as an MSYS `/c/...` path, MSYS does not convert it inside an sbt argument, and the Windows JVM would resolve it to `C:\c\...`, outside the run directory). A converted path containing whitespace is refused.
 - `compare-graph.sh`: the derived tables (`derived/comparison.tsv`, `derived/summary.md`), built from `raw/` and `expected.tsv`.
 
 ## Run directory layout (both groups)
@@ -39,8 +39,8 @@ with `scripts/evidence/archive-evidence.sh`, or copy the run directory unchanged
 ## Approval sequence (per group)
 
 1. Commit the group's files. The orchestrator commits on request.
-2. Change `approval: draft` to `approval: human-approved`, and add `approved_commit: <the commit of step 1>`. For group 2, first set the real `--fixture-writer` (and `--table-dumper`) class names, commit the scripts again, and use that commit. Commit the manifest.
-3. The human writes this line into a signed `docs/agent-runs/<phase>/human-gate.md` (with a `Decision:` line and no `AWAITING HUMAN SIGNATURE`), then commits it:
+2. Change `approval: draft` to `approval: human-approved`, and add `approved_commit: <the commit of step 1>`. Commit the manifest. (The group 2 class names are already set.) The runner requires every other committed path to be identical between `approved_commit` and HEAD, a clean tree, and, for a repo-file dataset, a committed and unmodified dataset file.
+3. The human writes this line into a signed `docs/agent-runs/<phase>/human-gate.md` (exactly one `## Signature` section with a `Name:` line, exactly `Decision: ACCEPT`, and no `AWAITING HUMAN SIGNATURE` in it), then commits it:
    `APPROVED-EXPERIMENT experiments/<group>/manifest.txt sha256=<sha256 of the committed manifest> env=local`
 4. experiment-engineer runs, from the repository root with a clean tree:
    `bash scripts/experiment/run-experiment.sh local experiments/<group>/manifest.txt --approved-sha256 <sha256> --approval-ref docs/agent-runs/<phase>/human-gate.md`
@@ -61,14 +61,17 @@ decides this.
 - Limits, carried as found: the evaluator prints DEV results only for researchers and only in the strict view. Work resolution has no tuned thresholds and no DEV view. The queue is stratified and was partly sampled using matcher state (Phase 5 gate, sampling-bias caveat), so the rates are not population estimates.
 
 ### Group 2 (graph)
-- The fixture is a hand-written synthetic input defined in `PipelineSpec.scala`. It was not drawn from or tuned on any pipeline output.
+- The fixture is a hand-written synthetic input defined in `PipelineFixture.scala` (shared by `PipelineSpec` and `FixtureWriter`). It was not drawn from or tuned on any pipeline output.
 - `expected.tsv` is derived by hand from the fixture definition and the meaning of each measure (`derivation.md`). It is not read from any pipeline run. The derivation discloses that the spec's own hand-computed assertions were read first, and it lists where they overlap (they agree).
 - There is no split and no parameter choice. The pipeline runs with the committed provisional configuration, pinned by hash.
 - A disagreement is reported as MISMATCH. The expected file is never edited to make a run pass.
 
-## Requested hook (group 2, owner spark-engineer)
+## Hook (group 2, owner spark-engineer): PROVIDED
 
-The fixture exists only as code inside `PipelineSpec` (private `writeFixture`), so no input files exist
-for `scholarchain.spark.Main`. Group 2 needs, in `modules/spark` (Test scope is enough):
+Provided as `scholarchain.spark.FixtureWriter` and `scholarchain.spark.TableDumper` (Test scope, in
+`modules/spark/src/test/scala/`, fixture in `PipelineFixture.scala`), reviewed by code-reviewer
+(APPROVE WITH CONDITIONS). The original request, kept for the record: the fixture existed only as
+code inside `PipelineSpec` (private `writeFixture`), so no input files existed for
+`scholarchain.spark.Main`. Group 2 needed, in `modules/spark` (Test scope is enough):
 1. A fixture writer main: `<class> --out <dir>`. It writes the default fixture (`FixtureOpts()`) as `<dir>/teams/{authorPaper,pair}`, `<dir>/ingest/{work,mention,venue,institution,link}` and `<dir>/er/{researcherCluster,workCluster,researcherDecision}` (the layout `Main` reads). It also writes `<dir>/labels.tsv` (`label<TAB>researcherId`, one line per person Ann, Bob, Cy, Dee, Eve, Fay, Gus1, Gus2, from the fixture's `canonical(who)`). Ideally `PipelineSpec` uses the same code, so there is one fixture.
 2. Optional, for the edge and node checks: a table dumper main, `<class> --run <pipeline run dir> --out <file>`. It writes the lines `edge<TAB>window<TAB>a<TAB>b<TAB>jointPublicationCount<TAB>firstCollaborationYear<TAB>lastCollaborationYear` (from `edges_coauthored`) and `node<TAB>window<TAB>researcherId<TAB>c_r<TAB>coreness<TAB>componentSize` (from `researcher_metrics`). Without it, the 30 edge and node checks (13 edges, 17 nodes) are reported NOT_COMPARED.

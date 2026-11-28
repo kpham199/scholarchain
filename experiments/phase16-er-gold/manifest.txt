@@ -12,10 +12,12 @@
 #   dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a (human labels 2026-11-21;
 #   306 rows; usable 179 = 142 same + 37 different; 127 unsure excluded), plus the Hadoop run
 #   outputs and samples pinned in experiments/phase16-er-gold/inputs.sha256.
-#   dataset_id below must be ONE id of datasets/dataset-manifest.yaml; the gold set is built from
-#   crossref, dblp, openalex and orcid samples, and the runner cannot express that (format gap,
-#   reported to the orchestrator for infra-engineer). dblp is recorded as the primary source;
-#   the full input identity is in inputs.sha256 and in each run's raw/provenance.json.
+#   The dataset is named with dataset_type repo-file (added by infra-engineer to
+#   scripts/experiment/run-experiment.sh; local runs only): the runner checks that the gold file is
+#   committed, unmodified and hashes to dataset_sha256. This replaces the earlier dataset_id: dblp
+#   stand-in and closes the format gap reported to the orchestrator. The gold set is built from
+#   crossref, dblp, openalex and orcid samples; the full input identity is in inputs.sha256 and in
+#   each run's raw/provenance.json.
 # Code commit: approved_commit (added at approval). Evaluator: scholarchain.er.eval.EvalRunner, unchanged.
 # Parameters: none set by this experiment. Split seed, 50/50 clustered split, DEV-only threshold
 #   choice and configured values come from the evaluator and
@@ -37,7 +39,9 @@ runner: local-script
 script: experiments/phase16-er-gold/run-er-eval.sh
 script_sha256: 72a9cb983c4dc9ff37a7dd94884443f767411b88e1a0443d758e8a4ebe4d93c6
 script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
-dataset_id: dblp
+dataset_type: repo-file
+dataset_id: modules/entity-resolution/gold/review-queue-v2.csv
+dataset_sha256: dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a
 dataset_version: gold-review-queue-v2-dab52323
 max_runtime_minutes: 30
 max_cost_usd: 0

@@ -1,18 +1,21 @@
 # experiments/phase16-graph-fixture/manifest.txt: Phase 16 group 2 (graph correctness on the small fixture)
 # Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
-# STATUS: DRAFT and BLOCKED. The fixture exists only as test code in
-#   modules/spark/src/test/scala/PipelineSpec.scala, so this experiment needs a fixture-writer hook from
-#   spark-engineer (experiments/README.md, "Requested hook"). The --fixture-writer value below is a
-#   placeholder. run-graph-fixture.sh refuses it, because it is not a fully qualified class name. When the hook
-#   exists, set the real class names, recompute nothing else, and go through the approval sequence.
+# STATUS: DRAFT, awaiting human approval. The hook exists (spark-engineer, reviewed by code-reviewer
+#   APPROVE WITH CONDITIONS): scholarchain.spark.FixtureWriter and scholarchain.spark.TableDumper,
+#   Test scope in modules/spark/src/test/scala/. run-graph-fixture.sh carries the P2-1 fix (every
+#   path handed to sbt is absolute and cygpath -m converted). Next: the approval sequence in
+#   experiments/README.md.
 #
 # Hypothesis: on the fixture, every counter, edge and node value of the unchanged Spark pipeline
 #   equals the hand-derived value in experiments/phase16-graph-fixture/expected.tsv (derivation.md).
 #   Any difference is reported as MISMATCH. Neither file is edited to make a run pass.
-# Dataset: the synthetic PipelineSpec default fixture (FixtureOpts()), written at approved_commit
-#   by the hook. Its file hashes are recorded per run in raw/fixture-input.sha256. It is not from any
-#   dataset of datasets/dataset-manifest.yaml. dataset_id must still be one of those ids (format gap,
-#   reported). The fixture's records are labeled dblp-sourced, so dblp is recorded.
+# Dataset: the synthetic default fixture, written at approved_commit by FixtureWriter. It is not
+#   from any dataset of datasets/dataset-manifest.yaml, so it is named with dataset_type repo-file.
+#   dataset_id is modules/spark/src/test/scala/PipelineFixture.scala because that file IS the
+#   fixture definition (records, labels, defaults); FixtureWriter only serializes it, and
+#   PipelineSpec now uses the same shared fixture. Pinning its sha256 makes the runner refuse a run
+#   if the fixture content changes. The writer and the pipeline code are bound by approved_commit;
+#   the written input files are hashed per run in raw/fixture-input.sha256.
 # Code commit: approved_commit (added at approval). Pipeline: scholarchain.spark.Main, unchanged.
 # Parameters: --local --partitions 2 --nonce 11111111-2222-4333-8444-555555555555 --config-file
 #   modules/spark/config/spark-values.PROVISIONAL.json (sha256 pinned in the script; window 2020-2021).
@@ -29,10 +32,12 @@ approval: draft
 environment: local
 runner: local-script
 script: experiments/phase16-graph-fixture/run-graph-fixture.sh
-script_sha256: 8fa9530e4da01aef219e1481548aa1a56a7473cb405b1e1665fc95fa54d5bebe
-script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}} --fixture-writer HOOK-NOT-YET-PROVIDED
-dataset_id: dblp
-dataset_version: pipelinespec-fixture-default
+script_sha256: fa55828402271df431b568afddf6c88d14fe0acdcffe2e42548bff7abaee305c
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}} --fixture-writer scholarchain.spark.FixtureWriter --table-dumper scholarchain.spark.TableDumper
+dataset_type: repo-file
+dataset_id: modules/spark/src/test/scala/PipelineFixture.scala
+dataset_sha256: 8238a1084f2167a0be000269beed9f2f7fd3509314be73cc9beff47a13f9b08a
+dataset_version: pipeline-fixture-default-8238a108
 max_runtime_minutes: 45
 max_cost_usd: 0
 resource_limits: "local machine only; one sbt JVM at a time; local Spark, 2 partitions; Coursier offline; no network, no AWS"

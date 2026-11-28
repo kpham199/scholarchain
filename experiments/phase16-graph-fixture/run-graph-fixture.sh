@@ -4,9 +4,19 @@
 # fixture of modules/spark/src/test/scala/PipelineSpec.scala and compares the result with the
 # hand-derived experiments/phase16-graph-fixture/expected.tsv (derivation.md).
 #
-# STATUS: BLOCKED until spark-engineer provides the fixture hook (README.md, "Requested hook"). The
-# fixture exists only as test code, so there are no input files to point the pipeline at yet. This
+# STATUS: the fixture hook exists (spark-engineer: scholarchain.spark.FixtureWriter and
+# scholarchain.spark.TableDumper, Test scope, fixture definition in
+# modules/spark/src/test/scala/PipelineFixture.scala; reviewed APPROVE WITH CONDITIONS). This
 # script names the hook only through its arguments and fails closed if it is missing.
+#
+# PATHS HANDED TO sbt (code-reviewer finding P2-1): the runner passes {{RUN_DIR}} as an MSYS path
+# (/c/Users/...). MSYS does not convert a path embedded inside a single sbt command argument, and
+# the Windows JVM would resolve /c/Users/... to C:\c\Users\..., outside the run directory. Every
+# path inside an sbt command (fixture dir, pipeline out, checkpoints, dumper run dir and out file,
+# config) is therefore converted with `cygpath -m` when cygpath exists, and is absolute, so the
+# forked Test / run working directory (likely modules/spark) does not matter. A converted path that
+# contains whitespace is refused, because sbt splits the command on blanks. Shell-side file
+# operations keep the original paths.
 #
 # Run ONLY through the approved runner (docs/agents.md section 7):
 #   scripts/experiment/run-experiment.sh local experiments/phase16-graph-fixture/manifest.txt \
@@ -78,10 +88,25 @@ mkdir "$RAW" "$CKPT"
 CONFIG_SHA="$(sha256sum "$CONFIG" | cut -d' ' -f1)"
 [ "$CONFIG_SHA" = "$CONFIG_SHA_PINNED" ] || die "$CONFIG has sha256 $CONFIG_SHA, pinned $CONFIG_SHA_PINNED"
 
+# jvm_path <path>: absolute path in the form the Windows JVM reads (C:/Users/...) when cygpath is
+# available; otherwise the absolute POSIX path. Refuses whitespace (finding P2-1).
+jvm_path() {
+  local p="$1" out
+  case "$p" in /*) ;; *) p="$(pwd -P)/$p" ;; esac
+  if command -v cygpath >/dev/null 2>&1; then out="$(cygpath -m -- "$p")"; else out="$p"; fi
+  [[ "$out" =~ [[:space:]] ]] && die "path '$out' contains whitespace; sbt would split it"
+  printf '%s' "$out"
+}
+FIX_J="$(jvm_path "$FIX")"
+POUT_J="$(jvm_path "$POUT")"
+CKPT_J="$(jvm_path "$CKPT")"
+RAW_J="$(jvm_path "$RAW")"
+CONFIG_J="$(jvm_path "$CONFIG")"
+
 SBT=(sbt -batch -Dsbt.color=false -Dsbt.supershell=false -Dcoursier.mode=offline
   'set sparkAnalytics / Test / run / fork := true'
   'set sparkAnalytics / Test / run / javaOptions ++= Seq("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.nio=ALL-UNNAMED", "--add-opens=java.base/java.util=ALL-UNNAMED", "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED")')
-PIPE_TASK="sparkAnalytics/Test/runMain scholarchain.spark.Main --local --teams $FIX/teams --ingest $FIX/ingest --er $FIX/er --out $POUT --checkpoint-dir $CKPT --code-version $CODE_VERSION --nonce $NONCE --partitions 2 --config-file $CONFIG"
+PIPE_TASK="sparkAnalytics/Test/runMain scholarchain.spark.Main --local --teams $FIX_J/teams --ingest $FIX_J/ingest --er $FIX_J/er --out $POUT_J --checkpoint-dir $CKPT_J --code-version $CODE_VERSION --nonce $NONCE --partitions 2 --config-file $CONFIG_J"
 
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 cat >"$RAW/provenance.json" <<EOF
@@ -120,7 +145,7 @@ finish() {
 }
 
 # ---- 1. fixture inputs from the owner's hook ---------------------------------------------------
-"${SBT[@]}" "sparkAnalytics/Test/runMain $WRITER --out $FIX" >"$RAW/fixture-writer.log" 2>&1 </dev/null || RC=$?
+"${SBT[@]}" "sparkAnalytics/Test/runMain $WRITER --out $FIX_J" >"$RAW/fixture-writer.log" 2>&1 </dev/null || RC=$?
 if [ "$RC" -ne 0 ] || [ ! -f "$FIX/labels.tsv" ]; then
   [ "$RC" -ne 0 ] || RC=1
   finish
@@ -141,7 +166,12 @@ cp -- "${REPORTS[0]}" "$RAW/_RUN.json"
 
 # ---- 3. optional table dump (owner's hook) -----------------------------------------------------
 if [ -n "$DUMPER" ]; then
-  "${SBT[@]}" "sparkAnalytics/Test/runMain $DUMPER --run $(dirname "${REPORTS[0]}") --out $RAW/graph-dump.tsv" \
+  REPORT_DIR_J="$(jvm_path "$(dirname "${REPORTS[0]}")")" || {
+    RC=1
+    finish
+    die "cannot convert the pipeline run directory for the table dumper"
+  }
+  "${SBT[@]}" "sparkAnalytics/Test/runMain $DUMPER --run $REPORT_DIR_J --out $RAW_J/graph-dump.tsv" \
     >"$RAW/table-dumper.log" 2>&1 </dev/null || RC=$?
   if [ "$RC" -ne 0 ]; then
     finish
