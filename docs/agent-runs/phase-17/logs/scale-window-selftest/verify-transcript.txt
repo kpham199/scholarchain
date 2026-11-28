@@ -1,0 +1,28 @@
+# Offline self-test of scripts/evidence/test-collect-scale-window.sh, run 2026-11-28 by infra-engineer (testing)
+# Transcribed by the orchestrator from the agent's report; the agent's console output was not saved as a file.
+# HEAD ba29d1f52d32e53ae020b5607d70c657b7d4d936; scripts/ clean (git status --porcelain -- scripts/ empty).
+# sha256 collect-scale-window.sh      f10cff3a7985f2eb7942a115fb0ba310e5195adf67c569f5bb8f2b86dfa4bf7d
+# sha256 test-collect-scale-window.sh 9c651fa567516a7875983ca90c34d1b243b2f8904609257eacc51ef7e84f7a25
+# sha256 scripts/deploy/lib/common.sh 9c2693efdca4cfc994076f3d234494f8a8f5472779a34a77d566e719ac1de7e7
+# Commands (repo root; S = a scratchpad directory outside the repository):
+#   bash scripts/evidence/test-collect-scale-window.sh setup S/sw-selftest   -> exit 0 ("setup done: 16 cases")
+#   bash S/sw-selftest/commands.txt                                         -> exit 0 (copy of commands.txt filed alongside)
+#   bash scripts/evidence/test-collect-scale-window.sh verify S/sw-selftest  -> exit 0
+# Stub aws and terraform only (PATH <case>/bin:/usr/bin:/bin); no real AWS or Terraform call. Test evidence, not results; approves nothing.
+==> CASE 01 PASS exit 0
+==> CASE 02 PASS exit 0
+==> CASE 03 PASS exit 3
+==> CASE 04 PASS exit 3
+==> CASE 05 PASS exit 3
+==> CASE 06 PASS exit 3
+==> CASE 07 PASS exit 3
+==> CASE 08 PASS exit 2
+==> CASE 09 PASS exit 2
+==> CASE 10 PASS exit 2
+==> CASE 11 PASS exit 2
+==> CASE 12 PASS exit 4
+==> CASE 13 PASS exit 7
+==> CASE 14 PASS exit 6
+==> CASE 15 PASS exit 5
+==> CASE 16 PASS exit 0
+==> RESULT 16 passed, 0 failed

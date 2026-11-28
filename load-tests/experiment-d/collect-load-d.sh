@@ -7,8 +7,12 @@
 #   --out      write the tables to <new dir> instead of <run dir>/derived (for a reproducibility
 #              check: collect into a fresh directory and compare with cmp)
 #
-# Refuses (exit 3) when: raw/SHA256SUMS is missing, any listed raw file does not match it, a raw
-# data file exists that SHA256SUMS does not list, or the output directory already exists.
+# Refuses (exit 3) when: raw/SHA256SUMS or raw/levels.tsv is missing, any listed raw file does
+# not match it, a raw data file exists that SHA256SUMS does not list, a raw request line has fewer
+# than 13 fields or a raw scale line fewer than 10, a raw/levels.tsv or raw/phases.tsv row is
+# short or malformed, the output directory already exists, or its parent does not exist (or it
+# cannot be created). Every check runs before the output directory is created, so a refusal
+# creates no output directory.
 # Never overwrites anything. Requires: bash, awk, sort, sha256sum.
 #
 # Inputs (raw, written once by run-load-d.sh; '#' lines are column headers):
@@ -59,6 +63,7 @@ RAW="$RUN_DIR/raw"
 [[ -f "$RAW/levels.tsv" ]] || die "raw/levels.tsv missing"
 [[ -n "$OUT" ]] || OUT="$RUN_DIR/derived"
 [[ ! -e "$OUT" ]] || die "output exists, refusing to overwrite: $OUT"
+[[ -d "$(dirname -- "$OUT")" ]] || die "output parent directory does not exist: $(dirname -- "$OUT")"
 
 # 1. Raw integrity: every listed file matches, and every raw data file is listed.
 (cd "$RAW" && sha256sum -c --quiet --strict SHA256SUMS) >/dev/null 2>&1 \
@@ -73,10 +78,11 @@ done
 REQ_FILES=("$RAW"/requests-*.tsv)
 SCALE_FILES=("$RAW"/scale-*.tsv)
 
-mkdir "$OUT"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
+# 2. Field validation, all before the output directory is created, so a refusal leaves no
+# derived/ directory behind.
 # All request lines, comments dropped.
 if [[ ${#REQ_FILES[@]} -gt 0 ]]; then
   awk -F'\t' '!/^#/ && NF > 0' "${REQ_FILES[@]}" > "$TMP/all.tsv"
@@ -85,6 +91,35 @@ else
 fi
 awk -F'\t' 'NF >= 13 || /^#/ || NF == 0 { next } { bad = 1 } END { exit bad }' "$TMP/all.tsv" \
   || die "a raw request line has fewer than 13 fields"
+# Scale lines (burst raw/scale-w<W>.tsv and idle trickle raw/scale-idle-w<W>.tsv).
+V_FILES=("$RAW"/scale-w*.tsv "$RAW"/scale-idle-w*.tsv)
+if [[ ${#V_FILES[@]} -gt 0 ]]; then
+  awk -F'\t' '/^#/ || NF == 0 || NF >= 10 { next } { bad = 1 } END { exit bad }' "${V_FILES[@]}" \
+    || die "a raw scale line has fewer than 10 fields"
+fi
+# Level and phase rows, in the exact layout run-load-d.sh writes: levels.tsv 8 fields (level >= 1,
+# planned >= 0, duration_s '-' or >= 0, start and end UTC, start and end epoch ms, status);
+# phases.tsv 7 fields (phase name, planned >= 0, start and end UTC, start and end epoch ms, status).
+# Every malformed row is refused; none is skipped.
+row_check() { # <file> <expected fields> <kind>
+  awk -F'\t' -v nf="$2" -v kind="$3" '
+    function int_ok(x) { return x ~ /^[0-9]+$/ }
+    function utc_ok(x) { return x ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9](\.[0-9]+)?Z$/ }
+    /^#/ { next }
+    { ok = (NF == nf)
+      if (ok && kind == "level") ok = ($1 ~ /^[1-9][0-9]*$/) && int_ok($2) && ($3 == "-" || int_ok($3)) \
+        && utc_ok($4) && utc_ok($5) && int_ok($6) && int_ok($7) && ($8 ~ /^[a-z][a-z-]*$/)
+      if (ok && kind == "phase") ok = ($1 ~ /^[a-z][a-z-]*$/) && int_ok($2) && utc_ok($3) && utc_ok($4) \
+        && int_ok($5) && int_ok($6) && ($7 ~ /^[a-z][a-z-]*$/)
+      if (!ok) { printf "line %d\n", FNR; bad = 1; exit } }
+    END { exit bad }' "$1"
+}
+bad_at="$(row_check "$RAW/levels.tsv" 8 level)" || die "raw/levels.tsv row is short or malformed ($bad_at)"
+if [[ -f "$RAW/phases.tsv" ]]; then
+  bad_at="$(row_check "$RAW/phases.tsv" 7 phase)" || die "raw/phases.tsv row is short or malformed ($bad_at)"
+fi
+
+mkdir -- "$OUT" 2>/dev/null || die "cannot create output directory: $OUT"
 
 # Nearest-rank percentile of a numerically sorted one-column file: rank ceil(p * n / 100).
 pct() { # <sorted file> <p>
@@ -148,8 +183,6 @@ if [[ ${#SCALE_FILES[@]} -gt 0 ]]; then
     if [[ "$sp" == burst ]]; then SP_FILES=("$RAW"/scale-w*.tsv); else SP_FILES=("$RAW"/scale-idle-w*.tsv); fi
     [[ ${#SP_FILES[@]} -gt 0 ]] || continue
     awk -F'\t' '!/^#/ && NF > 0' "${SP_FILES[@]}" > "$TMP/scale.tsv"
-    awk -F'\t' 'NF >= 10 || NF == 0 { next } { bad = 1 } END { exit bad }' "$TMP/scale.tsv" \
-      || die "a raw scale line has fewer than 10 fields"
     awk -F'\t' -v P="$sp" '{ m = substr($4, 1, 16); s[m]++
         if ($8 == 0 && $9 == 200) o[m]++; else if ($8 == 0) h[m]++; else if ($8 == 28) t[m]++; else c[m]++ }
       END { for (m in s) printf "%s\t%s\t%d\t%d\t%d\t%d\t%d\n", P, m, s[m], o[m], h[m], t[m], c[m] }' "$TMP/scale.tsv" \

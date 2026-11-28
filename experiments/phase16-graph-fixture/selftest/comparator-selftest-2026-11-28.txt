@@ -1,0 +1,34 @@
+# Command (2026-11-28, experiment-engineer, local, offline): bash experiments/phase16-graph-fixture/test-compare-graph.sh
+# Exit status: 0. Test evidence only: the raw files are SYNTHETIC, generated from expected.tsv in a temporary directory outside the repository and deleted on exit. This approves nothing and is not a result.
+# Output, unmodified:
+==> comparator experiments/phase16-graph-fixture/compare-graph.sh sha256 7a6cdc71b1374fe994bd6c53fc57089be3c880db79f440749dc15b6d73a7bf16 (tested as a byte-identical copy)
+==> expected experiments/phase16-graph-fixture/expected.tsv sha256 b889f951d8b84908e92bf48114cf0161ee5f8054eb985b7c531a8dbf39bce6ce
+PASS 1 comparator exit 0 on the synthetic run
+PASS 1 result counts MATCH=82 only
+PASS 1 caveat: hand-derived by the same project
+PASS 1 caveat: spec assertions read first
+PASS 1 caveat: 82 = 52 counter + 13 edge + 17 node (read from expected.tsv)
+PASS 1 caveat: what it does not show
+PASS 1 results marked exploratory
+PASS 2 second comparison byte-identical
+PASS 2 --out fresh directory byte-identical
+PASS 3 perturbed run: MATCH=79 MISMATCH=1 MISSING=2 UNEXPECTED=1
+PASS 4 no dump: MATCH=52 NOT_COMPARED=30
+PASS 5 raw file not matching SHA256SUMS refused (exit 1, no tables)
+PASS 5 missing _RUN.json refused (exit 1, no tables)
+PASS 5 dump without labels refused (exit 1, no tables)
+PASS 5 labels without dump refused (exit 1, no tables)
+PASS 5 raw file not listed in SHA256SUMS (extra file) refused (exit 1, no tables)
+PASS 5 _RUN.json not listed in SHA256SUMS refused (exit 1, no tables)
+PASS 5 repeated counter name (same value) refused (exit 1, no tables)
+PASS 5 malformed dump line refused (exit 1, no tables)
+PASS 5 empty window field refused (exit 1, no tables)
+PASS 5 empty ID field refused (exit 1, no tables)
+PASS 5 duplicate edge (same window and pair, reversed order) refused (exit 1, no tables)
+PASS 5 duplicate node (same window and ID) refused (exit 1, no tables)
+PASS 5 duplicate label ID refused (exit 1, no tables)
+PASS 5 duplicate label refused (exit 1, no tables)
+PASS 5 labels line with the wrong field count refused (exit 1, no tables)
+PASS 5 expected.tsv not matching its pin refused (exit 1, no tables)
+PASS 6 experiments/ file hashes and git status unchanged
+==> RESULT comparator self-test PASS (28 checks)

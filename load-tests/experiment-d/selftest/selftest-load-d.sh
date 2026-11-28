@@ -5,7 +5,8 @@
 # PATH, and every target is a loopback URL the stub never connects to.
 #
 # Usage (from the repository root): bash load-tests/experiment-d/selftest/selftest-load-d.sh [work dir]
-#   work dir: a NEW empty directory for test output (default: a mktemp -d directory). Nothing is
+#   work dir: a NEW empty directory for test output, outside the repository (refused, exit 2,
+#   when it resolves inside it; default: a mktemp -d directory). Nothing is
 #   written inside the repository.
 #
 # Covers: query and scale caps (burst plus idle trickle; runner and manifest bounds, INFERRED
@@ -28,6 +29,23 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 D="$(cd "$HERE/.." && pwd -P)"
 RUNNER="$D/run-load-d.sh"
 COLLECTOR="$D/collect-load-d.sh"
+REPO="$(cd "$D/../.." && pwd -P)"
+# real_path <path>: the physical path of <path>, which need not exist yet (its nearest existing
+# ancestor is resolved with pwd -P and the rest is appended). Creates nothing.
+real_path() {
+  local p="$1" rest=""
+  [[ "$p" == /* ]] || p="$PWD/$p"
+  while [[ ! -d "$p" ]]; do rest="/${p##*/}$rest"; p="${p%/*}"; [[ -n "$p" ]] || p="/"; done
+  printf '%s%s\n' "$(cd "$p" && pwd -P)" "$rest"
+}
+if [[ -n "${1:-}" ]]; then
+  # A user-supplied work dir must lie outside the repository (compared case-insensitively, for
+  # Windows file systems); checked before anything is created.
+  WR="$(real_path "$1")"
+  case "$WR/" in */./* | */../*) echo "work dir has '.' or '..' after a component that does not exist: $1" >&2; exit 2 ;; esac
+  case "${WR,,}/" in "${REPO,,}"/*) echo "work dir is inside the repository ($REPO): $1" >&2; exit 2 ;; esac
+fi
+[[ "${SELFTEST_LOAD_D_WORKDIR_CHECK_ONLY:-}" == 1 ]] && { echo "work dir check passed: ${1:-<mktemp>}"; exit 0; }
 W="${1:-$(mktemp -d)}"
 [[ -e "$W" && -n "$(ls -A "$W" 2>/dev/null)" ]] && { echo "work dir not empty: $W" >&2; exit 2; }
 mkdir -p "$W/bin" "$W/logs" "$W/ctl" "$W/failbin"
@@ -364,23 +382,81 @@ check "no ok request: ok percentiles are '-' (NO RESULT), interrupted level kept
 check "summary.md marks NO RESULT and the interrupted status" bash -c 'grep -q "NO RESULT" "$0" && grep -q "interrupted" "$0"' "$P/derived/summary.md"
 check "errors: level 9 broken down as curl_exit_7, http_502, http_504" bash -c \
   'grep -q "^9	curl_exit_7	1	0.3333$" "$0" && grep -q "^9	http_502	1	0.3333$" "$0" && grep -q "^9	http_504	1	0.3333$" "$0" && grep -q "^7	timeout	2	0.0190$" "$0" && grep -q "^7	http_503	3	0.0286$" "$0"' "$P/derived/errors.tsv"
+before_d="$(cd "$P/derived" && sha256sum ./* | sort)"
 bash "$COLLECTOR" "$P" >"$W/pct2.out" 2>&1; rc=$?
-check "collector: refuses to overwrite derived/ (exit 3; got $rc)" test "$rc" -eq 3
+check "collector: refuses to overwrite derived/, content unchanged (exit 3; got $rc)" bash -c \
+  '[[ $0 -eq 3 ]] && [[ "$(cd "$1" && sha256sum ./* | sort)" == "$2" ]]' "$rc" "$P/derived" "$before_d"
 bash "$COLLECTOR" "$P" --out "$W/pct/rederived" >/dev/null 2>&1
 check "collector: re-derivation into a fresh directory is byte-identical" bash -c \
   'for f in summary.tsv errors.tsv summary.md; do cmp -s "$0/derived/$f" "$1/$f" || exit 1; done' "$P" "$W/pct/rederived"
-cp -r "$P" "$W/pct/tampered"; rm -rf "$W/pct/tampered/derived"; chmod -R u+w "$W/pct/tampered"
+# refused <description> <expected stderr text> <run dir>: the collector exits 3, names the reason,
+# and leaves no output directory (neither the default derived/ nor an explicit --out directory).
+refused() {
+  local rc
+  bash "$COLLECTOR" "$3" >"$3.out" 2>&1; rc=$?
+  check "collector: $1 refused, no derived/ directory left (exit 3; got $rc)" bash -c \
+    '[[ $0 -eq 3 ]] && grep -qF -- "$1" "$2.out" && [[ ! -e "$2/derived" ]]' "$rc" "$2" "$3"
+  bash "$COLLECTOR" "$3" --out "$3-out" >"$3.out2" 2>&1; rc=$?
+  check "collector: $1 refused with --out, no --out directory left (exit 3; got $rc)" bash -c \
+    '[[ $0 -eq 3 ]] && [[ ! -e "$1-out" ]]' "$rc" "$3"
+}
+fresh() { cp -r "$1" "$2"; rm -rf "$2/derived"; chmod -R u+w "$2"; }
+fresh "$P" "$W/pct/tampered"
 sed -i 's/\t0\.050\t-$/\t0.051\t-/' "$W/pct/tampered/raw/requests-c7-w0.tsv"
-bash "$COLLECTOR" "$W/pct/tampered" >"$W/tamper.out" 2>&1; rc=$?
-check "collector: altered raw line refused (exit 3; got $rc)" test "$rc" -eq 3 -a ! -e "$W/pct/tampered/derived"
-cp -r "$P" "$W/pct/extra"; rm -rf "$W/pct/extra/derived"; chmod -R u+w "$W/pct/extra"
+refused "altered raw line" "raw files do not match raw/SHA256SUMS" "$W/pct/tampered"
+fresh "$P" "$W/pct/extra"
 printf '#x\n7\t0\t999\t0\tr\ta\tb\t1\t2\t0\t200\t0.001\t-\n' > "$W/pct/extra/raw/requests-c7-w1.tsv"
-bash "$COLLECTOR" "$W/pct/extra" >"$W/extra.out" 2>&1; rc=$?
-check "collector: unlisted raw requests file refused (exit 3; got $rc)" test "$rc" -eq 3
-cp -r "$R" "$W/pct/e2e-copy"; rm -rf "$W/pct/e2e-copy/derived"; chmod -R u+w "$W/pct/e2e-copy"
+refused "unlisted raw requests file" "raw file not listed in SHA256SUMS: requests-c7-w1.tsv" "$W/pct/extra"
+fresh "$R" "$W/pct/e2e-copy"
 printf '#x\n0\t9\t0\ta\tb\t1\t2\t0\t200\t0.004\n' > "$W/pct/e2e-copy/raw/scale-w9.tsv"
-bash "$COLLECTOR" "$W/pct/e2e-copy" >"$W/extra2.out" 2>&1; rc=$?
-check "collector: unlisted raw scale file refused (exit 3; got $rc)" test "$rc" -eq 3
+refused "unlisted raw scale file" "raw file not listed in SHA256SUMS: scale-w9.tsv" "$W/pct/e2e-copy"
+fresh "$P" "$W/pct/nosums"; rm -f "$W/pct/nosums/raw/SHA256SUMS"
+refused "missing raw/SHA256SUMS" "raw/SHA256SUMS missing" "$W/pct/nosums"
+fresh "$P" "$W/pct/nolevels"; rm -f "$W/pct/nolevels/raw/levels.tsv"
+refused "missing raw/levels.tsv" "raw/levels.tsv missing" "$W/pct/nolevels"
+fresh "$P" "$W/pct/noraw"; rm -rf "$W/pct/noraw/raw"
+refused "missing raw/ directory" "no raw directory" "$W/pct/noraw"
+fresh "$P" "$W/pct/short"
+printf '#x\n7\t0\t999\t0\tr\ta\tb\n' > "$W/pct/short/raw/requests-c7-w1.tsv"
+(cd "$W/pct/short/raw" && sha256sum levels.tsv requests-c7-w0.tsv requests-c7-w1.tsv > SHA256SUMS)
+refused "a hashed raw request line with fewer than 13 fields" "a raw request line has fewer than 13 fields" "$W/pct/short"
+fresh "$R" "$W/pct/shortscale"
+printf '#x\n0\t9\t0\ta\tb\t1\t2\n' > "$W/pct/shortscale/raw/scale-idle-w9.tsv"
+(cd "$W/pct/shortscale/raw" && sha256sum scale-idle-w9.tsv >> SHA256SUMS)
+refused "a hashed raw scale line with fewer than 10 fields" "a raw scale line has fewer than 10 fields" "$W/pct/shortscale"
+# rehash <run dir>: rewrite raw/SHA256SUMS over the files it already lists (after an edit).
+rehash() { (cd "$1/raw" && awk '{ n = $2; sub(/^\*/, "", n); print n }' SHA256SUMS > "$1.list" && xargs sha256sum < "$1.list" > SHA256SUMS); }
+fresh "$P" "$W/pct/lvshort"
+awk -F'\t' -v OFS='\t' '!/^#/ && !d { NF = 7; d = 1 } 1' "$P/raw/levels.tsv" > "$W/pct/lvshort/raw/levels.tsv"; rehash "$W/pct/lvshort"
+refused "a hashed raw/levels.tsv row with 7 fields" "raw/levels.tsv row is short or malformed" "$W/pct/lvshort"
+fresh "$P" "$W/pct/lvms"
+awk -F'\t' -v OFS='\t' '!/^#/ && !d { $6 = "x" ; d = 1 } 1' "$P/raw/levels.tsv" > "$W/pct/lvms/raw/levels.tsv"; rehash "$W/pct/lvms"
+refused "a hashed raw/levels.tsv row with a non-numeric start_ms" "raw/levels.tsv row is short or malformed" "$W/pct/lvms"
+fresh "$P" "$W/pct/lvutc"
+awk -F'\t' -v OFS='\t' '!/^#/ && !d { $4 = "2026-11-28 00:00:00"; d = 1 } 1' "$P/raw/levels.tsv" > "$W/pct/lvutc/raw/levels.tsv"; rehash "$W/pct/lvutc"
+refused "a hashed raw/levels.tsv row with a non-UTC start time" "raw/levels.tsv row is short or malformed" "$W/pct/lvutc"
+fresh "$R" "$W/pct/phshort"
+awk -F'\t' -v OFS='\t' '$1 == "scale-burst" { NF = 6 } 1' "$R/raw/phases.tsv" > "$W/pct/phshort/raw/phases.tsv"; rehash "$W/pct/phshort"
+refused "a hashed raw/phases.tsv row with 6 fields" "raw/phases.tsv row is short or malformed" "$W/pct/phshort"
+fresh "$R" "$W/pct/phplan"
+awk -F'\t' -v OFS='\t' '$1 == "query" { $2 = "many" } 1' "$R/raw/phases.tsv" > "$W/pct/phplan/raw/phases.tsv"; rehash "$W/pct/phplan"
+refused "a hashed raw/phases.tsv row with a non-numeric planned count" "raw/phases.tsv row is short or malformed" "$W/pct/phplan"
+fresh "$P" "$W/pct/noparent"
+bash "$COLLECTOR" "$W/pct/noparent" --out "$W/pct/no-such-parent/out" >"$W/noparent.out" 2>&1; rc=$?
+check "collector: --out under a missing parent refused with exit 3, nothing created (got $rc)" bash -c \
+  '[[ $0 -eq 3 ]] && grep -q "output parent directory does not exist" "$1" && [[ ! -e "$2" ]]' "$rc" "$W/noparent.out" "$W/pct/no-such-parent"
+# Work dir location (F13): checked in a work-dir-check-only mode, so no nested self-test runs.
+wd() { SELFTEST_LOAD_D_WORKDIR_CHECK_ONLY=1 bash "$HERE/selftest-load-d.sh" "$1" >"$W/wd.out" 2>&1; }
+wd "$REPO/load-tests/selftest-wd-probe/w"; rc=$?
+check "work dir: a directory inside the repository is refused (exit 2; got $rc), nothing created" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "inside the repository" "$1" && [[ ! -e "$2" ]]' "$rc" "$W/wd.out" "$REPO/load-tests/selftest-wd-probe"
+wd "$REPO/../${REPO##*/}/load-tests/selftest-wd-probe"; rc=$?
+check "work dir: an in-repository path reached through '..' is refused (exit 2; got $rc)" test "$rc" -eq 2
+wd "$W/wd-nx/../../wd-probe"; rc=$?
+check "work dir: '..' after a component that does not exist is refused (exit 2; got $rc)" test "$rc" -eq 2
+wd "$W/wd-probe/new"; rc=$?
+check "work dir: a new path outside the repository passes the check (exit 0; got $rc), nothing created" \
+  test "$rc" -eq 0 -a ! -e "$W/wd-probe"
 indep="$(cat "$R"/raw/requests-*.tsv | grep -v '^#' | awk -F'\t' '{ s[$1]++; if ($10 == 0 && $11 == 200) o[$1]++ } END { for (l in s) print l, s[l], o[l] + 0 }' | sort)"
 fromsum="$(awk -F'\t' 'NR > 1 { print $1, $3, $4 }' "$R/derived/summary.tsv" | sort)"
 check "e2e: summary sent/ok equal an independent count of the raw lines" test "$indep" == "$fromsum"

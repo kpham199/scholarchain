@@ -69,7 +69,7 @@ runner: human-alb
 script: load-tests/experiment-d/run-load-d.sh
 script_sha256: 70e9a700ef4cadc8ca139ebfd69ec23c27191667a0d21029bf4fb8ed3441c8d6
 collector: load-tests/experiment-d/collect-load-d.sh
-collector_sha256: e4ea527979ad9562c68d94849380a8e0fb719c8a4f2a9dbfe9f10f27fd641e85
+collector_sha256: 50df5aa6426e48388fee294340606446c91b0d76b910132c4e33b875353a6ef6
 script_args: --target <ALB https URL> --graph-run-id <served graph run> --phases query,scale
 dataset_type: repo-file
 dataset_id: load-tests/experiment-d/questions.txt

@@ -44,13 +44,13 @@
 # Teardown procedure (all steps by the human, in their own terminal):
 #   0. Export SCHOLARCHAIN_BACKEND_CONFIG and SCHOLARCHAIN_LOCAL_TFVARS (out-of-repo files, see
 #      scripts/deploy/lib/common.sh).
-#   1. Set cleanup_mode = true in environments/<env>.tfvars, run scripts/deploy/plan.sh, review
-#      the plan (it lists SAFETY-REDUCING items) and apply it:
+#   1. Set cleanup_mode = true in environments/<env>.tfvars and commit that change
+#      (scripts/deploy/plan.sh and this script refuse uncommitted changes under infra/terraform).
+#   2. Run scripts/deploy/plan.sh, review the plan (it lists SAFETY-REDUCING items) and apply it:
 #          terraform -chdir=infra/terraform apply plans/<file>.tfplan
 #      This lifts the safeguards: DynamoDB and Neptune deletion protection, Neptune final
 #      snapshot, ALB deletion protection, the S3 Vectors deny-delete policy, and it allows forced
 #      deletion of non-empty S3 buckets, vector buckets and ECR repositories.
-#   2. Commit that tfvars change (step 3 refuses a dirty tree).
 #   3. Run this script in LIST mode and keep its output as the record of what will be deleted.
 #   4. Run it with --prepare-teardown-plan and review the plan file.
 #   5. Run the apply command this script prints:

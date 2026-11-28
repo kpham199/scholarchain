@@ -1,71 +1,74 @@
-# ScholarChain deliverable index (DRAFT skeleton)
+# ScholarChain deliverable checklist (Phase 17, DRAFT)
 
-Status: DRAFT, written by documentation-engineer in early Phase 17 from the repository state of 2026-11-27 (HEAD `c14a61f` plus an uncommitted Phase 13b working tree). No Phase 14, 15, 16 or 17 run directory exists under `docs/agent-runs/`.
+Status: DRAFT, revised by documentation-engineer on 2026-11-28 (replaces the early Phase 17 skeleton written at `c14a61f`). Not reviewed. The course requirements themselves are defined in the human's course specification, outside the repository (`docs/agent-runs/phase-17/phase15-16-status.md:5`). Where a requirement's wording is not in the repository, the row says "definition outside repo: course spec" instead of guessing it.
 
-Status values (exactly one per row):
-
-- **done**: committed, with a signed phase gate.
-- **draft**: written but not reviewed or gated.
-- **waiting on 13b**: depends on the uncommitted Phase 13b work (production storage adapters, `LoaderMain`, the Voyage and Anthropic providers, secrets injection, the DynamoDB audit table).
-- **waiting on live run**: needs an approved run in `dev` or a measured experiment that has not happened.
-
-"done" means accepted at a gate. Most gates are ACCEPT WITH CONDITIONS, and their open conditions are listed in the gate files.
+Status values: **done** (committed, with a signed phase gate; most gates are ACCEPT WITH CONDITIONS, and their conditions are in the gate file) · **draft** (written, not reviewed or gated) · **PENDING** (not yet produced; the note says what fills it) · **not run** (not built; reported as a limitation).
 
 ## 1. Code and data
 
-| Deliverable | Path | Status | Evidence / note |
+| Requirement | Path | Status | Evidence / note |
 |---|---|---|---|
-| Dataset manifest, samples, scripts, schemas | `datasets/**` | done | `docs/agent-runs/phase-03/human-gate.md`, `phase-04/human-gate.md`, `phase-05/human-gate.md` |
-| Core contracts (records, IDs, serialization, load manifest) | `modules/core/**` | waiting on 13b | Accepted through Phases 3-7. `Config.scala`, `scholarchain-defaults.json` and `ConfigContractSpec.scala` have uncommitted 13b changes (git status) |
-| Hadoop MapReduce pipeline | `modules/hadoop/**` | done | `phase-04/human-gate.md` (commit `0db1d787`) |
-| Entity resolution and gold set | `modules/entity-resolution/**` | done | `phase-05/human-gate.md`; repairs in `phase-11b/human-gate.md` (PARTIAL, N2-N5 open) |
-| Spark temporal coauthorship graph and analytics | `modules/spark/**` | done | `phase-06/human-gate.md`; SP-1 in `phase-11b/human-gate.md` |
-| Store adapters and loaders | `modules/storage/**` | waiting on 13b | `phase-07/human-gate.md`, `phase-08/human-gate.md`; production adapters and `LoaderMain` uncommitted |
-| Graph-RAG runtime | `modules/rag/**` | waiting on 13b | `phase-09/human-gate.md`; live model providers are 13b work; R-1, RR2-F1 and RR2-F2 open (`phase-11/human-gate.md` line 351) |
-| REST microservices | `modules/services/**` | waiting on 13b | `phase-10/human-gate.md`; `/readyz` answers 503 until production adapters exist (`scripts/smoke/smoke-test.sh:26-29`); N1 MAJOR open (`phase-11b/human-gate.md` line 94) |
-| Adversarial test suite | `tests/**` | done | `phase-11/human-gate.md`, `phase-11b/human-gate.md` (Spark from `tests/` BLOCKED, line 113) |
+| Dataset manifest, samples, schemas, licenses | `datasets/**` | done | `docs/agent-runs/phase-03/human-gate.md`, `phase-04/`, `phase-05/` |
+| Core contracts | `modules/core/**` | done | Phases 3-7 gates; 13b changes accepted in `docs/agent-runs/phase-13b/human-gate.md:4,129` |
+| Hadoop MapReduce pipeline | `modules/hadoop/**` | done | `docs/agent-runs/phase-04/human-gate.md` |
+| Entity resolution and gold set | `modules/entity-resolution/**` | done | `phase-05/human-gate.md`; ER-2 repair in `phase-11b/human-gate.md:60-86`; N2-N14 open (`:192`) |
+| Spark temporal graph and analytics | `modules/spark/**` | done | `phase-06/human-gate.md`; SP-1 in `phase-11b/human-gate.md` |
+| Store adapters, loaders, embeddings | `modules/storage/**` | done | `phase-07/`, `phase-08/`, `phase-13b/human-gate.md` |
+| Graph-RAG runtime | `modules/rag/**` | done | `phase-09/human-gate.md`; Phase 11 condition 1 (R-1, RR2-F1, RR2-F2) gates live semantic claims (reminder in `docs/agent-runs/phase-16/er-gold-runs/phase16-er-gold-20261128T145203Z-3403d111bdeb/run-record.json:36`) |
+| REST microservices | `modules/services/**` | done | `phase-10/`, `phase-13b/`; N1 MAJOR gates live `/v1/graph/**` (`phase-11b/human-gate.md:180`) |
+| Adversarial tests | `tests/**` | done | `phase-11/`, `phase-11b/human-gate.md`; Spark categories open (`:188`) |
 
 ## 2. Infrastructure and automation
 
-| Deliverable | Path | Status | Evidence / note |
+| Requirement | Path | Status | Evidence / note |
 |---|---|---|---|
-| Terraform (validated, plan only) | `infra/terraform/**` | done | `phase-12/human-gate.md` (commit `d3c2df5f`) |
-| Terraform plan and its archived checksum | `infra/terraform/plans/` (produced by `scripts/deploy/plan.sh`) | waiting on live run | `phase-13/human-gate.md` spec gate table: NOT MET, needs a live plan |
-| `scripts/check.sh` | `scripts/check.sh` | done | `phase-13/human-gate.md`; default-Windows-clone re-run after `c14a61f`: not yet run |
-| `scripts/package.sh` | `scripts/package.sh` | done | `phase-13/human-gate.md`; image build UNVERIFIED (no Docker); no loader image (line 134) |
-| Plan, deploy, rollback | `scripts/deploy/{plan,deploy,rollback}.sh` | waiting on live run | `phase-12/human-gate.md`; live paths UNVERIFIED (`phase-13/human-gate.md` condition 3) |
-| Smoke test | `scripts/smoke/smoke-test.sh` | waiting on 13b | PARTIAL: no query, evidence, idempotency or error-path steps (`phase-13/human-gate.md` condition 4) |
-| Bounded pipeline | `scripts/reproduce/run-bounded-pipeline.sh` | waiting on live run | `phase-13/human-gate.md` condition 3 |
-| Experiment runner | `scripts/experiment/run-experiment.sh` | waiting on live run | F4 tightening required before the first approved experiment (`phase-13/human-gate.md` condition 1) |
-| Evidence archiver | `scripts/evidence/archive-evidence.sh` | done | `phase-13/human-gate.md` (local directory only; no S3 upload) |
-| Cleanup (human only) | `scripts/cleanup/cleanup.sh` | waiting on live run | `phase-12/human-gate.md` |
-| CI workflow (optional) | `.github/workflows/check.yml` | waiting on live run | Kept (`phase-13/human-gate.md` condition 6); a clean-runner result is not filed |
-| Deployment execution reports | `reports/deployments/**` | waiting on live run | Phase 14 not started |
-| Release records | `reports/releases/**` | waiting on live run | Phase 14/17 not started |
+| Terraform (plan only) | `infra/terraform/**` | done | `phase-12/human-gate.md`; never applied |
+| Experiment D overlay | `infra/terraform/environments/dev.experiment-d.tfvars.example` | done (template) | used only in the Sunday window (`docs/runbook-sunday.md`) |
+| Check, package | `scripts/check.sh`, `scripts/package.sh` | done | `phase-13/human-gate.md`; first real `docker build` UNVERIFIED (`phase-13b/human-gate.md:9`) |
+| Plan, deploy, rollback, smoke, query smoke | `scripts/deploy/*.sh`, `scripts/smoke/*.sh` | done (scripts), live PENDING | never run against `dev` (`docs/runbook.md` sections 3-4) |
+| Bounded pipeline | `scripts/reproduce/run-bounded-pipeline.sh` | done (script), live PENDING | needs EMR enabled and a cost approval (`run-bounded-pipeline.sh:8-15`) |
+| Experiment runner | `scripts/experiment/run-experiment.sh` | done | self-test 40 passed, 0 failed (`docs/agent-runs/phase-16/logs/selftest-new/verify.log:42`) |
+| Evidence archive, scale-window collector | `scripts/evidence/archive-evidence.sh`, `collect-scale-window.sh` | done (scripts) | collector rows ratified at 13b (`phase-13b/human-gate.md:4`); `docs/agents.md:159-160` still says PROPOSED (drift, `needs-human.md:26`) |
+| Release manifest generator | `scripts/evidence/release-manifest.sh` | draft, unreviewed | infra-engineer; prints a DRAFT manifest from committed blobs, no network or AWS (`release-manifest.sh:2-11`) |
+| Cleanup (human only) | `scripts/cleanup/cleanup.sh` | done (script), live PENDING | `docs/runbook.md` section 9 |
+| Deployment reports, release records | `reports/deployments/**`, `reports/releases/**` | **PENDING** | only `.gitkeep`; written by deploy-engineer after the Sunday deploy |
 
-## 3. Experiments and evaluation
+## 3. Experiments and evaluation (definitions outside repo: course spec)
 
-| Deliverable | Path | Status | Evidence / note |
+| Requirement | Path | Status | Evidence / note |
 |---|---|---|---|
-| Data and elasticity experiments (manifests, raw outputs) | `experiments/**` | waiting on live run | Only `.gitkeep`; no manifest written; not yet run |
-| Load tests | `load-tests/**` | waiting on live run | Only `.gitkeep`; not yet run |
-| Entity-resolution evaluation (local, gold set) | `docs/agent-runs/phase-05/evaluation-raw.txt`, `phase-11b/evaluation-raw-11b.txt` | done | `phase-05/human-gate.md` lines 172-176; `phase-11b/human-gate.md` lines 60-86 |
-| Graph-RAG evaluation (Phase 16) | not yet assigned a path | waiting on 13b | Needs live model providers; not yet run |
+| Exp A: Hadoop and Spark baseline | none | not run | `phase15-16-status.md:11` |
+| Exp B: Hadoop and Spark burst | none | not run | `phase15-16-status.md:12` |
+| Exp C: embedding backlog | none | not run | `phase15-16-status.md:13` |
+| Exp D: query load and elasticity | `load-tests/experiment-d/**` | **PENDING** | built; manifest `approval: draft` (`manifest.txt:66`); Sunday window |
+| Exp E: retrieval modes | none | not run | `phase15-16-status.md:15` |
+| Exp F: failure and recovery | none | not run | `phase15-16-status.md:16` |
+| G1: entity resolution | `docs/agent-runs/phase-16/er-gold-runs/` | done (exploratory) | 2 runs; `docs/results.md` G1; not "reported" until a `CONDITIONS-CLEARED` line (`experiments/README.md:53-56`) |
+| G2: graph correctness | `experiments/phase16-graph-fixture/**` | **PENDING** | built, offline-tested, not run; needs commit and approval (`needs-human.md:24`) |
+| G3: retrieval metrics | none | not run | `phase15-16-status.md:19` |
+| G4: answer quality | none | not run | `phase15-16-status.md:20` |
+| G5: performance and elasticity | = Exp D | **PENDING** | recovery time has no source (Exp F not built) |
+| G6: agentic factory | `docs/factory-statistics.md` | draft | Phases 0-13 and 11b only, unreviewed (`factory-statistics.md:3`) |
+| G7: reproducibility | `docs/agent-runs/phase-16/logs/sbt-check-run01-bx4vppgc4.log` | partial; fresh clone **PENDING** | `sbt check` success at log line 6415; fresh-clone build Monday (`phase-13b/human-gate.md:12`) |
 
-## 4. Documentation
+## 4. Documentation and Phase 17 documents
 
-| Deliverable | Path | Status | Evidence / note |
+| Document | Path | Status | Note |
 |---|---|---|---|
-| README | `README.md` | waiting on 13b | Has uncommitted working-tree changes (git status); must cite the real script paths (`phase-13/human-gate.md` line 135) |
-| Threat model | `docs/threat-model.md` | draft | This phase |
-| Runbook | `docs/runbook.md` | draft | This phase |
-| Data lineage | `docs/data-lineage.md` | draft | This phase |
-| Deliverable index | `docs/deliverables.md` | draft | This file |
-| Final report | `docs/final-report/**` | waiting on live run | Only `.gitkeep`; needs experiment and evaluation results |
-| Architecture diagrams | `docs/diagrams/**` | waiting on 13b | Only `.gitkeep`; the storage, loader and runtime boundaries are changing in 13b |
-| Demo script | `docs/demo/**` | waiting on live run | Only `.gitkeep`; must use the same scripts as the README (`phase-13/human-gate.md` spec gate table) |
-| Factory statistics (Phase 16 group 6) | `docs/factory-statistics.md` | draft | Computed read-only by experiment-engineer at `c14a61f`; filed verbatim by documentation-engineer at the human's direction (2026-11-27). Not reviewed; severity tallies are hand counts |
-| Phase run records and gates, 00-13 and 11b | `docs/agent-runs/**` | done | `human-gate.md` and `commit.txt` per phase. Phase 9 and 12 `human-gate.md` line 5 still says "AWAITING HUMAN SIGNATURE" although their Signature sections are signed |
-| Evidence format | `docs/agent-runs/README.md` | done | Phase 1 |
-| Authority matrix | `docs/agents.md` | done | Owned by factory-engineer; sections 3-10 still marked "pending ratification" in the file header |
-| Incident records | `docs/incidents/**` | waiting on live run | Owned by incident-responder; none exist |
+| README | `README.md` | draft | limitations section 5 (`README.md:358`); not reviewed at a gate |
+| Architecture, API routes, threat model, data lineage | `docs/architecture.md`, `docs/api-routes.md`, `docs/threat-model.md`, `docs/data-lineage.md` | draft | each header says DRAFT |
+| Runbook | `docs/runbook.md` | draft | live steps not yet run |
+| Results | `docs/results.md` | draft | G1 filled; others PENDING / not run |
+| Deliverable checklist | `docs/deliverables.md` | draft | this file |
+| Release manifest | `docs/agent-runs/phase-17/release-manifest-DRAFT.txt` | draft, unreviewed | generated by `scripts/evidence/release-manifest.sh` at commit `ba29d1f`, 141 files (`release-manifest-DRAFT.txt:2-3,8`); not a release record |
+| Demo video script | `docs/demo/demo-video-script.md` | draft | Sunday shots PENDING |
+| Sunday deploy and teardown checklist | `docs/runbook-sunday.md` | draft | not run |
+| Pre-flight checklist | `docs/preflight-checklist.md` | draft | not run |
+| Secret and privacy scan | `docs/agent-runs/phase-17/secret-scan.md` | done (report); 2 scans **PENDING** | the human runs the two blocked scans (`needs-human.md:15-18`) |
+| Fresh-clone rehearsal | path not yet bound | **PENDING** | Monday; Phase 17 task 7 |
+| Progress log | `docs/agent-runs/phase-17/progress.md` | draft | tasks 1, 2 and 5 logged (`progress.md:5,12,18`) |
+| Needs-human list | `docs/agent-runs/phase-17/needs-human.md` | draft | open decisions |
+| Final report | `docs/final-report/**` | **PENDING** | only `.gitkeep`; needs Sunday and Monday results |
+| Architecture diagrams | `docs/diagrams/**` | **PENDING** | only `.gitkeep` |
+| Phase run records and gates | `docs/agent-runs/**` | done to Phase 16; Phase 17 gate **PENDING** | `human-gate.md` per phase |
+| Phase 15/16 definitions in repo | `docs/agent-runs/phase-15/prompt.md`, `phase-16/prompt.md` | **PENDING** | recommended in `needs-human.md:25` (the human pastes the course-spec lines) |

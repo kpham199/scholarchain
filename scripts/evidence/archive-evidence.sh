@@ -74,7 +74,9 @@
 #     redacted) after the name and secret-pattern screens (grep -a reads binary too).
 #   - E-mail addresses in copied text files are replaced by <redacted-email> (plan output can
 #     show alert subscription addresses). redacted=true means the copied bytes differ from the
-#     source (sourceSha256 != sha256) because of that replacement. Account IDs are kept: the
+#     source (sourceSha256 != sha256) because of that replacement (under Git Bash the
+#     replacement also drops the CR of CRLF lines). A text file with no address is copied byte
+#     for byte (redacted=false). Account IDs are kept: the
 #     target account is part of the record.
 #   Pattern screening is a safety net, not proof that a file holds no secret.
 #
@@ -363,6 +365,7 @@ INDEX=()
 #   - a binary experiment output (screened as BINARY) is copied byte for byte, binary=true;
 #   - every other source is text: e-mail addresses are replaced by <redacted-email>, and
 #     redacted=true means the copied bytes differ from the source because of that replacement.
+EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
 copy_item() {
   local cat="$1" src="$2" rel="$3" sum srcsum redacted=false binary=false screen="${ITEM_SCREEN[$2]:-}"
   srcsum="$(sha256sum "$src" | cut -d' ' -f1)"
@@ -378,8 +381,13 @@ copy_item() {
   if [ "$screen" = BINARY ]; then
     binary=true
     cp -- "$src" "$DEST/$rel"
+  elif ! grep -a -q -E -- "$EMAIL_RE" "$src"; then
+    # No e-mail address: copy byte for byte. (sed under Git Bash drops the CR of CRLF lines, so
+    # running it on every file changed CRLF files, e.g. jq output on Windows, and marked them
+    # redacted although nothing was redacted.)
+    cp -- "$src" "$DEST/$rel"
   else
-    sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<redacted-email>/g' "$src" >"$DEST/$rel"
+    sed -E "s/$EMAIL_RE/<redacted-email>/g" "$src" >"$DEST/$rel"
   fi
   sum="$(sha256sum "$DEST/$rel" | cut -d' ' -f1)"
   [ "$srcsum" = "$sum" ] || redacted=true

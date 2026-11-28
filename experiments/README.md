@@ -24,7 +24,9 @@ no network, and no embedding or LLM provider. Every run goes through
 - `expected.tsv`: hand-derived expected values (counters, edges, nodes per window).
 - `derivation.md`: the step-by-step derivation of every value in `expected.tsv`, and the independence statement.
 - `run-graph-fixture.sh`: the experiment. The owner's hook writes the fixture, the unchanged `scholarchain.spark.Main` runs on it, and the table dump follows. Every path handed to sbt is absolute and converted with `cygpath -m` when available (code-reviewer finding P2-1: the runner passes `{{RUN_DIR}}` as an MSYS `/c/...` path, MSYS does not convert it inside an sbt argument, and the Windows JVM would resolve it to `C:\c\...`, outside the run directory). A converted path containing whitespace is refused.
-- `compare-graph.sh`: the derived tables (`derived/comparison.tsv`, `derived/summary.md`), built from `raw/` and `expected.tsv`.
+- `compare-graph.sh`: the derived tables (`derived/comparison.tsv`, `derived/summary.md`), built from `raw/` and `expected.tsv`. It pins the sha256 of `expected.tsv` (82 checks: 52 counter, 13 edge, 17 node) and restates the caveat in `summary.md`: the expected values are hand-derived by this project, so a full MATCH shows only that the pipeline reproduces them on one small synthetic fixture.
+- `test-compare-graph.sh`: offline self-test of `compare-graph.sh` on synthetic raw files generated from `expected.tsv` in a temporary directory outside the repository; runs no pipeline, sbt, network or AWS.
+- `selftest/`: saved, unmodified output of the comparator self-test and of a `run-experiment.sh --dry-run` validation (2026-11-28); test evidence, not results.
 
 ## Run directory layout (both groups)
 
@@ -50,7 +52,7 @@ with `scripts/evidence/archive-evidence.sh`, or copy the run directory unchanged
 
 Both manifests say `results_use: exploratory`. Using the numbers as reported Phase 16 results needs
 `results_use: reported` plus `conditions_ref`. That is a human gate line
-`CONDITIONS-CLEARED <manifest> sha256=<hex>` recording the decision on Phase 11 condition 2. The human
+`CONDITIONS-CLEARED <manifest> sha256=<hex>` recording the decision on Phase 11b condition 2, which replaced Phase 11 condition 2 (`docs/agent-runs/phase-11b/human-gate.md` line 181: N2 fixed with a test, and decision 3 made). The human
 decides this.
 
 ## Independence rule: how each group meets it

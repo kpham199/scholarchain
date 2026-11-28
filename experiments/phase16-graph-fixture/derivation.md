@@ -13,6 +13,14 @@ the system under test.
 ## D1. Fixture (inputs only), transcribed from `PipelineSpec.writeFixture` with default `FixtureOpts()`
 
 Source lines: `PipelineSpec.scala` lines 27-86 (works, mentions, years) and 125-374 (records written).
+
+Revision note (2026-11-28, experiment-engineer): since commit f06d131 the fixture definition is no
+longer in `PipelineSpec.writeFixture`. It lives in `modules/spark/src/test/scala/PipelineFixture.scala`
+(shared by `PipelineSpec` and `FixtureWriter`; the manifest pins its sha256 as `dataset_sha256`).
+The line references above are kept as history: they point to `PipelineSpec.scala` as it was when
+this derivation was written (2026-11-27). This note changes no derived value, and `expected.tsv`
+is unchanged.
+
 Window policy: 2020-2021, from `modules/spark/config/spark-values.PROVISIONAL.json`. The pipeline
 also builds one slice per year: 2020-2020 and 2021-2021.
 

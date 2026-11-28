@@ -1,0 +1,57 @@
+# Shared-runner dry-run on the Experiment D manifest (TEST EVIDENCE, NOT RESULTS; APPROVES NOTHING)
+# Command (from repository root): bash scripts/experiment/run-experiment.sh dev load-tests/experiment-d/manifest.txt --approved-sha256 402f9866effa867e57e2c56dbc0d5370042ca9b3cb3d6a0a4406e2c244b9ae71 --approval-ref none/not-a-gate.md --dry-run
+# Date (UTC): 2026-11-28T16:56:43Z
+# Exit status: 3 (approval refused; nothing was run)
+# Commit (git rev-parse HEAD): ba29d1f52d32e53ae020b5607d70c657b7d4d936 (working tree dirty; other trees were being edited at the same time)
+# sha256 run-load-d.sh:      70e9a700ef4cadc8ca139ebfd69ec23c27191667a0d21029bf4fb8ed3441c8d6
+# sha256 collect-load-d.sh:  e4ea527979ad9562c68d94849380a8e0fb719c8a4f2a9dbfe9f10f27fd641e85
+# sha256 manifest.txt:       402f9866effa867e57e2c56dbc0d5370042ca9b3cb3d6a0a4406e2c244b9ae71
+# sha256 run-experiment.sh:  7303aca63b6bf85c41d5e76dbb0c3f7c757a832257df7054e2b1905371db9795
+# Pre-check: reading run-experiment.sh showed that the approval checks and the --dry-run branch
+#   use only git, sha256sum, awk and the printing helpers of scripts/deploy/lib/common.sh. No aws
+#   or terraform function is called, and run-bounded-pipeline.sh is invoked only after the dry-run
+#   exit. Every refusal exits 3 before anything runs.
+# Reading: the shared runner refuses this manifest because of the current formats. It wants
+#   manifest_version 1 (this manifest has 4) and runner local-script or bounded-pipeline (this
+#   manifest has human-alb). It treats the keys collector, collector_sha256, max_requests and
+#   scale_max_requests as unknown. The manifest is also approval: draft, and the approval-ref is
+#   a placeholder. As written, Experiment D cannot run through run-experiment.sh.
+# This is test evidence on refusal paths only. It is not a result and approves nothing.
+# ---- output (unmodified) ----
+==> STEP approval manifest=load-tests/experiment-d/manifest.txt environment=dev
+==> CHECK manifest-location PASS load-tests/experiment-d/manifest.txt
+==> CHECK manifest-committed PASS load-tests/experiment-d/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 402f9866effa867e57e2c56dbc0d5370042ca9b3cb3d6a0a4406e2c244b9ae71
+==> CHECK approval-record FAIL none/not-a-gate.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
+unknown key: collector
+unknown key: collector_sha256
+unknown key: max_requests
+unknown key: scale_max_requests
+==> CHECK manifest-syntax FAIL malformed manifest (reasons above)
+==> CHECK field-manifest_version FAIL '4' is not 1
+==> CHECK field-experiment_id PASS experiment-d-query-api-load
+==> CHECK field-title PASS Experiment D: query-api elasticity load test (query phase at concurrency 1 and 10; /healthz scale phase; human-run against the ALB)
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval FAIL 'draft' is not human-approved (draft manifests are refused)
+==> CHECK field-approved_commit FAIL missing or not a 40-character lowercase commit SHA
+==> CHECK field-environment PASS dev
+==> CHECK field-runner FAIL 'human-alb' is not local-script or bounded-pipeline
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_type FAIL dataset_type: repo-file is allowed only for local runs; the bounded pipeline accepts only datasets/dataset-manifest.yaml IDs
+==> CHECK field-dataset_id FAIL 'load-tests/experiment-d/questions.txt' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS experiment-d-questions-v1-5488bff8
+==> CHECK field-max_runtime_minutes PASS 60
+==> CHECK field-max_cost_usd PASS 7.81
+==> CHECK field-resource_limits PASS 1 query-api task in dev; 1..3 tasks (0.5 vCPU / 1 GiB) only inside the human-approved Experiment D overlay window; client is one machine; no cluster change
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/derived/summary.tsv
+==> CHECK runner-environment FAIL runner 'human-alb' is not allowed in environment 'dev' (local -> local-script, dev -> bounded-pipeline)
+       M experiments/README.md
+       M experiments/phase16-graph-fixture/compare-graph.sh
+       M experiments/phase16-graph-fixture/derivation.md
+       M experiments/phase16-graph-fixture/manifest.txt
+      ?? experiments/phase16-graph-fixture/selftest/comparator-selftest-2026-11-28.txt
+      ?? experiments/phase16-graph-fixture/selftest/run-experiment-dry-run-2026-11-28.txt
+      ?? experiments/phase16-graph-fixture/test-compare-graph.sh
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 10 check(s) failed; nothing was run

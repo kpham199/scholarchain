@@ -1,0 +1,38 @@
+# Comparison of the two er-gold runs (filed by the orchestrator, 2026-11-28)
+# Commands run in docs/agent-runs/phase-16/er-gold-runs/; exit codes shown.
+
+$ diff -r R1/derived R2/derived
+exit=0
+$ cmp R1/derived/summary.csv R2/derived/summary.csv
+exit=0
+$ cmp R1/derived/summary.md R2/derived/summary.md
+exit=0
+
+$ diff R1/raw/evaluation-raw.txt R2/raw/evaluation-raw.txt
+384c384
+< [success] Total time: 8 s, completed Nov 28, 2026, 8:52:38 AM
+---
+> [success] Total time: 9 s, completed Nov 28, 2026, 8:53:27 AM
+exit=1
+$ cmp R1/raw/evaluation-stderr.txt R2/raw/evaluation-stderr.txt
+exit=0
+$ cmp R1/raw/exit-status.txt R2/raw/exit-status.txt
+exit=0
+$ cmp R1/raw/input-check.txt R2/raw/input-check.txt
+exit=0
+$ diff R1/raw/provenance.json R2/raw/provenance.json
+4c4
+<   "runId": "phase16-er-gold-20261128T145203Z-3403d111bdeb",
+---
+>   "runId": "phase16-er-gold-20261128T145301Z-3403d111bdeb",
+7c7
+<   "startedAtUtc": "2026-11-28T14:52:04Z",
+---
+>   "startedAtUtc": "2026-11-28T14:53:02Z",
+39c39
+<   "outputLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-er-gold/phase16-er-gold-20261128T145203Z-3403d111bdeb"
+---
+>   "outputLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-er-gold/phase16-er-gold-20261128T145301Z-3403d111bdeb"
+exit=1
+# R1=phase16-er-gold-20261128T145203Z-3403d111bdeb
+# R2=phase16-er-gold-20261128T145301Z-3403d111bdeb

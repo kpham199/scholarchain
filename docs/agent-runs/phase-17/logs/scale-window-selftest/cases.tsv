@@ -1,0 +1,16 @@
+01	0	ok	-	-	==> CHECK sts-get-caller-identity PASS;;==> CHECK ecs-describe-services PASS;;==> CHECK autoscaling-scaling-activities PASS;;==> CHECK elbv2-describe-target-groups PASS;;==> CHECK cloudwatch-metric-data PASS;;series req_per_target: 3 points, Complete;;==> RESULT collected
+02	0	ok	-	flags	==> CHECK cloudwatch-metric-data PASS;;==> RESULT collected
+03	3	refused	-	noflag	refused: collect-scale-window.sh is human-run only
+04	3	refused	-	claudecode	inside a Claude Code session
+05	3	refused	-	badenv	environment 'prod' is not approved
+06	3	refused	-	outexists	already exists
+07	3	refused	-	outinrepo	--out must be outside the repository
+08	2	refused	-	badstart	--start must be UTC
+09	2	refused	-	endbefore	--end must be after --start
+10	2	refused	-	toolong	longer than 24 h
+11	2	refused	-	future	--end is in the future
+12	4	refused	-	-	required command not found on PATH: aws
+13	7	partial	FAKE_CW=fail	-	==> CHECK cloudwatch-metric-data FAIL exit 254;;==> RESULT INCOMPLETE: 1 call(s) failed
+14	6	early	FAKE_ACCOUNT=210987654321	-	not for the account in the dev Terraform state (neither ID is printed)
+15	5	refused	FAKE_TF=noingress	-	no query-api target group in ingress_target_group_arns
+16	0	ok	FAKE_ELB=nolb	flagsnolb	no load balancer for the target group;;==> RESULT collected

@@ -8,7 +8,7 @@ runner's `--dry-run`, or marked INFERRED. No result exists yet.
 
 | Experiment | Directory | State |
 |---|---|---|
-| D. query-api elasticity load test | `experiment-d/` | runner, collector, question set and offline self-test ready; manifest DRAFT; offline self-test passing on 2026-11-28 (reported by the author; log not filed in the repo); **not run** |
+| D. query-api elasticity load test | `experiment-d/` | runner, collector, question set and offline self-test ready; manifest DRAFT; offline self-test passing on 2026-11-28 (142 passed, 0 failed, exit 0, on stubs; output filed at `experiment-d/selftest/selftest-load-d-2026-11-28.txt`); **not run** |
 
 ## Experiment D files
 
@@ -21,7 +21,7 @@ runner's `--dry-run`, or marked INFERRED. No result exists yet.
 ## Decisions (as relayed to experiment-engineer on 2026-11-28)
 
 - **D1. The window.** dev keeps `query_api_max_capacity = 1` and ingress off (`infra/terraform/environments/dev.tfvars:77`, `:91-92`). For the Experiment D window only, the infra-engineer overlay `infra/terraform/environments/dev.experiment-d.tfvars.example` (`:73-76`: `query_api_max_capacity = 3`, `ingress_enabled = true`, a human-supplied /32 and certificate ARN) raises the max to 3 and opens ingress to one human-supplied /32. Applying it is a human `terraform apply`.
-- **D2. The policy.** ALBRequestCountPerTarget target tracking, target value `var.query_api_requests_per_target` (default 20 requests per target per minute, `infra/terraform/variables.tf:604-607`; dev.tfvars does not set it), scale-out cooldown 60 s, scale-in cooldown 120 s (`modules/runtime/main.tf:398-399`).
+- **D2. The policy.** ALBRequestCountPerTarget target tracking, target value `var.query_api_requests_per_target` (default 20 requests per target per minute, `infra/terraform/variables.tf:604-607`; dev.tfvars does not set it), scale-out cooldown 60 s, scale-in cooldown 120 s (`infra/terraform/modules/runtime/main.tf:398-399`).
 - **D3. Two phases with separate jobs.** Scale evidence comes only from the **scale phase**: a paced `GET /healthz` burst, then an idle period with a slow paced trickle. Latency comes only from the **query phase**: the real query path, at low volume. See "Scale phase" and "What each phase can and cannot show".
 - **D5. The human runs it directly.** The human runs `run-load-d.sh` from their own machine against the dev ALB. It does not go through `scripts/experiment/run-experiment.sh` or deploy-engineer, and no agent runs it against a live target. Agents run only the offline self-test.
 - **Cost (human decision, 2026-11-28).** The course cap is 25 USD cumulative. This run's INFERRED worst case must be at most 8 USD: query cap 26, worst case 7.8087 USD, first attempts 1.0071 USD, manifest `max_cost_usd` 7.81. The 25 and 50 levels are dropped. See "Default cap".
@@ -51,12 +51,12 @@ bash load-tests/experiment-d/run-load-d.sh --target https://<alb host> --graph-r
 
 ## Scale phase (scale evidence, no LLM)
 
-- `GET /healthz` is liveness only: no auth, no admission, no LLM call and no embedding (`modules/services/src/main/scala/Application.scala:16`, `:131-138`). The ALB forwards `/*` to query-api (`modules/runtime/ingress.tf:135-150`) and health-checks `/readyz`, not `/healthz` (`ingress.tf:49-50`). So the burst reaches the targets, costs no model spend, and its requests count in RequestCountPerTarget (INFERRED).
+- `GET /healthz` is liveness only: no auth, no admission, no LLM call and no embedding (`modules/services/src/main/scala/Application.scala:16`, `:131-138`). The ALB forwards `/*` to query-api (`infra/terraform/modules/runtime/ingress.tf:135-150`) and health-checks `/readyz`, not `/healthz` (`ingress.tf:49-50`). So the burst reaches the targets, costs no model spend, and its requests count in RequestCountPerTarget (INFERRED).
 - Burst defaults: rate 6 x target value = **120 requests/min**, from 4 paced workers, for **900 s**, so 120 x 900 / 60 = **1,800 requests**. Client `--max-time` 5 s, no retries, no redirects.
 - Idle defaults: **1,800 s** with a paced **trickle of 2 requests/min** from one sender (`--scale-idle-rate-per-min`, 0..60), so 2 x 1,800 / 60 = **60 requests**. That is under 1 request per target per minute at 3 tasks, and 2 at 1 task, far below the target of 20. The runner refuses a trickle rate that is not below the target value. Why a trickle: with no requests at all, the ALB may publish no RequestCountPerTarget datapoints, and the scale-in alarm may sit in INSUFFICIENT_DATA and never scale in (INFERRED). `--scale-idle-rate-per-min 0` restores a silent idle.
 - Scale cap: burst plus trickle, 1,800 + 60 = **1,860** (`--scale-max-requests 1860`, hard maximum 3,600; manifest `scale_max_requests: 1860`). The trickle is recorded as its own `scale-idle` row in `raw/phases.tsv` with UTC start and end, in `raw/scale-idle-w0.tsv` per request, and as its own `idle` rows in the derived scale tables.
-- Scale-out reasoning (INFERRED): with 1 task, RequestCountPerTarget is about the client rate, 120 per minute against a target of 20. Target tracking asks for ceil(120 / 20) = 6 tasks, capped at 3. At 3 tasks the metric is about 40, still above 20, so it stays at 3. Scale-out needs a few one-minute datapoints plus the 60 s cooldown plus task start and the 120 s health-check grace (`modules/runtime/main.tf:53`). 900 s leaves room for that, but the timing is UNVERIFIED.
-- Scale-in reasoning (INFERRED): after the burst the metric drops to the trickle, about 0.7 to 2 per target per minute. The Terraform comment estimates scale-in at "roughly 15-17 minutes after the load drops" (`modules/runtime/main.tf:385-386`). The 1,800 s idle covers that, but whether it completes inside the window is UNVERIFIED.
+- Scale-out reasoning (INFERRED): with 1 task, RequestCountPerTarget is about the client rate, 120 per minute against a target of 20. Target tracking asks for ceil(120 / 20) = 6 tasks, capped at 3. At 3 tasks the metric is about 40, still above 20, so it stays at 3. Scale-out needs a few one-minute datapoints plus the 60 s cooldown plus task start and the 120 s health-check grace (`infra/terraform/modules/runtime/main.tf:53`). 900 s leaves room for that, but the timing is UNVERIFIED.
+- Scale-in reasoning (INFERRED): after the burst the metric drops to the trickle, about 0.7 to 2 per target per minute. The Terraform comment estimates scale-in at "roughly 15-17 minutes after the load drops" (`infra/terraform/modules/runtime/main.tf:385-386`). The 1,800 s idle covers that, but whether it completes inside the window is UNVERIFIED.
 - Usage line: `run-load-d.sh --target URL --graph-run-id ID --phases scale [--scale-target-value 20] [--scale-rate-per-min 120] [--scale-duration-s 900] [--scale-max-requests 1860] [--scale-idle-s 1800] [--scale-idle-rate-per-min 2] [--scale-workers 4] [--scale-max-time-s 5]`
 
 ## What each phase can and cannot show
@@ -89,10 +89,10 @@ Re-derive with `bash load-tests/experiment-d/collect-load-d.sh <run dir> --out <
 
 | Cap | Value | Source |
 |---|---|---|
-| Generation HTTP calls | 300 | `limits.maxModelCalls`; `Config.scala:607` |
-| Generation input tokens | 1,500,000 | `limits.maxInputTokens`; `Config.scala:608` |
-| Generation output tokens | 300,000 | `limits.maxOutputTokens`; `Config.scala:609` |
-| Embedding tokens | 20,000,000 | `limits.maxEmbedTokens`; `Config.scala:610` |
+| Generation HTTP calls | 300 | `limits.maxModelCalls`; default `modules/core/src/main/resources/scholarchain-defaults.json:17`; ceiling 600 at `modules/core/src/main/scala/Config.scala:607` |
+| Generation input tokens | 1,500,000 | `limits.maxInputTokens`; default `modules/core/src/main/resources/scholarchain-defaults.json:18`; ceiling 3,000,000 at `modules/core/src/main/scala/Config.scala:608` |
+| Generation output tokens | 300,000 | `limits.maxOutputTokens`; default `modules/core/src/main/resources/scholarchain-defaults.json:19`; ceiling 600,000 at `modules/core/src/main/scala/Config.scala:609` |
+| Embedding tokens | 20,000,000 | `limits.maxEmbedTokens`; default `modules/core/src/main/resources/scholarchain-defaults.json:20`; ceiling 50,000,000 at `modules/core/src/main/scala/Config.scala:610` |
 | HTTP attempts per `complete` | 3 (`models.maxRetries` 2 + 1) | `AnthropicLlm.scala:172` |
 | LLM stages per query, attempts per stage | 2 (planner, synthesis), 3 each | `Planner.scala:413`; `Synthesis.scala:115`; `RuntimeSettings.scala:105` |
 | `max_tokens` per call | 1,500 | `RuntimeSettings.scala:104` |

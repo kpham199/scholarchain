@@ -2,7 +2,7 @@
 
 ScholarChain is a Scala 3 project. Hadoop MapReduce and Apache Spark build a scholarly knowledge graph. The graph is stored on AWS (S3, Neptune, DynamoDB, S3 Vectors), and a Graph-RAG runtime answers questions, citing the evidence for each claim ([CLAUDE.md](CLAUDE.md)).
 
-> **Status: nothing has been deployed.** No `terraform plan` or `terraform apply` has been run against AWS, and no live service, pipeline run or experiment exists. Every test result on file comes from fakes, fixtures and local runs ([Phase 12 gate](docs/agent-runs/phase-12/human-gate.md), [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md)). `experiments/`, `load-tests/`, `reports/deployments/` and `reports/releases/` hold only `.gitkeep`. Every live AWS path described below is **UNVERIFIED**.
+> **Status: nothing has been deployed.** No `terraform plan` or `terraform apply` has been run against AWS, and no live service, pipeline run or cloud experiment exists. Every test result on file comes from fakes, fixtures and local runs ([Phase 12 gate](docs/agent-runs/phase-12/human-gate.md), [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md)). The only experiment runs on file are two local, exploratory runs of `phase16-er-gold`, approved in the [Phase 16 gate](docs/agent-runs/phase-16/human-gate.md) and filed under [docs/agent-runs/phase-16/er-gold-runs](docs/agent-runs/phase-16/er-gold-runs) ([docs/results.md](docs/results.md), G1). `experiments/` and `load-tests/` hold the Phase 16 and Experiment D manifests and scripts; `reports/deployments/` and `reports/releases/` hold only `.gitkeep`. Every live AWS path described below is **UNVERIFIED**.
 
 Conventions in this file. **UNVERIFIED** marks a claim that no file in this repository backs, or that the cited file itself marks as unchecked. **INFERRED** repeats a label from the cited file. All links are relative to the repository root.
 
@@ -96,7 +96,7 @@ Development uses 18 Claude Code subagents, defined in [.claude/agents](.claude/a
 | [incident-responder](.claude/agents/incident-responder.md) | `docs/incidents/**` | Read, Grep, Glob, Write, Edit, Bash, aws-api read-only (call_aws, suggest_aws_commands) |
 | [dependency-updater](.claude/agents/dependency-updater.md) | the version values in `project/Dependencies.scala`; `reports/dependency-updates/**` | Read, Grep, Glob, Write, Edit, Bash, github read-only (get_latest_release, list_releases, get_file_contents) |
 
-The ownership table in section 2 of [docs/agents.md](docs/agents.md) was ratified by the human. Sections 3 to 10, which hold the concrete path bindings above, the tools, the lifecycle and the environments, say they are "proposed, pending ratification". Whether the latest amendment (commit `00b58d5`) has been ratified is **UNVERIFIED** from the repository.
+The whole of [docs/agents.md](docs/agents.md), including sections 3 to 10 with the concrete path bindings above, the tools, the lifecycle and the environments, was ratified by the human on 2026-11-27 (its status header; [Phase 13b gate](docs/agent-runs/phase-13b/human-gate.md) line 4). The same gate line ratifies the two collector rows of section 7, which `docs/agents.md` itself still marks (PROPOSED); that drift is reported to factory-engineer.
 
 ### Slash commands ([.claude/commands](.claude/commands), [docs/agents.md](docs/agents.md) section 8)
 
@@ -158,12 +158,14 @@ Phase folders on file:
 | 11b | Repair of deferred Phase 11 findings, ACCEPT WITH CONDITIONS (spec gate NOT MET) | [human-gate.md](docs/agent-runs/phase-11b/human-gate.md) |
 | 12 | Terraform (plan only) and deployment scripts, ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-12/human-gate.md) |
 | 13 | Reproducible build, deployment and experiment automation, ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-13/human-gate.md) |
+| 13b | Model-provider adapters, loader, packaging and wiring, ACCEPT WITH CONDITIONS (no `commit.txt` on file) | [human-gate.md](docs/agent-runs/phase-13b/human-gate.md) |
+| 16 | Evaluation: approval of the local `phase16-er-gold` experiment only, Decision ACCEPT | [human-gate.md](docs/agent-runs/phase-16/human-gate.md) |
 
-Stages 14 to 17 (deployment, experiments, evaluation, final report and release) have no phase folder yet.
+Stages 14 and 15 (deployment, data and elasticity experiments) have no phase folder yet. The Phase 17 folder ([docs/agent-runs/phase-17](docs/agent-runs/phase-17)) holds working records and no gate yet.
 
 ### Gate files
 
-The amended rule is in [docs/agents.md](docs/agents.md) section 3. The orchestrator alone writes `docs/agent-runs/<phase>/gate-DRAFT.md` and states in it that an agent drafted it. Only the human writes `human-gate.md`: the human reads it, decides, ticks the boxes and signs. In Phases 9 to 13, which came before this amendment, the orchestrator drafted `human-gate.md` itself and the human signed it. Each of those files discloses this.
+The amended rule is in [docs/agents.md](docs/agents.md) section 3. The orchestrator alone writes `docs/agent-runs/<phase>/gate-DRAFT.md` and states in it that an agent drafted it. Only the human writes `human-gate.md`: the human reads it, decides, ticks the boxes and signs. In Phases 9 to 13, which came before this amendment, the orchestrator drafted `human-gate.md` itself and the human signed it. Each of those files discloses this. The Phase 13b `human-gate.md` holds the human's scope, conditions and signature (lines 1-16 and 127-130) followed by the orchestrator's drafted text (lines 18-124); no separate `gate-DRAFT.md` exists for 13b. Of all phase folders, only Phase 7 has a `gate-DRAFT.md`, next to its `human-gate.md`.
 
 ### Starting a phase
 
@@ -221,7 +223,7 @@ Deployment-side scripts also need `aws` and `jq`. `deploy.sh build-push` needs `
 git clone -c core.autocrlf=input <repository-url>
 ```
 
-Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") changed [.gitattributes](.gitattributes). As of that commit, the file sets `* text=auto eol=lf` repository-wide and marks the five Phase 6 CRLF or mixed logs `-text`, which keeps them byte-exact. No clean-clone run of a default Windows clone after that commit is on file, so whether the rule removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
+Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") changed [.gitattributes](.gitattributes). As of that commit, the file sets `* text=auto eol=lf` repository-wide and marks the five Phase 6 CRLF or mixed logs `-text`, which keeps them byte-exact. The human closed CC-1 on that basis in [Phase 13b gate](docs/agent-runs/phase-13b/human-gate.md) condition 6 (line 12), with the clean-clone proof set as the fresh-clone build on Monday. No clean-clone run of a default Windows clone after that commit is on file yet, so whether the rule removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
 
 ### Approved environments ([docs/agents.md](docs/agents.md) section 7)
 
@@ -258,7 +260,8 @@ Other sbt aliases in [build.sbt](build.sbt):
 - `sbt fmt`: rewrites formatting.
 - `sbt quick`: fast iteration. It is not the definition of done.
 - `sbt packageJobs`: builds the Hadoop and Spark job jars.
-- `sbt dockerLocal`: builds the services image. It needs Docker.
+- `sbt dockerStage`: writes both image build contexts (`query-api` from `services`, `loader` from `storage`) without Docker.
+- `sbt dockerLocal`: builds both images (`services/Docker/publishLocal; storage/Docker/publishLocal`) into the local Docker daemon. It needs Docker.
 
 ### Packaging (no AWS)
 
@@ -298,10 +301,17 @@ scripts/deploy/rollback.sh <env> plan   --to <40-hex sha>
 scripts/deploy/rollback.sh <env> verify --to <40-hex sha>
 ```
 
-**[scripts/smoke/smoke-test.sh](scripts/smoke/smoke-test.sh)** is a read-only check of buckets, tables, vector indexes, Neptune, the ECS service, target health and HTTP `/healthz` and `/readyz`. It has no query, evidence, idempotency or error-path step yet (Phase 13 condition 4).
+**[scripts/smoke/smoke-test.sh](scripts/smoke/smoke-test.sh)** is a read-only check of buckets, tables, vector indexes, Neptune, the ECS service, target health and HTTP `/healthz` and `/readyz`. It sends no query and reads no data (`scripts/smoke/smoke-test.sh:33-35`).
 
 ```
 scripts/smoke/smoke-test.sh <env> [--expect-sha <40-hex sha>] [--base-url https://<host>]
+```
+
+**[scripts/smoke/query-smoke.sh](scripts/smoke/query-smoke.sh)** is the end-to-end check: one real sync query with evidence citations, and its audit entry. It is run by the human only; it refuses unless `SMOKE_HUMAN_RUN=1` is set and refuses inside Claude Code (`query-smoke.sh:5-12`). The token comes from `SMOKE_API_TOKEN`, never the command line (`query-smoke.sh:20-38`). It has never been run against `dev`. Whether it meets every step of Phase 13 condition 4 (query, evidence, idempotency, error path) has not been reviewed at a gate.
+
+```
+SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> \
+    --question "<question>" [--auth-scheme bearer|api-key]
 ```
 
 ### Bounded pipeline reproduction (`dev`, approved cost required; never run)
@@ -316,7 +326,7 @@ scripts/reproduce/run-bounded-pipeline.sh <env>
     [--run-loader] [--timeout-minutes <n>]
 ```
 
-### Experiments (`local` or `dev`; no experiment has been run)
+### Experiments (`local` or `dev`; only the local `phase16-er-gold` runs exist)
 
 **[scripts/experiment/run-experiment.sh](scripts/experiment/run-experiment.sh)** runs one committed, human-approved manifest under `experiments/` or `load-tests/`. It refuses to run (exit 3) unless the manifest hash matches `--approved-sha256` and `--approval-ref` names a committed, signed `docs/agent-runs/<phase>/human-gate.md`. That gate file must contain `APPROVED-EXPERIMENT <manifest path> sha256=<hex> env=<env>`. Reported results also need `CONDITIONS-CLEARED <manifest path> sha256=<hex>`.
 
@@ -325,7 +335,7 @@ scripts/experiment/run-experiment.sh <env> <manifest> --approved-sha256 <64-hex>
     --approval-ref <approval file> [--dry-run] [--record-dir <dir>]
 ```
 
-`--dry-run` runs every check and executes nothing. Phase 13 condition 1 holds: no approved experiment runs until the approval check is tightened (finding F4).
+`--dry-run` runs every check and executes nothing. The approval check now requires the Signature section's decision line to be exactly `Decision: ACCEPT`, with no conditions line (Phase 13 condition 1, finding F4; `scripts/experiment/run-experiment.sh:52-64`). This tightening has not yet been reviewed at a gate. The first approval under it is the [Phase 16 gate](docs/agent-runs/phase-16/human-gate.md) line 6 (`phase16-er-gold`, `env=local`).
 
 ### Evidence archiving (no AWS)
 
@@ -367,8 +377,8 @@ scripts/cleanup/cleanup.sh <env> --prepare-teardown-plan \
 | RR2-F1 | The cue check reads the bundle snippet, cut at `maxSnippetChars = 600`, not the whole stored field | rag-engineer | as R-1 | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
 | RR2-F2 | Inflections of listed negation cues ("denying", "rejects") and `n't` written with other apostrophes are missed | rag-engineer | as R-1 | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
 | N1 | `GraphService` returns stale edges and per-window metrics from earlier runs, unmarked, over the public HTTP API | service-engineer | Phase 11b condition 1: the `/v1/graph/**` routes are not exposed in any live deployment until `GraphService` applies the run-stamp checks, has a feature test and is re-reviewed | [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md) |
-| CC-1 | A default Windows clone (`core.autocrlf=true`) fails `scripts/check.sh` | build-engineer (`.gitattributes`) | Phase 13 condition 8: use the `core.autocrlf=input` clone workaround (see section 4) | [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md) |
-| M6 | Four new script paths had no owner in `docs/agents.md` section 3 | factory-engineer, human | Phase 13 condition 2. The bindings now appear in [docs/agents.md](docs/agents.md) sections 2, 3 and 7. Their ratification is **UNVERIFIED** (see section 2 above). | [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md) |
+
+Closed at the Phase 13b gate (condition 6, [human-gate.md](docs/agent-runs/phase-13b/human-gate.md) line 12): **M6** (script paths with no owner) by `00b58d5`, and **CC-1** (a default Windows clone fails `scripts/check.sh`) by `c14a61f`. The CC-1 clean-clone proof, the fresh-clone build on Monday, is still pending; until it is filed, keep the `core.autocrlf=input` workaround (section 4).
 
 ### Selected open conditions and findings
 
@@ -376,7 +386,7 @@ scripts/cleanup/cleanup.sh <env> --prepare-teardown-plan \
 - **Readiness on dev is not yet run.** Production adapters have existed in code since Phase 13b: the audit sink `DynamoAuditSink` and the researcher directory `GraphResearcherDirectory` ([modules/rag/src/main/scala/StorageBridges.scala](modules/rag/src/main/scala/StorageBridges.scala):29, :128), the model adapter `AnthropicLlm` (`modules/services/src/main/scala/AnthropicLlm.scala:146`), and the wiring, including the read-only Neptune reader ([modules/services/src/main/scala/Wiring.scala](modules/services/src/main/scala/Wiring.scala):159-385). `/readyz` returns 200 only when all three of its checks (`auth`, `queryEngine`, `graphStore`) pass (`modules/services/src/main/scala/Application.scala:253-259`). Whether it does on `dev` is not yet run. Gate history: Phase 10 condition 1 and Phase 12 condition 10 recorded "deployed, not serving" while no adapters existed.
 - **One replica by default; state splits above one.** `dev` keeps `query_api_max_capacity = 1` (`infra/terraform/environments/dev.tfvars:92`), so every deploy or rollback has a short outage (Phase 10 condition 2; Phase 12 condition 9). Only the Experiment D overlay `infra/terraform/environments/dev.experiment-d.tfvars.example` raises the max to 3, for that window only (its lines 4-9; human decision D1, 2026-11-28). With more than one replica:
   - Idempotency keys, jobs and query records are held in memory per replica (`InMemoryIdempotencyStore`, `InMemoryJobStore` and `InMemoryQueryRecordStore` at `modules/services/src/main/scala/Stores.scala:52`, `:138`, `:185`, created at `Application.scala:220-222`). The load balancer target group sets no stickiness (`infra/terraform/modules/runtime/ingress.tf:30-59`). So `/v1/jobs/*`, `/v1/explain/*`, `/v1/evidence/*` and `Idempotency-Key` replays can fail when a request reaches another replica, and a scale-in loses the stopped task's records (`infra/terraform/main.tf:386`; `modules/runtime/main.tf:387`).
-  - The LLM and embedding spend caps count per process (`modules/core/src/main/scala/Config.scala:603-605`). Worst-case spend multiplies by the task count, and a replaced task starts with a fresh budget (`infra/terraform/main.tf:386`; `load-tests/README.md:69`).
+  - The LLM and embedding spend caps count per process (`modules/core/src/main/scala/Config.scala:603-605`). Worst-case spend multiplies by the task count, and a replaced task starts with a fresh budget (`infra/terraform/main.tf:386`; `load-tests/README.md:70`).
   - Every plan with max above 1 warns through the Terraform check `query_api_multi_replica_splits_state` (`infra/terraform/main.tf:383-388`).
   - The intended fix is a shared store, and it is **not implemented**. The DynamoDB `QuerySession` table exists in Terraform and has a storage adapter (`infra/terraform/modules/dynamodb/main.tf:1-9`; `modules/storage/src/main/scala/Dynamo.scala:119`, `:442`). The idempotency port names it as the production store (`Stores.scala:29-30`), but services still wires only the in-memory stores (`Application.scala:220-222`).
 - **No live model or store from the runtime.** No live LLM, Bedrock, Neptune or S3 Vectors call is made from the runtime until the adapter-owner decision is ratified and a real-model smoke test is filed. The Neptune response format has never been checked against a live endpoint (Phase 9 conditions 1, 2 and 6).

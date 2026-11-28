@@ -1,0 +1,38 @@
+# Command (2026-11-28, experiment-engineer, local, --dry-run: executes nothing, writes nothing):
+# bash scripts/experiment/run-experiment.sh local experiments/phase16-graph-fixture/manifest.txt --approved-sha256 45f49d47a9b4718297a66ffa890e70071aa3a049ef67719744b5dd7e8491452e --approval-ref none/not-a-gate.md --dry-run
+# Exit status: 3 (refused). The refusals are expected: the manifest is a DRAFT, it is not committed, and there is no APPROVED-EXPERIMENT line. --approval-ref names a path that is deliberately not a gate file, only so the checks can be exercised. This approves nothing and is not a result.
+# Output, unmodified:
+==> STEP approval manifest=experiments/phase16-graph-fixture/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/phase16-graph-fixture/manifest.txt
+==> CHECK manifest-committed FAIL experiments/phase16-graph-fixture/manifest.txt differs from HEAD (working tree f56cbb508196af774509ee8867f2e6ddd13d065e, HEAD db1181a29c9dfea6dd67e5b02e7129558d88d564) (the approved bytes must be the committed bytes)
+==> CHECK manifest-sha256 PASS 45f49d47a9b4718297a66ffa890e70071aa3a049ef67719744b5dd7e8491452e
+==> CHECK approval-record FAIL none/not-a-gate.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS phase16-graph-fixture
+==> CHECK field-title PASS Phase 16 group 2: pipeline output vs hand-derived values on the hand-checkable fixture
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval FAIL 'draft' is not human-approved (draft manifests are refused)
+==> CHECK field-approved_commit FAIL missing or not a 40-character lowercase commit SHA
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/spark/src/test/scala/PipelineFixture.scala (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 PASS modules/spark/src/test/scala/PipelineFixture.scala sha256 8238a1084f2167a0be000269beed9f2f7fd3509314be73cc9beff47a13f9b08a
+==> CHECK field-dataset_version PASS pipeline-fixture-default-8238a108
+==> CHECK field-max_runtime_minutes PASS 45
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local machine only; one sbt JVM at a time; local Spark, 2 partitions; Coursier offline; no network, no AWS
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/derived/summary.md
+==> CHECK field-script PASS experiments/phase16-graph-fixture/run-graph-fixture.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/phase16-graph-fixture/run-graph-fixture.sh sha256 fa55828402271df431b568afddf6c88d14fe0acdcffe2e42548bff7abaee305c
+       M experiments/README.md
+       M experiments/phase16-graph-fixture/compare-graph.sh
+       M experiments/phase16-graph-fixture/derivation.md
+       M experiments/phase16-graph-fixture/manifest.txt
+      ?? experiments/phase16-graph-fixture/selftest/comparator-selftest-2026-11-28.txt
+      ?? experiments/phase16-graph-fixture/selftest/run-experiment-dry-run-2026-11-28.txt
+      ?? experiments/phase16-graph-fixture/test-compare-graph.sh
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 5 check(s) failed; nothing was run
