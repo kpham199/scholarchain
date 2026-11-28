@@ -284,6 +284,73 @@ class VoyageEmbedderSpec extends AnyFunSuite:
     }
   }
 
+  test("E1: a slow-dripping body after prompt headers is cut at the total deadline") {
+    // A raw loopback server: status and headers at once, then one body byte every 100 ms
+    // (60 bytes, about 6 s in total). The total deadline is 400 ms with no retry.
+    val server   = java.net.ServerSocket(0, 50, InetAddress.getLoopbackAddress)
+    val accepted = AtomicInteger(0)
+    val acceptL  = java.util.concurrent.CountDownLatch(1)
+    val dripDone = java.util.concurrent.CountDownLatch(1)
+    val dripMs   = 100L
+    val bodyLen  = 60
+    val t        = Thread(() =>
+      try
+        val s = server.accept()
+        accepted.incrementAndGet()
+        acceptL.countDown()
+        try
+          val in = s.getInputStream
+          // read the request head up to the blank line (the small JSON body is left unread)
+          var last = List.empty[Int]
+          var b    = 0
+          while last != List(10, 13, 10, 13) && b >= 0 do
+            b = in.read()
+            last = (b :: last).take(4)
+          val out = s.getOutputStream
+          out.write(
+            ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" +
+              s"Content-Length: $bodyLen\r\n\r\n").getBytes(UTF_8)
+          )
+          out.flush()
+          var i = 0
+          while i < bodyLen do
+            out.write(' '.toInt)
+            out.flush()
+            Thread.sleep(dripMs)
+            i += 1
+        catch case _: java.io.IOException | _: InterruptedException => ()
+        finally s.close()
+      catch case _: java.io.IOException => ()
+      finally dripDone.countDown()
+    )
+    t.setDaemon(true)
+    t.start()
+    try
+      val uri = URI.create(s"http://127.0.0.1:${server.getLocalPort}/v1/embeddings")
+      val e   = VoyageEmbedder(
+        VoyageTestSettings(uri, maxRetries = 0, timeoutMs = 400),
+        EmbedInputType.Query,
+        env,
+        10,
+        RecordingSleeper(),
+        () => 0.0
+      )
+      val t0      = System.nanoTime()
+      val r       = e.embed(Seq("q"))
+      val elapsed = (System.nanoTime() - t0) / 1000000L
+      val m       = fatal(r)
+      assert(m.contains("timed out") && m.contains("after 1 attempts"), m)
+      noCanary(m, r.toString)
+      assert(elapsed < 2500L, s"call took $elapsed ms; full drip is ${bodyLen * dripMs} ms")
+      assert(acceptL.await(5, TimeUnit.SECONDS), "server never accepted")
+      assert(accepted.get() == 1, "maxRetries 0: exactly one connection")
+    finally
+      server.close()
+      t.interrupt()
+      dripDone.await(5, TimeUnit.SECONDS)
+      ()
+  }
+
   test("connect failure is Retryable per attempt") {
     val fake = VoyageFake((_, _, _) => (200, "{}", 0L))
     val dead = fake.uri

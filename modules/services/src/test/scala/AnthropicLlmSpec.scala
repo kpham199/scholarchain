@@ -128,6 +128,84 @@ class AnthropicLlmSpec extends AnyFunSuite:
     }
   }
 
+  test("F1: a body dripped slower than the deadline times out (bounded total exchange)") {
+    // FAKE loopback server: sends status and headers at once, then ONE body byte every 200 ms;
+    // the whole body would take about 16 s, the deadline is 400 ms
+    val body   = ok("{}")._2.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+    val server = java.net.ServerSocket(0, 4, java.net.InetAddress.getLoopbackAddress)
+    val stop   = java.util.concurrent.atomic.AtomicBoolean(false)
+    val served = java.util.concurrent.atomic.AtomicInteger(0)
+    // counted down by the accept thread AFTER it increments `served`, so the count is read only
+    // once the accept is known to have happened (no race with the accept thread on a busy host)
+    val accepted = java.util.concurrent.CountDownLatch(1)
+    val thread   = Thread(() =>
+      try
+        while !stop.get() do
+          val s = server.accept()
+          served.incrementAndGet()
+          accepted.countDown()
+          Thread(() =>
+            try
+              val in  = s.getInputStream
+              val hdr = StringBuilder()
+              while !hdr.endsWith("\r\n\r\n") do
+                val c = in.read()
+                if c < 0 then throw java.io.EOFException("request ended")
+                hdr.append(c.toChar)
+              val len = "(?i)content-length:\\s*(\\d+)".r
+                .findFirstMatchIn(hdr.toString)
+                .fold(0)(_.group(1).toInt)
+              in.readNBytes(len)
+              val out = s.getOutputStream
+              out.write(
+                ("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n" +
+                  s"Content-Length: ${body.length}\r\n\r\n").getBytes("US-ASCII")
+              )
+              out.flush()
+              var i = 0
+              while i < body.length && !stop.get() do
+                Thread.sleep(200)
+                out.write(body(i).toInt)
+                out.flush()
+                i += 1
+            catch case scala.util.control.NonFatal(_) => ()
+            finally s.close()
+          ).start()
+      catch case scala.util.control.NonFatal(_) => ()
+    )
+    thread.setDaemon(true)
+    thread.start()
+    try
+      val endpoint = URI.create(s"http://127.0.0.1:${server.getLocalPort}/v1/messages")
+      val caps     = P13b.caps()
+      val budget   = GenerationBudget(caps)
+      val a        = AnthropicLlm(
+        modelSettings(endpoint, maxRetries = 0, caps = caps, timeoutMs = 400),
+        P13b.env,
+        budget,
+        1,
+        _ => ()
+      )
+      val t0      = System.nanoTime()
+      val r       = a.complete(request())
+      val elapsed = (System.nanoTime() - t0) / 1000000L
+      val m       = fatal(r)
+      assert(m.contains("timed out after 400 ms"), m)
+      assert(!m.contains(DummyGenKey))
+      assert(elapsed < 4000L, s"took $elapsed ms")
+      assert(
+        accepted.await(5, java.util.concurrent.TimeUnit.SECONDS),
+        "the fake server never saw a connection"
+      )
+      // exactly one connection: maxRetries = 0, so no second attempt arrived
+      assert(served.get() == 1, s"served ${served.get()} connections")
+      // the attempt stays charged: one call reserved, the token reservation not refunded
+      assert(budget.calls == 1 && budget.outputTokens == 100)
+    finally
+      stop.set(true)
+      server.close()
+  }
+
   test("malformed or truncated output is refused") {
     FakeProvider.using { p =>
       p.push(200, "not json")

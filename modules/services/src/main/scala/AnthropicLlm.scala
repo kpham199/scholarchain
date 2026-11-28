@@ -3,8 +3,18 @@ package scholarchain.services
 import java.net.URI
 import java.net.http.{HttpClient, HttpRequest, HttpResponse, HttpTimeoutException}
 import java.nio.charset.StandardCharsets.UTF_8
+import java.nio.ByteBuffer
 import java.time.Duration
-import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.{
+  CancellationException,
+  CompletableFuture,
+  CompletionStage,
+  ExecutionException,
+  Flow,
+  TimeUnit,
+  TimeoutException
+}
+import java.util.concurrent.atomic.{AtomicLong, AtomicReference}
 import scholarchain.core.{GenerationProvider, ModelClientSettings, RetrySettings, SpendCaps}
 import scholarchain.rag.{LlmFailure, LlmPort, LlmRequest, LlmResponse}
 import scholarchain.storage.{Jitter, Redact, Retry, Sleeper, StoreFailure}
@@ -119,9 +129,12 @@ final class GenerationBudget(val caps: SpendCaps):
   *     before any request. The estimate is NOT an upper bound on provider tokens.
   *
   * Response: read only up to [[AnthropicLlm.maxResponseBytes]]; a longer body is refused Fatal and
-  * not retried. A 2xx must be a JSON object with at least one `text` content block (the blocks are
-  * joined); `stop_reason` `max_tokens` is refused Fatal (truncated output is never parsed); a
-  * present usage count must be a non-negative integer.
+  * not retried. Deadline: each HTTP attempt, from send to the LAST body byte, is bounded in total
+  * by `models.requestTimeoutMs`; past it the exchange is cancelled and the attempt fails as a
+  * request timeout (Retryable), so a slow-dripping body cannot hold the calling thread. A 2xx must
+  * be a JSON object with at least one `text` content block (the blocks are joined); `stop_reason`
+  * `max_tokens` is refused Fatal (truncated output is never parsed); a present usage count must be
+  * a non-negative integer.
   *
   * Failure classes per HTTP attempt: 429, 5xx (529 included), connect or I/O failures and timeouts
   * (`models.requestTimeoutMs` per request) are Retryable; every other non-2xx is Fatal. Retries:
@@ -247,9 +260,41 @@ final class AnthropicLlm(
         .POST(HttpRequest.BodyPublishers.ofString(requestJson(r), UTF_8))
         .build()
       val limit = AnthropicLlm.maxResponseBytes(r.maxOutputTokens)
-      val resp  = http.send(req, HttpResponse.BodyHandlers.ofInputStream())
-      val code  = resp.statusCode()
-      AnthropicLlm.readBounded(resp.body(), limit) match
+      // F1: one total deadline (`models.requestTimeoutMs`) on the WHOLE exchange, body included.
+      // The bounded subscriber completes only when the body is complete (or over the limit), so
+      // the future below completes only then; on the deadline the exchange is cancelled and the
+      // subscription dropped, and a slow-dripping body cannot hold the calling thread.
+      val sub = AtomicReference[AnthropicLlm.BoundedBody]()
+      val fut = http.sendAsync(
+        req,
+        (_: HttpResponse.ResponseInfo) =>
+          val b = AnthropicLlm.BoundedBody(limit)
+          sub.set(b)
+          b
+      )
+      def abort(): Unit =
+        fut.cancel(true)
+        Option(sub.get()).foreach(_.cancel())
+      val resp =
+        try fut.get(settings.requestTimeoutMs.toLong, TimeUnit.MILLISECONDS)
+        catch
+          case _: TimeoutException =>
+            abort()
+            throw new HttpTimeoutException("deadline")
+          case e: InterruptedException =>
+            abort()
+            throw e
+          case _: CancellationException =>
+            abort()
+            throw new HttpTimeoutException("deadline")
+          case e: ExecutionException =>
+            abort()
+            e.getCause match
+              case c: java.io.IOException      => throw c // HttpTimeoutException included
+              case c: IllegalArgumentException => throw c
+              case _                           => throw new java.io.IOException("exchange failed")
+      val code = resp.statusCode()
+      resp.body() match
         case None =>
           Left(
             StoreFailure.Fatal(s"${AnthropicLlm.ResponseTooLarge} (HTTP $code, over $limit bytes)")
@@ -330,14 +375,51 @@ object AnthropicLlm:
   def estimate(instructions: String, data: String): Long =
     (instructions.getBytes(UTF_8).length.toLong + data.getBytes(UTF_8).length.toLong + 2L) / 3L
 
-  /** Reads at most `limit` bytes; None when the body is longer. Always closes the stream. */
-  def readBounded(in: java.io.InputStream, limit: Int): Option[Array[Byte]] =
-    if in == null then Some(Array.emptyByteArray)
-    else
-      try
-        val b = in.readNBytes(limit + 1)
-        if b.length > limit then None else Some(b)
-      finally in.close()
+  /** Collects at most `limit` body bytes: completes `Some(bytes)` when the body ends within the
+    * limit, `None` (and cancels the subscription) as soon as it passes it. `cancel()` drops the
+    * subscription (the deadline path); the body future then never completes normally.
+    */
+  final class BoundedBody(limit: Int) extends HttpResponse.BodySubscriber[Option[Array[Byte]]]:
+    private val result = CompletableFuture[Option[Array[Byte]]]()
+    private val sub    = AtomicReference[Flow.Subscription]()
+    private val buf    = java.io.ByteArrayOutputStream()
+    private var over   = false
+
+    def getBody(): CompletionStage[Option[Array[Byte]]] = result
+
+    def onSubscribe(s: Flow.Subscription): Unit =
+      if sub.compareAndSet(null, s) then s.request(Long.MaxValue) else s.cancel()
+
+    def onNext(items: java.util.List[ByteBuffer]): Unit = synchronized {
+      if !over then
+        val it = items.iterator()
+        while !over && it.hasNext do
+          val bb = it.next()
+          val n  = bb.remaining()
+          if buf.size().toLong + n > limit then over = true
+          else
+            val a = new Array[Byte](n)
+            bb.get(a)
+            buf.write(a)
+        if over then
+          Option(sub.get()).foreach(_.cancel())
+          result.complete(None)
+          ()
+    }
+
+    def onError(t: Throwable): Unit =
+      result.completeExceptionally(t)
+      ()
+
+    def onComplete(): Unit = synchronized {
+      result.complete(Some(buf.toByteArray))
+      ()
+    }
+
+    def cancel(): Unit =
+      Option(sub.get()).foreach(_.cancel())
+      result.cancel(true)
+      ()
 
   private val TypeToken = "[a-z_]{1,40}".r
 

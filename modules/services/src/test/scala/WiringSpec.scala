@@ -173,6 +173,43 @@ class WiringSpec extends AnyFunSuite:
     finally p.stop()
   }
 
+  test("F3: an answered result with NO evidence bundle is withheld (502), never released") {
+    val kv    = MemKv.of()
+    val store = EvidenceBundles(
+      kv,
+      "example-evidence-bundle",
+      Retry(RetrySettings(1, 1), _ => (), () => 0.0),
+      Clock.system
+    )
+    val logs = scala.collection.mutable.ListBuffer.empty[String]
+    def engine(a: String => RagAnswer, bundles: Option[EvidenceBundles] = Some(store)) =
+      RuntimeEngine(
+        (_: String, q: String) => a(q),
+        Nil,
+        bundles,
+        Fx.provenance,
+        "0123abc4567def",
+        logs += _
+      )
+    val answeredNoBundle = engine(q => Answers.make(AnswerStatus.Answered, queryId = q))
+    Harness.withApp(answeredNoBundle) { h =>
+      val r = h.ask(Fx.Breadth)
+      assert(r.status == 502 && r.errorCode == "downstream_failure", r.body)
+      assert(!r.body.contains(Answers.RuntimeTextMarker) && !r.body.contains("bundle"))
+    }
+    assert(logs.exists(_.contains("no persistable evidence bundle")))
+    assert(kv.items("example-evidence-bundle").isEmpty)
+    // no bundle store at all: an answered result is withheld too
+    Harness.withApp(engine(q => Answers.make(AnswerStatus.Answered, queryId = q), None)) { h =>
+      assert(h.ask(Fx.Breadth).status == 502)
+    }
+    // an abstained result with no bundle presents nothing as fact and is still returned
+    Harness.withApp(engine(_ => Answers.abstained("no_evidence"))) { h =>
+      val r = h.ask(Fx.Breadth)
+      assert(r.status == 200 && r.json("status").str == "abstained", r.body)
+    }
+  }
+
   test("missing pieces leave the engine unconfigured and /readyz 503") {
     FakeProvider.using { p =>
       def problems(w: World): List[String] =

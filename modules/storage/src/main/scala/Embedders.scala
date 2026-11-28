@@ -3,7 +3,17 @@ package scholarchain.storage
 import java.net.http.{HttpClient, HttpRequest, HttpResponse, HttpTimeoutException}
 import java.nio.charset.StandardCharsets.UTF_8
 import java.time.Duration
-import java.util.concurrent.atomic.AtomicLong
+import java.nio.ByteBuffer
+import java.util.concurrent.{
+  CancellationException,
+  CompletableFuture,
+  CompletionStage,
+  ExecutionException,
+  Flow,
+  TimeUnit,
+  TimeoutException
+}
+import java.util.concurrent.atomic.{AtomicBoolean, AtomicLong, AtomicReference}
 import scholarchain.core.*
 
 /** Voyage AI `input_type` (UNVERIFIED wire values): `document` for the loader, `query` for runtime
@@ -68,9 +78,17 @@ object Redact:
   * whose length is not `embeddingDimensions`; a present `usage.total_tokens` that is not a
   * non-negative integer. Vectors are returned ordered by `index`.
   *
+  * Deadline: `requestTimeoutMs` is ONE total deadline per HTTP attempt over the whole exchange
+  * (connect, response headers and every body byte). The request goes out with `sendAsync` and a
+  * bounded body subscriber ([[VoyageEmbedder.BoundedBody]]) that completes only at body end; the
+  * caller waits at most `requestTimeoutMs`, then cancels both the exchange and the subscription. A
+  * stalled connection or a slow-dripping body cannot hold the caller (query path) past it.
+  *
   * Failure classes per HTTP attempt: 400, 401, 403, 422 and every other non-2xx outside 429/5xx are
-  * Fatal; 429, 5xx, connect or I/O failures and timeouts (`requestTimeoutMs` per request) are
-  * Retryable. Redirects are never followed (the Authorization header must not travel elsewhere).
+  * Fatal; 429, 5xx, connect or I/O failures and deadline timeouts are Retryable; a request that
+  * cannot be built (IllegalArgumentException) is Fatal; an interrupt is Fatal and re-sets the
+  * thread's interrupt flag. Redirects are never followed (the Authorization header must not travel
+  * elsewhere).
   *
   * Retries: the existing storage [[Retry]] with `maxAttempts = models.maxRetries + 1` and the given
   * `baseBackoffMs` (callers pass `storage.retry.baseBackoffMs`). When every attempt failed
@@ -190,9 +208,42 @@ final class VoyageEmbedder(
         .POST(HttpRequest.BodyPublishers.ofString(requestJson(texts), UTF_8))
         .build()
       val limit = VoyageEmbedder.maxResponseBytes(texts.size, dimensions)
-      val resp  = http.send(req, HttpResponse.BodyHandlers.ofInputStream())
-      val code  = resp.statusCode()
-      VoyageEmbedder.readBounded(resp.body(), limit) match
+      // E1: one total deadline (`requestTimeoutMs`) on the WHOLE exchange: connect, headers and
+      // every body byte. The bounded subscriber completes only at body end (or over the limit),
+      // so the future completes only then; on the deadline or an interrupt the exchange is
+      // cancelled and the subscription dropped, so a slow-dripping body cannot hold the caller.
+      val sub = AtomicReference[VoyageEmbedder.BoundedBody]()
+      val fut = http.sendAsync(
+        req,
+        (_: HttpResponse.ResponseInfo) =>
+          val b = VoyageEmbedder.BoundedBody(limit)
+          sub.set(b)
+          b
+      )
+      def abort(): Unit =
+        fut.cancel(true)
+        Option(sub.get()).foreach(_.cancel())
+      val resp =
+        try fut.get(settings.requestTimeoutMs.toLong, TimeUnit.MILLISECONDS)
+        catch
+          case _: TimeoutException =>
+            abort()
+            throw new HttpTimeoutException("total deadline exceeded")
+          case e: InterruptedException =>
+            abort()
+            throw e
+          case _: CancellationException =>
+            abort()
+            throw new HttpTimeoutException("exchange cancelled")
+          case e: ExecutionException =>
+            abort()
+            e.getCause match
+              case c: java.io.IOException      => throw c // HttpTimeoutException included
+              case c: IllegalArgumentException => throw c
+              case c                           =>
+                throw new java.io.IOException(s"exchange failed (${c.getClass.getSimpleName})")
+      val code = resp.statusCode()
+      resp.body() match
         case None =>
           Left(
             StoreFailure.Fatal(
@@ -253,14 +304,59 @@ object VoyageEmbedder:
       n.toLong * (ResponseBytesPerItem + ResponseBytesPerValue * math.max(0, dims).toLong)
     math.min(b, Int.MaxValue - 8L).toInt
 
-  /** Reads at most `limit` bytes; None when the body is longer. Always closes the stream. */
-  def readBounded(in: java.io.InputStream, limit: Int): Option[Array[Byte]] =
-    if in == null then Some(Array.emptyByteArray)
-    else
-      try
-        val b = in.readNBytes(limit + 1)
-        if b.length > limit then None else Some(b)
-      finally in.close()
+  /** Collects at most `limit` body bytes: completes `Some(bytes)` when the body ends within the
+    * limit, `None` (and cancels the subscription) as soon as it passes it. `cancel()` (the deadline
+    * path) drops the subscription and cancels the result. It is safe before `onSubscribe`: the
+    * cancelled flag makes a later `onSubscribe` cancel the subscription instead of requesting.
+    */
+  final class BoundedBody(limit: Int) extends HttpResponse.BodySubscriber[Option[Array[Byte]]]:
+    private val result    = CompletableFuture[Option[Array[Byte]]]()
+    private val sub       = AtomicReference[Flow.Subscription]()
+    private val cancelled = AtomicBoolean(false)
+    private val buf       = java.io.ByteArrayOutputStream()
+    private var over      = false
+
+    def getBody(): CompletionStage[Option[Array[Byte]]] = result
+
+    def onSubscribe(s: Flow.Subscription): Unit =
+      if !sub.compareAndSet(null, s) then s.cancel()
+      else if cancelled.get() then s.cancel()
+      else s.request(Long.MaxValue)
+
+    def onNext(items: java.util.List[ByteBuffer]): Unit = synchronized {
+      if !over && !cancelled.get() then
+        val it = items.iterator()
+        while !over && it.hasNext do
+          val bb = it.next()
+          val n  = bb.remaining()
+          if buf.size().toLong + n > limit then over = true
+          else
+            val a = new Array[Byte](n)
+            bb.get(a)
+            buf.write(a)
+        if over then
+          Option(sub.get()).foreach(_.cancel())
+          result.complete(None)
+          ()
+    }
+
+    def onError(t: Throwable): Unit =
+      result.completeExceptionally(t)
+      ()
+
+    def onComplete(): Unit = synchronized {
+      result.complete(Some(buf.toByteArray))
+      ()
+    }
+
+    /** Idempotent. Races with `onSubscribe` are safe: set the flag first, then cancel whatever
+      * subscription is already there; `onSubscribe` stores first, then checks the flag.
+      */
+    def cancel(): Unit =
+      cancelled.set(true)
+      Option(sub.get()).foreach(_.cancel())
+      result.cancel(true)
+      ()
 
   /** HTTP status to failure class: 429 and 5xx Retryable; everything else non-2xx Fatal (400, 401,
     * 403 and 422 explicitly).

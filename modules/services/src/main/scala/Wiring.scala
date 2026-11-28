@@ -81,25 +81,41 @@ final class ReaderQueryPort(inner: GraphReader) extends GraphQueryPort:
   * cannot be converted or stored withholds the answer (the engine throws, the service answers 502
   * `downstream_failure`), so no answered claim is released whose evidence cannot be traced. For an
   * abstained or refused result the failure is logged (class and step only) and the result is still
-  * returned, since it presents nothing as fact. Residual: the runtime writes its audit entry BEFORE
-  * this step, so a withheld answer still has an audit entry (status `answered`) whose bundle may be
+  * returned, since it presents nothing as fact. An ANSWERED result with NO bundle (or with no
+  * bundle store) is withheld the same way (502 `downstream_failure`): an answer without a traceable
+  * evidence bundle is never released (F3). Residual: the runtime writes its audit entry BEFORE this
+  * step, so a withheld answer still has an audit entry (status `answered`) whose bundle may be
   * missing; the log line names the request ID.
   */
-final class RuntimeEngine(
-    rt: CollaborationRuntime,
+final class RuntimeEngine private[services] (
+    run: (String, String) => RagAnswer,
     preflights: List[(String, () => Either[String, Unit])],
     bundles: Option[EvidenceBundles],
     input: Provenance,
     codeVersion: String,
-    log: String => Unit = _ => ()
+    log: String => Unit
 ) extends QueryEngine:
+  def this(
+      rt: CollaborationRuntime,
+      preflights: List[(String, () => Either[String, Unit])],
+      bundles: Option[EvidenceBundles],
+      input: Provenance,
+      codeVersion: String,
+      log: String => Unit
+  ) =
+    this((q: String, id: String) => rt.answer(q, id), preflights, bundles, input, codeVersion, log)
+
   def answer(question: String, queryId: String): RagAnswer =
-    val a = rt.answer(question, queryId)
+    val a = run(question, queryId)
     if a != null then persistBundle(a)
     a
 
   private def persistBundle(a: RagAnswer): Unit =
     (bundles, a.bundle) match
+      case (_, None) | (None, _) =>
+        if a.status == AnswerStatus.Answered then
+          log(s"requestId=${a.requestId} answered result has no persistable evidence bundle")
+          throw RuntimeEngine.BundleNotPersisted()
       case (Some(store), Some(b)) =>
         val p = Provenance(
           input.datasetId,
@@ -115,7 +131,6 @@ final class RuntimeEngine(
           log(s"requestId=${a.requestId} evidence bundle ${b.bundleId}: $why")
           if a.status == AnswerStatus.Answered then throw RuntimeEngine.BundleNotPersisted()
         }
-      case _ => ()
 
   private def kind(f: StoreFailure): String = f match
     case _: StoreFailure.Retryable       => "retryable"
