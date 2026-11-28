@@ -1,1 +1,411 @@
-# scholarchain
+# ScholarChain
+
+ScholarChain is a Scala 3 project. Hadoop MapReduce and Apache Spark build a scholarly knowledge graph. The graph is stored on AWS (S3, Neptune, DynamoDB, S3 Vectors), and a Graph-RAG runtime answers questions, citing the evidence for each claim ([CLAUDE.md](CLAUDE.md)).
+
+> **Status: nothing has been deployed.** No `terraform plan` or `terraform apply` has been run against AWS, and no live service, pipeline run or experiment exists. Every test result on file comes from fakes, fixtures and local runs ([Phase 12 gate](docs/agent-runs/phase-12/human-gate.md), [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md)). `experiments/`, `load-tests/`, `reports/deployments/` and `reports/releases/` hold only `.gitkeep`. Every live AWS path described below is **UNVERIFIED**.
+
+Conventions in this file. **UNVERIFIED** marks a claim that no file in this repository backs, or that the cited file itself marks as unchecked. **INFERRED** repeats a label from the cited file. All links are relative to the repository root.
+
+## Contents
+
+1. [Project summary](#1-project-summary)
+2. [Agent catalog](#2-agent-catalog)
+3. [Reproducing the agentic workflow](#3-reproducing-the-agentic-workflow)
+4. [Build and run](#4-build-and-run)
+5. [Limitations and known issues](#5-limitations-and-known-issues)
+6. [Cost and Bedrock](#6-cost-and-bedrock)
+
+---
+
+## 1. Project summary
+
+### What it does
+
+- **Ingest and normalize.** Hadoop MapReduce jobs parse, clean and normalize raw bibliographic records into the `core` contracts ([.claude/agents/hadoop-engineer.md](.claude/agents/hadoop-engineer.md)). The datasets, samples and licence records are listed in [datasets/dataset-manifest.yaml](datasets/dataset-manifest.yaml).
+- **Resolve entities.** The entity-resolution module resolves authors, papers and venues. It is evaluated against a labelled gold set ([.claude/agents/entity-resolution-engineer.md](.claude/agents/entity-resolution-engineer.md)).
+- **Build the graph.** Spark jobs build a temporal coauthorship graph from the resolved entities and run graph analytics ([.claude/agents/spark-engineer.md](.claude/agents/spark-engineer.md)).
+- **Store.** The `storage` module has the adapters and loaders for S3, Neptune, DynamoDB and S3 Vectors. It holds the build's only AWS SDK dependencies ([build.sbt](build.sbt)).
+- **Answer.** The `rag` module plans queries, fuses graph and vector retrieval, builds evidence bundles, and verifies each claim against its cited evidence. A claim without evidence is reported as unsupported ([CLAUDE.md](CLAUDE.md), "Provenance"; [Phase 9 gate](docs/agent-runs/phase-09/human-gate.md)).
+- **Serve.** The `services` module is the only HTTP layer. Its routes are `POST /v1/query`, `GET /v1/jobs/{id}`, `/v1/jobs/{id}/result`, `/v1/evidence/{id}`, `/v1/graph/nodes/{id}`, `/v1/graph/nodes/{id}/neighbors`, `/v1/explain/{id}`, `/healthz`, `/readyz` and `/metrics` ([Phase 10 gate](docs/agent-runs/phase-10/human-gate.md), "Service summary").
+
+### Modules and dependency rules
+
+The module table is taken from [CLAUDE.md](CLAUDE.md), and the project wiring is in [build.sbt](build.sbt). An arrow means "may depend on". Any dependency not listed is forbidden, and the graph has no cycles.
+
+| Module | Path | sbt project | May depend on |
+|---|---|---|---|
+| core | [modules/core](modules/core) | `core` | nothing internal (shared records, stable IDs, serialization and config contracts) |
+| hadoop | [modules/hadoop](modules/hadoop) | `hadoop` | core |
+| entity-resolution | [modules/entity-resolution](modules/entity-resolution) | `entityResolution` | core |
+| spark | [modules/spark](modules/spark) | `sparkAnalytics` | core, entity-resolution |
+| storage | [modules/storage](modules/storage) | `storage` | core |
+| rag | [modules/rag](modules/rag) | `rag` | core, storage |
+| services | [modules/services](modules/services) | `services` | core, rag, storage |
+| tests | [tests](tests) | `tests` | any module |
+
+- `core` never depends on Hadoop, Spark, AWS SDKs or HTTP libraries.
+- `hadoop` and `spark` never depend on `storage`, `rag` or `services`. Their outputs reach the stores only as files that follow the `core` contracts and are loaded by the `storage` loaders.
+- `rag` never depends on HTTP transport.
+- Nothing depends on `services`.
+- Changing the table is a constitutional change ([docs/agents.md](docs/agents.md), section 6).
+
+### Infrastructure as code
+
+All AWS infrastructure is defined in Terraform under [infra/terraform](infra/terraform). Its modules are `data_lake`, `dynamodb`, `foundation`, `identity`, `neptune`, `network`, `observability`, `pipeline`, `runtime` and `vectors`. The resource types they declare include:
+
+- S3 buckets and their policies; DynamoDB tables; a Neptune cluster and instance; an S3 Vectors bucket and indexes
+- KMS keys; an AWS Budgets budget; IAM roles; a VPC with subnets, a NAT gateway, VPC endpoints and security groups
+- ECR repositories, an ECS cluster and service, an ALB, a Step Functions state machine with an EMR security configuration, and CloudWatch alarms and a dashboard
+
+No EMR cluster is declared as a standing resource. Each pipeline run creates a transient cluster through the state machine ([scripts/reproduce/run-bounded-pipeline.sh](scripts/reproduce/run-bounded-pipeline.sh) header). None of this has been planned or applied against AWS (see the status note above).
+
+---
+
+## 2. Agent catalog
+
+Development uses 18 Claude Code subagents, defined in [.claude/agents](.claude/agents). Ownership comes from [docs/agents.md](docs/agents.md) sections 2 and 3, and the tools from each agent file's `tools:` line.
+
+### Control rules ([docs/agents.md](docs/agents.md) section 1, [CLAUDE.md](CLAUDE.md))
+
+- **One owner per artifact.** Each artifact class has exactly one writing agent. An agent declines anything outside its artifacts and names the owner.
+- **No subagent calls another.** All routing passes through the orchestrator, the main session acting for the human. No agent has the `Task` or `Agent` tool.
+- **Reviewers are read-only.** code-reviewer has no Write or Edit tool.
+- **No agent runs `terraform apply` or `terraform destroy`.** Only the human applies.
+- Deploy operators never author scripts. No agent approves its own work. A blocked agent returns `BLOCKED-ON` with evidence and the owner who is needed.
+
+### Agents
+
+| Agent | Owns | Tools (from the agent file) |
+|---|---|---|
+| [factory-engineer](.claude/agents/factory-engineer.md) | `CLAUDE.md`, `docs/agents.md`, `.claude/agents/*`, `.claude/hooks/*`, `.claude/commands/*`, `.claude/settings.json`, `.mcp.json` | Read, Grep, Glob, Write, Edit, Bash |
+| [build-engineer](.claude/agents/build-engineer.md) | `build.sbt`, `project/*`, `.scalafmt.conf`, local compose files, `packaging/**`, `.gitignore`, `.gitattributes`, `scripts/check.sh`, `scripts/package.sh` | Read, Grep, Glob, Write, Edit, Bash |
+| [domain-engineer](.claude/agents/domain-engineer.md) | `modules/core/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [dataset-engineer](.claude/agents/dataset-engineer.md) | `datasets/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [hadoop-engineer](.claude/agents/hadoop-engineer.md) | `modules/hadoop/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [entity-resolution-engineer](.claude/agents/entity-resolution-engineer.md) | `modules/entity-resolution/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [spark-engineer](.claude/agents/spark-engineer.md) | `modules/spark/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [storage-engineer](.claude/agents/storage-engineer.md) | `modules/storage/**` | Read, Grep, Glob, Write, Edit, Bash, aws-docs (read_documentation, search_documentation, recommend) |
+| [rag-engineer](.claude/agents/rag-engineer.md) | `modules/rag/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [service-engineer](.claude/agents/service-engineer.md) | `modules/services/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [test-engineer](.claude/agents/test-engineer.md) | `tests/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [code-reviewer](.claude/agents/code-reviewer.md) | review reports, returned as messages only; it writes no file | Read, Grep, Glob, github read-only (get_file_contents, search_code, list_commits, get_commit, get_pull_request, get_pull_request_files, list_pull_requests) |
+| [infra-engineer](.claude/agents/infra-engineer.md) | `infra/terraform/**`, `scripts/deploy/**`, `scripts/smoke/**`, `scripts/reproduce/**`, `scripts/cleanup/**`, `scripts/experiment/**`, `scripts/evidence/**`, `.github/workflows/**` | Read, Grep, Glob, Write, Edit, Bash, terraform registry (search_providers, get_provider_details, search_modules, get_module_details), aws-api read-only (call_aws, suggest_aws_commands), aws-docs (read_documentation, search_documentation, recommend) |
+| [deploy-engineer](.claude/agents/deploy-engineer.md) | `reports/deployments/**`, `reports/releases/**` | Read, Grep, Glob, Write, Bash (no Edit) |
+| [experiment-engineer](.claude/agents/experiment-engineer.md) | `experiments/**`, `load-tests/**` | Read, Grep, Glob, Write, Edit, Bash |
+| [documentation-engineer](.claude/agents/documentation-engineer.md) | `README.md`, `docs/**` except `docs/agents.md` and `docs/incidents/**`; final report `docs/final-report/**`, diagrams `docs/diagrams/**`, demo `docs/demo/**`. It does not write the gate files. | Read, Grep, Glob, Write, Edit |
+| [incident-responder](.claude/agents/incident-responder.md) | `docs/incidents/**` | Read, Grep, Glob, Write, Edit, Bash, aws-api read-only (call_aws, suggest_aws_commands) |
+| [dependency-updater](.claude/agents/dependency-updater.md) | the version values in `project/Dependencies.scala`; `reports/dependency-updates/**` | Read, Grep, Glob, Write, Edit, Bash, github read-only (get_latest_release, list_releases, get_file_contents) |
+
+The ownership table in section 2 of [docs/agents.md](docs/agents.md) was ratified by the human. Sections 3 to 10, which hold the concrete path bindings above, the tools, the lifecycle and the environments, say they are "proposed, pending ratification". Whether the latest amendment (commit `00b58d5`) has been ratified is **UNVERIFIED** from the repository.
+
+### Slash commands ([.claude/commands](.claude/commands), [docs/agents.md](docs/agents.md) section 8)
+
+| Command | Arguments (from `argument-hint`) | Routed to |
+|---|---|---|
+| [/deploy](.claude/commands/deploy.md) | `<environment> <commit> <approval-reference>` | deploy-engineer |
+| [/run-pipeline](.claude/commands/run-pipeline.md) | `<environment> <dataset-id@version> <commit> [approval-reference]` | deploy-engineer |
+| [/experiment](.claude/commands/experiment.md) | `<experiment-manifest-path> <environment> [approval-reference]` | experiment-engineer |
+| [/incident](.claude/commands/incident.md) | `<environment> <symptom summary>` | incident-responder |
+| [/rollback](.claude/commands/rollback.md) | `<incident-record-path> <target-release-or-commit> <approval-reference>` | incident-responder |
+
+### MCP servers ([.mcp.json](.mcp.json), [docs/agents.md](docs/agents.md) section 9)
+
+- `github`: read-only endpoint, used by code-reviewer and dependency-updater.
+- `aws-api`: local process with `READ_OPERATIONS_ONLY=true`, used by infra-engineer and incident-responder.
+- `terraform`: public registry docs only, no `TFE_TOKEN`; used by infra-engineer.
+- `aws-docs`: public AWS docs, no credentials; used by infra-engineer and storage-engineer.
+
+No token is stored in the repository. Each environment variable is set by the human in their own shell.
+
+---
+
+## 3. Reproducing the agentic workflow
+
+### Roles
+
+- **Human.** Ratifies constitutional changes. Reads and signs each phase gate. Approves deployments, cost and data destruction. Runs `terraform apply` personally ([docs/agents.md](docs/agents.md) section 6).
+- **Orchestrator.** The main Claude Code session, acting for the human. It routes each piece of work to the owning agent, files the phase evidence, and drafts the gate.
+- **Subagents.** Write only their own artifacts and return a report. code-reviewer returns findings only.
+
+### Lifecycle and phase records
+
+The lifecycle has stages 0 to 17, plus D (dependency maintenance) and I (incident response). Each stage has one owning agent ([docs/agents.md](docs/agents.md) section 5). Each phase leaves an evidence folder under [docs/agent-runs](docs/agent-runs), in the format given in [docs/agent-runs/README.md](docs/agent-runs/README.md):
+
+| File | Content |
+|---|---|
+| `prompt.md` | The exact work order, verbatim |
+| `agent-report.md` and other reports | Agent and reviewer reports. Many are transcribed from session transcripts and are not byte-verified, as each gate discloses. |
+| `logs/` | Raw command output. `*.log` is git-ignored, so logs are force-added at commit (`git add -f`) |
+| `human-gate.md` | The human decision, conditions, disclosures and signature |
+| `commit.txt` | The accepted commit hash |
+
+Phase folders on file:
+
+| Phase | Subject | Gate |
+|---|---|---|
+| 0 | Seed / constitution | [human-gate.md](docs/agent-runs/phase-00/human-gate.md) |
+| 1 | Control plane | [human-gate.md](docs/agent-runs/phase-01/human-gate.md) |
+| 2 | sbt multi-project build and skeleton | [human-gate.md](docs/agent-runs/phase-02/human-gate.md) |
+| 3 | Dataset manifest, data contracts, core configuration | [human-gate.md](docs/agent-runs/phase-03/human-gate.md) |
+| 4 | Raw ingestion and Hadoop MapReduce | [human-gate.md](docs/agent-runs/phase-04/human-gate.md) |
+| 5 | Entity resolution | [human-gate.md](docs/agent-runs/phase-05/human-gate.md) |
+| 6 | Spark temporal coauthorship graph and analytics | [human-gate.md](docs/agent-runs/phase-06/human-gate.md) |
+| 7 | Store adapters and loaders | [human-gate.md](docs/agent-runs/phase-07/human-gate.md) |
+| 8 | Embeddings and S3 Vectors (rag-engineer half) | [human-gate.md](docs/agent-runs/phase-08/human-gate.md) |
+| 9 | Runtime agentic workflow (Graph-RAG), ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-09/human-gate.md) |
+| 10 | REST microservices, ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-10/human-gate.md) |
+| 11 | Adversarial testing and full review, ACCEPT WITH CONDITIONS (spec gate NOT MET) | [human-gate.md](docs/agent-runs/phase-11/human-gate.md) |
+| 11b | Repair of deferred Phase 11 findings, ACCEPT WITH CONDITIONS (spec gate NOT MET) | [human-gate.md](docs/agent-runs/phase-11b/human-gate.md) |
+| 12 | Terraform (plan only) and deployment scripts, ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-12/human-gate.md) |
+| 13 | Reproducible build, deployment and experiment automation, ACCEPT WITH CONDITIONS | [human-gate.md](docs/agent-runs/phase-13/human-gate.md) |
+
+Stages 14 to 17 (deployment, experiments, evaluation, final report and release) have no phase folder yet.
+
+### Gate files
+
+The amended rule is in [docs/agents.md](docs/agents.md) section 3. The orchestrator alone writes `docs/agent-runs/<phase>/gate-DRAFT.md` and states in it that an agent drafted it. Only the human writes `human-gate.md`: the human reads it, decides, ticks the boxes and signs. In Phases 9 to 13, which came before this amendment, the orchestrator drafted `human-gate.md` itself and the human signed it. Each of those files discloses this.
+
+### Starting a phase
+
+Each phase ends with a gate file. A new session starts from that gate file plus the next phase's prompt, not from the old conversation ([CLAUDE.md](CLAUDE.md), "Working efficiently"). To reproduce the workflow:
+
+1. Start a fresh Claude Code session at the repository root, so that [CLAUDE.md](CLAUDE.md), [docs/agents.md](docs/agents.md) and [.claude/settings.json](.claude/settings.json) load.
+2. Give the orchestrator the previous phase's signed `human-gate.md` and the new phase's `prompt.md`.
+3. The orchestrator routes work to the owning agents. code-reviewer reviews, and owners repair until review approves or the human escalates.
+4. The orchestrator files the evidence and drafts the gate. The human decides and signs. The accepted commit goes in `commit.txt`.
+
+### Definition of done: `sbt check`
+
+`sbt check` is the repository's definition of done ([CLAUDE.md](CLAUDE.md)). The alias in [build.sbt](build.sbt) is:
+
+```
+scalafmtCheckAll; scalafmtSbtCheck; Test/compile; contractTest; markTestRun
+```
+
+`markTestRun` runs every module's tests exactly once. Agents must start the check as exactly this, from the repository root, as its own Bash call:
+
+```
+bash .claude/hooks/verify-tests-ran.sh run
+```
+
+The script runs `sbt check`. It records a marker only if sbt exits 0, the output shows success and no error, and the source fingerprint is the same at the start and end of the run ([docs/agents.md](docs/agents.md) section 10). A full check takes about 15 minutes ([CLAUDE.md](CLAUDE.md)). Filed runs took between 831 s ([Phase 9 gate](docs/agent-runs/phase-09/human-gate.md)) and 13 728 s; the 13 728 s run is recorded as an unexplained anomaly in the [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md). The harness moves any Bash command longer than about 180 s to the background, so a plain backgrounded `sbt check` is not recorded. Only the hook's `run` mode records it.
+
+### Hooks ([.claude/settings.json](.claude/settings.json), [docs/agents.md](docs/agents.md) section 10)
+
+- **PreToolUse** `guard-dangerous.sh` blocks secret reads, `terraform apply` and `destroy`, destructive AWS commands and force pushes. It fails closed. The guard is a safety net, not a sandbox.
+- **PostToolUse** `format-scala.sh` formats the `.scala` or `.sbt` file just written. `validate-agent-files.sh` checks the agent files, roster and commands. `verify-tests-ran.sh record` records a plain foreground `sbt check`.
+- **Stop and SubagentStop** `verify-tests-ran.sh check` refuses completion after a source change unless the marker matches the exact current source content.
+
+---
+
+## 4. Build and run
+
+### Prerequisites
+
+From the header of [scripts/check.sh](scripts/check.sh):
+
+- bash 4.4 or later (Git Bash on Windows)
+- git
+- coreutils (GNU or uutils). `timeout` is tested by behaviour, so a Windows `timeout.exe` that comes first on `PATH` is refused.
+- JDK 17
+- sbt on `PATH`
+- Terraform 1.10 or later on `PATH`
+- one of jq, node or python3
+- network access for the first sbt and `terraform init` downloads
+
+Deployment-side scripts also need `aws` and `jq`. `deploy.sh build-push` needs `docker`; `publish-jobs` and `run-bounded-pipeline.sh` need `sha256sum`; the smoke HTTP check needs `curl` (each script's header).
+
+**Cloning on Windows (CC-1).** A default Windows clone with `core.autocrlf=true` failed `scripts/check.sh`, because CRLF line endings broke scalafmt and the dataset sample hashes ([Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), `logs/clean-clone-check.log`). Clone with LF line endings:
+
+```
+git clone -c core.autocrlf=input <repository-url>
+```
+
+The working tree at the time of writing contains an uncommitted repository-wide `* text=auto eol=lf` rule in [.gitattributes](.gitattributes). No clean-clone run of that rule is on file, so whether it removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
+
+### Approved environments ([docs/agents.md](docs/agents.md) section 7)
+
+| Environment | Meaning |
+|---|---|
+| `local` | Developer machine: local Hadoop and Spark mode and local compose services |
+| `dev` | The single AWS account and Region provisioned from `infra/terraform` by a human apply. [infra/terraform/environments/dev.tfvars](infra/terraform/environments/dev.tfvars) sets `aws_region = "us-east-2"`. |
+
+The AWS scripts accept only `dev` (`SC_APPROVED_ENVS="dev"` in [scripts/deploy/lib/common.sh](scripts/deploy/lib/common.sh)). In `dev`, deploy-engineer runs only approved scripts, with a recorded human approval for each run.
+
+### Terraform: only the human applies
+
+Agents may run only `terraform fmt`, `validate` and `plan`. `terraform apply` and `terraform destroy` are denied to every agent and run only by the human, in their own terminal ([CLAUDE.md](CLAUDE.md), "Cloud infrastructure"). Every script below that touches AWS stops after writing a plan file and prints the apply command for the human. Phase 12 condition 2 also holds: no `terraform plan`, no apply and no AWS resource creation until the "before a plan" list in `docs/agent-runs/phase-12/repair3-infra-engineer.md` is done ([Phase 12 gate](docs/agent-runs/phase-12/human-gate.md)).
+
+### Local validation (no AWS)
+
+**[scripts/check.sh](scripts/check.sh)** runs every non-cloud gate: constitution, json, hooks-syntax, shell-syntax, dataset-schema, terraform-fmt, terraform-init (`-backend=false`), terraform-validate, and `sbt -batch check`.
+
+```
+scripts/check.sh [--skip-sbt] [--skip-terraform] [--fail-fast] [--help]
+```
+
+| Exit status | Meaning |
+|---|---|
+| 0 | Every gate ran and passed |
+| 1 | At least one gate failed |
+| 2 | Usage error |
+| 4 | PARTIAL: a gate was skipped by flag |
+
+`check.sh` does not record the Stop-hook marker. Agents still finish with `bash .claude/hooks/verify-tests-ran.sh run` (finding N8 in the [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md)). The same gates run in [.github/workflows/check.yml](.github/workflows/check.yml). A passing Linux runner result is **UNVERIFIED**: none is on file.
+
+Other sbt aliases in [build.sbt](build.sbt):
+
+- `sbt fmt`: rewrites formatting.
+- `sbt quick`: fast iteration. It is not the definition of done.
+- `sbt packageJobs`: builds the Hadoop and Spark job jars.
+- `sbt dockerLocal`: builds the services image. It needs Docker.
+
+### Packaging (no AWS)
+
+**[scripts/package.sh](scripts/package.sh)** builds `scholarchain-hadoop-job.jar`, `scholarchain-spark-job.jar` and the staged services image context. It records their SHA-256 checksums. It runs `docker build` only when a Docker daemon answers; otherwise the image is recorded as UNVERIFIED.
+
+```
+scripts/package.sh [--allow-dirty] [--skip-image] [--require-image] [--out <dir>] [--dry-run]
+```
+
+Exit 3 means `--require-image` was given and no Docker daemon was found. The default `--out` is under `target/`, which `sbt clean` empties. The image `package.sh` builds is not the one `deploy.sh build-push` expects (`packaging/docker/<image>/Dockerfile`), and there is no loader image (Phase 12 condition 11, still open).
+
+### Deployment (`dev`, human approval required; never run)
+
+All of these scripts need the human-local files named by `SCHOLARCHAIN_BACKEND_CONFIG` and, for plans, `SCHOLARCHAIN_LOCAL_TFVARS`. Both are kept outside the repository; the templates are [infra/terraform/environments/dev.backend.hcl.example](infra/terraform/environments/dev.backend.hcl.example) and [infra/terraform/environments/dev.local.tfvars.example](infra/terraform/environments/dev.local.tfvars.example).
+
+**[scripts/deploy/plan.sh](scripts/deploy/plan.sh)** produces a plan file for human review. It prints the full plan and summarizes every DESTRUCTIVE or SAFETY-REDUCING change.
+
+```
+scripts/deploy/plan.sh <env> [--image-tag <40-hex sha>]
+```
+
+**[scripts/deploy/deploy.sh](scripts/deploy/deploy.sh)** has four subcommands.
+
+```
+scripts/deploy/deploy.sh <env> build-push
+scripts/deploy/deploy.sh <env> publish-jobs --jar <name>=<path> [--jar <name>=<path>]...
+scripts/deploy/deploy.sh <env> plan
+scripts/deploy/deploy.sh <env> verify [--sha <sha>]
+```
+
+Between `plan` and `verify`, the human reviews the plan and runs `terraform -chdir=infra/terraform apply plans/<file>.tfplan`.
+
+**[scripts/deploy/rollback.sh](scripts/deploy/rollback.sh)** rolls back to images that already exist for an earlier commit. It never rolls back data.
+
+```
+scripts/deploy/rollback.sh <env> plan   --to <40-hex sha>
+scripts/deploy/rollback.sh <env> verify --to <40-hex sha>
+```
+
+**[scripts/smoke/smoke-test.sh](scripts/smoke/smoke-test.sh)** is a read-only check of buckets, tables, vector indexes, Neptune, the ECS service, target health and HTTP `/healthz` and `/readyz`. It has no query, evidence, idempotency or error-path step yet (Phase 13 condition 4).
+
+```
+scripts/smoke/smoke-test.sh <env> [--expect-sha <40-hex sha>] [--base-url https://<host>]
+```
+
+### Bounded pipeline reproduction (`dev`, approved cost required; never run)
+
+**[scripts/reproduce/run-bounded-pipeline.sh](scripts/reproduce/run-bounded-pipeline.sh)** starts the Step Functions state machine. The state machine creates a transient EMR cluster and runs the committed job steps. The script writes a provenance run record locally and to S3.
+
+```
+scripts/reproduce/run-bounded-pipeline.sh <env>
+    --steps-file <repo path to a committed JSON file>
+    --dataset-id <id> --dataset-version <version>
+    --approved-cost-ref <reference of the human approval>
+    [--run-loader] [--timeout-minutes <n>]
+```
+
+### Experiments (`local` or `dev`; no experiment has been run)
+
+**[scripts/experiment/run-experiment.sh](scripts/experiment/run-experiment.sh)** runs one committed, human-approved manifest under `experiments/` or `load-tests/`. It refuses to run (exit 3) unless the manifest hash matches `--approved-sha256` and `--approval-ref` names a committed, signed `docs/agent-runs/<phase>/human-gate.md`. That gate file must contain `APPROVED-EXPERIMENT <manifest path> sha256=<hex> env=<env>`. Reported results also need `CONDITIONS-CLEARED <manifest path> sha256=<hex>`.
+
+```
+scripts/experiment/run-experiment.sh <env> <manifest> --approved-sha256 <64-hex>
+    --approval-ref <approval file> [--dry-run] [--record-dir <dir>]
+```
+
+`--dry-run` runs every check and executes nothing. Phase 13 condition 1 holds: no approved experiment runs until the approval check is tightened (finding F4).
+
+### Evidence archiving (no AWS)
+
+**[scripts/evidence/archive-evidence.sh](scripts/evidence/archive-evidence.sh)** copies the evidence of a session into a new, versioned local directory. It never uploads to S3.
+
+```
+scripts/evidence/archive-evidence.sh <env> [--label <name>] [--out <dir>]
+    [--check-log <file>] [--package-record <dir|latest>]
+    [--plan-log <file>] [--plan-file <file>] [--plan-summary]
+    [--deploy-log <file>]... [--smoke-log <file>] [--run-record <file>]...
+    [--experiment-run <dir>]... [--cloudwatch-export <file>]...
+    [--release-notes <file>] [--dry-run]
+```
+
+### Teardown (human only)
+
+**[scripts/cleanup/cleanup.sh](scripts/cleanup/cleanup.sh)** is run only by the human, in their own terminal. It refuses to start inside Claude Code (`CLAUDECODE=1`). It lists what a teardown would delete and, if asked, writes a destroy plan. It never applies it.
+
+```
+scripts/cleanup/cleanup.sh <env>
+scripts/cleanup/cleanup.sh <env> --prepare-teardown-plan \
+    --confirm-environment <env> --confirm-account <12-digit account id> \
+    --confirm-data-loss I-UNDERSTAND-ALL-DATA-IS-LOST
+```
+
+**No backup is kept.** The teardown takes no Neptune final snapshot, and the versioned buckets are force-emptied, old versions included. Read the script header before giving any confirmation.
+
+---
+
+## 5. Limitations and known issues
+
+**Live AWS paths are UNVERIFIED.** That covers plan checksum archiving with a real plan, deployment, the smoke test, the bounded pipeline, experiments, CloudWatch exports and the Docker image build. All stay UNVERIFIED until Phases 14 and 15 run them with recorded human approval (Phase 13 condition 3). Every test result on file is fake-backed: a scripted fake LLM, fixture Neptune, and in-memory stores (Phase 9, 10, 11 and 11b gates).
+
+### Open MAJOR findings
+
+| ID | Finding | Owner | Gate condition | Source |
+|---|---|---|---|---|
+| R-1 | Claim verification can be bypassed by sentence splitting: an ellipsis or a dotted token such as "U.S." can make a negated description verify | rag-engineer | Phase 11 condition 1: semantic (description) claims are not shown to users in any live deployment until R-1, RR2-F1 and RR2-F2 are fixed and re-reviewed | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
+| RR2-F1 | The cue check reads the bundle snippet, cut at `maxSnippetChars = 600`, not the whole stored field | rag-engineer | as R-1 | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
+| RR2-F2 | Inflections of listed negation cues ("denying", "rejects") and `n't` written with other apostrophes are missed | rag-engineer | as R-1 | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
+| N1 | `GraphService` returns stale edges and per-window metrics from earlier runs, unmarked, over the public HTTP API | service-engineer | Phase 11b condition 1: the `/v1/graph/**` routes are not exposed in any live deployment until `GraphService` applies the run-stamp checks, has a feature test and is re-reviewed | [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md) |
+| CC-1 | A default Windows clone (`core.autocrlf=true`) fails `scripts/check.sh` | build-engineer (`.gitattributes`) | Phase 13 condition 8: use the `core.autocrlf=input` clone workaround (see section 4) | [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md) |
+| M6 | Four new script paths had no owner in `docs/agents.md` section 3 | factory-engineer, human | Phase 13 condition 2. The bindings now appear in [docs/agents.md](docs/agents.md) sections 2, 3 and 7. Their ratification is **UNVERIFIED** (see section 2 above). | [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md) |
+
+### Selected open conditions and findings
+
+- **N2 (MINOR, entity-resolution-engineer).** A transitive merge can still pass through an Unresolved aligned-slot draft. Under Phase 11b condition 2, no live entity-resolution or graph build is used for reported results until N2 is fixed with a test and the SP-1 representative rule (N6) is decided. Findings N3 to N14, T-1 and T-2 also stay open ([Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md)).
+- **Readiness is red.** `/readyz` answers 503 until production adapters exist for the model, the researcher directory, the audit store and Neptune. None has been written. A deploy counts as "deployed, not serving" (Phase 10 condition 1; Phase 12 condition 10).
+- **One replica only.** Jobs and idempotency records live in memory, so exactly one `query-api` replica is allowed, and every deploy or rollback has a short outage (Phase 10 condition 2; Phase 12 condition 9).
+- **No live model or store from the runtime.** No live LLM, Bedrock, Neptune or S3 Vectors call is made from the runtime until the adapter-owner decision is ratified and a real-model smoke test is filed. The Neptune response format has never been checked against a live endpoint (Phase 9 conditions 1, 2 and 6).
+- **Small benchmark.** The `collab-benchmark-v1` benchmark has 18 questions (fake model, fixture data), against the 30 recommended before any Phase 16 result is reported (Phase 9 condition 5).
+- **Spark coverage from `tests/` is blocked.** Category 8 and the Spark halves of categories 6 and 9 are not covered from `tests/` (Phase 11b condition 5).
+- **Stale graph data.** Before a second graph run is loaded into the same Neptune cluster, the graph is reloaded under the stamped planner, and N8 and N9 are fixed or accepted (Phase 11b condition 4).
+- **Accepted residual risks L-1 to L-6** in claim verification (Phase 11 gate, "Limitations"). Because verification fails closed, most real description text will produce no verified semantic quote.
+- **Unchecked image and service behaviour.** Whether the container image has the `jdk.httpserver` module, and bash with `/dev/tcp` for the health check, is **UNVERIFIED**. So are the ALB and ECS behaviour when `/readyz` fails (Phase 10 and Phase 12 gates).
+
+### Timing-sensitive test
+
+`scholarchain.services.Repair2Spec`, test "R2-1: a half-open trial read interrupted at its timeout reopens the breaker, 50 times over" ([modules/services/src/test/scala/Repair2Spec.scala](modules/services/src/test/scala/Repair2Spec.scala)), can fail under heavy machine load. Line 250 waits up to 2 seconds (`waitUntil(2000)`) for the breaker to open.
+
+- **Observed:** on 2026-11-26 a full run failed once, with 2,010 of 2,011 tests passing and the assertion failing at `Repair2Spec.scala:250`. The next run of the same tree passed 2,011 of 2,011.
+- **Source:** an orchestrator session observation. The logs are not in the repository, so this is **UNVERIFIED** from repository files.
+
+---
+
+## 6. Cost and Bedrock
+
+### Cost (from repository files)
+
+- **Budget.** [infra/terraform/environments/dev.tfvars](infra/terraform/environments/dev.tfvars) sets `budget_limit_usd = 25`, described as "the human-confirmed cap". An AWS budget only sends alerts; it does not stop spending.
+- **Baseline.** The same file gives the dev baseline as "about 155-170 USD/month (INFERRED list prices)" and says to tear the stack down the same day it is stood up.
+- **Running task.** The [Phase 12 gate](docs/agent-runs/phase-12/human-gate.md) (condition 9) says a running `query-api` task costs about 18 USD/month (INFERRED list prices). Condition 6 records the 25 USD alert-only budget, same-day teardown, and that the human tracks the course total.
+- **Actual spend.** No measured cost is on file, because nothing has been deployed.
+
+### Bedrock
+
+No Bedrock adapter exists. Phase 9 open item 1 records that the Bedrock adapter has no owner in [docs/agents.md](docs/agents.md) and that none was written ([Phase 9 gate](docs/agent-runs/phase-09/human-gate.md)).
+
+The following was reported by the project owner. It is not recorded in any repository file and is **UNVERIFIED**:
+
+- AWS denied the Bedrock quota requests in support cases 179541737000206, 179541745600534 and 179541816900270.
+- Case 179541852200064 was closed as a duplicate.
+- A new account-level case was opened. ID: `<TO BE FILLED IN BY THE HUMAN>`.
