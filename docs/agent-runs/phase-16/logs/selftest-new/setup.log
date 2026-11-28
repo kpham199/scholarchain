@@ -1,0 +1,4 @@
+warning: in the working copy of 'docs/agent-runs/p1/human-gate.md', CRLF will be replaced by LF the next time Git touches it
+setup: 40 cases in /c/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-new
+run the lines of /c/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-new/commands.txt, then: bash scripts/experiment/test-run-experiment.sh verify /c/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-new
+setup new rc=0

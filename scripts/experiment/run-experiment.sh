@@ -20,7 +20,11 @@
 #     --approved-sha256  SHA-256 of the manifest file exactly as the human approved it
 #     --approval-ref     repository-relative path of the COMMITTED approval record (see below)
 #     --dry-run          run every check and print what would run; execute nothing and write
-#                        nothing. Exit 0 only if every check passed.
+#                        nothing. If every check passed, also print the run record a real run
+#                        would start from, rendered by the same function a real run uses
+#                        (exitStatus null, status DRY-RUN), between the lines
+#                        "==> DRY-RUN RECORD BEGIN" and "==> DRY-RUN RECORD END" on stdout.
+#                        Exit 0 only if every check passed.
 #     --record-dir <dir> parent directory for run records (default: $SCHOLARCHAIN_EXPERIMENT_RECORD_DIR,
 #                        else target/experiment-runs). Resolved with pwd -P; refused inside
 #                        .claude/, docs/, modules/, .git/, datasets/ or .terraform/, and refused inside the repository unless
@@ -53,7 +57,12 @@
 #        d. the Signature section does NOT contain "AWAITING HUMAN SIGNATURE". The phrase is
 #           allowed elsewhere (the drafted header "Status: AWAITING HUMAN SIGNATURE" stays in
 #           signed gates).
-#        e. the file contains this exact line anywhere (leading and trailing blanks ignored;
+#        e. the Signature section has NO line whose first letters (in any case, after any
+#           markdown decoration) are "conditions": "Decision: ACCEPT" followed by
+#           "Conditions: ..." is in substance a conditional accept and is refused (human
+#           decision, Phase 16 review P1-5). Conditions text outside the Signature section is
+#           allowed. A CONDITIONS-CLEARED line (item 8) must therefore sit outside it too.
+#        f. the file contains this exact line anywhere (leading and trailing blanks ignored;
 #           path, hash and environment on the same line):
 #             APPROVED-EXPERIMENT <manifest path> sha256=<manifest SHA-256> env=<env>
 #      Example Signature section that passes:
@@ -82,7 +91,7 @@
 #      no "//", no backslash, no ":", not absolute, no leading "./") of a committed, unmodified,
 #      non-symlink file, and dataset_sha256 equals the SHA-256 of its working-tree content.
 #   8. results_use: reported (any environment) needs conditions_ref: a human gate file (same
-#      rules as item 3, a-d) containing the exact line
+#      rules as item 3, a-e) containing the exact line
 #          CONDITIONS-CLEARED <manifest path> sha256=<manifest SHA-256>
 #      recording the human decision on the Phase 11 gate conditions (condition 2: no live
 #      entity-resolution or graph build is used for reported results until ER-1, ER-2, ER-3 and
@@ -111,7 +120,8 @@
 #                        contract is in scripts/reproduce/run-bounded-pipeline.sh)
 #   steps_file_sha256    (bounded-pipeline) SHA-256 of that steps file
 #   dataset_type         (optional) manifest | repo-file; default manifest. repo-file is refused
-#                        for dev (run-bounded-pipeline.sh accepts only dataset-manifest IDs).
+#                        unless both <env> and the environment field are local
+#                        (run-bounded-pipeline.sh accepts only dataset-manifest IDs).
 #   dataset_id           manifest: an `- id:` value of datasets/dataset-manifest.yaml (checked).
 #                        repo-file: a repository path under modules/ or experiments/ (item 7)
 #   dataset_sha256       (repo-file only, required there; refused for manifest) SHA-256 of the
@@ -434,6 +444,14 @@ approval_record_check() {
   else
     refuse "$name-decision" "$path Signature section decision is not exactly 'Decision: ACCEPT' (found: $(grep -a -i -E '^[^[:alnum:]]*decision' <<<"$sig" | head -n 1))"
   fi
+  # Human decision (Phase 16 review P1-5): "Decision: ACCEPT" plus a "Conditions:" line in the
+  # Signature section is a conditional accept; any line there starting with "conditions"
+  # (any case, after markdown decoration) is refused.
+  if grep -a -q -i -E '^[^[:alnum:]]*conditions' <<<"$sig"; then
+    refuse "$name-conditions" "$path Signature section has a Conditions line ($(grep -a -i -E '^[^[:alnum:]]*conditions' <<<"$sig" | head -n 1)); only an unconditional 'Decision: ACCEPT' approves"
+  else
+    ok "$name-conditions" "$path Signature section has no Conditions line"
+  fi
   if grep -a -q -x -F -- "$want" <<<"$text"; then
     ok "$name-line" "$path contains: $want"
   else
@@ -528,7 +546,8 @@ case "$DATASET_TYPE" in
     ;;
   repo-file)
     ok field-dataset_type "repo-file"
-    [ "$ENVIRONMENT" = "local" ] || refuse field-dataset_type "dataset_type: repo-file is allowed only for local runs; the bounded pipeline accepts only datasets/dataset-manifest.yaml IDs"
+    # Both the <env> argument and the manifest's environment field must be local.
+    [ "$ENVIRONMENT" = "local" ] && [ "$(field environment)" = "local" ] || refuse field-dataset_type "dataset_type: repo-file is allowed only for local runs; the bounded pipeline accepts only datasets/dataset-manifest.yaml IDs"
     if [ -z "$DATASET_ID" ]; then
       refuse field-dataset_id "missing"
     elif ! [[ "$DATASET_ID" =~ ^[A-Za-z0-9._/-]{1,200}$ ]] || [[ "$DATASET_ID" == *//* ]] || ! in_tree "$DATASET_ID" modules experiments; then
@@ -652,39 +671,17 @@ RUN_DIR="$RECORD_PARENT/$EXP_ID/$RUN_ID"
 METRICS="$(field metrics_location)"
 METRICS="${METRICS//\{\{RUN_DIR\}\}/$RUN_DIR}"
 
-if $DRY_RUN; then
-  sc_step "dry-run (nothing is executed or written)"
-  sc_info "run id $RUN_ID; run directory $RUN_DIR; tree dirty: $TREE_DIRTY"
-  sc_info "dataset: type $DATASET_TYPE, id $DATASET_ID${DATASET_SHA:+, sha256 $DATASET_SHA}"
-  if [ "$RUNNER" = "local-script" ]; then
-    sc_info "would run: timeout --kill-after=30s ${MAX_MIN}m bash $(field script) $(field script_args)"
-  else
-    sc_info "would run: scripts/reproduce/run-bounded-pipeline.sh dev --steps-file $(field steps_file) --dataset-id $(field dataset_id) --dataset-version $(field dataset_version) --approved-cost-ref $APPROVAL_REF --timeout-minutes $MAX_MIN"
-  fi
-  printf '==> RESULT DRY-RUN every approval check passed; nothing was run\n'
-  exit 0
-fi
-
-[ ! -e "$RUN_DIR" ] || sc_die "$RUN_DIR already exists"
-mkdir -p "$RUN_DIR"
-cp -- "$MANIFEST" "$RUN_DIR/manifest.txt"
-STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-RUN_RC=""
-DATASET_SHA_JSON=""
-[ -z "$DATASET_SHA" ] || DATASET_SHA_JSON=$'\n'"  \"datasetSha256\": \"$DATASET_SHA\","
 REGION="none (local run)"
 [ "$ENVIRONMENT" = "local" ] || REGION="UNKNOWN (not found in the pipeline run record)"
+DATASET_SHA_JSON=""
+[ -z "$DATASET_SHA" ] || DATASET_SHA_JSON=$'\n'"  \"datasetSha256\": \"$DATASET_SHA\","
+STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-write_record() {
-  local rc="${RUN_RC:-$1}" ended status
-  ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  case "$rc" in
-    0) status=SUCCEEDED ;;
-    124) status=TIMED_OUT ;;
-    137) status=KILLED ;;
-    *) status=FAILED ;;
-  esac
-  cat >"$RUN_DIR/run-record.json" <<EOF
+# render_record <exit status JSON value> <status> <ended UTC>: prints the run record JSON on
+# stdout. The ONLY renderer: a real run writes its output to run-record.json, and --dry-run
+# prints it (exitStatus null, status DRY-RUN), so the self-test checks the real-run code path.
+render_record() {
+  cat <<EOF
 {
   "recordType": "scholarchain-experiment-run",
   "experimentId": $(json_str "$EXP_ID"),
@@ -713,9 +710,9 @@ write_record() {
   "resultsUse": "$(field results_use)",
   "conditionsRef": $(json_str "$(field conditions_ref)"),
   "startedAtUtc": "$STARTED",
-  "endedAtUtc": "$ended",
-  "exitStatus": $rc,
-  "status": "$status",
+  "endedAtUtc": "$3",
+  "exitStatus": $1,
+  "status": "$2",
   "metricsLocation": $(json_str "$METRICS"),
   "outputs": { "runDir": $(json_str "$RUN_DIR"), "log": "run.log", "pipelineRecords": "pipeline/" },
   "reminders": [
@@ -724,6 +721,41 @@ write_record() {
   ]
 }
 EOF
+}
+
+if $DRY_RUN; then
+  sc_step "dry-run (nothing is executed or written)"
+  sc_info "run id $RUN_ID; run directory $RUN_DIR; tree dirty: $TREE_DIRTY"
+  sc_info "dataset: type $DATASET_TYPE, id $DATASET_ID${DATASET_SHA:+, sha256 $DATASET_SHA}"
+  if [ "$RUNNER" = "local-script" ]; then
+    sc_info "would run: timeout --kill-after=30s ${MAX_MIN}m bash $(field script) $(field script_args)"
+  else
+    sc_info "would run: scripts/reproduce/run-bounded-pipeline.sh dev --steps-file $(field steps_file) --dataset-id $(field dataset_id) --dataset-version $(field dataset_version) --approved-cost-ref $APPROVAL_REF --timeout-minutes $MAX_MIN"
+  fi
+  # The record goes to stdout only; a dry run writes no file.
+  printf '==> DRY-RUN RECORD BEGIN\n'
+  render_record null DRY-RUN "$STARTED"
+  printf '==> DRY-RUN RECORD END\n'
+  printf '==> RESULT DRY-RUN every approval check passed; nothing was run\n'
+  exit 0
+fi
+
+[ ! -e "$RUN_DIR" ] || sc_die "$RUN_DIR already exists"
+mkdir -p "$RUN_DIR"
+cp -- "$MANIFEST" "$RUN_DIR/manifest.txt"
+STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+RUN_RC=""
+
+write_record() {
+  local rc="${RUN_RC:-$1}" ended status
+  ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  case "$rc" in
+    0) status=SUCCEEDED ;;
+    124) status=TIMED_OUT ;;
+    137) status=KILLED ;;
+    *) status=FAILED ;;
+  esac
+  render_record "$rc" "$status" "$ended" >"$RUN_DIR/run-record.json"
   printf '==> RECORD %s/run-record.json status=%s exit=%s\n' "$RUN_DIR" "$status" "$rc"
 }
 trap 'rc=$?; write_record "$rc"' EXIT

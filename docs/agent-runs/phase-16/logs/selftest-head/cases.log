@@ -1,0 +1,1343 @@
+# step 2: each line of commands.txt, run as a loop over (case id, manifest sha256) taken from commands.txt; runner /c/Users/kalvi/AppData/Local/Temp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/headrunner/run-experiment.sh (git show HEAD:scripts/experiment/run-experiment.sh)
+===== case 00 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 0b6391b1261dd95dccbe16b3693c52e848a2d3b0)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 0b6391b1261dd95dccbe16b3693c52e848a2d3b0
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043728Z-0b6391b1261d; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r00/target/experiment-runs/selftest-exp/selftest-exp-20261128T043728Z-0b6391b1261d; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 01 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD d98636e762088f6919153fb8f567a483a588035d)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit d98636e762088f6919153fb8f567a483a588035d
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043732Z-d98636e76208; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r01/target/experiment-runs/selftest-exp/selftest-exp-20261128T043732Z-d98636e76208; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 02 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section decision is not exactly 'Decision: ACCEPT' (found: Decision: ACCEPT WITH CONDITIONS)
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 8420e7bb6280bfccd4b82025f8af4009e045faf4)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 03 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section decision is not exactly 'Decision: ACCEPT' (found: Decision: ACCEPTED)
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD f9520cd43f6c49bd2265bf3e9894b33e7c52f297)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 04 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section decision is not exactly 'Decision: ACCEPT' (found: Decision: REJECT)
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 747a57dc7dd90c63f7221816e44c9b57500af857)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 05 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section decision is not exactly 'Decision: ACCEPT' (found: Decision: APPROVE)
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD f91e3aba588a0a03919484473ff515ddc97871bc)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 06 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section decision is not exactly 'Decision: ACCEPT' (found: decision: accept)
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD d9b896f38bc162a704a792174dba9f25685fb0db)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 07 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section has 2 Decision lines; exactly one 'Decision: ACCEPT' is required
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 2c2c45d6ef08e8f420dc0458e198c3c13cd3e55a)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 08 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision FAIL docs/agent-runs/p1/human-gate.md Signature section has 0 Decision lines; exactly one 'Decision: ACCEPT' is required
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 551154503d9431d84f225e3203ad34961c4bcbb0)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 09 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name FAIL docs/agent-runs/p1/human-gate.md Signature section has no 'Name: <signer>' line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 164c3db88e2a35a46429cc82fb0093ea6ca31507)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 10 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name FAIL docs/agent-runs/p1/human-gate.md Signature section has no 'Name: <signer>' line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 1087e4adb1d86a5acd2687cfc915423a434c1a68)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 11 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section FAIL docs/agent-runs/p1/human-gate.md has 0 '## Signature' heading lines; exactly one is required
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 1433b13b49750825fb513d04ecedb5701d33f71c)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 12 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section FAIL docs/agent-runs/p1/human-gate.md has 2 '## Signature' heading lines; exactly one is required
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 164abd12c7078ebbcdf59a6e70710987c74a0e01)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 13 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 0b6391b1261dd95dccbe16b3693c52e848a2d3b0)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 0b6391b1261dd95dccbe16b3693c52e848a2d3b0
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043821Z-0b6391b1261d; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r13/target/experiment-runs/selftest-exp/selftest-exp-20261128T043821Z-0b6391b1261d; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 14 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed FAIL docs/agent-runs/p1/human-gate.md Signature section still says AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD b06ae58055637b059ce8a6d694e30218db4d05d4)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 15 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed FAIL docs/agent-runs/p1/human-gate.md Signature section still says AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 58739a0e14b608f5c2b810a2c9700786f8afd40a)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 16 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD f41dfbb53ee84e0da5307f7226a7f2ab94ba2bef)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit f41dfbb53ee84e0da5307f7226a7f2ab94ba2bef
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043833Z-f41dfbb53ee8; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r16/target/experiment-runs/selftest-exp/selftest-exp-20261128T043833Z-f41dfbb53ee8; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 17 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD eb6910dece46644d714214249919b227347dbecb)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit eb6910dece46644d714214249919b227347dbecb
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043838Z-eb6910dece46; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r17/target/experiment-runs/selftest-exp/selftest-exp-20261128T043838Z-eb6910dece46; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 18 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 2c7f0921efe2816150a09d41ca0b9d71fb66c139)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 2c7f0921efe2816150a09d41ca0b9d71fb66c139
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043842Z-2c7f0921efe2; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r18/target/experiment-runs/selftest-exp/selftest-exp-20261128T043842Z-2c7f0921efe2; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 19 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 2d7c9b294acfc16183aecf92e531c8299713ea7f)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 2d7c9b294acfc16183aecf92e531c8299713ea7f
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043846Z-2d7c9b294acf; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r19/target/experiment-runs/selftest-exp/selftest-exp-20261128T043846Z-2d7c9b294acf; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 20 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 11f981635a46e8ec975543cf0a4cd1f4c049231a)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 11f981635a46e8ec975543cf0a4cd1f4c049231a
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043850Z-11f981635a46; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r20/target/experiment-runs/selftest-exp/selftest-exp-20261128T043850Z-11f981635a46; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 21 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD c8b7a19dc85a4abe4b06018484a5970de931263d)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit c8b7a19dc85a4abe4b06018484a5970de931263d
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043855Z-c8b7a19dc85a; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r21/target/experiment-runs/selftest-exp/selftest-exp-20261128T043855Z-c8b7a19dc85a; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 22 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 0b6391b1261dd95dccbe16b3693c52e848a2d3b0)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 a9bd6d70afa1ba1f8762ad7184b8820826e928a9575317a935d754d9c8751606 approved in docs/agent-runs/p1/human-gate.md at commit 0b6391b1261dd95dccbe16b3693c52e848a2d3b0
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043859Z-0b6391b1261d; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r22/target/experiment-runs/selftest-exp/selftest-exp-20261128T043859Z-0b6391b1261d; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 23 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 6276b9acc258a8319f9c0d84f329a76148d18c95a46bdb748f4fd40ac06daf24
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=6276b9acc258a8319f9c0d84f329a76148d18c95a46bdb748f4fd40ac06daf24 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 82a7ad95c7b839a7244e8edce84676dc80f5fd6c)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 6276b9acc258a8319f9c0d84f329a76148d18c95a46bdb748f4fd40ac06daf24 approved in docs/agent-runs/p1/human-gate.md at commit 82a7ad95c7b839a7244e8edce84676dc80f5fd6c
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043903Z-82a7ad95c7b8; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r23/target/experiment-runs/selftest-exp/selftest-exp-20261128T043903Z-82a7ad95c7b8; tree dirty: false
+    dataset: type manifest, id dblp
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 24 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS ee3804cf9ce871dd38eaf2acaa141489f8af77cd1d998201d8fa10ffbc3276f8
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=ee3804cf9ce871dd38eaf2acaa141489f8af77cd1d998201d8fa10ffbc3276f8 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD aed58acff3904cb0a03790460eb67731314f9e38)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS nosuch
+==> CHECK field-dataset_id FAIL 'nosuch' is not an id in datasets/dataset-manifest.yaml
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 25 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS d02f5f99fdaf93531881b68edc1c975836e0770c7a04fee07a7f78bbb9b0409c
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=d02f5f99fdaf93531881b68edc1c975836e0770c7a04fee07a7f78bbb9b0409c env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD acc50b2c320db69a41c2794f632d39d2dd659f8d)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS manifest
+==> CHECK field-dataset_id PASS dblp
+==> CHECK field-dataset_sha256 FAIL dataset_sha256 is allowed only with dataset_type: repo-file
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 26 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 3209621b5e52ef3497fe79c1f6e62498c61a7460aa0abaca2192f43f205c8a08
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=3209621b5e52ef3497fe79c1f6e62498c61a7460aa0abaca2192f43f205c8a08 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 221e1208a2e2a9f0775bc735990feefddba772ff)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type FAIL 's3' is not manifest or repo-file
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 27 exit 0
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS aa387da855e57ba3582b9476850590c8e983c9a088f23aa65f549ece25f25d98
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=aa387da855e57ba3582b9476850590c8e983c9a088f23aa65f549ece25f25d98 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD eb7e35152fb665b678b182d8a854e0d06aed8ad6)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/entity-resolution/gold/gold.csv (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 PASS modules/entity-resolution/gold/gold.csv sha256 492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> CHECK approval PASS manifest experiments/t/manifest.txt sha256 aa387da855e57ba3582b9476850590c8e983c9a088f23aa65f549ece25f25d98 approved in docs/agent-runs/p1/human-gate.md at commit eb7e35152fb665b678b182d8a854e0d06aed8ad6
+==> STEP dry-run (nothing is executed or written)
+    run id selftest-exp-20261128T043920Z-eb7e35152fb6; run directory /tmp/claude/34076d5e59219357/ad7e5f68-790c-4d68-bda6-b6cbb09829ca/scratchpad/selftest-head/r27/target/experiment-runs/selftest-exp/selftest-exp-20261128T043920Z-eb7e35152fb6; tree dirty: false
+    dataset: type repo-file, id modules/entity-resolution/gold/gold.csv, sha256 492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470
+    would run: timeout --kill-after=30s 5m bash experiments/t/run.sh 
+==> RESULT DRY-RUN every approval check passed; nothing was run
+===== case 28 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS b32c742fc83437f97c83635b2eba34477d0411bb61789f4d5335db92fb6b23bd
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=b32c742fc83437f97c83635b2eba34477d0411bb61789f4d5335db92fb6b23bd env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 2c2d7ddd6b230a82bec06d3d147bdbc3ad3ab9e5)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/entity-resolution/gold/gold.csv (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 FAIL modules/entity-resolution/gold/gold.csv has sha256 492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470, the manifest approves 0000000000000000000000000000000000000000000000000000000000000000
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 29 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 1c206b08d10004907a83389a754edd49071984bb11b9323ce3129055cc00d72c
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=1c206b08d10004907a83389a754edd49071984bb11b9323ce3129055cc00d72c env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 296accb2eecf78bf3bf74d63b02579b5f4a430bd)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/entity-resolution/gold/gold.csv (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 FAIL missing or not 64 lowercase hex characters (required for dataset_type: repo-file)
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 30 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 763a3b81d8b089a830f9dd5bf43ef0694601bdcc8d864021c4d1f4a86c48ebeb
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=763a3b81d8b089a830f9dd5bf43ef0694601bdcc8d864021c4d1f4a86c48ebeb env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD ec698b942bf5753f8cc60e5b39c375e17c739160)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL experiments/t/data.csv is not committed at HEAD (a repo-file dataset must be committed)
+==> CHECK field-dataset_sha256 PASS experiments/t/data.csv sha256 73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 31 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS aa387da855e57ba3582b9476850590c8e983c9a088f23aa65f549ece25f25d98
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=aa387da855e57ba3582b9476850590c8e983c9a088f23aa65f549ece25f25d98 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD eb7e35152fb665b678b182d8a854e0d06aed8ad6)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL modules/entity-resolution/gold/gold.csv differs from HEAD (working tree 03f2fb41a01a81caad46d53d750b3cf32c7501be, HEAD cfa20f81071245f292f0b52b37beb7adf9259a26) (a repo-file dataset must be committed)
+==> CHECK field-dataset_sha256 FAIL modules/entity-resolution/gold/gold.csv has sha256 d7c486d9c302ca7f3d69629fab6fb780cfa78d1fac78c5a828415ddde115a094, the manifest approves 492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+       M modules/entity-resolution/gold/gold.csv
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 3 check(s) failed; nothing was run
+===== case 32 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS b829a0e09861a5ba0e2ef405d60a6f6fff9687435123d227d624108126ab4cab
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=b829a0e09861a5ba0e2ef405d60a6f6fff9687435123d227d624108126ab4cab env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+      modules/entity-resolution/gold/link.csv
+==> CHECK field-approved_commit FAIL files listed above changed between c99a7eab2313b83118710bdb6cce3e9b56d9687e and HEAD; the approval does not cover them
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL modules/entity-resolution/gold/link.csv is a symlink in git (mode 120000) (a repo-file dataset must be committed)
+==> CHECK field-dataset_sha256 PASS modules/entity-resolution/gold/link.csv sha256 d89ab18fb67834e2426eadf4d3a3a652a4705ff2f129bd6015b8bdc4826a3c1f
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 2 check(s) failed; nothing was run
+===== case 33 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 9ab6e4fc7b67a75d4db13f69bb9e6cf20c36d09a172c255f7dd9a813dd67eebb
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=9ab6e4fc7b67a75d4db13f69bb9e6cf20c36d09a172c255f7dd9a813dd67eebb env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 4d4e5d43b8cb79b4e94b156f34b8460ca2e10e2d)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL 'modules/../modules/entity-resolution/gold/gold.csv' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 34 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 97e101819b4db68f1deafff83bdeabf33d2129a0164987869fe095e2844630c6
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=97e101819b4db68f1deafff83bdeabf33d2129a0164987869fe095e2844630c6 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 15ab9cfba9c94ab25a824d9354514f6f712f4ec7)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL 'modules//entity-resolution/gold/gold.csv' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 35 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS 54e0996b2c2cd9dabff6465cba3ab2e273b8f2f8f31b1f0a1185037a36a18477
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=54e0996b2c2cd9dabff6465cba3ab2e273b8f2f8f31b1f0a1185037a36a18477 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 5a02991cb8a7af37f691cf0475a3af4fc0f766d9)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL './modules/entity-resolution/gold/gold.csv' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 36 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS b749d178e267f9003122a24b7a7257138f259922a4187380d9c582149876ad4c
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=b749d178e267f9003122a24b7a7257138f259922a4187380d9c582149876ad4c env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 26cbe8214ef0a178a6e1ba3aa9b2a21b322496e3)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL modules/entity-resolution/gold/nosuch.csv is not a file
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 37 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS ff19cfcb9a59cac4a177c565165d88f186ae5a4b0a6507083a1f2d630c7ad849
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=ff19cfcb9a59cac4a177c565165d88f186ae5a4b0a6507083a1f2d630c7ad849 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 84bd599fa0a479eae52b2380c6654a7fdff6b5e7)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL '/modules/entity-resolution/gold/gold.csv' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 38 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS ac0309816c3b59b2520fdbde2c83a6238e6a363209cc3e39aeea396bfdf755cf
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=ac0309816c3b59b2520fdbde2c83a6238e6a363209cc3e39aeea396bfdf755cf env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 20d1f01b3e0be16bbb4736e1d22efeac5a1f5822)
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id FAIL 'datasets/dataset-manifest.yaml' must be a normalised repository-relative path of [A-Za-z0-9._/-] under modules/ or experiments/ (no '..', '//', backslash, ':', leading '/' or './')
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run
+===== case 39 exit 3
+==> STEP approval manifest=experiments/t/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/t/manifest.txt
+==> CHECK manifest-committed PASS experiments/t/manifest.txt (committed, unmodified, regular file)
+==> CHECK manifest-sha256 PASS ee6485d2ba902581a7506e6397a8e4adeaaced943655b647e697f9a8cf0a7e54
+==> CHECK approval-record-committed PASS docs/agent-runs/p1/human-gate.md (committed, unmodified, regular file)
+==> CHECK approval-record-signature-section PASS docs/agent-runs/p1/human-gate.md has one '## Signature' section
+==> CHECK approval-record-signed PASS docs/agent-runs/p1/human-gate.md Signature section has no AWAITING HUMAN SIGNATURE
+==> CHECK approval-record-name PASS docs/agent-runs/p1/human-gate.md Signature section has a Name: line
+==> CHECK approval-record-decision PASS docs/agent-runs/p1/human-gate.md Signature section has Decision: ACCEPT
+==> CHECK approval-record-line PASS docs/agent-runs/p1/human-gate.md contains: APPROVED-EXPERIMENT experiments/t/manifest.txt sha256=ee6485d2ba902581a7506e6397a8e4adeaaced943655b647e697f9a8cf0a7e54 env=local
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS selftest-exp
+==> CHECK field-title PASS self test
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval PASS human-approved
+==> CHECK field-approved_commit PASS c99a7eab2313b83118710bdb6cce3e9b56d9687e (only the manifest and gate files may differ up to HEAD 1d01c3fc265a9b2835be81641e69b7cd83629884)
+==> CHECK field-environment FAIL 'dev' is not the <env> argument (local)
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/entity-resolution/gold/gold.csv (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 PASS modules/entity-resolution/gold/gold.csv sha256 492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470
+==> CHECK field-dataset_version PASS v1
+==> CHECK field-max_runtime_minutes PASS 5
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/metrics
+==> CHECK field-script PASS experiments/t/run.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/t/run.sh sha256 e98b6634f8eaeb8d6f6ccc1437b6816587c1b573c27050e8f2fb24cb2d03eb59
+==> CHECK tree-approved-code PASS no tracked modification, no untracked file under experiments/ or load-tests/
+==> FAIL experiment refused: 1 check(s) failed; nothing was run

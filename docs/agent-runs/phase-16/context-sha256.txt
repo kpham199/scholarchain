@@ -1,0 +1,4 @@
+# context: git HEAD f06d1318bd3d4b42be928474b911329512958dd8; scripts uncommitted at filing time
+7303aca63b6bf85c41d5e76dbb0c3f7c757a832257df7054e2b1905371db9795 *scripts/experiment/run-experiment.sh
+256e33094723694ba9be4e59baa48d661384e3aa6c074294edbac90cb145f31f *scripts/experiment/test-run-experiment.sh
+efb5614c89d8cd99ebba0298f310313eb2b6c4d1e68ea8def20e2b13c16c7bc8 *HEAD-runner(git show HEAD:scripts/experiment/run-experiment.sh)

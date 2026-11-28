@@ -1,0 +1,43 @@
+ok   00 Decision: ACCEPT passes [record manifest; json-check: node]
+ok   01 Decision: ACCEPT with trailing blanks and CRLF passes [record manifest; json-check: node]
+ok   02 Decision: ACCEPT WITH CONDITIONS refused
+ok   03 Decision: ACCEPTED refused
+ok   04 Decision: REJECT refused
+ok   05 Decision: APPROVE refused
+ok   06 lowercase decision: accept refused
+ok   07 a second decision line (REJECT) refused
+ok   08 Decision: ACCEPT only outside the Signature section refused
+ok   09 missing Name: line refused
+ok   10 Name: line only outside the Signature section refused
+ok   11 missing Signature section refused
+ok   12 two Signature sections refused
+ok   13 AWAITING in the header only passes [record manifest; json-check: node]
+ok   14 AWAITING in the Signature section refused
+ok   15 AWAITING under a ### sub-heading of Signature refused
+ok   16 Decision: ACCEPT plus Conditions: line refused
+ok   17 Decision: ACCEPT plus **Conditions:** (bold) refused
+ok   18 Decision: ACCEPT plus '- conditions' (list, lowercase) refused
+ok   19 Conditions line under a ### sub-heading of Signature refused
+ok   20 plain Decision: ACCEPT control passes [record manifest; json-check: node]
+ok   21 Conditions text only outside the Signature section passes [record manifest; json-check: node]
+ok   22 manifest type (implicit) with a manifest id passes [record manifest; json-check: node]
+ok   23 manifest type (explicit) with a manifest id passes [record manifest; json-check: node]
+ok   24 manifest type with an unknown id refused
+ok   25 manifest type with dataset_sha256 refused
+ok   26 unknown dataset_type refused
+ok   27 repo-file with the right hash passes [record repo:492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470; json-check: node]
+ok   28 repo-file with a wrong hash refused
+ok   29 repo-file without dataset_sha256 refused
+ok   30 repo-file untracked refused
+ok   31 repo-file modified in the working tree refused
+ok   32 repo-file tracked symlink (mode 120000) refused
+ok   33 repo-file with .. refused
+ok   34 repo-file with // refused
+ok   35 repo-file with a leading ./ refused
+ok   36 repo-file nonexistent file refused
+ok   37 repo-file absolute path refused
+ok   38 repo-file outside modules/ and experiments/ refused
+ok   39 repo-file with manifest environment dev refused
+
+40 passed, 0 failed, 40 cases (8 pass cases reached the record check)
+verify rc=0
