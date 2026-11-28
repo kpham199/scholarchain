@@ -1,0 +1,40 @@
+# Command (2026-11-28, experiment-engineer, local, --dry-run: executes nothing, writes nothing):
+# bash scripts/experiment/run-experiment.sh local experiments/phase16-er-gold/manifest.txt --approved-sha256 12b6a59353c2dfd72d5876ab53a4987960f5b0f05fb744f99974a534b0e6e546 --approval-ref none/not-a-gate.md --dry-run
+# Exit status: 3 (refused). The refusals are expected: the manifest is a DRAFT, it is not committed, and there is no APPROVED-EXPERIMENT line. --approval-ref names a path that is deliberately not a gate file, only so the checks can be exercised; it approves nothing.
+# Output, unmodified:
+==> STEP approval manifest=experiments/phase16-er-gold/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/phase16-er-gold/manifest.txt
+==> CHECK manifest-committed FAIL experiments/phase16-er-gold/manifest.txt differs from HEAD (working tree 323f0b0ab2c46f0f3e8ae462a4e4fa4715164975, HEAD 25762ca44bfefc70e97f91c78d13915b138baef3) (the approved bytes must be the committed bytes)
+==> CHECK manifest-sha256 PASS 12b6a59353c2dfd72d5876ab53a4987960f5b0f05fb744f99974a534b0e6e546
+==> CHECK approval-record FAIL none/not-a-gate.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS phase16-er-gold
+==> CHECK field-title PASS Phase 16 group 1: entity-resolution metrics on the human-labeled gold set (dev/test separate)
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval FAIL 'draft' is not human-approved (draft manifests are refused)
+==> CHECK field-approved_commit FAIL missing or not a 40-character lowercase commit SHA
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/entity-resolution/gold/review-queue-v2.csv (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 PASS modules/entity-resolution/gold/review-queue-v2.csv sha256 dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a
+==> CHECK field-dataset_version PASS gold-review-queue-v2-dab52323
+==> CHECK field-max_runtime_minutes PASS 30
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local machine only; one sbt JVM; Coursier offline; no network, no AWS, no model provider
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/derived/summary.csv
+==> CHECK field-script PASS experiments/phase16-er-gold/run-er-eval.sh (committed, unmodified, regular file)
+==> CHECK field-script_sha256 PASS experiments/phase16-er-gold/run-er-eval.sh sha256 72a9cb983c4dc9ff37a7dd94884443f767411b88e1a0443d758e8a4ebe4d93c6
+       M README.md
+       M docs/architecture.md
+       M docs/runbook.md
+       M experiments/README.md
+       M experiments/phase16-er-gold/collect-er-eval.sh
+       M experiments/phase16-er-gold/manifest.txt
+      ?? experiments/phase16-er-gold/selftest/collector-selftest-2026-11-28.txt
+      ?? experiments/phase16-er-gold/selftest/run-experiment-dry-run-2026-11-28.txt
+      ?? experiments/phase16-er-gold/test-collect-er-eval.sh
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 5 check(s) failed; nothing was run

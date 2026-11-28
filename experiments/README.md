@@ -16,6 +16,8 @@ no network, and no embedding or LLM provider. Every run goes through
 - `inputs.sha256`: pinned SHA-256 of the gold CSV, the queue meta and md, the ER config, and the Hadoop part files the evaluator reads.
 - `run-er-eval.sh`: the experiment. It checks the pins, writes `raw/provenance.json`, runs the existing evaluator `scholarchain.er.eval.EvalRunner` with the Phase 5 arguments, and hashes and freezes `raw/`.
 - `collect-er-eval.sh`: the derived tables (`derived/summary.csv`, `derived/summary.md`), built from `raw/evaluation-raw.txt` only.
+- `test-collect-er-eval.sh`: offline self-test of `collect-er-eval.sh` on a temporary copy of the committed Phase 5 evaluator output; runs no evaluator, sbt, network or AWS.
+- `selftest/`: saved, unmodified output of the collector self-test and of a `run-experiment.sh --dry-run` validation (2026-11-28); test evidence, not results.
 
 `phase16-graph-fixture/`
 - `manifest.txt`: runner manifest (DRAFT). Names `scholarchain.spark.FixtureWriter` and `scholarchain.spark.TableDumper`; dataset `dataset_type: repo-file` on `modules/spark/src/test/scala/PipelineFixture.scala` (the fixture definition), pinned by sha256.

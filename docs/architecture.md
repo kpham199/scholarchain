@@ -68,7 +68,7 @@ Notes and sources:
 - **Order hadoop, then entity resolution, then Spark:** this is the logical lineage (`docs/data-lineage.md` sections 3-5). Spark depends on entity-resolution as a library (`CLAUDE.md`).
 - **Cloud steps:** the state machine runs only `spark` and `hadoop` steps from published jars (`scripts/reproduce/run-bounded-pipeline.sh:34-43`). No committed steps file defines the cloud step layout for entity resolution, and no cloud run exists: not yet run.
 - **State machine:** `ValidateInput`, `CreateCluster`, `RunSteps`, `TerminateCluster`, `MaybeLoad`, then `LoadStores`, then `Succeeded`. On failure it runs `TerminateClusterOnFailure` and then `PipelineFailed` (`infra/terraform/modules/pipeline/main.tf:276-451`).
-- **EMR release label:** MapReduce availability on `emr-spark-8.1.0` is UNVERIFIED (`docs/agent-runs/phase-13b/gate-DRAFT.md` condition 3).
+- **EMR release label:** MapReduce availability on `emr-spark-8.1.0` is UNVERIFIED (`docs/agent-runs/phase-13b/human-gate.md` signed condition 3, line 9).
 - **Handoff:** the core `LoadManifest` (`modules/core/src/main/scala/LoadManifest.scala:332-346`).
 - **Loader:**
   - stages, order and exit codes: `modules/storage/src/main/scala/LoaderMain.scala:126-150`;
@@ -153,7 +153,7 @@ Notes and sources:
   - The secret ARN mapping is in `infra/terraform/main.tf:82-110`.
   - query-api receives all three variables; the loader receives `VOYAGE_API_KEY` only.
   - The adapters read the key at call time from the variable named in config (`Config.scala:354-358`).
-- **Ordering residual:** the runtime writes the audit entry before services stores the bundle (review-4 F2; `Wiring.scala:86-88`). It gates live use (`gate-DRAFT.md` condition 1).
+- **Ordering residual:** the runtime writes the audit entry before services stores the bundle (review-4 F2; `Wiring.scala:86-88`). Accepted for the short single-user dev window only (`docs/agent-runs/phase-13b/human-gate.md` signed condition 1, line 7).
 - **Live runtime on dev:** not yet run. Live latency: not yet run. Live cost: not yet run.
 
 ## 4. Mismatches found (reported, not changed here)

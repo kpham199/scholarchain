@@ -1,0 +1,12 @@
+==> source docs/agent-runs/phase-05/evaluation-raw.txt sha256 9a74934829e2e20e766f8d831fc772ebfc4967e94f5b5de6bc436f1b0d246cb2 (matches the pinned value)
+==> collector experiments/phase16-er-gold/collect-er-eval.sh sha256 82153b9ebbbb179127ff55fce574e89b8f728d07ff0e5c9326d3e1d833bd7db2
+PASS 1 collector exit 0 on the Phase 5 raw copy
+PASS 1 caveat states 127 of 306 unsure, 179 usable
+PASS 1 caveat states TEST 93 pairs, 18 different
+PASS 1 harder-cases statement marked as a hypothesis
+PASS 1 total different count read from raw line 11
+PASS 1 results marked exploratory
+PASS 2 second collection byte-identical
+PASS 3 missing TEST work confusion line refused (exit 1, no tables)
+PASS 4 raw file not matching SHA256SUMS refused (exit 1)
+==> RESULT collector self-test PASS (9 checks)
