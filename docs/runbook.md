@@ -1,6 +1,6 @@
 # ScholarChain runbook (DRAFT skeleton)
 
-Status: DRAFT, written by documentation-engineer in early Phase 17 from the repository state of 2026-11-27 (HEAD `c14a61f` plus an uncommitted Phase 13b working tree). No step in this runbook has been run against a live AWS environment. Every live path is UNVERIFIED (`docs/agent-runs/phase-13/human-gate.md`, condition 3). Steps that depend on the in-progress Phase 13b work (production storage adapters, `LoaderMain`, the Voyage and Anthropic model providers, secrets injection, the DynamoDB audit table) are marked `<TO BE FILLED AFTER PHASE 13b>`.
+Status: DRAFT, written by documentation-engineer in early Phase 17 from the repository state of 2026-11-27 (HEAD `c14a61f` plus an uncommitted Phase 13b working tree). No step in this runbook has been run against a live AWS environment. Every live path is UNVERIFIED (`docs/agent-runs/phase-13/human-gate.md`, condition 3). The steps that depend on Phase 13b work were filled on 2026-11-28 from the committed code at HEAD `b812f18` (clean working tree) and from `docs/agent-runs/phase-13b/`. That work covers the production storage adapters, `LoaderMain`, the Voyage and Anthropic model providers, secrets injection and the DynamoDB audit table. None of those steps has run live: not yet run. The Phase 13b gate is not signed; only the agent-drafted `docs/agent-runs/phase-13b/gate-DRAFT.md` exists.
 
 ## 0. Rules that govern every step
 
@@ -42,7 +42,7 @@ Spec name to path, from `docs/agent-runs/phase-13/human-gate.md` lines 21-31.
 
 1. Clone. The Phase 13 gate found that a default Windows clone with `core.autocrlf=true` fails `scripts/check.sh` (CC-1), and it required the README to document `git clone -c core.autocrlf=input` until a repository-wide LF rule existed (`docs/agent-runs/phase-13/human-gate.md` lines 53-55, 99-102). Commit `c14a61f` ("chore: LF line endings repo-wide") adds that rule, and `docs/agents.md` section 3 binds `.gitattributes`. A clean-clone re-run of `scripts/check.sh` on a default Windows clone after `c14a61f`: not yet run.
 2. Run `bash scripts/check.sh`. Exit 0 means every gate passed. Exit 4 means PARTIAL (a gate was skipped by flag) and is not a pass (`scripts/check.sh:40-41`). Prerequisites are listed in `scripts/check.sh:43-47`.
-3. Run `scripts/package.sh` on a clean tree. With `--allow-dirty` the tag is `<sha>-dirty` and the record says `deployable=false` (`scripts/package.sh:10-14`). Docker image build: UNVERIFIED (`phase-13/human-gate.md` line 71). The image that `package.sh` builds is not the one `deploy.sh build-push` deploys, and there is no loader image (Phase 12 condition 11, carried at `phase-13/human-gate.md` line 134). Loader image and packaging: `<TO BE FILLED AFTER PHASE 13b>`.
+3. Run `scripts/package.sh` on a clean tree. With `--allow-dirty` the tag is `<sha>-dirty` and the record says `deployable=false` (`scripts/package.sh:10-14`). Images (Phase 13b): `package.sh` and `deploy.sh build-push` both build the same `packaging/images.tsv` rows through `<project>/Docker/stage` (`scripts/package.sh:208-231`; `scripts/deploy/deploy.sh:17-21`, `:103-107`). `deploy.sh` rebuilds and tags its own images and never pushes `package.sh`'s local image (`scripts/package.sh:12-14`). The Phase 12 condition 11 loader-image gap (carried at `phase-13/human-gate.md` line 134) is closed in code: `packaging/images.tsv:12` defines the `loader` image (sbt project `storage`, ENTRYPOINT `/opt/docker/bin/loader --`), next to `query-api` (sbt project `services`, ENTRYPOINT `/opt/docker/bin/query-api`, `:11`). Because of the trailing `--`, every Command argument reaches `LoaderMain` unchanged; the `loader-args` step of `package.sh` checks this (`scripts/package.sh:40-43`, `:351-398`). The first real `docker build`: UNVERIFIED (`phase-13/human-gate.md` line 71; `gate-DRAFT.md` condition 3). The loader JVM option is `-XX:MaxRAMPercentage=70` (`docs/agent-runs/phase-13b/decisions-13b.md` decisions 30 and 47). The base image is pinned by tag, not digest (review-3 F4, `open-items.md` section A4). The deploy-script `jq` checks: UNVERIFIED (`gate-DRAFT.md` condition 3).
 4. Archive: `scripts/evidence/archive-evidence.sh local --check-log <file> --package-record latest --out <dir outside the repository>`. Default output directories under `target/` are probably wiped by `sbt clean` (`phase-13/human-gate.md` line 48).
 
 ## 3. Deployment (`dev`)
@@ -55,8 +55,17 @@ Prerequisite: a recorded human approval naming the environment, the commit and t
 4. Archive the plan checksum: `scripts/evidence/archive-evidence.sh dev --plan-log <log> --plan-file <file> --plan-summary` (`phase-13/human-gate.md` line 25).
 5. **Human only:** review the plan file. A plan with DESTRUCTIVE or SAFETY-REDUCING lines needs explicit sign-off (`plan.sh:11-12`). Then apply: `terraform -chdir=infra/terraform apply plans/<file>.tfplan` (`deploy.sh:10-13`).
 6. `scripts/deploy/deploy.sh dev verify [--sha <sha>]`: confirms that the state records the SHA, that the `query-api` service runs that image tag and is stable, and that rolloutState is COMPLETED, then runs the smoke test (`deploy.sh:31-34`).
-7. Secrets injection into the running service, and the production adapters that make `/readyz` answer 200: `<TO BE FILLED AFTER PHASE 13b>`.
-8. Store loading through the loader task (`--run-loader` in step 5.3 below): `<TO BE FILLED AFTER PHASE 13b>`.
+7. Secrets injection and readiness (Phase 13b code; live: not yet run).
+   - Before any plan with `image_tag` set, the human creates the three secrets and puts their full ARNs in the human-local tfvars: `voyage_api_key_secret_arn`, `anthropic_api_key_secret_arn` and `api_token_secret_arn`. The human also sets `services_graph_run_id` from a published graph run (`infra/terraform/variables.tf:421-465`, `:573-586`; `docs/agent-runs/phase-13b/open-items.md` section A7).
+   - ECS injects `VOYAGE_API_KEY`, `ANTHROPIC_API_KEY` and `SCHOLARCHAIN_API_TOKEN` into query-api, and `VOYAGE_API_KEY` only into the loader, at task start (`infra/terraform/main.tf:82-110`).
+   - `/readyz` answers 200 only when all three checks pass (`modules/services/src/main/scala/Application.scala:253-259`):
+     - `auth`: the API token is configured.
+     - `queryEngine`: the wiring found the config, the graph run and its `neptune` load manifest, `SCHOLARCHAIN_CODE_VERSION`, the audit table and a Haiku-class Anthropic model. The generation and embedding preflights must pass (key present, budget left), and the query circuit must not be open (`Wiring.scala:70-75`, `:280-385`; `QueryService.scala:769-772`).
+     - `graphStore`: a graph reader and a graph run exist, and the graph circuit is not open.
+   - Selecting Bedrock for either provider keeps the service not ready (`AnthropicLlm.scala:492-503`; `modules/storage/src/main/scala/Embedders.scala:444-459`).
+   - Missing pieces are logged at start-up by config path or variable name only (`Application.scala:304-308`, `:349`).
+   - Stale text, routed to infra-engineer: the Terraform check `query_api_not_ready_behind_alb` and the smoke test still say that `/readyz` answers 503 until production adapters exist (`infra/terraform/main.tf:351-358`; `scripts/smoke/smoke-test.sh:26-29`, `:123`). Whether `/readyz` answers 200 on `dev`: not yet run.
+8. Store loading through the loader task: see step 5.3. Live result: not yet run.
 
 Live result of this section: not yet run.
 
@@ -69,7 +78,7 @@ Live result of this section: not yet run.
 - Only with ingress on: target health by `GET /readyz` (exact 200), and, with `--base-url`, `GET /healthz` and `GET /readyz`.
 - Exit 0 when no check failed, otherwise 1 (`smoke-test.sh:31-32`).
 
-Gap: the smoke test is PARTIAL. It covers health, readiness and resources only. A bounded collaboration query, evidence fetch, idempotency and error-path steps are still to be added by infra-engineer (`phase-13/human-gate.md` lines 27, 46, 133). Those steps: `<TO BE FILLED AFTER PHASE 13b>`.
+Gap: the smoke test is PARTIAL. It covers health, readiness and resources only. A bounded collaboration query, evidence fetch, idempotency and error-path steps are still to be added by infra-engineer (`phase-13/human-gate.md` lines 27, 46, 133). Those steps were not added in Phase 13b. `scripts/smoke/smoke-test.sh` still checks only resources, ECS services, target health, `/healthz` and `/readyz` (`smoke-test.sh:14-29`). Owner: infra-engineer.
 
 Live result: not yet run.
 
@@ -77,9 +86,15 @@ Live result: not yet run.
 
 5.1. Cost approval first: the run creates a transient EMR cluster and needs `--approved-cost-ref` (`run-bounded-pipeline.sh:11-15`). Enabling the pipeline (`emr_enabled`) is a human-applied Terraform change (`run-bounded-pipeline.sh:8-9`).
 
-5.2. `scripts/reproduce/run-bounded-pipeline.sh dev --steps-file <committed JSON> --dataset-id <id> --dataset-version <version> --approved-cost-ref <ref> [--run-loader] [--timeout-minutes <n>]` (`run-bounded-pipeline.sh:17-24`). The steps-file contract is at lines 26-35. The dataset version is supplied by the operator and recorded as such (lines 47-48).
+5.2. `scripts/reproduce/run-bounded-pipeline.sh dev --steps-file <committed JSON> --dataset-id <id> --dataset-version <version> --approved-cost-ref <ref> [--run-loader] [--timeout-minutes <n>]` (`run-bounded-pipeline.sh:17-32`). The steps-file contract is at lines 34-43. The dataset version is supplied by the operator and recorded as such (lines 55-56).
 
-5.3. `--run-loader`: `<TO BE FILLED AFTER PHASE 13b>`.
+5.3. `--run-loader` (Phase 13b; live: not yet run):
+   - Flags: `--run-loader` with exactly one of `--loader-graph-run run-<64 hex>` or `--loader-manifest-prefix <key prefix>/`. `{{RUN_ID}}` in the prefix is replaced by this run's ID. Optional flags: `--loader-stages` (default `neptune,s3vectors`), `--loader-neptune-confirm-polls <1..1000>` and `--loader-neptune-poll-interval-ms <1..600000>` (`scripts/reproduce/run-bounded-pipeline.sh:22-30`). `--loader-*` flags without `--run-loader` are refused (`:145`).
+   - `dynamodb` is refused as a stage, because `LoaderMain` has no DynamoDB manifest loader (`run-bounded-pipeline.sh:24-25`, `:134-135`; `infra/terraform/modules/pipeline/main.tf:144-149`; `modules/storage/src/main/scala/LoaderMain.scala:141-142`).
+   - Code version: the script resolves the latest ACTIVE loader task definition once. It refuses the run unless that revision's image tag and the `image_tag` in state both equal HEAD, and it passes that exact revision ARN to the state machine (`run-bounded-pipeline.sh:48-53`, `:183-197`).
+   - The state machine validates every loader field again. Its `LoadStores` state builds the container Command as separate arguments, `(--graph-run X | --manifest-prefix X) --stages a,b [poll flags]`, and keeps `SCHOLARCHAIN_RUN_ID` as an environment variable (`infra/terraform/modules/pipeline/main.tf:34-65`, `:151-164`, `:403-427`). The JSONata is checked only as text by the Terraform tests and was never executed: UNVERIFIED (`docs/agent-runs/phase-13b/open-items.md` section A7).
+   - `LoaderMain` runs the stages in the order neptune, dynamodb, s3vectors, and the first stage that does not end OK stops the run. Exit codes: 0 every stage OK, 1 a refusal or failure, 2 a usage or configuration error (`LoaderMain.scala:133-150`). The s3vectors stage embeds with Voyage under one `EmbedBudget` of `limits.maxEmbedTokens`. If the cap is reached, the stage fails with `CAP_REACHED` (`LoaderMain.scala:143-145`, `:448-471`).
+   - Not run locally: the script needs AWS, a clean tree and `jq`, and `jq` is missing locally (`wire-formats.md`, "Step Functions loader input validation").
 
 5.4. Experiments: `scripts/experiment/run-experiment.sh <env> <manifest> --approved-sha256 <hex> --approval-ref docs/agent-runs/<phase>/human-gate.md [--dry-run]` (`run-experiment.sh:12-27`). The approval record needs a line `APPROVED-EXPERIMENT <manifest path> sha256=<hex> env=<env>` (lines 41-45). Condition 1 of the Phase 13 gate (F4 tightening) must be done before the first approved experiment (`phase-13/human-gate.md` lines 38-43). No experiment manifest exists yet (`experiments/` and `load-tests/` hold only `.gitkeep`).
 
@@ -94,12 +109,12 @@ Live result: not yet run.
 | A deploy subcommand refuses to start | Dirty working tree (every subcommand except `verify` refuses one) | Commit or restore your own files | `deploy.sh:52` |
 | `plan.sh` refuses its input | `TF_VAR_*` or `TF_CLI_ARGS*` set, or uncommitted changes under `infra/terraform` | Unset them; use `SCHOLARCHAIN_LOCAL_TFVARS` | `plan.sh:23-28` |
 | `publish-jobs` refuses a jar | Object exists with a different SHA-256 or with no `sha256` metadata | Never overwrite; investigate | `deploy.sh:23-27` |
-| With ingress on, the deployment FAILS and the circuit breaker rolls back | `/readyz` answers 503 until production adapters exist | Keep ingress off (dev default). After 13b: `<TO BE FILLED AFTER PHASE 13b>` | `deploy.sh:36-45`; `rollback.sh:8-12` |
+| With ingress on, the deployment FAILS and the circuit breaker rolls back | `/readyz` answers 503 until production adapters exist | Keep ingress off (dev default, `infra/terraform/environments/dev.tfvars:74`). After 13b, the production wiring exists in code, so `/readyz` can answer 200 once all three readiness checks pass (step 3.7). Whether it does on `dev`: not yet run. The plan warning and the smoke test text still assume 503 (step 3.7). | `deploy.sh:36-45`; `rollback.sh:8-12` |
 | Smoke test cannot run with the deployment role | It needs `s3:ListBucket` through the plan-verify role | Use the plan-verify role | `smoke-test.sh:4-7` |
 | An agent's command is BLOCKED by the guard although harmless | Quote-blind splitting (false positive) | Rephrase, or use the Read, Grep or Glob tools | `docs/agents.md` section 10 |
 | Stop hook keeps refusing after a passing `sbt check` | The check ran longer than about 180 s, was moved to the background, and was not recorded | Run `bash .claude/hooks/verify-tests-ran.sh run` as its own call | `CLAUDE.md`, "Definition of done"; `docs/agents.md` section 10 |
 | `run-experiment.sh` exits 3 | An approval check failed (manifest drift, hash, gate file, `AWAITING HUMAN SIGNATURE`) | Fix the approval record; never edit the approved manifest | `run-experiment.sh:34-50` |
-| Runtime model or embedding provider errors | `<TO BE FILLED AFTER PHASE 13b>` | `<TO BE FILLED AFTER PHASE 13b>` | |
+| Runtime model or embedding provider errors | Readiness: `/readyz` 503 with `queryEngine` failing. Causes: a key variable missing or empty, a spend cap reached, Bedrock selected (fails closed), or a generation model ID that is not Haiku-class. Per call: 429, 5xx (Anthropic 529 included), I/O errors and deadline timeouts are retried up to `models.maxRetries + 1` attempts, then reported Fatal. Any other non-2xx, an oversized body or a malformed response is Fatal at once. A reached cap refuses the call before any request (`generation spend cap reached`, `embedding token cap reached`). | Read the start-up `not ready:` log lines (names only, no values). Check the secret ARNs and the injected variable names (`VOYAGE_API_KEY`, `ANTHROPIC_API_KEY`). Caps are per process and restart with the process; changing a cap is a human cost decision, and a value above its core ceiling is rejected. Escalate with `/incident`. Live provider behaviour and wire formats: UNVERIFIED (no live call) | `modules/services/src/main/scala/AnthropicLlm.scala:26-35`, `:139-144`, `:330-332`, `:442-446`, `:492-503`; `modules/storage/src/main/scala/Embedders.scala:87-98`, `:444-459`, `:556-557`; `modules/core/src/main/scala/Config.scala:598-610`; `Application.scala:349` |
 
 ## 7. Rollback
 
@@ -112,7 +127,10 @@ Live result: not yet run.
 - **Infrastructure:** git revert of the Terraform change, then the normal `plan.sh` flow (`rollback.sh:20-21`).
 - **Data is never rolled back by this script** (`rollback.sh:21`). Data repair is a human decision (`docs/agents.md` section 6).
 - Single replica: each rollback has a short outage and drops in-memory async jobs and idempotency records (`rollback.sh:13-15`).
-- Rollback of audit records or loaded store data: `<TO BE FILLED AFTER PHASE 13b>`.
+- Rollback of audit records or loaded store data: no script provides it.
+  - Audit entries are append-only by the application's conditional put. They expire by TTL (default 30 days), and the table has PITR on (`infra/terraform/locals.tf:37-47`; `modules/storage/src/main/scala/Audit.scala:105`).
+  - The loader only upserts, so elements of earlier graph runs stay in Neptune, and the service filters rows by the graph run it serves (`modules/services/src/main/scala/GraphService.scala:113-125`).
+  - Any restore or data repair is a human decision (`docs/agents.md` section 6). Live result: not yet run.
 
 Live result: not yet run.
 

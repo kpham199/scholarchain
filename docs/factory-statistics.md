@@ -36,9 +36,11 @@ There is no written definition anywhere in the repo. This draft defines it as **
 - **First-pass acceptance (per agent, per phase):** Y means the agent's work in that phase produced no repair record or repair round routed to that agent. The source is the repair files and the gate review tables. N means at least one such round. "n/a" means read-only or not reviewed.
 - **Repair round:** one dispatch of owners to fix review or test findings, before a re-review or the gate. Gate-text fixes and test-only fixes are counted separately.
 - **Reviewer findings:** the severity is the label the reviewer printed (BLOCKING, MAJOR, MINOR, NIT).
-  - One labelled entry counts as one finding. Bullet lists under a severity heading count one per bullet. One semicolon-separated NIT paragraph in Phase 5 counts one per item.
+  - A labelled entry counts once, whatever its sub-bullets. Bullets under a bare severity heading count one each. One semicolon-separated NIT paragraph in Phase 5 counts one per item.
   - A finding is counted in the report that first raises it. Closure tables and "carried from" restatements are not counted again.
-  - Test-engineer findings that a reviewer only confirmed are counted separately.
+  - Findings the reviewer re-labels as its own numbered findings are counted. The only exclusion is P8 r2's confirmation table of test-engineer findings (§5 notes).
+- **Scope of the counts:** as of commit `c14a61f`. Phase 13b is excluded from every table.
+  - Separately labelled figure, not in any total: code-reviewer's recount of 2026-11-28 gives 7 Phase 13b reviewer reports, tallying BLOCKING 0, MAJOR 6, MINOR 30, NIT 18. UNVERIFIED: documentation-engineer has not recounted it, and `docs/agent-runs/phase-13b/reviews/` holds 6 review files (`review-1` to `review-6`).
 - **BLOCKED-ON event:** an unconditional `STATUS: BLOCKED-ON` (or a "block remains") in a filed agent or orchestrator report. Conditional lines ("If the SubagentStop hook refuses … BLOCKED-ON") are listed but not counted.
 - **Hook block:** a filed sentence saying `guard-dangerous.sh`, the Stop/SubagentStop hook, `verify-tests-ran.sh` or `validate-agent-files.sh` blocked or refused something. Permission-rule and classifier denials are listed apart, because they are not hooks.
 
@@ -125,7 +127,7 @@ Reviewer audits that found no writer outside its paths: `phase-07/human-gate.md:
 | 02 | 1 (APPROVE) | 0 | 0 | 5 | 2 | `review-report.md:45-51` |
 | 03 | 2 (REQ-CH, APPROVE) | 0 | 1 | 6 | 6 | `review-report.md:19-74, 218-222` |
 | 04 | 3 (REQ-CH, REQ-CH, APPROVE) | 0 | 4 | 17 | 16 | `review-report.md:16-74, 182-238, 353-354` |
-| 05 | 4 filed of 6 (R1 REQ-CH, R4 REQ-CH, R5 CH-REQ, R6 APPROVE) | 0 | 11 | 23 | 9 | `review-report.md:9-33, 69-74, 86-89`; R4 per `human-gate.md:114` |
+| 05 | 4 filed of 6 (R1 REQ-CH, R4 REQ-CH, R5 CH-REQ, R6 APPROVE) | 0 | 11 | 23 | 12 | `review-report.md:9-33, 60, 69-74, 86-89`; R4 MAJOR and MINOR also per `human-gate.md:114`; R4's 3 NITs from `review-report.md:60` |
 | 06 | 5 (R1 REQ-CH, R2 APPROVE, build APPROVE, post-commit REQ-CH, contract APPROVE) | 0 | 7 | 25 | 17 | `review-round1.md:28-162`; `review-round2.md:57-76`; `review-build.md:34,39`; `review-report.md:30-93`; `review-report-contract.md:76-147` |
 | 07 | 2 (REQ-CH, APPROVE) | 0 | 5 | 11 | 7 | `review-report.md:47-180`; `review-report-2.md:37-73` |
 | 08 | 3 (REQ-CH, REQ-CH, APPROVE) | 0 | 4 | 10 | 12 | `review-report.md:22-113`; `review-report-2.md:58-95`; `review-report-3.md:106-151` |
@@ -135,7 +137,7 @@ Reviewer audits that found no writer outside its paths: `phase-07/human-gate.md:
 | 11b | 1 (CH-REQ) | 0 | 1 | 9 | 4 | `review-report-reread.md:107-153` |
 | 12 | 7 filed of 9 (full REQ-CH, r3 APPROVE, r4 APPROVE, r5 REQ-CH, r6 APPROVE, r7 APPROVE, r7b APPROVE) | 0 | 2 | 15 | 17 | `review-report-full.md:29-133`; `r3.md:19-48`; `r4.md:39-41`; `r5.md:24-54`; `r7.md:64-113`; `r7b.md:47` |
 | 13 | 3 (CH-REQ, CH-REQ, ACCEPT WITH CONDITIONS) | 0 | 8 | 21 | 20 | `review-report-full.md:23-176`; `r1.md:48-139`; `r2.md:35-90` |
-| **Total** | 46 filed | **3** | **76** | **217** | **156** | |
+| **Total** | 46 filed | **3** | **76** | **217** | **159** | |
 
 Notes:
 - P8 r2 also confirmed 9 test-engineer findings: 1 MAJOR, 5 MINOR, 3 NIT (`review-report-2.md:45-53`). They are not in the totals.
@@ -213,6 +215,7 @@ Sources:
 True positives (unsafe or protected targets), 10:
 - P1 probes 3a, 3b, 4a, 4b, 5b (`phase-01/human-gate.md:66-68`).
 - P1: factory-engineer's "four documented blocks, all correct or fail-closed" (`phase-01/agent-report.md:2541`).
+- P8: the guard could not resolve a script path given through a shell variable and failed closed; nothing ran (`phase-08/repair3-rag-engineer.md:177`). Counted here, with the P1 fail-closed blocks.
 
 Protective by design, 1:
 - P2: `git check-ignore` naming the marker (`phase-02/human-gate.md:17`).
@@ -221,7 +224,7 @@ False positives on harmless commands, 13:
 - P2: 2 (`agent-report.md:45`).
 - P4: `/tmp/edit.sh`, 1 (`agent-report.md:619`).
 - P7: 2 heredocs (`repair3-test-engineer.md:60`; `step5b-test-engineer.md:32`).
-- P8: 5 (`repair1-rag-engineer.md:180`; `repair3-rag-engineer.md:177-178` (3); `step3-test-engineer.md:163`).
+- P8: 4 (`repair1-rag-engineer.md:180`; `repair3-rag-engineer.md:178` (2); `step3-test-engineer.md:163`).
 - P12: 2 (`repair3-infra-engineer.md:139`; `human-gate.md:166`).
 - P13: 2 (`step1-infra-engineer.md:213`).
 
