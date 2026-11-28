@@ -1,6 +1,6 @@
 # ScholarChain Agents: Authority Matrix
 
-Status: the ownership table in section 2 was ratified by the human as the initial matrix for Phase 1. All other sections were proposed by factory-engineer in Phase 1 and are pending human ratification. Nothing in this file takes effect until the human ratifies it and the session restarts.
+Status: the whole file (section 2 and all other sections) was ratified by the human on 2026-11-27. The ownership table in section 2 was first ratified by the human as the initial matrix for Phase 1. All other sections were proposed by factory-engineer, starting in Phase 1, and were ratified by the human on 2026-11-27. The ratified text takes effect from the session restart that follows ratification. Any future edit to this file needs human ratification and a session restart before it takes effect.
 
 This file is constitutional. Only factory-engineer edits it, and every edit needs human ratification. If this file and an agent file disagree, this file wins, and the disagreement is reported as drift.
 
@@ -43,14 +43,15 @@ This is a transcription of the ratified matrix. The roster markers are read by `
 | dependency-updater | version values in the dependency ledger, update reports | build structure, features, major upgrades without approval |
 <!-- roster:end -->
 
-## 3. Readings and path bindings (proposed, pending ratification)
+## 3. Readings and path bindings (ratified by the human on 2026-11-27)
 
-Some cells in section 2 name an artifact class without a path, or can be read more than one way. The readings and bindings below make the one-owner rule checkable. Until the human ratifies them, an agent that meets one of these artifacts returns `BLOCKED-ON` (owner: human) instead of assuming.
+Some cells in section 2 name an artifact class without a path, or can be read more than one way. The readings and bindings below make the one-owner rule checkable. These readings and bindings are ratified and binding. An artifact that is covered neither by section 2 nor by these readings is an ambiguous-ownership case under section 6.
 
-| Ratified cell | Proposed concrete reading |
+| Ratified cell | Concrete reading |
 |---|---|
 | documentation-engineer: "docs/** except docs/agents.md, docs/agent-runs/**, docs/incidents/**" | Owns `README.md` and `docs/**`, including `docs/agent-runs/**`. Excludes `docs/agents.md` (factory-engineer) and `docs/incidents/**` (incident-responder). This follows the one-owner rule and the Phase 1 statement that documentation-engineer normally owns `docs/agent-runs/README.md`. Final report: `docs/final-report/**`. Diagrams: `docs/diagrams/**`. Demo script: `docs/demo/**`. Exception, gate files: documentation-engineer writes neither `docs/agent-runs/<phase>/gate-DRAFT.md` nor `docs/agent-runs/<phase>/human-gate.md`. The orchestrator alone writes `gate-DRAFT.md`, which states that an agent drafted it. Only the human writes `human-gate.md` (reads, decides, ticks the boxes, signs). |
 | build-engineer: "local compose files, packaging" | `compose*.yaml`, `compose*.yml` and `docker-compose*.yml` at the repo root; `packaging/**` |
+| build-engineer: "packaging" (ratified by the human on 2026-11-27) | `.dockerignore` at the repo root (created under the human's order, Phase 12 F10) |
 | build-engineer: ".gitattributes" | Repo-wide `* text=auto eol=lf` with binary exceptions. Committed evidence keeps its filed bytes: the five CRLF/mixed `docs/agent-runs/phase-06/logs/*` files are marked `-text` and never renormalised. |
 | infra-engineer: "deployment/smoke/reproduction/cleanup scripts" | `scripts/deploy/**` (deployment and rollback), `scripts/smoke/**`, `scripts/reproduce/**`, `scripts/cleanup/**`, `scripts/experiment/**`, `scripts/evidence/**` |
 | infra-engineer: "optional GitHub workflows" | `.github/workflows/**` |
@@ -62,7 +63,18 @@ Some cells in section 2 name an artifact class without a path, or can be read mo
 | code-reviewer: "review reports only" | Delivered only as the agent's returned message. The orchestrator files them with the phase evidence. No file has code-reviewer as writer. |
 | test-engineer: "designated test trees" | `tests/**` only. No other tree is designated yet; designating one is a matrix amendment. Unit and feature tests inside `modules/<m>/src/test/**` belong to the module owner. |
 
-## 4. Tools and autonomy (proposed, pending ratification)
+### 3.1 Model-provider adapters (ratified by the human on 2026-11-27)
+
+This answers Phase 9 condition 1 (`docs/agent-runs/phase-09/human-gate.md`). It assigns no new path. Each artifact stays inside its section 2 owner's module. Outbound HTTP follows the module boundary rules in `CLAUDE.md`.
+
+| Artifact | Owner | Binding |
+|---|---|---|
+| Embedding provider adapter | storage-engineer | `modules/storage/src/main/scala/Embedders.scala`. Voyage is the provider. Calls go only to the configured embedding-provider host, through the JDK HTTP client (`java.net.http`, no new library). Spend caps and API-key redaction are required. Bedrock may be selected in config but fails closed until a Bedrock adapter is ratified. |
+| Generation provider adapter | service-engineer | `AnthropicLlm` in `modules/services`, implementing the rag LLM port. It targets an Anthropic Haiku-class model, and the model ID comes from config only. Generation calls are made only in `modules/services`. |
+| Runtime ports (LLM port, `AuditSink`, `ResearcherDirectory` and the other ports in `modules/rag`) | rag-engineer | Interfaces only. rag-engineer never writes HTTP transport or provider adapters. |
+| Model and provider config contracts | domain-engineer | Typed config contracts in `modules/core` (provider, host, model ID, caps). No HTTP library in `core`. |
+
+## 4. Tools and autonomy (ratified by the human on 2026-11-27)
 
 Each grant is the smallest set the role needs. Path-level limits are enforced by each agent's instructions and by review, not by the harness (see section 10).
 
@@ -87,7 +99,7 @@ Each grant is the smallest set the role needs. Path-level limits are enforced by
 | incident-responder | Read, Grep, Glob, Write, Edit, Bash, aws-api (call_aws, suggest_aws_commands; read-only server) | Diagnoses read-only first. Rollback or bounded recovery only with recorded human approval. |
 | dependency-updater | Read, Grep, Glob, Write, Edit, Bash, github read-only (get_latest_release, list_releases, get_file_contents) | Patch and minor version bumps. A major upgrade needs human approval. |
 
-## 5. Lifecycle routing (proposed, pending ratification)
+## 5. Lifecycle routing (ratified by the human on 2026-11-27)
 
 Each stage has exactly one owning agent, which leads the stage. Artifacts touched during a stage still belong to their section 2 owners. The orchestrator routes those pieces to their owners and never to the stage owner.
 
@@ -129,7 +141,7 @@ Stop and return `BLOCKED-ON` with the human as required owner, and wait for an e
 | Ambiguous ownership | If the artifact has no owner in sections 2 and 3, more than one owner, or an unclear owner, do not write it. Report the gap; factory-engineer proposes a matrix amendment. |
 | Failing or untestable checks | If `sbt check` cannot pass for reasons outside the agent's artifacts, return BLOCKED-ON naming the owner of the failing artifact. |
 
-## 7. Approved environments (proposed, pending ratification)
+## 7. Approved environments (ratified by the human on 2026-11-27)
 
 | Environment | Meaning | Who may execute there |
 |---|---|---|

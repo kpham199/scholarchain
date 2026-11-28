@@ -18,7 +18,8 @@ The sbt build has these modules. An arrow means "may depend on". Any dependency 
 
 - `core` never depends on Hadoop, Spark, AWS SDKs or HTTP libraries.
 - `hadoop` and `spark` never depend on `storage`, `rag` or `services`. Their outputs reach the stores only as files that follow `core` contracts and are loaded by `storage` loaders.
-- `rag` never depends on HTTP transport. `services` is the only HTTP layer.
+- Outbound HTTP (ratified by the human on 2026-11-27; a constitutional change under the escalation rules in `docs/agents.md`): `storage` may make outbound calls only to the configured embedding-provider host, only through the JDK HTTP client (`java.net.http`, no new library), and only with spend caps and API-key redaction. AWS service calls through the AWS SDK remain permitted in storage, as before. Generation calls stay in `services`. No other module makes outbound HTTP. `rag` never depends on HTTP transport.
+- `services` is the only inbound HTTP layer and the only place for generation calls.
 - Nothing depends on `services`.
 - Tests under `tests/` may depend on any module.
 - Changing this table is a constitutional change (see the escalation rules in `docs/agents.md`).
