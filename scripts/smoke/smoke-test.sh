@@ -23,10 +23,16 @@
 #     not match the certificate, so the human passes the real host name; without --base-url the
 #     HTTP checks are SKIP)
 #
-# READINESS (/readyz) IS NOT RELAXED: /readyz answers 503 until production adapters exist
-# (Phase 10 report, section 9). With ingress on, the target-health and readiness checks then
-# FAIL, on purpose, with "not ready" in the evidence; there is no flag that turns that into a
-# pass. With ingress off (the dev default) nothing probes /readyz, and both checks are SKIP.
+# READINESS (/readyz) IS NOT RELAXED: /readyz answers 200 only when its three checks (auth,
+# queryEngine, graphStore; modules/services Application.scala) pass, and 503 otherwise. The
+# production adapters exist in code, but /readyz has not yet run on dev. With ingress on, a 503
+# makes the target-health and readiness checks FAIL, on purpose, with "not ready" in the
+# evidence; there is no flag that turns that into a pass. With ingress off (the dev default)
+# nothing probes /readyz, and both checks are SKIP.
+#
+# This script sends no query and reads no data. The end-to-end check (/healthz, /readyz, ONE
+# real query with evidence citations, and its audit entry) is scripts/smoke/query-smoke.sh,
+# which is HUMAN-RUN ONLY (SMOKE_HUMAN_RUN=1, the API token and the human's own credentials).
 #
 # An AWS error in any check is a FAIL with the error text as evidence. Exit status: 0 when no
 # check failed, 1 otherwise ("==> FAIL" line).
@@ -120,7 +126,7 @@ for s in "${SERVICES[@]+"${SERVICES[@]}"}"; do
   fi
 done
 
-NOT_READY_NOTE="not ready: /readyz answers 503 until production adapters exist (Phase 10); expected FAIL, not relaxed"
+NOT_READY_NOTE="not ready: /readyz answered 503 (at least one of auth, queryEngine, graphStore failing); FAIL, not relaxed"
 
 sc_step "target-health"
 mapfile -t TGS < <(jq -r '.ingress_target_group_arns.value // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$SC_OUTPUTS")

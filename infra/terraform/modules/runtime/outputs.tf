@@ -17,6 +17,27 @@ output "target_group_health_checks" {
   value = { for k, t in aws_lb_target_group.this : k => { path = t.health_check[0].path, matcher = t.health_check[0].matcher, port = t.port } }
 }
 
+output "target_group_deregistration_delays" {
+  # The provider types deregistration_delay as a string; seconds as a number here.
+  value = { for k, t in aws_lb_target_group.this : k => tonumber(t.deregistration_delay) }
+}
+
+# Scalable target bounds and the tracking policy per service (used by tests/root.tftest.hcl).
+output "autoscaling" {
+  value = {
+    for k, t in aws_appautoscaling_target.this : k => {
+      min_capacity = t.min_capacity
+      max_capacity = t.max_capacity
+      policy = try({
+        metric_type        = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].predefined_metric_specification[0].predefined_metric_type
+        target_value       = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].target_value
+        scale_in_cooldown  = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].scale_in_cooldown
+        scale_out_cooldown = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].scale_out_cooldown
+      }, null)
+    }
+  }
+}
+
 # The healthCheck object each container definition receives (keyed by container name).
 output "container_health_checks" { value = local.container_health_checks }
 

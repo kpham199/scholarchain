@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# load-tests/experiment-d/selftest/bin/curl: OFFLINE stub of curl for selftest-load-d.sh only.
+# Makes no network connection. Put on PATH by the self-test. Behaviour:
+#   --version            prints a stub version line
+#   GET  .../readyz      200 {"status":"ready"} unless STUB_READYZ_CODE is set
+#   POST .../v1/query    by request sequence s (the X-Request-Id suffix):
+#                          s % 7 == 6  -> no response, exit 28 (client timeout), -w "000\t35.000"
+#                          s % 5 == 3  -> 503 {"error":{"code":"overloaded",...}}
+#                          otherwise   -> 200, time_total (s + 1) / 100 seconds
+# Logs (in STUB_LOG_DIR): argv.log (every argument, to prove the token is not on the command
+# line) and auth.log ("yes" when the stdin config carried the header with STUB_EXPECT_TOKEN, else
+# "no"). The token itself is never written.
+set -u
+log="${STUB_LOG_DIR:?STUB_LOG_DIR not set}"
+if [[ "${1:-}" == "--version" ]]; then echo "curl 0.0.0-stub (selftest)"; exit 0; fi
+printf '%s\n' "$*" >> "$log/argv.log"
+out=""; method="GET"; rid=""; url=""; cfg=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o) out="$2"; shift 2 ;;
+    -w|--max-time|--connect-timeout|--proto|--data-binary|--cacert) shift 2 ;;
+    -X) method="$2"; shift 2 ;;
+    -H) case "$2" in X-Request-Id:*) rid="${2#X-Request-Id: }" ;; esac; shift 2 ;;
+    -K) [[ "$2" == "-" ]] && cfg="$(cat)"; shift 2 ;;
+    -s|-S|-sS) shift ;;
+    *) url="$1"; shift ;;
+  esac
+done
+case "$url" in
+  */readyz)
+    [[ -n "$out" ]] && printf '{"status":"ready","checks":{"auth":"ok"}}' > "$out"
+    printf '%s' "${STUB_READYZ_CODE:-200}"; exit 0 ;;
+  */v1/query)
+    if [[ -n "${STUB_EXPECT_TOKEN:-}" && "$cfg" == *"${STUB_EXPECT_TOKEN}"* ]]; then echo yes >> "$log/auth.log"
+    else echo no >> "$log/auth.log"; fi
+    s="${rid##*-}"
+    if (( s % 7 == 6 )); then printf '000\t35.000'; exit 28; fi
+    if (( s % 5 == 3 )); then
+      printf '{"error":{"code":"overloaded","message":"x","requestId":"%s","traceId":"t"}}' "$rid" > "$out"
+      printf '503\t0.002'; exit 0
+    fi
+    printf '{"queryId":"q-0","status":"answered"}' > "$out"
+    awk -v s="$s" 'BEGIN { printf "200\t%.3f", (s + 1) / 100 }'; exit 0 ;;
+  *) exit 6 ;;
+esac

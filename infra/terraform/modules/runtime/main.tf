@@ -3,16 +3,18 @@
 #
 # Images are addressed by Git SHA (image_tag). Repositories are IMMUTABLE (a SHA tag can never
 # be repointed) and scan on push. Task definitions and services exist only when image_tag is set,
-# so an empty repository is never referenced. The only service is query-api (Phase 10 layout),
-# held at ONE task at most by the root variable ecs_services: jobs and idempotency records live
-# in memory per process, so a second replica would split them.
+# so an empty repository is never referenced. The only service is query-api (Phase 10 layout).
+# Its task count is bounded by the root variables query_api_min_capacity / query_api_max_capacity
+# (both 1 by default and in dev): jobs, query records and idempotency records live in memory per
+# process, so a second replica would split them.
 #
 # Health probes (paths fixed by modules/services Application.scala):
 #   readiness  GET /readyz   load balancer target group health check (only with ingress_enabled)
 #   liveness   GET /healthz  ECS container health check (always, for every service with a port)
 #
-# /readyz returns 503 until production adapters exist (Phase 10 report, section 9). This is
-# handled deliberately, not accommodated:
+# /readyz returns 200 only when its three checks (auth, queryEngine, graphStore; modules/services
+# Application.scala) pass, and 503 otherwise. The production adapters exist in code, but /readyz
+# has not yet run on dev. A 503 is handled deliberately, not accommodated:
 #   - ingress off (dev default): nothing probes /readyz. The task runs, the container health
 #     check (/healthz) keeps it HEALTHY, and the deployment completes.
 #   - ingress on: the target stays unhealthy (matcher is exactly 200; 503 is NOT accepted).
@@ -294,17 +296,18 @@ resource "aws_ecs_service" "this" {
     assign_public_ip = false
   }
 
-  # One task at most, also DURING a deployment: the old task is stopped before the new one
-  # starts (minimum 0 %, maximum 100 %), so two tasks never hold separate in-memory job and
-  # idempotency state at the same time. Cost of this choice: a short outage on every deployment
-  # (no rolling overlap).
+  # No overlap DURING a deployment: old tasks are stopped before new ones start (minimum 0 %,
+  # maximum 100 %), so an old and a new task never hold separate in-memory job and idempotency
+  # state at the same time. Cost of this choice: a short outage on every deployment (no rolling
+  # overlap). This does not cover query_api_max_capacity > 1, where several tasks of the same
+  # revision run side by side and split that state.
   deployment_minimum_healthy_percent = 0
   deployment_maximum_percent         = 100
 
   # A deployment whose tasks never become healthy (container /healthz, and the target group
   # /readyz when ingress is on) is marked FAILED and rolled back to the last COMPLETED
-  # deployment. With ingress on, that is the EXPECTED outcome while /readyz returns 503 (see the
-  # header of this file).
+  # deployment. With ingress on, that is the EXPECTED outcome whenever /readyz returns 503 (see
+  # the header of this file).
   deployment_circuit_breaker {
     enable   = true
     rollback = true
@@ -337,9 +340,9 @@ resource "aws_ecs_service" "this" {
 
   # Application Auto Scaling owns the running count after creation: desired_count is used only
   # when the service is created, and later tfvars edits of it are IGNORED. The lever for the
-  # running count is min_count / max_count on the scalable target below (root variable
-  # ecs_services validates min_count >= 1 for any service that may run, because CPU target
-  # tracking cannot scale out from 0 tasks).
+  # running count is the scalable target below: [query_api_min_capacity, query_api_max_capacity]
+  # while the service is on, [0, 0] while it is off (the root variables validate min >= 1,
+  # because request-count target tracking cannot scale out from 0 tasks).
   lifecycle {
     ignore_changes = [desired_count]
   }
@@ -352,29 +355,54 @@ resource "aws_ecs_service" "this" {
   depends_on = [aws_lb_listener.https, aws_lb_listener_rule.deny_graph, aws_lb_listener_rule.this]
 }
 
+# EXPENSIVE SCALE CHANGE: the bounds are the root variables query_api_min_capacity and
+# query_api_max_capacity (human approval for every edit). A service that is on (ecs_services
+# max_count 1) is held inside [min, max]; a service that is off (max_count 0) is held at [0, 0].
 resource "aws_appautoscaling_target" "this" {
   for_each           = local.services
   service_namespace  = "ecs"
   scalable_dimension = "ecs:service:DesiredCount"
   resource_id        = "service/${aws_ecs_cluster.this.name}/${aws_ecs_service.this[each.key].name}"
-  min_capacity       = each.value.min_count
-  max_capacity       = each.value.max_count
+  min_capacity       = each.value.max_count > 0 ? var.query_api_min_capacity : 0
+  max_capacity       = each.value.max_count > 0 ? var.query_api_max_capacity : 0
 }
 
-resource "aws_appautoscaling_policy" "cpu" {
-  for_each           = local.services
-  name               = "${each.key}-cpu"
+# Request-count target tracking (replaces the earlier CPU policy). The metric is the load
+# balancer's RequestCountPerTarget for this service's target group, so the policy exists ONLY for
+# a service that is on and behind the load balancer (local.ingress_services is empty while
+# ingress_enabled is false). With ingress off there is no policy at all: the scalable target alone
+# holds the count at query_api_min_capacity, and the root check
+# query_api_autoscaling_without_ingress warns when max > min would then be unused. That was chosen
+# over a validation failure so that dev (ingress off) stays plannable.
+#
+# resource_label: "<ALB arn_suffix>/<target group arn_suffix>", i.e.
+# app/<lb-name>/<lb-id>/targetgroup/<tg-name>/<tg-id> (Application Auto Scaling
+# PredefinedMetricSpecification; from memory of the API reference, INFERRED: the docs could not
+# be fetched this session).
+#
+# Cooldowns: scale-out 60 s, scale-in 300 s. Target tracking also has its own alarm windows
+# (INFERRED from memory: about 3 one-minute datapoints to scale out and 15 to scale in), so a
+# scale-in follows roughly 15-20 minutes after the load drops: well inside a 10-hour demo.
+# A scale-in stops a task and loses its in-memory jobs, query records and idempotency records.
+resource "aws_appautoscaling_policy" "requests" {
+  for_each           = { for k, s in local.ingress_services : k => s if s.max_count > 0 }
+  name               = "${each.key}-alb-requests"
   policy_type        = "TargetTrackingScaling"
   service_namespace  = aws_appautoscaling_target.this[each.key].service_namespace
   scalable_dimension = aws_appautoscaling_target.this[each.key].scalable_dimension
   resource_id        = aws_appautoscaling_target.this[each.key].resource_id
 
   target_tracking_scaling_policy_configuration {
-    target_value       = 60
-    scale_in_cooldown  = 120
+    target_value       = var.query_api_requests_per_target
+    scale_in_cooldown  = 300
     scale_out_cooldown = 60
     predefined_metric_specification {
-      predefined_metric_type = "ECSServiceAverageCPUUtilization"
+      predefined_metric_type = "ALBRequestCountPerTarget"
+      resource_label         = "${aws_lb.this[0].arn_suffix}/${aws_lb_target_group.this[each.key].arn_suffix}"
     }
   }
+
+  # The target group must be attached to the load balancer (through the forward rule) before
+  # the metric has data; ordering only.
+  depends_on = [aws_lb_listener_rule.this]
 }

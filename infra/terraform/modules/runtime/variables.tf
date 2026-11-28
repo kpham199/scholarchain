@@ -29,6 +29,11 @@ variable "services" {
   }))
 }
 
+# Validated by the root variables of the same names (1 <= min <= max <= 3).
+variable "query_api_min_capacity" { type = number }
+variable "query_api_max_capacity" { type = number }
+variable "query_api_requests_per_target" { type = number }
+
 variable "loader_cpu" { type = number }
 variable "loader_memory" { type = number }
 

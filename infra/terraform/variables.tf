@@ -499,9 +499,11 @@ variable "ecs_services" {
       - min_count = desired_count = max_count = 0: the service exists but runs nothing.
       - Any count above 1 is REJECTED at plan time (not just defaulted), because a second
         replica would silently split the in-memory job and idempotency state.
-    desired_count is used only when the service is first created (lifecycle ignore_changes);
-    the running count afterwards is held inside [min_count, max_count] by the scalable target.
-    CPU target tracking cannot scale out from 0 tasks, so a running service needs min_count 1.
+    desired_count is used only when the service is first created (lifecycle ignore_changes).
+    min_count / max_count switch the service on (1) or off (0); while it is on, the running
+    count is held inside [query_api_min_capacity, query_api_max_capacity] by the scalable
+    target (both 1 by default). Target tracking cannot scale out from 0 tasks, so a running
+    service needs min_count 1.
 
     Health probes are fixed by the application, not configurable here (modules/runtime):
     load balancer target health GET /readyz, container liveness GET /healthz.
@@ -554,7 +556,55 @@ variable "ecs_services" {
 
   validation {
     condition     = alltrue([for k, s in var.ecs_services : s.min_count >= 1 || s.max_count == 0])
-    error_message = "A service that may run (max_count > 0) needs min_count >= 1: CPU target tracking cannot scale out from 0 tasks. Use min_count = desired_count = max_count = 0 for a service that is off."
+    error_message = "A service that may run (max_count > 0) needs min_count >= 1: request-count target tracking cannot scale out from 0 tasks. Use min_count = desired_count = max_count = 0 for a service that is off."
+  }
+}
+
+# --- query-api autoscaling ----------------------------------------------------------------------
+# EXPENSIVE SCALE CHANGE (Auto Scaling bounds): every edit of these values needs human approval.
+# They bound the scalable target of query-api while the service is on (ecs_services max_count 1);
+# while it is off (max_count 0) the target is [0, 0]. ecs_services min_count / max_count now only
+# switch the service on or off.
+#
+# The human approved min 1 / max 3, conditional on nothing assuming a single replica. That
+# precondition FAILED (service-engineer: in-memory job, query-record and idempotency stores,
+# modules/services Stores.scala; per-process LLM and embedding spend caps), so both defaults are 1
+# and dev.tfvars holds max at 1 until the human decides.
+
+variable "query_api_min_capacity" {
+  description = "Minimum query-api task count while the service is on. 1 <= min <= query_api_max_capacity <= 3."
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = floor(var.query_api_min_capacity) == var.query_api_min_capacity && var.query_api_min_capacity >= 1
+    error_message = "query_api_min_capacity must be a whole number >= 1: request-count target tracking cannot scale out from 0 tasks."
+  }
+}
+
+variable "query_api_max_capacity" {
+  description = "Maximum query-api task count while the service is on. query_api_min_capacity <= max <= 3 (the human-approved ceiling). Above 1, the in-memory stores and per-process spend caps of query-api are split or multiplied per task."
+  type        = number
+  default     = 1
+
+  validation {
+    condition = (
+      floor(var.query_api_max_capacity) == var.query_api_max_capacity
+      && var.query_api_max_capacity >= var.query_api_min_capacity
+      && var.query_api_max_capacity <= 3
+    )
+    error_message = "query_api_max_capacity must be a whole number with query_api_min_capacity <= query_api_max_capacity <= 3 (3 is the human-approved ceiling)."
+  }
+}
+
+variable "query_api_requests_per_target" {
+  description = "Target value of the ALBRequestCountPerTarget tracking policy: load balancer requests per query-api target per minute. Default 20 is INFERRED (4 LLM workers per task, about 5-10 s per query; unmeasured)."
+  type        = number
+  default     = 20
+
+  validation {
+    condition     = var.query_api_requests_per_target > 0 && var.query_api_requests_per_target <= 1000
+    error_message = "query_api_requests_per_target must be > 0 and <= 1000 requests per target per minute."
   }
 }
 

@@ -259,6 +259,10 @@ module "runtime" {
   loader_cpu    = var.loader_cpu
   loader_memory = var.loader_memory
 
+  query_api_min_capacity        = var.query_api_min_capacity
+  query_api_max_capacity        = var.query_api_max_capacity
+  query_api_requests_per_target = var.query_api_requests_per_target
+
   execution_role_arn = module.identity.ecs_execution_role_arn
   task_role_arns     = module.identity.task_role_arns
   environment        = local.container_environment
@@ -350,11 +354,23 @@ check "budget_has_subscribers" {
 
 # Not a failure on purpose: putting the service behind the load balancer is a human decision
 # (ingress_enabled is a security change), and the plan must stay producible. The warning states
-# the consequence. Remove this check once production adapters exist and /readyz returns 200.
+# the consequence. Remove this check once /readyz has been seen to return 200 on dev (the
+# production adapters exist in code; /readyz answers 200 only when auth, queryEngine and
+# graphStore all pass, and has not yet run on dev).
 check "query_api_not_ready_behind_alb" {
   assert {
     condition     = !(var.ingress_enabled && var.image_tag != null && anytrue([for k, s in var.ecs_services : s.ingress && s.max_count > 0]))
     error_message = "ingress_enabled with a running query-api: the load balancer health check is GET /readyz (exact 200), and /readyz returns 503 until production adapters exist (Phase 10 report, section 9). Expected result after apply: the target stays unhealthy, ECS stops and replaces the task after the 120 s grace period, the deployment circuit breaker marks the deployment FAILED (rolling back to the last COMPLETED deployment, if any), and scripts/deploy/deploy.sh verify fails. Keep ingress_enabled = false until /readyz is ready."
+  }
+}
+
+# Not a failure on purpose (dev, with ingress off, must stay plannable): the request-count
+# tracking policy needs the load balancer, so with ingress off no policy exists and the service
+# stays at query_api_min_capacity whatever query_api_max_capacity says.
+check "query_api_autoscaling_without_ingress" {
+  assert {
+    condition     = var.ingress_enabled || var.query_api_max_capacity == var.query_api_min_capacity
+    error_message = "query_api_max_capacity (${var.query_api_max_capacity}) > query_api_min_capacity (${var.query_api_min_capacity}) with ingress_enabled = false: the ALBRequestCountPerTarget policy needs the load balancer, so no scaling policy is created and query-api stays at ${var.query_api_min_capacity} task(s)."
   }
 }
 

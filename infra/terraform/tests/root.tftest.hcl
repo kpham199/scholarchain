@@ -75,6 +75,8 @@ variables {
   emr_task_max_spot_capacity = 0
   emr_max_capacity           = 4
   ingress_allowed_cidr       = null
+  query_api_min_capacity     = 1
+  query_api_max_capacity     = 1
 
   # human-local values (dummies)
   voyage_api_key_secret_arn      = "arn:aws:secretsmanager:us-east-2:123456789012:secret:scholarchain/dev/voyage-AbCdEf"
@@ -952,5 +954,148 @@ run "dev_defaults_no_graph_rule" {
   assert {
     condition     = module.runtime.graph_block_rule == null
     error_message = "with ingress off there is no listener and no graph refusal rule."
+  }
+}
+
+# --- query-api autoscaling: bounds, request-count tracking, draining ------------------------------
+# Fail on the previous code: there were no query_api_*_capacity variables (unknown variable), the
+# policy was CPU target tracking with scale-in cooldown 120, and deregistration_delay was unset
+# (300 s) with no output to read it.
+
+run "query_api_min_capacity_0_rejected" {
+  command = plan
+  variables {
+    query_api_min_capacity = 0
+  }
+  expect_failures = [var.query_api_min_capacity]
+}
+
+run "query_api_min_capacity_fraction_rejected" {
+  command = plan
+  variables {
+    query_api_min_capacity = 1.5
+    query_api_max_capacity = 2
+  }
+  expect_failures = [var.query_api_min_capacity]
+}
+
+run "query_api_max_capacity_4_rejected" {
+  command = plan
+  variables {
+    query_api_max_capacity = 4
+  }
+  expect_failures = [var.query_api_max_capacity]
+}
+
+run "query_api_max_below_min_rejected" {
+  command = plan
+  variables {
+    query_api_min_capacity = 2
+    query_api_max_capacity = 1
+  }
+  expect_failures = [var.query_api_max_capacity]
+}
+
+run "query_api_requests_per_target_0_rejected" {
+  command = plan
+  variables {
+    query_api_requests_per_target = 0
+  }
+  expect_failures = [var.query_api_requests_per_target]
+}
+
+run "dev_defaults_query_api_capacity_held_at_1" {
+  command = plan
+
+  assert {
+    condition     = var.query_api_min_capacity == 1 && var.query_api_max_capacity == 1 && var.query_api_requests_per_target == 20
+    error_message = "dev holds query-api at min 1 / max 1 (max 3 approved but held pending the single-replica decision), target 20 requests per target per minute."
+  }
+}
+
+run "query_api_scales_1_to_3_on_alb_request_count" {
+  command = plan
+  variables {
+    image_tag               = "0000000000000000000000000000000000000000"
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "203.0.113.0/24"
+    query_api_min_capacity  = 1
+    query_api_max_capacity  = 3
+  }
+  expect_failures = [check.query_api_not_ready_behind_alb]
+
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].min_capacity == 1 && module.runtime.autoscaling["query-api"].max_capacity == 3
+    error_message = "the scalable target must be [1, 3]."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy.metric_type == "ALBRequestCountPerTarget"
+    error_message = "the tracking policy must use ALBRequestCountPerTarget (not CPU)."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy.target_value == 20
+    error_message = "the default target must be 20 requests per target per minute."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy.scale_out_cooldown == 60 && module.runtime.autoscaling["query-api"].policy.scale_in_cooldown == 300
+    error_message = "cooldowns must be scale-out 60 s and scale-in 300 s."
+  }
+  assert {
+    condition     = module.runtime.target_group_deregistration_delays["query-api"] == 60
+    error_message = "the target group deregistration delay must be 60 s."
+  }
+}
+
+run "query_api_no_policy_without_ingress" {
+  command = plan
+  variables {
+    image_tag = "0000000000000000000000000000000000000000"
+  }
+
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy == null
+    error_message = "with ingress off there is no load balancer metric, so no tracking policy."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].min_capacity == 1 && module.runtime.autoscaling["query-api"].max_capacity == 1
+    error_message = "with ingress off the scalable target still holds [1, 1]."
+  }
+  assert {
+    condition     = length(module.runtime.target_group_deregistration_delays) == 0
+    error_message = "with ingress off there is no target group."
+  }
+}
+
+run "query_api_max_above_min_without_ingress_warns" {
+  command = plan
+  variables {
+    image_tag              = "0000000000000000000000000000000000000000"
+    query_api_max_capacity = 3
+  }
+  expect_failures = [check.query_api_autoscaling_without_ingress]
+
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy == null
+    error_message = "with ingress off there is no tracking policy, whatever the max."
+  }
+}
+
+run "query_api_off_holds_scalable_target_at_0" {
+  command = plan
+  variables {
+    image_tag               = "0000000000000000000000000000000000000000"
+    query_api_max_capacity  = 3
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "203.0.113.0/24"
+    ecs_services = {
+      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 0, min_count = 0, max_count = 0, ingress = true }
+    }
+  }
+
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].min_capacity == 0 && module.runtime.autoscaling["query-api"].max_capacity == 0 && module.runtime.autoscaling["query-api"].policy == null
+    error_message = "a service that is off (max_count 0) must be held at [0, 0] with no tracking policy."
   }
 }

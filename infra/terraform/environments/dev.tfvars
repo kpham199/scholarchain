@@ -65,17 +65,28 @@ neptune_instance_count = 1
 # image_tag is set per deployment by scripts/deploy (the Git SHA of the pushed images). While it
 # is null, no task definitions or services exist. Once it is set, the default ecs_services runs
 # exactly ONE query-api task (Fargate 0.5 vCPU / 1 GiB, port 8080; about 18 USD/month while
-# running, INFERRED list price). There is no worker service. A count above 1 is rejected (async
-# jobs and idempotency records are in memory per process).
+# running, INFERRED list price). There is no worker service. An ecs_services count above 1 is
+# rejected (async jobs and idempotency records are in memory per process); the task-count bounds
+# are query_api_min_capacity / query_api_max_capacity below.
 #
 # ingress_enabled stays false: the load balancer health-checks GET /readyz (exact 200), which
-# answers 503 until production adapters exist, so a query-api behind the load balancer is
-# replaced as unhealthy and its deployment fails (see modules/runtime/main.tf).
+# answers 200 only when its three checks (auth, queryEngine, graphStore) pass and 503 otherwise.
+# The production adapters exist in code, but /readyz has not yet run on dev. A query-api whose
+# /readyz answers 503 behind the load balancer is replaced as unhealthy and its deployment fails
+# (see modules/runtime/main.tf).
 ingress_enabled = false
 # REQUIRED (no default): the one client IPv4 CIDR allowed to reach the load balancer. Stated
 # explicitly as null while ingress is off. Turning ingress on means setting ONE CIDR here (or in
 # dev.local.tfvars if it identifies a person's network): a network-exposure change for the human.
 ingress_allowed_cidr = null
+
+# query-api autoscaling (EXPENSIVE SCALE CHANGE: human approval for every edit). Target tracking
+# on ALBRequestCountPerTarget, only while ingress is on. max = 3 is HUMAN-APPROVED but held at 1
+# pending the single-replica decision: query-api keeps jobs, query records and idempotency
+# records in memory per process (modules/services Stores.scala), and its LLM and embedding spend
+# caps are per process, so more tasks split that state and multiply the caps.
+query_api_min_capacity = 1
+query_api_max_capacity = 1
 
 # query-api graph settings (modules/services ServiceSettings).
 # The graph API (/v1/graph/*) stays OFF in dev (Phase 11b condition 1). Stated explicitly; the

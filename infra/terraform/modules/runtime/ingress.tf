@@ -35,9 +35,17 @@ resource "aws_lb_target_group" "this" {
   target_type = "ip"
   vpc_id      = var.vpc_id
 
-  # Readiness: GET /readyz must answer exactly 200. /readyz answers 503 until production adapters
-  # exist, so the target is unhealthy until then; that is intended and is NOT masked by widening
-  # the matcher (see the header of main.tf for what ECS and the scripts do about it).
+  # Draining: 60 s instead of the 300 s default. The longest request is a sync query (service
+  # default syncQueryTimeoutMs 30 s), so 60 s lets in-flight requests finish on scale-in or
+  # deployment. The ECS stopTimeout is left at its default (30 s on Fargate, INFERRED from
+  # memory); it is not set in the task definition.
+  deregistration_delay = 60
+
+  # Readiness: GET /readyz must answer exactly 200. /readyz answers 200 only when all three of its
+  # checks pass (auth, queryEngine, graphStore; modules/services Application.scala), and 503
+  # otherwise. The production adapters exist in code, but /readyz has not yet run on dev. A target
+  # whose /readyz answers 503 stays unhealthy; that is intended and is NOT masked by widening the
+  # matcher (see the header of main.tf for what ECS and the scripts do about it).
   health_check {
     path                = local.readiness_path
     matcher             = "200"
@@ -70,8 +78,7 @@ resource "aws_lb_listener" "https" {
 
 # Graph API refused at the load balancer. The /v1/graph/* routes (GET /v1/graph/nodes/{nodeId}
 # and .../neighbors, modules/services Application.scala) are not served through the ALB until the
-# service-side switch exists and the human lifts this rule (Phase 11b N1: GraphService can serve
-# stale data). Priority 10 is evaluated BEFORE the /* forward rules (100+): lower number first.
+# human lifts this rule (Phase 11b N1: GraphService can serve stale data). Priority 10 is evaluated BEFORE the /* forward rules (100+): lower number first.
 #
 # 404, not 403: it is the same answer the listener default gives for any unrouted path ("not
 # found"), so the ALB does not disclose that the route exists, and a 403 would read as an
@@ -87,10 +94,11 @@ resource "aws_lb_listener" "https" {
 # percent-encoding) and would be forwarded; whether the service then decodes and serves them is
 # the service's behavior.
 #
-# There is NO service-side switch yet: the switch that disables /v1/graph/* inside query-api
-# (service-engineer, step 5) is pending ratification and does not exist at this commit. Until it
-# exists, this ALB rule is the ONLY control in front of the graph API, and the variants above
-# bypass it. It becomes defense in depth once the service-side switch lands.
+# Service-side switch: query-api registers no /v1/graph route unless GRAPH_API_ENABLED (env
+# SCHOLARCHAIN_SERVICES_GRAPH_API_ENABLED, default false; modules/services ServiceSettings.scala
+# and the route filter in Application.scala) is true, and routing there runs on decoded
+# segments. With the switch off, the variants above that bypass this rule reach no graph route.
+# This ALB rule is defense in depth in front of that switch.
 resource "aws_lb_listener_rule" "deny_graph" {
   count        = var.ingress_enabled ? 1 : 0
   listener_arn = aws_lb_listener.https[0].arn

@@ -1,0 +1,17 @@
+# load-tests/experiment-d/questions.txt: the FIXED question set of Experiment D (query-api load test).
+# Format: one question per line, printable ASCII only, 1..500 characters (the service's default
+# maxQuestionChars). Lines starting with '#' and blank lines are ignored. The runner records this
+# file's sha256 in every run record; editing it makes a new question set (new manifest version).
+# Questions are used in order and cycled by the run-wide request sequence number.
+# None of these questions names a person, so none depends on a researcher being in the served
+# graph run. Whether each one is answered or abstained on the dev graph run is UNVERIFIED.
+Which researchers have the most distinct coauthors in 2020-2021?
+Which researchers have the highest coreness in 2020-2021?
+Which researchers have the highest weighted degree in 2018-2019?
+Which researchers are the strongest bridges between communities in 2020-2021?
+How did collaboration breadth change between 2018-2019 and 2020-2021 for the top ranked researchers?
+Which researchers have the largest mean team size in 2020-2021?
+Which researchers have the highest participation coefficient in 2018-2019?
+Which researchers have the most joint publications with a single coauthor in 2020-2021?
+Which researchers have the highest cross community degree in 2020-2021?
+Which researchers have the largest maximum team size in 2018-2019?
