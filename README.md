@@ -221,7 +221,7 @@ Deployment-side scripts also need `aws` and `jq`. `deploy.sh build-push` needs `
 git clone -c core.autocrlf=input <repository-url>
 ```
 
-Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") adds the repository-wide rule `* text=auto eol=lf` to [.gitattributes](.gitattributes) (line 6). It keeps the five Phase 6 CRLF or mixed logs byte-exact with `-text` (lines 39-45). No clean-clone run of a default Windows clone after that commit is on file, so whether the rule removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
+Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") changed [.gitattributes](.gitattributes). As of that commit, the file sets `* text=auto eol=lf` repository-wide and marks the five Phase 6 CRLF or mixed logs `-text`, which keeps them byte-exact. No clean-clone run of a default Windows clone after that commit is on file, so whether the rule removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
 
 ### Approved environments ([docs/agents.md](docs/agents.md) section 7)
 

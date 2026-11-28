@@ -47,7 +47,7 @@ bash load-tests/experiment-d/run-load-d.sh --target https://<alb host> --graph-r
 
 - `POST /v1/query`, sync mode, body `{"question": <q>, "mode": "sync"}`, `X-Request-Id: <run id>-c<level>-<seq>`. No `Idempotency-Key`, no job, explain or evidence follow-up. Redirects are not followed and nothing is retried.
 - Levels 1 and 10 in order (`--levels 1,10`), with 6 and 20 requests (`--requests 6,20`), 26 in total: 6 latency samples at concurrency 1 (sequential) and 20 at concurrency 10 (2 rounds). The 25 and 50 levels are dropped by the cost decision (see "Default cap"). Pause 10 s between levels. Client `--max-time` 35 s. A level may appear only once (raw files are keyed by it). If `--levels` is given, `--requests` must be given too; the default 6,20 belongs only to the default levels.
-- Each level is one burst that then drains, not a sustained rate. At levels 1 and 10, n = 1 and n = 10, so p95 and p99 are the maximum (the summary marks them `=max`).
+- Each level is one burst that then drains, not a sustained rate. With the default plan, n = 6 at concurrency 1 and n = 20 at concurrency 10 (fewer if some requests fail). Percentiles are nearest rank, the ceil(p x n / 100)-th smallest value. At n = 6, p95 (rank 6) and p99 (rank 6) are both the maximum. At n = 20, p95 is the 19th value, not the maximum, and p99 (rank 20) is the maximum. The summary marks a maximum as `=max`.
 
 ## Scale phase (scale evidence, no LLM)
 
