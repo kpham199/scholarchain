@@ -1,0 +1,384 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running scholarchain.er.eval.EvalRunner --gold modules/entity-resolution/gold/review-queue-v2.csv --values modules/entity-resolution/config/er-values.PROVISIONAL.json --candidates modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate --works modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work --mentions modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention --exact-groups modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup --strata-meta modules/entity-resolution/gold/review-queue-v2.meta.json --samples datasets/samples
+rows 306, labeled 306 (same 142, different 37, unsure 127)
+split seed 20261121 50/50 clustered: dev 86 rows, test 93 rows
+researcher thresholds chosen on DEV only: accept 0.75, review 0.55 (configured 0.85, 0.55)
+HEADLINE (held-out TEST part only)
+researcher identity / all paths (rows): 67 rows, 64 logical units
+  confusion (label x outcome): same -> accepted 40, rejected 1, unresolved 0, conflict 13; different -> accepted 0, rejected 13, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.806; unresolved rate: 0.000; conflict rows: 13 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 8 (same 8, different 0); cannot-link only (probabilistic) 5 (same 5, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.912, 1.000], recall 0.976 [0.874, 0.996], F1 0.988
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.912, 1.000], recall 0.741 [0.611, 0.839], F1 0.851
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.932, 1.000], recall 0.981 [0.902, 0.997], F1 0.991
+researcher identity / all paths (one row per logical unit): 64 rows, 64 logical units
+  confusion (label x outcome): same -> accepted 38, rejected 1, unresolved 0, conflict 12; different -> accepted 0, rejected 13, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.813; unresolved rate: 0.000; conflict rows: 12 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 8 (same 8, different 0); cannot-link only (probabilistic) 4 (same 4, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.908, 1.000], recall 0.974 [0.868, 0.995], F1 0.987
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.908, 1.000], recall 0.745 [0.611, 0.845], F1 0.854
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.929, 1.000], recall 0.980 [0.897, 0.997], F1 0.990
+researcher identity / path exact_id: 25 rows, 25 logical units
+  confusion (label x outcome): same -> accepted 17, rejected 0, unresolved 0, conflict 8; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.680; unresolved rate: 0.000; conflict rows: 8 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 8 (same 8, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.816, 1.000], recall 1.000 [0.816, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.816, 1.000], recall 0.680 [0.484, 0.828], F1 0.810
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.867, 1.000], recall 1.000 [0.867, 1.000], F1 1.000
+researcher identity / path deterministic_bibliographic: 22 rows, 22 logical units
+  confusion (label x outcome): same -> accepted 13, rejected 1, unresolved 0, conflict 1; different -> accepted 0, rejected 7, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.955; unresolved rate: 0.000; conflict rows: 1 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 1 (same 1, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.772, 1.000], recall 0.929 [0.685, 0.987], F1 0.963
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.772, 1.000], recall 0.867 [0.621, 0.963], F1 0.929
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.785, 1.000], recall 0.933 [0.702, 0.988], F1 0.966
+researcher identity / path probabilistic: 20 rows, 18 logical units
+  confusion (label x outcome): same -> accepted 10, rejected 0, unresolved 0, conflict 4; different -> accepted 0, rejected 6, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.800; unresolved rate: 0.000; conflict rows: 4 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 4 (same 4, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.722, 1.000], recall 0.714 [0.454, 0.883], F1 0.833
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.785, 1.000], recall 1.000 [0.785, 1.000], F1 1.000
+researcher identity / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+researcher identity / assistant agreement: 0.951 (58 of 61 rows where the assistant said same or different; 6 rows the assistant called unsure). A high rate can mean the human followed the suggestion.
+CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+researcher identity / CLUSTER LEVEL (same output cluster or not; this is what the pipeline outputs): 67 rows, 64 logical units
+  true positive 40, false positive 0, false negative 14, true negative 13
+  cluster level (rows): precision 1.000 [0.912, 1.000], recall 0.741 [0.611, 0.839], F1 0.851
+  cluster level (one row per logical unit): precision 1.000 [0.908, 1.000], recall 0.745 [0.611, 0.845], F1 0.854
+  labeled pairs with no pipeline decision: 0 (scored at cluster level only). The decision-level section scores them with a direct policy call, which is not a pipeline decision.
+  decision and cluster disagree: 0 (accepted but not in one cluster 0; not accepted but in one cluster 0)
+  rows without a cluster-level prediction (a record in no output cluster): 0
+  the clusters are the pipeline output at the CONFIGURED thresholds; DEV re-thresholding does not apply to this section
+work resolution / all paths (rows): 26 rows, 17 logical units
+  confusion (label x outcome): same -> accepted 7, rejected 2, unresolved 0, conflict 12; different -> accepted 0, rejected 5, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.538; unresolved rate: 0.000; conflict rows: 12 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 12 (same 12, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.646, 1.000], recall 0.778 [0.453, 0.937], F1 0.875
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.646, 1.000], recall 0.333 [0.172, 0.546], F1 0.500
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.832, 1.000], recall 0.905 [0.711, 0.973], F1 0.950
+work resolution / all paths (one row per logical unit): 17 rows, 17 logical units
+  confusion (label x outcome): same -> accepted 7, rejected 1, unresolved 0, conflict 4; different -> accepted 0, rejected 5, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.765; unresolved rate: 0.000; conflict rows: 4 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 4 (same 4, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.646, 1.000], recall 0.875 [0.529, 0.978], F1 0.933
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.646, 1.000], recall 0.583 [0.320, 0.807], F1 0.737
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.741, 1.000], recall 0.917 [0.646, 0.985], F1 0.957
+work resolution / path exact_id: 25 rows, 16 logical units
+  confusion (label x outcome): same -> accepted 6, rejected 2, unresolved 0, conflict 12; different -> accepted 0, rejected 5, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.520; unresolved rate: 0.000; conflict rows: 12 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 12 (same 12, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.610, 1.000], recall 0.750 [0.409, 0.929], F1 0.857
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.610, 1.000], recall 0.300 [0.145, 0.519], F1 0.462
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.824, 1.000], recall 0.900 [0.699, 0.972], F1 0.947
+work resolution / path deterministic_bibliographic: 1 rows, 1 logical units
+  confusion (label x outcome): same -> accepted 1, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.207, 1.000], recall 1.000 [0.207, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.207, 1.000], recall 1.000 [0.207, 1.000], F1 1.000
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.207, 1.000], recall 1.000 [0.207, 1.000], F1 1.000
+work resolution / path probabilistic: 0 rows, 0 logical units
+  confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): n/a; unresolved rate: n/a; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+  analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+  analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+work resolution / path llm_adjudicated: NOT EVALUATED (no live adjudicator exists; never estimated)
+work resolution / assistant agreement: 0.667 (12 of 18 rows where the assistant said same or different; 8 rows the assistant called unsure). A high rate can mean the human followed the suggestion.
+CAVEAT: the queue is stratified. It oversamples near-threshold pairs, hard negatives, conflicts and a 10-pair near-duplicate work stratum. Work exact-identifier positives are sampled from matcher-accepted pairs only, so work recall cannot be measured on them. These headline numbers are not population estimates.
+work resolution / CLUSTER LEVEL (same output cluster or not; this is what the pipeline outputs): 26 rows, 17 logical units
+  true positive 7, false positive 0, false negative 14, true negative 5
+  cluster level (rows): precision 1.000 [0.646, 1.000], recall 0.333 [0.172, 0.546], F1 0.500
+  cluster level (one row per logical unit): precision 1.000 [0.646, 1.000], recall 0.583 [0.320, 0.807], F1 0.737
+  labeled pairs with no pipeline decision: 5 (scored at cluster level only). The decision-level section scores them with a direct policy call, which is not a pipeline decision.
+  decision and cluster disagree: 0 (accepted but not in one cluster 0; not accepted but in one cluster 0)
+  rows without a cluster-level prediction (a record in no output cluster): 0
+  the clusters are the pipeline output at the CONFIGURED thresholds; DEV re-thresholding does not apply to this section
+ANALYSIS (threshold sensitivity, not headline numbers): researcher, DEV
+  accept 0.60 review 0.35: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.60 review 0.40: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.60 review 0.45: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.60 review 0.50: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.60 review 0.55: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.60 review 0.60: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.35: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.40: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.45: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.50: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.55: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.60: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.65 review 0.65: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.35: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.40: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.45: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.50: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.55: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.60: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.65: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.70 review 0.70: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.35: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.40: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.45: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.50: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.55: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.60: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.65: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.75 review 0.70: strict P 0.917 R 0.917 F1 0.917 coverage 0.950 unresolved 0.000
+  accept 0.80 review 0.35: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.40: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.45: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.50: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.55: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.60: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.65: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.80 review 0.70: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.35: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.40: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.45: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.50: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.55: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.60: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.65: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.85 review 0.70: strict P 0.915 R 0.896 F1 0.905 coverage 0.933 unresolved 0.017
+  accept 0.90 review 0.35: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.40: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.45: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.50: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.55: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.60: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.65: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.90 review 0.70: strict P 0.886 R 0.646 F1 0.747 coverage 0.733 unresolved 0.217
+  accept 0.95 review 0.35: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.40: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.45: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.50: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.55: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.60: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.65: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+  accept 0.95 review 0.70: strict P 0.931 R 0.563 F1 0.701 coverage 0.633 unresolved 0.317
+ANALYSIS (threshold sensitivity, not headline numbers): researcher, TEST
+  accept 0.60 review 0.35: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.60 review 0.40: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.60 review 0.45: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.60 review 0.50: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.60 review 0.55: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.60 review 0.60: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.35: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.40: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.45: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.50: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.55: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.60: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.65 review 0.65: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.35: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.40: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.45: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.50: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.55: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.60: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.65: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.70 review 0.70: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.35: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.40: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.45: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.50: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.55: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.60: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.65: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.75 review 0.70: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.35: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.40: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.45: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.50: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.55: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.60: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.65: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.80 review 0.70: strict P 1.000 R 0.741 F1 0.851 coverage 0.806 unresolved 0.000
+  accept 0.85 review 0.35: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.40: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.45: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.50: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.55: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.60: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.65: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.85 review 0.70: strict P 1.000 R 0.722 F1 0.839 coverage 0.791 unresolved 0.015
+  accept 0.90 review 0.35: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.40: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.45: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.50: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.55: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.60: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.65: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.90 review 0.70: strict P 1.000 R 0.611 F1 0.759 coverage 0.701 unresolved 0.104
+  accept 0.95 review 0.35: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.40: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.45: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.50: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.55: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.60: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.65: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+  accept 0.95 review 0.70: strict P 1.000 R 0.556 F1 0.714 coverage 0.657 unresolved 0.149
+ERROR ANALYSIS
+  false positives (only 0 exist (fewer than 10)):
+
+  false negatives (only 3 exist (fewer than 10)):
+    p-0b8fb68467baa3ac researcher path deterministic_bibliographic outcome rejected score none reasons same_group_different_position
+    p-10f1b61cc31709ab work path exact_id outcome rejected score none reasons different_dois
+    p-b22294fc08deaa0c work path exact_id outcome rejected score none reasons different_dois
+  missed by unresolved or conflict (label same) (showing 10 of 25):
+    p-13ec8a2d9e20ab7c researcher path probabilistic outcome conflict score 0.864 reasons score_at_or_above_accept,accepted_not_merged_component_split,original_outcome_accepted
+    p-1d855ad739ced80c researcher path exact_id outcome conflict score none reasons orcid_equal_name_mismatch
+    p-1f2855a77c354684 researcher path exact_id outcome conflict score none reasons orcid_differs_strong_evidence,transitive_cannot_link,original_outcome_conflict
+    p-35fbcce1ae5a4b37 researcher path exact_id outcome conflict score none reasons orcid_differs_strong_evidence,transitive_cannot_link,original_outcome_conflict
+    p-3d4a99ceaa44764f researcher path exact_id outcome conflict score none reasons orcid_equal_name_mismatch
+    p-43a10ab5b830bf7d researcher path deterministic_bibliographic outcome conflict score none reasons aligned_position_name_compatible,accepted_not_merged_component_split,original_outcome_accepted
+    p-498f687c1223d997 researcher path exact_id outcome conflict score none reasons orcid_differs_strong_evidence,transitive_cannot_link,original_outcome_conflict
+    p-5b3cf51fdf2e191d researcher path probabilistic outcome conflict score 0.856 reasons score_at_or_above_accept,accepted_not_merged_component_split,original_outcome_accepted
+    p-714e72f267fd4763 researcher path exact_id outcome conflict score none reasons orcid_differs_strong_evidence,transitive_cannot_link,original_outcome_conflict
+    p-81c9a89d0c8f5971 researcher path probabilistic outcome conflict score 0.878 reasons score_at_or_above_accept,accepted_not_merged_component_split,original_outcome_accepted
+strata regenerated in memory: seed 20261120, date 2026-11-20, code version 203525176368-dirty (from review-queue-v2.meta.json); policy v1 (meta: v1)
+sample files: datasets/samples hash equals the meta file's
+input runs: equal to the meta file's inputRunDirs (checked; a difference refuses the section)
+BY STRATUM (analysis, not headline)
+  Uses ALL labeled rows (dev and test together, 179 labeled same/different rows; gold rows (all) 306) because strata are small. This is analysis on rows the thresholds were partly chosen on, not a held-out headline and not a population estimate. A stratum under 10 logical units is THIN and shows counts only; a one-unit stratum is a single case.
+=== HOMONYM_DIFFERENT_ORCID (reported separately from the headline) ===
+stratum homonym_different_orcid: gold rows (all) 20; labeled same/different rows 8 in 8 logical units; labels same 8, different 0, unsure 12 (unsure is counted here and left out of every metric)
+  THIN: only 8 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 8; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage: 0 decided of 8 labeled; unresolved: 0; conflict rows: 8 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 8 (same 8, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 0, unresolved 0, conflict 8; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision n/a, decided recall n/a
+  counts only: strict precision n/a, strict recall 0/8
+  counts only: lenient precision 8/8, lenient recall 8/8
+=== OTHER STRATA ===
+stratum orcid_anchored_positive: gold rows (all) 30; labeled same/different rows 30 in 30 logical units; labels same 30, different 0, unsure 0 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 30, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.886, 1.000], recall 1.000 [0.886, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.886, 1.000], recall 1.000 [0.886, 1.000], F1 1.000
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.886, 1.000], recall 1.000 [0.886, 1.000], F1 1.000
+  per logical unit (one row per unit) confusion: same -> accepted 30, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+stratum work_exact_identifier_positive: gold rows (all) 15; labeled same/different rows 15 in 15 logical units; labels same 15, different 0, unsure 0 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 15, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.796, 1.000], recall 1.000 [0.796, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.796, 1.000], recall 1.000 [0.796, 1.000], F1 1.000
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.796, 1.000], recall 1.000 [0.796, 1.000], F1 1.000
+  per logical unit (one row per unit) confusion: same -> accepted 15, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+stratum orcid_equal_but_names_or_positions_disagree: gold rows (all) 2; labeled same/different rows 2 in 2 logical units; labels same 2, different 0, unsure 0 (unsure is counted here and left out of every metric)
+  THIN: only 2 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 2; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage: 0 decided of 2 labeled; unresolved: 0; conflict rows: 2 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 2 (same 2, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 0, unresolved 0, conflict 2; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision n/a, decided recall n/a
+  counts only: strict precision n/a, strict recall 0/2
+  counts only: lenient precision 2/2, lenient recall 2/2
+stratum homonym_dblp_suffix: gold rows (all) 25; labeled same/different rows 10 in 10 logical units; labels same 10, different 0, unsure 15 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 8, rejected 0, unresolved 0, conflict 2; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.800; unresolved rate: 0.000; conflict rows: 2 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 2 (same 2, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.676, 1.000], recall 1.000 [0.676, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.676, 1.000], recall 0.800 [0.490, 0.943], F1 0.889
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  per logical unit (one row per unit) confusion: same -> accepted 8, rejected 0, unresolved 0, conflict 2; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+stratum homonym_different_affiliation: gold rows (all) 25; labeled same/different rows 0 in 0 logical units; labels same 0, different 0, unsure 25 (unsure is counted here and left out of every metric)
+  no same/different rows; nothing to evaluate
+stratum researcher_no_doi_work: gold rows (all) 30; labeled same/different rows 12 in 12 logical units; labels same 10, different 2, unsure 18 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 10, rejected 0, unresolved 0, conflict 0; different -> accepted 2, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 0.833 [0.552, 0.953], recall 1.000 [0.722, 1.000], F1 0.909
+  analysis, strict view (unresolved and conflict as different): precision 0.833 [0.552, 0.953], recall 1.000 [0.722, 1.000], F1 0.909
+  analysis, lenient view (unresolved and conflict as same): precision 0.833 [0.552, 0.953], recall 1.000 [0.722, 1.000], F1 0.909
+  per logical unit (one row per unit) confusion: same -> accepted 10, rejected 0, unresolved 0, conflict 0; different -> accepted 2, rejected 0, unresolved 0, conflict 0
+stratum researcher_cross_year: gold rows (all) 40; labeled same/different rows 8 in 8 logical units; labels same 8, different 0, unsure 32 (unsure is counted here and left out of every metric)
+  THIN: only 8 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 5, rejected 0, unresolved 0, conflict 3; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage: 5 decided of 8 labeled; unresolved: 0; conflict rows: 3 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 3 (same 3, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 5, rejected 0, unresolved 0, conflict 3; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision 5/5, decided recall 5/5
+  counts only: strict precision 5/5, strict recall 5/8
+  counts only: lenient precision 8/8, lenient recall 8/8
+stratum work_preprint_published_different_doi: gold rows (all) 15; labeled same/different rows 15 in 6 logical units; labels same 15, different 0, unsure 0 (unsure is counted here and left out of every metric)
+  THIN: only 6 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 0, rejected 2, unresolved 0, conflict 13; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage: 2 decided of 15 labeled; unresolved: 0; conflict rows: 13 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 13 (same 13, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 1, unresolved 0, conflict 5; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision n/a, decided recall 0/2
+  counts only: strict precision n/a, strict recall 0/15
+  counts only: lenient precision 13/13, lenient recall 13/15
+stratum work_title_variant_different_doi: gold rows (all) 9; labeled same/different rows 0 in 0 logical units; labels same 0, different 0, unsure 9 (unsure is counted here and left out of every metric)
+  no same/different rows; nothing to evaluate
+stratum work_no_doi: gold rows (all) 15; labeled same/different rows 12 in 12 logical units; labels same 10, different 2, unsure 3 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 9, rejected 0, unresolved 1, conflict 0; different -> accepted 0, rejected 2, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.917; unresolved rate: 0.083; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.701, 1.000], recall 1.000 [0.701, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.701, 1.000], recall 0.900 [0.596, 0.982], F1 0.947
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  per logical unit (one row per unit) confusion: same -> accepted 9, rejected 0, unresolved 1, conflict 0; different -> accepted 0, rejected 2, unresolved 0, conflict 0
+stratum researcher_probabilistic_name_variant: gold rows (all) 15; labeled same/different rows 15 in 15 logical units; labels same 13, different 2, unsure 0 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 12, rejected 0, unresolved 0, conflict 1; different -> accepted 2, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 0.933; unresolved rate: 0.000; conflict rows: 1 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 1 (same 1, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 0.857 [0.601, 0.960], recall 1.000 [0.757, 1.000], F1 0.923
+  analysis, strict view (unresolved and conflict as different): precision 0.857 [0.601, 0.960], recall 0.923 [0.667, 0.986], F1 0.889
+  analysis, lenient view (unresolved and conflict as same): precision 0.867 [0.621, 0.963], recall 1.000 [0.772, 1.000], F1 0.929
+  per logical unit (one row per unit) confusion: same -> accepted 12, rejected 0, unresolved 0, conflict 1; different -> accepted 2, rejected 0, unresolved 0, conflict 0
+stratum researcher_probabilistic_cross_paper: gold rows (all) 20; labeled same/different rows 10 in 10 logical units; labels same 10, different 0, unsure 10 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 10, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  analysis, strict view (unresolved and conflict as different): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  analysis, lenient view (unresolved and conflict as same): precision 1.000 [0.722, 1.000], recall 1.000 [0.722, 1.000], F1 1.000
+  per logical unit (one row per unit) confusion: same -> accepted 10, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+stratum researcher_hard_negative_same_paper: gold rows (all) 15; labeled same/different rows 15 in 15 logical units; labels same 2, different 13, unsure 0 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 0, rejected 2, unresolved 0, conflict 0; different -> accepted 0, rejected 13, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision n/a n/a, recall 0.000 [0.000, 0.658], F1 n/a
+  analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall 0.000 [0.000, 0.658], F1 n/a
+  analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall 0.000 [0.000, 0.658], F1 n/a
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 2, unresolved 0, conflict 0; different -> accepted 0, rejected 13, unresolved 0, conflict 0
+stratum researcher_deterministic_bibliographic: gold rows (all) 10; labeled same/different rows 9 in 9 logical units; labels same 9, different 0, unsure 1 (unsure is counted here and left out of every metric)
+  THIN: only 9 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 9, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  coverage: 9 decided of 9 labeled; unresolved: 0; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 9, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 0, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision 9/9, decided recall 9/9
+  counts only: strict precision 9/9, strict recall 9/9
+  counts only: lenient precision 9/9, lenient recall 9/9
+stratum researcher_easy_negative: gold rows (all) 10; labeled same/different rows 8 in 8 logical units; labels same 0, different 8, unsure 2 (unsure is counted here and left out of every metric)
+  THIN: only 8 logical units; read the counts, not rates
+  confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 8, unresolved 0, conflict 0
+  coverage: 8 decided of 8 labeled; unresolved: 0; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 8, unresolved 0, conflict 0
+  counts only (thin stratum, not a rate): decided precision n/a, decided recall n/a
+  counts only: strict precision n/a, strict recall n/a
+  counts only: lenient precision n/a, lenient recall n/a
+stratum work_easy_negative: gold rows (all) 10; labeled same/different rows 10 in 10 logical units; labels same 0, different 10, unsure 0 (unsure is counted here and left out of every metric)
+  confusion (label x outcome): same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 10, unresolved 0, conflict 0
+  coverage (decided / labeled): 1.000; unresolved rate: 0.000; conflict rows: 0 (reported separately, not in precision or recall)
+  conflicts: authoritative-ID 0 (same 0, different 0); cannot-link only (probabilistic) 0 (same 0, different 0). A pair labeled same but turned into a conflict drops out of decided recall and shows only in the strict view and the missed list.
+  decided view (unresolved and conflict left out): precision n/a n/a, recall n/a n/a, F1 n/a
+  analysis, strict view (unresolved and conflict as different): precision n/a n/a, recall n/a n/a, F1 n/a
+  analysis, lenient view (unresolved and conflict as same): precision n/a n/a, recall n/a n/a, F1 n/a
+  per logical unit (one row per unit) confusion: same -> accepted 0, rejected 0, unresolved 0, conflict 0; different -> accepted 0, rejected 10, unresolved 0, conflict 0
+strata with no gold rows: none
+thin strata (fewer than 10 logical units): homonym_different_orcid (8), orcid_equal_but_names_or_positions_disagree (2), homonym_different_affiliation (0), researcher_cross_year (8), work_preprint_published_different_doi (6), work_title_variant_different_doi (0), researcher_deterministic_bibliographic (9), researcher_easy_negative (8)
+[success] Total time: 8 s, completed Nov 28, 2026, 8:52:38 AM

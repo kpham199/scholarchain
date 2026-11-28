@@ -1,0 +1,66 @@
+# experiments/phase16-er-gold/manifest.txt: Phase 16 group 1 (entity-resolution metrics on the gold set)
+# Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
+# STATUS: DRAFT. The runner refuses it until the human approves it (see experiments/README.md,
+# "Approval sequence"): approval becomes human-approved, approved_commit is added, and the gate
+# line APPROVED-EXPERIMENT experiments/phase16-er-gold/manifest.txt sha256=<this file> env=local
+# is written into a signed human gate.
+#
+# Hypothesis: on the held-out TEST part of the human-labeled gold set, with thresholds chosen on
+#   the DEV part only, the matcher reproduces the Phase 5 measurement at this commit (researcher
+#   decided precision 1.000 / recall 0.978; work 1.000 / 0.778). Any difference is reported as found.
+# Dataset: modules/entity-resolution/gold/review-queue-v2.csv, sha256
+#   dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a (human labels 2026-11-21;
+#   306 rows; usable 179 = 142 same + 37 different; 127 unsure excluded), plus the Hadoop run
+#   outputs and samples pinned in experiments/phase16-er-gold/inputs.sha256.
+#   The dataset is named with dataset_type repo-file (added by infra-engineer to
+#   scripts/experiment/run-experiment.sh; local runs only): the runner checks that the gold file is
+#   committed, unmodified and hashes to dataset_sha256. This replaces the earlier dataset_id: dblp
+#   stand-in and closes the format gap reported to the orchestrator. The gold set is built from
+#   crossref, dblp, openalex and orcid samples; the full input identity is in inputs.sha256 and in
+#   each run's raw/provenance.json.
+# Code commit: approved_commit (added at approval). Evaluator: scholarchain.er.eval.EvalRunner, unchanged.
+# Parameters: none set by this experiment. Split seed, 50/50 clustered split, DEV-only threshold
+#   choice and configured values come from the evaluator and
+#   modules/entity-resolution/config/er-values.PROVISIONAL.json (pinned).
+# Environment: local (Windows 11 Home 10.0.26300, Git Bash; `bash --version` on 2026-11-28, first
+#   line: "GNU bash, version 5.3.9(1)-release (x86_64-pc-cygwin)"; sbt 1.13.1 from
+#   project/build.properties "sbt.version=1.13.1", Java from `java -version` on 2026-11-28:
+#   "openjdk version "17.0.21.1" 2026-11-17 LTS", "OpenJDK Runtime Environment Microsoft-16059596
+#   (build 17.0.21.1+2-LTS)"), no network, no AWS.
+# Repetitions: 1 per approval. The evaluator is deterministic; a second run must give byte-identical
+#   derived tables (it is the reproducibility check, not a new sample).
+# Metrics: TEST precision, recall and F1 with intervals (decided, strict and lenient views, rows and
+#   logical units) for researcher and work; DEV strict P/R/F1 at the chosen thresholds; coverage;
+#   LLM path NOT EVALUATED. Collector: experiments/phase16-er-gold/collect-er-eval.sh.
+# Caveat (results are exploratory): 127 of the 306 gold rows are labeled unsure and are excluded,
+#   so the metrics describe only the 179 usable pairs (142 same, 37 different). The unsure rows are
+#   probably the harder cases; that is a hypothesis, not a measured fact. If it holds, the metrics
+#   overstate performance. The held-out TEST part is small: in the Phase 5 evaluator run on this
+#   same gold file it had 93 pairs (67 researcher, 26 work), only 18 of them labeled different
+#   (13 researcher, 5 work), so the confidence intervals are wide. Counts verified 2026-11-28:
+#   306 / 127 / 142 / 37 by counting human_label in the gold CSV; 93 and 18 from the committed
+#   Phase 5 raw output docs/agent-runs/phase-05/evaluation-raw.txt lines 12, 16 and 54 (the split
+#   groups rows by clusters built from the pinned Hadoop outputs, so it cannot be recounted from
+#   the CSV alone). Each run prints its own counts, and the collector restates this caveat in
+#   derived/summary.md from that run's raw lines.
+# Expected cost: 0 USD (local). Expected runtime: under 10 minutes.
+manifest_version: 1
+experiment_id: phase16-er-gold
+title: "Phase 16 group 1: entity-resolution metrics on the human-labeled gold set (dev/test separate)"
+owner: experiment-engineer
+approval: human-approved
+approved_commit: 1299c02eb32138670c563cb4fce83193dc9c993b
+environment: local
+runner: local-script
+script: experiments/phase16-er-gold/run-er-eval.sh
+script_sha256: 72a9cb983c4dc9ff37a7dd94884443f767411b88e1a0443d758e8a4ebe4d93c6
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
+dataset_type: repo-file
+dataset_id: modules/entity-resolution/gold/review-queue-v2.csv
+dataset_sha256: dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a
+dataset_version: gold-review-queue-v2-dab52323
+max_runtime_minutes: 30
+max_cost_usd: 0
+resource_limits: "local machine only; one sbt JVM; Coursier offline; no network, no AWS, no model provider"
+results_use: exploratory
+metrics_location: {{RUN_DIR}}/derived/summary.csv

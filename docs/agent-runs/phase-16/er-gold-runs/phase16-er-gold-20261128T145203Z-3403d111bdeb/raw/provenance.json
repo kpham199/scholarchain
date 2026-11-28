@@ -1,0 +1,40 @@
+{
+  "recordType": "scholarchain-experiment-provenance",
+  "experimentGroup": "phase16-er-gold",
+  "runId": "phase16-er-gold-20261128T145203Z-3403d111bdeb",
+  "codeVersion": "3403d111bdeb8451a6cff8fda4f38ea885bb9d4c",
+  "gitHead": "3403d111bdeb8451a6cff8fda4f38ea885bb9d4c",
+  "startedAtUtc": "2026-11-28T14:52:04Z",
+  "inputs": {
+    "goldFile": "modules/entity-resolution/gold/review-queue-v2.csv",
+    "goldSha256": "dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a",
+    "goldNote": "labeled review queue v2 (human labels 2026-11-21); usable base is same/different rows with reviewer and date, unsure rows excluded by GoldVerification.usable",
+    "queueMeta": "modules/entity-resolution/gold/review-queue-v2.meta.json",
+    "values": "modules/entity-resolution/config/er-values.PROVISIONAL.json",
+    "hadoopCandidates": "modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate",
+    "hadoopWorks": "modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work",
+    "hadoopMentions": "modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention",
+    "hadoopExactGroups": "modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup",
+    "samplesDir": "datasets/samples",
+    "samplesDigest": "f939664a3f98c28e48d7f7955addf5d9271b236f3563b15ebd8b6218694ad094",
+    "pinnedInputsFile": "experiments/phase16-er-gold/inputs.sha256",
+    "pinnedInputsFileSha256": "6bcbf881270dc731334e348bc54ff6cdf466d6a2f585dde187b106b6765af6c9",
+    "datasetSources": "crossref, dblp, openalex, orcid samples (datasets/dataset-manifest.yaml); Hadoop run identity crossref-dblp-openalex-orcid-e66777f4"
+  },
+  "parameters": {
+    "evaluator": "scholarchain.er.eval.EvalRunner (unchanged)",
+    "splitSeed": "fixed in the evaluator (Phase 5: 20261121); the value used is printed in evaluation-raw.txt",
+    "split": "50/50 clustered by work group (fixed in the evaluator)",
+    "thresholdSelection": "researcher accept/review chosen by the evaluator on the DEV part only; work thresholds not tuned",
+    "configuredThresholds": "from modules/entity-resolution/config/er-values.PROVISIONAL.json (not overridden)",
+    "llmAdjudication": "disabled in config; the evaluator reports it NOT EVALUATED"
+  },
+  "code": {
+    "experimentScript": "experiments/phase16-er-gold/run-er-eval.sh",
+    "experimentScriptSha256": "72a9cb983c4dc9ff37a7dd94884443f767411b88e1a0443d758e8a4ebe4d93c6",
+    "collector": "experiments/phase16-er-gold/collect-er-eval.sh",
+    "collectorSha256": "82153b9ebbbb179127ff55fce574e89b8f728d07ff0e5c9326d3e1d833bd7db2"
+  },
+  "command": "sbt -batch -Dsbt.color=false -Dsbt.supershell=false -Dcoursier.mode=offline \"entityResolution/runMain scholarchain.er.eval.EvalRunner --gold modules/entity-resolution/gold/review-queue-v2.csv --values modules/entity-resolution/config/er-values.PROVISIONAL.json --candidates modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate --works modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work --mentions modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention --exact-groups modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup --strata-meta modules/entity-resolution/gold/review-queue-v2.meta.json --samples datasets/samples\"",
+  "outputLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-er-gold/phase16-er-gold-20261128T145203Z-3403d111bdeb"
+}

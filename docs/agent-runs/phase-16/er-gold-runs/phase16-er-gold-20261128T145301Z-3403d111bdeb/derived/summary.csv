@@ -1,0 +1,17 @@
+part,kind,unit_basis,view,n_rows,n_units,precision,precision_ci_low,precision_ci_high,recall,recall_ci_low,recall_ci_high,f1,coverage,raw_file,raw_line
+test,researcher,rows,decided,67,64,1.000,0.912,1.000,0.976,0.874,0.996,0.988,0.806,raw/evaluation-raw.txt,15
+test,researcher,rows,strict,67,64,1.000,0.912,1.000,0.741,0.611,0.839,0.851,,raw/evaluation-raw.txt,16
+test,researcher,rows,lenient,67,64,1.000,0.932,1.000,0.981,0.902,0.997,0.991,,raw/evaluation-raw.txt,17
+test,researcher,units,decided,64,64,1.000,0.908,1.000,0.974,0.868,0.995,0.987,0.813,raw/evaluation-raw.txt,22
+test,researcher,units,strict,64,64,1.000,0.908,1.000,0.745,0.611,0.845,0.854,,raw/evaluation-raw.txt,23
+test,researcher,units,lenient,64,64,1.000,0.929,1.000,0.980,0.897,0.997,0.990,,raw/evaluation-raw.txt,24
+test,researcher,rows,llm_adjudicated,,,NOT EVALUATED,,,NOT EVALUATED,,,NOT EVALUATED,,raw/evaluation-raw.txt,46
+test,work,rows,decided,26,17,1.000,0.646,1.000,0.778,0.453,0.937,0.875,0.538,raw/evaluation-raw.txt,61
+test,work,rows,strict,26,17,1.000,0.646,1.000,0.333,0.172,0.546,0.500,,raw/evaluation-raw.txt,62
+test,work,rows,lenient,26,17,1.000,0.832,1.000,0.905,0.711,0.973,0.950,,raw/evaluation-raw.txt,63
+test,work,units,decided,17,17,1.000,0.646,1.000,0.875,0.529,0.978,0.933,0.765,raw/evaluation-raw.txt,68
+test,work,units,strict,17,17,1.000,0.646,1.000,0.583,0.320,0.807,0.737,,raw/evaluation-raw.txt,69
+test,work,units,lenient,17,17,1.000,0.741,1.000,0.917,0.646,0.985,0.957,,raw/evaluation-raw.txt,70
+test,work,rows,llm_adjudicated,,,NOT EVALUATED,,,NOT EVALUATED,,,NOT EVALUATED,,raw/evaluation-raw.txt,92
+dev,researcher,rows,strict-at-chosen-thresholds,,,0.917,,,0.917,,,0.917,0.950,raw/evaluation-raw.txt,129
+test-grid,researcher,rows,strict-at-chosen-thresholds,,,1.000,,,0.741,,,0.851,0.806,raw/evaluation-raw.txt,191

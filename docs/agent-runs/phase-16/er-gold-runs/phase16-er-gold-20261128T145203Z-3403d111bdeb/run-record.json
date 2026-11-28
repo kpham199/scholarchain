@@ -1,0 +1,39 @@
+{
+  "recordType": "scholarchain-experiment-run",
+  "experimentId": "phase16-er-gold",
+  "runId": "phase16-er-gold-20261128T145203Z-3403d111bdeb",
+  "commit": "3403d111bdeb8451a6cff8fda4f38ea885bb9d4c",
+  "approvedCommit": "1299c02eb32138670c563cb4fce83193dc9c993b",
+  "treeDirty": false,
+  "treeStatus": "",
+  "environment": "local",
+  "region": "none (local run)",
+  "runner": "local-script",
+  "manifest": "experiments/phase16-er-gold/manifest.txt",
+  "manifestSha256": "89153d3775991defaeb6589513554958377ef60312b0eead12a3de7135399764",
+  "approvalRef": "docs/agent-runs/phase-16/human-gate.md",
+  "codeFile": "experiments/phase16-er-gold/run-er-eval.sh",
+  "codeFileSha256": "72a9cb983c4dc9ff37a7dd94884443f767411b88e1a0443d758e8a4ebe4d93c6",
+  "datasetType": "repo-file",
+  "datasetId": "modules/entity-resolution/gold/review-queue-v2.csv",
+  "datasetSha256": "dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a",
+  "datasetVersion": "gold-review-queue-v2-dab52323",
+  "resourceLimits": {
+    "maxRuntimeMinutes": 30,
+    "maxCostUsd": 0,
+    "maxCostEnforced": false,
+    "description": "local machine only; one sbt JVM; Coursier offline; no network, no AWS, no model provider"
+  },
+  "resultsUse": "exploratory",
+  "conditionsRef": "",
+  "startedAtUtc": "2026-11-28T14:52:03Z",
+  "endedAtUtc": "2026-11-28T14:52:40Z",
+  "exitStatus": 0,
+  "status": "SUCCEEDED",
+  "metricsLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-er-gold/phase16-er-gold-20261128T145203Z-3403d111bdeb/derived/summary.csv",
+  "outputs": { "runDir": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-er-gold/phase16-er-gold-20261128T145203Z-3403d111bdeb", "log": "run.log", "pipelineRecords": "pipeline/" },
+  "reminders": [
+    "Phase 11 gate condition 1: semantic (description) claims are not shown to users in a live deployment until R-1, RR2-F1 and RR2-F2 are fixed",
+    "Phase 11 gate condition 6: fake-backed results stay labelled UNVERIFIED against the real services"
+  ]
+}
