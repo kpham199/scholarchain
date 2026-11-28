@@ -8,7 +8,13 @@
 #
 # The file-level variables mirror environments/dev.tfvars plus the values a human-local
 # dev.local.tfvars supplies (dummy account ID, dummy addresses). Keep them in step with
-# dev.tfvars when that file changes.
+# dev.tfvars when that file changes. They override -var-file, so a run that must see the
+# committed dev.tfvars reads it with file() (run dev_tfvars_holds_query_api_at_1_and_ingress_off,
+# review F3-1).
+#
+# Computed attributes are unknown under the mock at plan time, except where a run sets them with
+# override_resource { override_during = plan } (run query_api_scales_1_to_3_on_alb_request_count
+# fixes the load balancer and target group arn_suffix to assert resource_label, review F3-2).
 #
 # Policy document contents are NOT asserted: aws_iam_policy_document is mocked with a fixed
 # placeholder, so IAM, KMS key, bucket and topic policy contents are covered only by review and
@@ -207,7 +213,8 @@ run "ecs_service_running_with_min_count_1_accepted" {
 # Each of the next four runs fails on the pre-round-7 code, whose validation accepted up to 4
 # tasks, any port, a second service and role "worker" (its own default had a worker entry).
 
-# Jobs and idempotency records are in memory per process: a second replica must be rejected.
+# ecs_services counts only switch the service on (1) or off (0); a count of 2 is rejected. The
+# replica bounds are query_api_min_capacity / query_api_max_capacity (autoscaling runs below).
 run "query_api_desired_and_max_count_2_rejected" {
   command = plan
   variables {
@@ -218,7 +225,8 @@ run "query_api_desired_and_max_count_2_rejected" {
   expect_failures = [var.ecs_services]
 }
 
-# desired_count 1 is not enough: max_count bounds what autoscaling may do later.
+# desired_count 1 is not enough: ecs_services max_count 2 is rejected too. Raising the replica
+# ceiling goes through query_api_max_capacity, which warns (query_api_multi_replica_splits_state).
 run "query_api_max_count_2_rejected" {
   command = plan
   variables {
@@ -251,15 +259,16 @@ run "worker_service_entry_rejected" {
   expect_failures = [var.ecs_services]
 }
 
-# Putting a running query-api behind the load balancer warns that /readyz (503 until production
-# adapters exist) keeps the target unhealthy. Fails on pre-round-7 code: no such check existed.
+# Putting a running query-api behind the load balancer warns that /readyz has not yet run on dev
+# (adapters exist in code; a 503 keeps the target unhealthy). Fails on pre-round-7 code: no such
+# check existed.
 run "ingress_with_running_query_api_is_flagged_not_ready" {
   command = plan
   variables {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr    = "203.0.113.0/24"
+    ingress_allowed_cidr    = "203.0.113.7/32"
   }
   expect_failures = [check.query_api_not_ready_behind_alb]
 }
@@ -423,6 +432,30 @@ run "ingress_cidr_single_host_accepted" {
   }
 }
 
+# Decision D4 (2026-11-28): ingress is approved only to one /32. With ingress on, a wider CIDR
+# (here /24, which the /16 rule alone accepts) is REJECTED at plan time (review F6-2). Fails on
+# the previous code, which only warned (check ingress_cidr_not_single_host): no validation of
+# ingress_allowed_cidr failed, so the expected failure did not occur.
+run "ingress_enabled_with_slash_24_rejected" {
+  command = plan
+  variables {
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "203.0.113.0/24"
+  }
+  expect_failures = [var.ingress_allowed_cidr]
+}
+
+# The same with a /32: accepted (terraform test fails a run on any unexpected failure).
+run "ingress_enabled_with_slash_32_accepted" {
+  command = plan
+  variables {
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "198.51.100.7/32"
+  }
+}
+
 # --- secret ARNs: full ARN with the 6-character suffix ----------------------------------------
 
 run "secret_arn_without_suffix_rejected" {
@@ -533,7 +566,7 @@ run "graph_api_enabled_refused_with_ingress" {
     services_graph_api_enabled = true
     ingress_enabled            = true
     ingress_certificate_arn    = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr       = "203.0.113.0/24"
+    ingress_allowed_cidr       = "203.0.113.7/32"
   }
   expect_failures = [var.services_graph_api_enabled]
 }
@@ -731,7 +764,7 @@ run "ingress_probes_readyz_and_container_probes_healthz" {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr    = "203.0.113.0/24"
+    ingress_allowed_cidr    = "203.0.113.7/32"
   }
   expect_failures = [check.query_api_not_ready_behind_alb]
 
@@ -930,7 +963,7 @@ run "alb_refuses_graph_api_before_forward" {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr    = "203.0.113.0/24"
+    ingress_allowed_cidr    = "203.0.113.7/32"
   }
   expect_failures = [check.query_api_not_ready_behind_alb]
 
@@ -958,9 +991,10 @@ run "dev_defaults_no_graph_rule" {
 }
 
 # --- query-api autoscaling: bounds, request-count tracking, draining ------------------------------
-# Fail on the previous code: there were no query_api_*_capacity variables (unknown variable), the
-# policy was CPU target tracking with scale-in cooldown 120, and deregistration_delay was unset
-# (300 s) with no output to read it.
+# Fail on the pre-6ed26ee code: there were no query_api_*_capacity variables (unknown variable),
+# the policy was CPU target tracking, and deregistration_delay was unset (300 s) with no output to
+# read it. The scale-in cooldown is 120 s, kept short by human decision D2 (2026-11-28); the
+# cooldown assert fails on 6ed26ee, which had raised it to 300 s.
 
 run "query_api_min_capacity_0_rejected" {
   command = plan
@@ -1004,27 +1038,100 @@ run "query_api_requests_per_target_0_rejected" {
   expect_failures = [var.query_api_requests_per_target]
 }
 
-run "dev_defaults_query_api_capacity_held_at_1" {
+# Review F3-1: reads the COMMITTED environments/dev.tfvars (file-level variables above would
+# otherwise mask it), so it fails if dev.tfvars raises max, lowers min or turns ingress on, or
+# if one of those lines is removed (regex finds no match: error). Paths are relative to
+# infra/terraform (terraform -chdir=infra/terraform test).
+run "dev_tfvars_holds_query_api_at_1_and_ingress_off" {
   command = plan
+  variables {
+    image_tag              = "0000000000000000000000000000000000000000"
+    query_api_min_capacity = tonumber(regex("(?m)^query_api_min_capacity[ \t]*=[ \t]*([0-9]+)[ \t]*$", file("environments/dev.tfvars"))[0])
+    query_api_max_capacity = tonumber(regex("(?m)^query_api_max_capacity[ \t]*=[ \t]*([0-9]+)[ \t]*$", file("environments/dev.tfvars"))[0])
+    ingress_enabled        = regex("(?m)^ingress_enabled[ \t]*=[ \t]*(true|false)[ \t]*$", file("environments/dev.tfvars"))[0] == "true"
+  }
 
   assert {
     condition     = var.query_api_min_capacity == 1 && var.query_api_max_capacity == 1 && var.query_api_requests_per_target == 20
-    error_message = "dev holds query-api at min 1 / max 1 (max 3 approved but held pending the single-replica decision), target 20 requests per target per minute."
+    error_message = "environments/dev.tfvars must hold query-api at min 1 / max 1 (max 3 only through the Experiment D overlay, decision D1), target 20 requests per target per minute."
+  }
+  assert {
+    condition     = !var.ingress_enabled
+    error_message = "environments/dev.tfvars must keep ingress_enabled = false (ingress only through the Experiment D overlay, decision D4)."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].min_capacity == 1 && module.runtime.autoscaling["query-api"].max_capacity == 1 && module.runtime.autoscaling["query-api"].policy == null
+    error_message = "with dev.tfvars the planned scalable target must be [1, 1] with no tracking policy."
   }
 }
 
+# Decisions D1 / D4: plans with the values of the committed overlay template, the placeholders
+# replaced by dummies (the address part of the CIDR only: the /NN comes from the file). Fails if
+# the template drops a key (regex finds no match: error), sets a max other than 3 or ingress
+# off, or uses a prefix other than /32 (the ingress_allowed_cidr validation then fails the
+# plan). The two expected warnings are the window's by-design consequences.
+run "experiment_d_overlay_template_is_max_3_ingress_slash_32" {
+  command = plan
+  variables {
+    image_tag               = "0000000000000000000000000000000000000000"
+    query_api_max_capacity  = tonumber(regex("(?m)^query_api_max_capacity[ \t]*=[ \t]*([0-9]+)[ \t]*$", file("environments/dev.experiment-d.tfvars.example"))[0])
+    ingress_enabled         = regex("(?m)^ingress_enabled[ \t]*=[ \t]*(true|false)[ \t]*$", file("environments/dev.experiment-d.tfvars.example"))[0] == "true"
+    ingress_allowed_cidr    = "198.51.100.7${regex("(?m)^ingress_allowed_cidr[ \t]*=[ \t]*\"<HUMAN-SUPPLIED[^\"]*>(/[0-9]+)\"[ \t]*$", file("environments/dev.experiment-d.tfvars.example"))[0]}"
+    ingress_certificate_arn = length(regex("(?m)^ingress_certificate_arn[ \t]*=[ \t]*\"(<HUMAN-SUPPLIED[^\"]*>)\"[ \t]*$", file("environments/dev.experiment-d.tfvars.example"))[0]) > 0 ? "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000" : null
+  }
+  expect_failures = [check.query_api_not_ready_behind_alb, check.query_api_multi_replica_splits_state]
+
+  assert {
+    condition     = var.query_api_max_capacity == 3 && var.ingress_enabled && endswith(var.ingress_allowed_cidr, "/32")
+    error_message = "the Experiment D overlay must set query_api_max_capacity = 3, ingress_enabled = true and a <HUMAN-SUPPLIED ...>/32 ingress_allowed_cidr (decision D4: one /32 only)."
+  }
+  assert {
+    condition     = var.ingress_enabled && length(regexall("(?m)^[a-z_]+[ \t]*=", file("environments/dev.experiment-d.tfvars.example"))) == 4
+    error_message = "the Experiment D overlay must set exactly four keys (no other value changes in the window)."
+  }
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].max_capacity == 3 && module.runtime.autoscaling["query-api"].policy != null
+    error_message = "with the overlay the scalable target max is 3 and the request-count tracking policy exists."
+  }
+}
+
+# The Experiment D window configuration (environments/dev.experiment-d.tfvars.example merged):
+# ingress on to one /32, max 3. Warns twice by design: /readyz not yet seen on dev, and the
+# in-memory state split across replicas (review F3-3). The load balancer and target group
+# arn_suffix are fixed with override_resource so that resource_label is known at plan time
+# (review F3-2).
 run "query_api_scales_1_to_3_on_alb_request_count" {
   command = plan
   variables {
     image_tag               = "0000000000000000000000000000000000000000"
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr    = "203.0.113.0/24"
+    ingress_allowed_cidr    = "203.0.113.7/32"
     query_api_min_capacity  = 1
     query_api_max_capacity  = 3
   }
-  expect_failures = [check.query_api_not_ready_behind_alb]
+  override_resource {
+    target          = module.runtime.aws_lb.this
+    override_during = plan
+    values = {
+      arn        = "arn:aws:elasticloadbalancing:us-east-2:123456789012:loadbalancer/app/scholarchain-dev-alb/0123456789abcdef"
+      arn_suffix = "app/scholarchain-dev-alb/0123456789abcdef"
+    }
+  }
+  override_resource {
+    target          = module.runtime.aws_lb_target_group.this
+    override_during = plan
+    values = {
+      arn        = "arn:aws:elasticloadbalancing:us-east-2:123456789012:targetgroup/scholarchain-dev-query-api/fedcba9876543210"
+      arn_suffix = "targetgroup/scholarchain-dev-query-api/fedcba9876543210"
+    }
+  }
+  expect_failures = [check.query_api_not_ready_behind_alb, check.query_api_multi_replica_splits_state]
 
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy.resource_label == "app/scholarchain-dev-alb/0123456789abcdef/targetgroup/scholarchain-dev-query-api/fedcba9876543210"
+    error_message = "resource_label must be <ALB arn_suffix>/<target group arn_suffix>: app/<lb>/<id>/targetgroup/<tg>/<id>."
+  }
   assert {
     condition     = module.runtime.autoscaling["query-api"].min_capacity == 1 && module.runtime.autoscaling["query-api"].max_capacity == 3
     error_message = "the scalable target must be [1, 3]."
@@ -1038,8 +1145,8 @@ run "query_api_scales_1_to_3_on_alb_request_count" {
     error_message = "the default target must be 20 requests per target per minute."
   }
   assert {
-    condition     = module.runtime.autoscaling["query-api"].policy.scale_out_cooldown == 60 && module.runtime.autoscaling["query-api"].policy.scale_in_cooldown == 300
-    error_message = "cooldowns must be scale-out 60 s and scale-in 300 s."
+    condition     = module.runtime.autoscaling["query-api"].policy.scale_out_cooldown == 60 && module.runtime.autoscaling["query-api"].policy.scale_in_cooldown == 120
+    error_message = "cooldowns must be scale-out 60 s and scale-in 120 s (decision D2)."
   }
   assert {
     condition     = module.runtime.target_group_deregistration_delays["query-api"] == 60
@@ -1073,12 +1180,49 @@ run "query_api_max_above_min_without_ingress_warns" {
     image_tag              = "0000000000000000000000000000000000000000"
     query_api_max_capacity = 3
   }
-  expect_failures = [check.query_api_autoscaling_without_ingress]
+  expect_failures = [check.query_api_autoscaling_without_ingress, check.query_api_multi_replica_splits_state]
 
   assert {
     condition     = module.runtime.autoscaling["query-api"].policy == null
     error_message = "with ingress off there is no tracking policy, whatever the max."
   }
+}
+
+# Review F3-6: ingress on, but the running service has ingress = false. No target group, so no
+# policy, and the plan must warn that max > min is then unused. Fails on the previous code: its
+# check tested only ingress_enabled, so this plan raised no autoscaling warning (unexpected-pass
+# of an expected failure fails the run).
+run "query_api_max_above_min_with_service_ingress_false_warns" {
+  command = plan
+  variables {
+    image_tag               = "0000000000000000000000000000000000000000"
+    query_api_max_capacity  = 3
+    ingress_enabled         = true
+    ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+    ingress_allowed_cidr    = "203.0.113.7/32"
+    ecs_services = {
+      query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 1, min_count = 1, max_count = 1, ingress = false }
+    }
+  }
+  expect_failures = [check.query_api_autoscaling_without_ingress, check.query_api_multi_replica_splits_state]
+
+  assert {
+    condition     = module.runtime.autoscaling["query-api"].policy == null
+    error_message = "a service with ingress = false has no target group, so no tracking policy."
+  }
+}
+
+# Review F3-3: any max above 1 warns that replicas split the in-memory state, even when
+# min == max (so the autoscaling-unused warning does not fire). Fails on the previous code: no
+# such check existed.
+run "query_api_max_3_warns_multi_replica_splits_state" {
+  command = plan
+  variables {
+    image_tag              = "0000000000000000000000000000000000000000"
+    query_api_min_capacity = 3
+    query_api_max_capacity = 3
+  }
+  expect_failures = [check.query_api_multi_replica_splits_state]
 }
 
 run "query_api_off_holds_scalable_target_at_0" {
@@ -1088,11 +1232,12 @@ run "query_api_off_holds_scalable_target_at_0" {
     query_api_max_capacity  = 3
     ingress_enabled         = true
     ingress_certificate_arn = "arn:aws:acm:us-east-2:123456789012:certificate/00000000-0000-0000-0000-000000000000"
-    ingress_allowed_cidr    = "203.0.113.0/24"
+    ingress_allowed_cidr    = "203.0.113.7/32"
     ecs_services = {
       query-api = { role = "runtime", cpu = 512, memory = 1024, port = 8080, desired_count = 0, min_count = 0, max_count = 0, ingress = true }
     }
   }
+  expect_failures = [check.query_api_multi_replica_splits_state]
 
   assert {
     condition     = module.runtime.autoscaling["query-api"].min_capacity == 0 && module.runtime.autoscaling["query-api"].max_capacity == 0 && module.runtime.autoscaling["query-api"].policy == null

@@ -7,14 +7,22 @@
 #   a live environment: the query spends model and embedding budget and needs the API token.
 #   The offline self-test (scripts/smoke/test-query-smoke.sh) runs it only against stub
 #   commands.
+#   The CLAUDECODE=1 refusal is a speed bump, not a control: anyone can unset the variable. The
+#   controls are this human-only status, the dangerous-command guard and the human's own
+#   credentials and token, which no agent session holds.
+# BUDGET: the one query spends from the SAME per-process LLM and embedding spend caps of the
+#   query-api task that Experiment D (load-tests/) draws on. Run it before or after an
+#   Experiment D window, not during one, and count it in that window's spend if it overlaps.
 # APPLY / DESTROY: never here. terraform apply and terraform destroy are run ONLY by the human,
 #   in their own terminal, outside agent sessions. This script runs terraform init and
 #   `terraform output` only, to find the audit table and region.
 #
 # Usage:
-#   SMOKE_HUMAN_RUN=1 SMOKE_API_TOKEN=<token> \
-#     scripts/smoke/query-smoke.sh <env> --base-url https://<host> --question "<question>" \
-#       [--auth-scheme bearer|api-key]
+#   read -rs SMOKE_API_TOKEN && export SMOKE_API_TOKEN   # paste the token; it is not echoed
+#   SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> \
+#     --question "<question>" [--auth-scheme bearer|api-key]
+#   (or set SMOKE_API_TOKEN with your own Secrets Manager fetch in your shell; never type the
+#   token on the command line, where it reaches shell history and the process list)
 #
 #   <env>          an approved environment (dev)
 #   --base-url     https://<host>[:port] of the query-api load balancer, without a path
@@ -115,7 +123,7 @@ source scripts/deploy/lib/common.sh
 
 usage() {
   printf '==> FAIL %s\n' "$*" >&2
-  printf '    usage: SMOKE_HUMAN_RUN=1 SMOKE_API_TOKEN=<token> scripts/smoke/query-smoke.sh <env> --base-url https://<host> --question "<question>" [--auth-scheme bearer|api-key]\n' >&2
+  printf '    usage: read -rs SMOKE_API_TOKEN && export SMOKE_API_TOKEN; SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> --question "<question>" [--auth-scheme bearer|api-key]\n' >&2
   exit "$E_USAGE"
 }
 

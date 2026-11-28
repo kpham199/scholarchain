@@ -23,17 +23,20 @@ output "target_group_deregistration_delays" {
 }
 
 # Scalable target bounds and the tracking policy per service (used by tests/root.tftest.hcl).
+# An explicit key test, not try(): a wrong attribute path must fail the plan, not read as "no
+# policy" (review F3-5).
 output "autoscaling" {
   value = {
     for k, t in aws_appautoscaling_target.this : k => {
       min_capacity = t.min_capacity
       max_capacity = t.max_capacity
-      policy = try({
+      policy = contains(keys(aws_appautoscaling_policy.requests), k) ? {
         metric_type        = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].predefined_metric_specification[0].predefined_metric_type
+        resource_label     = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].predefined_metric_specification[0].resource_label
         target_value       = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].target_value
         scale_in_cooldown  = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].scale_in_cooldown
         scale_out_cooldown = aws_appautoscaling_policy.requests[k].target_tracking_scaling_policy_configuration[0].scale_out_cooldown
-      }, null)
+      } : null
     }
   }
 }

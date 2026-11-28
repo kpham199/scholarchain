@@ -380,9 +380,10 @@ resource "aws_appautoscaling_target" "this" {
 # PredefinedMetricSpecification; from memory of the API reference, INFERRED: the docs could not
 # be fetched this session).
 #
-# Cooldowns: scale-out 60 s, scale-in 300 s. Target tracking also has its own alarm windows
-# (INFERRED from memory: about 3 one-minute datapoints to scale out and 15 to scale in), so a
-# scale-in follows roughly 15-20 minutes after the load drops: well inside a 10-hour demo.
+# Cooldowns: scale-out 60 s, scale-in 120 s (short, human decision D2, 2026-11-28). Target
+# tracking also has its own alarm windows (INFERRED from memory: about 3 one-minute datapoints
+# to scale out and 15 to scale in), so a scale-in still follows roughly 15-17 minutes after the
+# load drops; the alarm window, not the cooldown, dominates.
 # A scale-in stops a task and loses its in-memory jobs, query records and idempotency records.
 resource "aws_appautoscaling_policy" "requests" {
   for_each           = { for k, s in local.ingress_services : k => s if s.max_count > 0 }
@@ -394,7 +395,7 @@ resource "aws_appautoscaling_policy" "requests" {
 
   target_tracking_scaling_policy_configuration {
     target_value       = var.query_api_requests_per_target
-    scale_in_cooldown  = 300
+    scale_in_cooldown  = 120
     scale_out_cooldown = 60
     predefined_metric_specification {
       predefined_metric_type = "ALBRequestCountPerTarget"

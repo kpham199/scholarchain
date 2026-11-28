@@ -2,51 +2,76 @@
 # Format: the flat "key: value" layout of experiments/README.md ('#' lines are comments), so the
 # record reads like every other manifest. It is NOT run by scripts/experiment/run-experiment.sh:
 # Experiment D is HUMAN-RUN from the human's own machine against the dev load balancer with
-# load-tests/experiment-d/run-load-d.sh (runner: human-alb below). That is a decision for the
-# human (load-tests/README.md, "Decisions for the human", D1).
-# STATUS: DRAFT. Not approved, not run. No agent runs it against a live target.
+# load-tests/experiment-d/run-load-d.sh (runner: human-alb; human decision D5). No agent runs it
+# against a live target. STATUS: DRAFT. Not approved, not run.
 #
-# Hypothesis: with sync POST /v1/query at concurrency 1, 10, 25 and 50, latency and error rate
-#   stay flat while load fits one replica's admission (8 sync waits, 4 query workers), then 503
-#   overloaded (and possibly 504 upstream_timeout) rises; if the service scales out (max 3
-#   replicas, CPU target tracking), the error rate at 25 and 50 falls once new tasks are ready.
-#   Whatever is measured is reported as found. See README D3: the scale-out half is unlikely to be
-#   observable within a run this short.
+# Hypothesis: (scale phase) a paced GET /healthz burst at 120 requests/min, 6 x the
+#   ALBRequestCountPerTarget target value of 20 per target per minute, drives the target-tracking
+#   policy to scale query-api out from 1 task toward the window maximum of 3 (scale-out cooldown
+#   60 s), and the 1800 s idle period that follows, with a paced /healthz trickle of 2/min (far
+#   below the target, so the ALB keeps publishing RequestCountPerTarget datapoints), lets it
+#   scale back in (scale-in cooldown 120 s; see Environment). (query phase) with sync POST /v1/query at
+#   concurrency 1, 10, 25 and 50, latency and error rate stay flat while load fits one replica's
+#   admission (8 sync waits, 4 query workers), then 503 overloaded (and possibly 504
+#   upstream_timeout) rises. Whatever is measured is reported as found.
 # Dataset: the fixed question set load-tests/experiment-d/questions.txt (10 questions, sha256
-#   5488bff886d6de30b64a6c7c3e62d0a935797e8e733d2d560165e3f08e644eba), and whatever graph run the
-#   deployment serves (SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID; the human records it with the run).
+#   5488bff886d6de30b64a6c7c3e62d0a935797e8e733d2d560165e3f08e644eba), and the graph run the
+#   deployment serves (SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID), passed as the required --graph-run-id
+#   and recorded in run-record.json (not verified against the service: UNVERIFIED).
 # Code commit: approved_commit (added at approval); every run record also holds the commit it ran.
-# Parameters: levels 1,10,25,50; requests per level = the level (one request per worker);
+# Parameters: phases query,scale. Query: levels 1,10,25,50; requests per level = the level (one
+#   request per worker), 86 in total = the default --max-total-requests 86 (hard maximum 172);
 #   sync mode; client --max-time 35 s; connect timeout 5 s; 10 s pause between levels; no
-#   Idempotency-Key; no constraints. Cap: --max-total-requests (default 84; README "Default cap").
-# Environment: dev (the ALB of the human-applied Terraform), client = the human's machine
-#   (Git Bash or any bash >= 4.4 with GNU date and curl). Environment record is in run-record.json.
+#   Idempotency-Key, no follow-up requests. Scale: GET /healthz at 120/min (target value 20 x 6)
+#   for 900 s = 1800 requests, 4 paced workers, client --max-time 5 s, no retries, no redirects,
+#   no token; then 1800 s idle with a paced trickle of 2/min (one sender) = 60 requests, below the
+#   target value even on one task. Scale cap: burst + trickle = 1860 = --scale-max-requests
+#   (hard maximum 3600).
+# Environment: dev. dev.tfvars keeps query_api_min_capacity = query_api_max_capacity = 1 and
+#   ingress off (infra/terraform/environments/dev.tfvars:77, :91-92). For the Experiment D window
+#   only, the infra-engineer overlay infra/terraform/environments/dev.experiment-d.tfvars.example
+#   (decision D1; :72-75) raises the max to 3 and opens ingress to one human /32. Policy (decision
+#   D2): ALBRequestCountPerTarget target tracking, target value 20 (infra/terraform/variables.tf:604-607),
+#   scale-out cooldown 60 s, scale-in cooldown 120 s (modules/runtime/main.tf:398-399).
+#   Client: the human's machine (bash >= 4.4, GNU date, curl). Environment record: run-record.json.
 # Repetitions: 1 per approval. A repetition needs a fresh service process (the spend caps are
 #   per process; README "Caps").
-# Metrics: per level p50/p95/p99 latency (ok and all responses), completed requests/s, error rate
-#   by HTTP status and by client timeout, UTC start and end; per-request UTC timestamps in raw/.
-#   Collector: load-tests/experiment-d/collect-load-d.sh.
-# Expected cost: INFERRED upper bound 2.84 USD (2.8346 rounded up) for the minimal full plan of 86 requests (README
-#   "INFERRED cost"); above the default cap, so it needs the human's decision D2.
-manifest_version: 1
+# Metrics: query phase per level p50/p95/p99 latency (ok and all responses), completed
+#   requests/s, error rate by class, UTC start and end; scale phase client-side sent/ok per UTC
+#   minute and achieved rate; phase UTC windows (run-end.json) for the scripts/evidence
+#   collectors (ECS desired/running task counts, ALB RequestCountPerTarget), which are NOT part
+#   of this manifest's collector. Collector: load-tests/experiment-d/collect-load-d.sh.
+# Expected cost (INFERRED, list prices from memory; the runner's --dry-run prints the arithmetic):
+#   first attempt only 2.9656 USD; WORST CASE 25.4633 USD for phases query,scale with every
+#   default (query 25.3498 + scale 0.1136), so max_cost_usd 25.47. The worst case takes input
+#   tokens as UTF-8 bytes / 3 (the service estimate), an upper bound only for ASCII English text
+#   (INFERRED). The /healthz requests (burst and trickle) add no LLM or embedding cost; their ALB
+#   load is assumed within 1 LCU (INFERRED).
+# Run time: planned 2890 s = 49 min (preflight 10 s + query 170 s + scale 900 + 5 + 1800 + 5 s);
+#   max_runtime_minutes 60 leaves an 11 min (22 %) margin for client process overhead and the
+#   collector. The runner refuses any plan whose INFERRED worst case exceeds max_cost_usd, whose
+#   counts exceed max_requests or scale_max_requests, or whose planned run time exceeds
+#   max_runtime_minutes. Arithmetic: load-tests/README.md, "INFERRED cost".
+manifest_version: 3
 experiment_id: experiment-d-query-api-load
-title: "Experiment D: query-api elasticity load test at concurrency 1, 10, 25, 50 (human-run against the ALB)"
+title: "Experiment D: query-api elasticity load test (query phase at concurrency 1, 10, 25, 50; /healthz scale phase; human-run against the ALB)"
 owner: experiment-engineer
 approval: draft
 environment: dev
 runner: human-alb
 script: load-tests/experiment-d/run-load-d.sh
-script_sha256: 4e20eb31ba75dcd73c0e7e7748c1c6f651cd8bed7f1c2d6a13e99c9a14a4d28b
+script_sha256: a621ca0381bde1149df71c58314ac25069017ce10d1925f3327eadac1cf18f59
 collector: load-tests/experiment-d/collect-load-d.sh
-collector_sha256: dd8542e85ad652ba7dfc421e51410663a3ca3edf8e4106bda3022b15258bae9b
-script_args: --target <ALB https URL> --levels 1,10,25,50 --requests auto --max-total-requests <human decision D2>
+collector_sha256: d8720045833a57f55ae3e7a1fe6bd749b24c0f6a8089178c14afd326864bb0fc
+script_args: --target <ALB https URL> --graph-run-id <served graph run> --phases query,scale
 dataset_type: repo-file
 dataset_id: load-tests/experiment-d/questions.txt
 dataset_sha256: 5488bff886d6de30b64a6c7c3e62d0a935797e8e733d2d560165e3f08e644eba
 dataset_version: experiment-d-questions-v1-5488bff8
-max_requests: 84
-max_runtime_minutes: 15
-max_cost_usd: 2.84
-resource_limits: "1..3 query-api tasks (0.5 vCPU / 1 GiB) behind the dev ALB; client is one machine; no cluster change"
+max_requests: 86
+scale_max_requests: 1860
+max_runtime_minutes: 60
+max_cost_usd: 25.47
+resource_limits: "1 query-api task in dev; 1..3 tasks (0.5 vCPU / 1 GiB) only inside the human-approved Experiment D overlay window; client is one machine; no cluster change"
 results_use: exploratory
 metrics_location: {{RUN_DIR}}/derived/summary.tsv

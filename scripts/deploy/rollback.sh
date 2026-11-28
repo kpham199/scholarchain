@@ -6,10 +6,11 @@
 #     with rollback enabled, so a deployment whose task fails to become healthy reverts by
 #     itself to the last COMPLETED task definition. No script is involved. "Healthy" means the
 #     container liveness check (GET /healthz) and, only when ingress is on, the load balancer
-#     readiness check (GET /readyz, exact 200). With ingress on, /readyz answers 503 until
-#     production adapters exist, so EVERY revision fails that check: an automatic rollback then
-#     lands on an older revision that is equally not ready, and a rollback through this script
-#     cannot make it pass either. Keep ingress off until /readyz is ready.
+#     readiness check (GET /readyz, exact 200). The production adapters exist in code, but
+#     /readyz has not yet run on dev. If it answers 503 for a cause outside the image (for
+#     example the graph store or a secret), every revision fails that check: an automatic
+#     rollback then lands on an older revision that is equally not ready, and a rollback
+#     through this script cannot make it pass either. Fix the cause, or turn ingress off.
 #   - Single replica: deployments stop the old task before starting the new one (minimum
 #     healthy 0 %, maximum 100 %), so a rollback, like any deployment, has a short outage and
 #     drops the in-memory async jobs and idempotency records of the stopped task.

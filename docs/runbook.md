@@ -96,7 +96,94 @@ Live result: not yet run.
    - `LoaderMain` runs the stages in the order neptune, dynamodb, s3vectors, and the first stage that does not end OK stops the run. Exit codes: 0 every stage OK, 1 a refusal or failure, 2 a usage or configuration error (`LoaderMain.scala:133-150`). The s3vectors stage embeds with Voyage under one `EmbedBudget` of `limits.maxEmbedTokens`. If the cap is reached, the stage fails with `CAP_REACHED` (`LoaderMain.scala:143-145`, `:448-471`).
    - Not run locally: the script needs AWS, a clean tree and `jq`, and `jq` is missing locally (`wire-formats.md`, "Step Functions loader input validation").
 
-5.4. Experiments: `scripts/experiment/run-experiment.sh <env> <manifest> --approved-sha256 <hex> --approval-ref docs/agent-runs/<phase>/human-gate.md [--dry-run]` (`run-experiment.sh:12-27`). The approval record needs a line `APPROVED-EXPERIMENT <manifest path> sha256=<hex> env=<env>` (lines 41-45). Condition 1 of the Phase 13 gate (F4 tightening) must be done before the first approved experiment (`phase-13/human-gate.md` lines 38-43). No experiment manifest exists yet (`experiments/` and `load-tests/` hold only `.gitkeep`).
+5.4. Experiments: `scripts/experiment/run-experiment.sh <env> <manifest> --approved-sha256 <hex> --approval-ref docs/agent-runs/<phase>/human-gate.md [--dry-run]` (`run-experiment.sh:12-27`). The approval record needs a line `APPROVED-EXPERIMENT <manifest path> sha256=<hex> env=<env>` (lines 41-45). Condition 1 of the Phase 13 gate (F4 tightening) must be done before the first approved experiment (`phase-13/human-gate.md` lines 38-43). Experiment D has a manifest, `load-tests/experiment-d/manifest.txt`. It is run differently, as described in 5.5.
+
+Live result: not yet run.
+
+5.5. Experiment D scale window (`dev`; human decisions D1-D5, 2026-11-28; live: not yet run).
+
+- **Normal state.** `dev` keeps `query_api_max_capacity = 1` and `ingress_enabled = false` (`infra/terraform/environments/dev.tfvars:77`, `:92`). The overlay template `infra/terraform/environments/dev.experiment-d.tfvars.example` is never passed to Terraform directly. Its four keys (`query_api_max_capacity = 3`, `ingress_enabled = true`, `ingress_allowed_cidr`, `ingress_certificate_arn`) are merged into the human-local `SCHOLARCHAIN_LOCAL_TFVARS` file for the window only (overlay lines 10-13, 72-76).
+- **Scaling policy while the window is open.** Target tracking on `ALBRequestCountPerTarget`, with scale-out cooldown 60 s and scale-in cooldown 120 s (`infra/terraform/modules/runtime/main.tf:398-399`, policy at `:396-403`). The target value is `query_api_requests_per_target`, default 20 requests per target per minute; that default is INFERRED and unmeasured (`infra/terraform/variables.tf:604-607`). The policy exists only while ingress is on (`modules/runtime/main.tf:370-376`). Even so, a scale-in follows roughly 15-17 minutes after the load drops, because the alarm window rather than the cooldown sets the pace (INFERRED, `modules/runtime/main.tf:383-386`).
+- **Expected plan warnings in the window** (overlay lines 15-20): `query_api_not_ready_behind_alb` and `query_api_multi_replica_splits_state` (`infra/terraform/main.tf:383-388`; see the multi-replica note below).
+- **The CIDR must be a /32.** With ingress on, a CIDR that is not a /32 is REJECTED: the plan fails on the `ingress_allowed_cidr` validation (decision D4; overlay lines 21-22; `infra/terraform/variables.tf:685-690`).
+
+**Open the window** (the human, in their own terminal, outside agent sessions; overlay lines 29-44):
+
+1. Back up the human-local file: `cp "$SCHOLARCHAIN_LOCAL_TFVARS" "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d"`
+2. Append the four overlay keys (uncommented) to `"$SCHOLARCHAIN_LOCAL_TFVARS"` and replace both `<HUMAN-SUPPLIED ...>` placeholders. `plan.sh` refuses a leftover `<...>` placeholder. Use your current public IPv4 address as `<ip>/32` only.
+3. `scripts/deploy/plan.sh dev`. This keeps the deployed `image_tag`, so the image must already be deployed: if `image_tag` is null, no service exists and there is nothing to scale.
+4. Review the FULL plan. Expect only:
+   - creates for the load balancer, listener(s), listener rules, target group, the one 443 ingress rule and the tracking policy;
+   - an in-place update of the query-api scalable target (`max_capacity` 1 -> 3);
+   - an in-place update of the service (load balancer attachment);
+   - the warnings listed above.
+
+   Stop on any other destroy or replace.
+5. `terraform -chdir=infra/terraform apply plans/<the file named in the "==> PLAN FILE" line>.tfplan`
+6. Run Experiment D yourself, in your own terminal (decision D5). The load test is `load-tests/experiment-d/run-load-d.sh` (`run-load-d.sh:3-5`). Collect the window evidence with `scripts/evidence/collect-scale-window.sh` (read-only, human-run; see below).
+
+**Close the window** (revert, right after the run; overlay lines 46-70):
+
+1. Restore the human-local file: `cp "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d" "$SCHOLARCHAIN_LOCAL_TFVARS"` (or delete the four keys from it). Then check that none of the four keys is left. This command must print nothing: `grep -En '^[[:space:]]*(query_api_max_capacity|ingress_enabled|ingress_allowed_cidr|ingress_certificate_arn)[[:space:]]*=' "$SCHOLARCHAIN_LOCAL_TFVARS"`
+2. `scripts/deploy/plan.sh dev`
+3. Review the FULL plan. Expect:
+   - the window's resources as deletes: load balancer, listener(s), listener rules, target group, 443 ingress rule and tracking policy. `plan.sh` labels them DESTRUCTIVE. They hold no data, but they still need your explicit sign-off.
+   - the scalable target `max_capacity` 3 -> 1;
+   - NO warnings from `query_api_multi_replica_splits_state` or `query_api_not_ready_behind_alb`.
+
+   Stop on any delete or replace of anything else.
+4. `terraform -chdir=infra/terraform apply plans/<the file named in the "==> PLAN FILE" line>.tfplan`
+5. Confirm (read-only):
+   - `terraform -chdir=infra/terraform output -json ingress_dns_name` -> `null`
+   - `terraform -chdir=infra/terraform output -json ingress_target_group_arns` -> `{}`
+   - `aws ecs describe-services --cluster <ecs_cluster_name output> --services <query-api service name> --query 'services[0].{desired:desiredCount,running:runningCount,lb:loadBalancers}'` -> desired 1, running 1, lb `[]`
+   - `aws application-autoscaling describe-scalable-targets --service-namespace ecs --query 'ScalableTargets[].{id:ResourceId,min:MinCapacity,max:MaxCapacity}'` -> min 1, max 1
+
+   The desired count should drop to 1 when the max is lowered (INFERRED: Application Auto Scaling clamps the desired count into the new range). If it does not, stop and report it.
+6. Delete the backup: `rm "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d"`
+
+**Load-test runner** (human-run; `load-tests/experiment-d/run-load-d.sh:3-19`, `:38-39`): `run-load-d.sh --target <https://alb-host[:port]> --graph-run-id <run:hex64|run-hex64> [options]`. Agents run only the offline self-test. It has two phases:
+
+- The `query` phase measures latency on the real query path (POST `/v1/query`, sync mode) at low volume.
+- The `scale` phase produces the scale evidence. `/healthz` is the non-LLM liveness endpoint. By default the phase runs:
+  - a paced `GET /healthz` burst at 120/min for 900 s (1,800 requests);
+  - then an 1,800 s idle period with a paced `/healthz` trickle of 2/min (60 requests), below the target value. The trickle is meant to keep the ALB publishing `RequestCountPerTarget` datapoints so that scale-in can be observed. That this works is INFERRED and UNVERIFIED (`load-tests/experiment-d/manifest.txt:8-13`, `:25-29`; `load-tests/README.md:56-58`, `:157`).
+
+The runner refuses (exit 4) any plan that exceeds one of the manifest bounds (`manifest.txt:46-54`, `:71-74`; `load-tests/README.md:15`, `:101-103`, `:113`; `run-load-d.sh:80-83`, `:408`; arithmetic in `load-tests/README.md`, "INFERRED cost"):
+
+- the query cap, 86 requests: the levels 1 + 10 + 25 + 50, with a hard maximum of 172 (`max_requests: 86`);
+- the scale cap, burst plus trickle = 1,860 requests, with a hard maximum of 3,600 (`scale_max_requests: 1860`);
+- the planned run time, about 49 min planned against `max_runtime_minutes: 60`;
+- the INFERRED worst-case cost (all retries billed), `max_cost_usd: 25.47`.
+
+**Evidence collector** (human-run, read-only; `scripts/evidence/collect-scale-window.sh:6-11`, `:33-48`):
+
+```
+SCALE_EVIDENCE_HUMAN_RUN=1 scripts/evidence/collect-scale-window.sh <env> \
+  --start <UTC, e.g. 2026-11-28T14:00:00Z> --end <UTC> --out <new directory> \
+  [--cluster <name>] [--service <name>] [--target-group-arn <arn>] \
+  [--load-balancer-suffix app/<name>/<id>] [--region <region>]
+```
+
+- It refuses unless `SCALE_EVIDENCE_HUMAN_RUN=1` is set, and it refuses inside a Claude Code session.
+- `--out` must be a new directory outside the repository.
+- After the window is closed, the target group is gone from the Terraform outputs. Then give all of `--cluster`, `--service`, `--target-group-arn` and `--region`, plus `--load-balancer-suffix`, copied from an earlier `run-record.json`.
+- **Collect soon after the window.** CloudWatch keeps 1-minute metric data for 15 days, and ECS keeps only the most recent 100 service events (`collect-scale-window.sh:16-17`, `:31`).
+- **The output directory is account-identifying.** The AWS account ID is never printed, but it is present in several output files (`collect-scale-window.sh:54-60`):
+  - `run-record.json` (`aws_account`, `identifiers.target_group_arn`);
+  - `raw/sts-get-caller-identity.json`;
+  - `raw/calls.tsv` (target group ARN on the command lines);
+  - the raw describe outputs (ARNs);
+  - any `raw/*.stderr`.
+
+  Handle the whole directory accordingly.
+
+**Multi-replica limitation while max is above 1:**
+
+- Idempotency keys, jobs and query records live in memory per replica (`modules/services/src/main/scala/Stores.scala:52`, `:138`, `:185`), and the target group sets no stickiness (`infra/terraform/modules/runtime/ingress.tf:30-59`). So `/v1/jobs/*`, `/v1/explain/*`, `/v1/evidence/*` and `Idempotency-Key` replays can fail across replicas, and a scale-in loses the stopped task's records (`infra/terraform/main.tf:386`).
+- The LLM and embedding spend caps count per process, and a replaced task gets a fresh budget (`modules/core/src/main/scala/Config.scala:603-605`; `load-tests/README.md:69`).
+- The query phase therefore uses sync mode only, with no `Idempotency-Key` and no follow-up request (`run-load-d.sh:35`, `:541`).
+- A shared store (the DynamoDB `QuerySession` table, `infra/terraform/modules/dynamodb/main.tf:7-8`; `modules/storage/src/main/scala/Dynamo.scala:442`) is **not implemented** in services (`modules/services/src/main/scala/Application.scala:220-222`).
 
 Live result: not yet run.
 
@@ -109,7 +196,7 @@ Live result: not yet run.
 | A deploy subcommand refuses to start | Dirty working tree (every subcommand except `verify` refuses one) | Commit or restore your own files | `deploy.sh:52` |
 | `plan.sh` refuses its input | `TF_VAR_*` or `TF_CLI_ARGS*` set, or uncommitted changes under `infra/terraform` | Unset them; use `SCHOLARCHAIN_LOCAL_TFVARS` | `plan.sh:23-28` |
 | `publish-jobs` refuses a jar | Object exists with a different SHA-256 or with no `sha256` metadata | Never overwrite; investigate | `deploy.sh:23-27` |
-| With ingress on, the deployment FAILS and the circuit breaker rolls back | `/readyz` answers 503 until production adapters exist | Keep ingress off (dev default, `infra/terraform/environments/dev.tfvars:74`). After 13b, the production wiring exists in code, so `/readyz` can answer 200 once all three readiness checks pass (step 3.7). Whether it does on `dev`: not yet run. The plan warning and the smoke test text still assume 503 (step 3.7). | `deploy.sh:36-45`; `rollback.sh:8-12` |
+| With ingress on, the deployment FAILS and the circuit breaker rolls back | `/readyz` answers 503 until production adapters exist | Keep ingress off (dev default, `infra/terraform/environments/dev.tfvars:77`). After 13b, the production wiring exists in code, so `/readyz` can answer 200 once all three readiness checks pass (step 3.7). Whether it does on `dev`: not yet run. The plan warning and the smoke test text still assume 503 (step 3.7). | `deploy.sh:36-45`; `rollback.sh:8-12` |
 | Smoke test cannot run with the deployment role | It needs `s3:ListBucket` through the plan-verify role | Use the plan-verify role | `smoke-test.sh:4-7` |
 | An agent's command is BLOCKED by the guard although harmless | Quote-blind splitting (false positive) | Rephrase, or use the Read, Grep or Glob tools | `docs/agents.md` section 10 |
 | Stop hook keeps refusing after a passing `sbt check` | The check ran longer than about 180 s, was moved to the background, and was not recorded | Run `bash .claude/hooks/verify-tests-ran.sh run` as its own call | `CLAUDE.md`, "Definition of done"; `docs/agents.md` section 10 |

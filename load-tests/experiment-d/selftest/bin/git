@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# load-tests/experiment-d/selftest/bin/git: OFFLINE wrapper of git for selftest-load-d.sh only.
+# Put on PATH by the self-test. Logs to $STUB_LOG_DIR/git-env.log, per invocation, "absent" when
+# neither the variable named STUB_TOKEN_ENV_NAME nor any environment entry other than
+# STUB_EXPECT_TOKEN holds STUB_EXPECT_TOKEN, else "present"; then runs the real git
+# ($STUB_REAL_GIT) with the same arguments. The token itself is never written.
+set -u
+log="${STUB_LOG_DIR:?STUB_LOG_DIR not set}"
+envstate="absent"
+if [[ -n "${STUB_TOKEN_ENV_NAME:-}" && -n "${!STUB_TOKEN_ENV_NAME+x}" ]]; then envstate="present"; fi
+if [[ -n "${STUB_EXPECT_TOKEN:-}" ]] && env | grep -v '^STUB_EXPECT_TOKEN=' | grep -qF -- "$STUB_EXPECT_TOKEN"; then envstate="present"; fi
+echo "$envstate" >> "$log/git-env.log"
+exec "${STUB_REAL_GIT:?STUB_REAL_GIT not set}" "$@"

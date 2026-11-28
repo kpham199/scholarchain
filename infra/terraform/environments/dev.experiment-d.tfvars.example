@@ -1,0 +1,76 @@
+# OVERLAY TEMPLATE for the Experiment D scale window ONLY (human decisions D1 and D4,
+# 2026-11-28). Dummy placeholders only: no real IDs, no secrets. Never committed with real values.
+#
+# What it changes, for the window only:
+#   - query_api_max_capacity 1 -> 3 (EXPENSIVE SCALE CHANGE; max 3 is the human-approved ceiling)
+#   - ingress_enabled false -> true, open to ONE human-supplied /32 (NETWORK EXPOSURE: security
+#     change). The HTTPS load balancer, its listener, target group, the one 443 security group
+#     rule and the ALBRequestCountPerTarget tracking policy are created; they are removed again
+#     on revert.
+# environments/dev.tfvars keeps max 1 and ingress off at all times; tests/root.tftest.hcl fails if
+# it does not. plan.sh has no --var-file on purpose, so this file is NEVER passed to Terraform
+# directly: its keys are merged into the human-local SCHOLARCHAIN_LOCAL_TFVARS file (outside the
+# repository; it is passed after environments/dev.tfvars and wins on overlapping keys).
+#
+# Every plan in the window warns, by design (check blocks never fail the plan):
+#   - query_api_not_ready_behind_alb: /readyz has not yet been seen to return 200 on dev; if it
+#     answers 503 the target stays unhealthy and the deployment fails.
+#   - query_api_multi_replica_splits_state: with more than one task, jobs, query records and
+#     idempotency keys are per task (a poll or retry on another task finds nothing; a scale-in
+#     loses the stopped task's records), and the per-process spend caps multiply by the task count.
+# A CIDR that is not a /32 is REJECTED: the plan fails (ingress_allowed_cidr validation,
+# decision D4).
+#
+# Cost while the window is open (INFERRED list prices, us-east-2 assumed equal to us-east-1):
+# Fargate 0.5 vCPU / 1 GiB about 0.0247 USD per task-hour, so up to 3 tasks about 0.074 USD/hour;
+# the load balancer about 0.0225 USD/hour plus LCU charges. A 10-hour window: under about 1 USD
+# before LCU and model-provider spend.
+#
+# OPEN THE WINDOW (the human, in their own terminal, outside agent sessions):
+#   1. Back up the human-local file:  cp "$SCHOLARCHAIN_LOCAL_TFVARS" "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d"
+#   2. Append the four keys below (uncommented) to "$SCHOLARCHAIN_LOCAL_TFVARS" and replace both
+#      <HUMAN-SUPPLIED ...> placeholders. A leftover <...> placeholder is refused by plan.sh.
+#      Use your current public IPv4 address as <ip>/32 only.
+#   3. scripts/deploy/plan.sh dev
+#      (keeps the deployed image_tag; the image must already be deployed: if image_tag is null no
+#      service exists and there is nothing to scale.)
+#   4. Review the FULL plan. Expect only creates for the load balancer, listener(s), listener
+#      rules, target group, the one 443 ingress rule and the tracking policy, and an in-place
+#      update of the query-api scalable target (max_capacity 1 -> 3) and of the service (load
+#      balancer attachment). Expect the warnings listed above. Stop on any other destroy or
+#      replace.
+#   5. terraform -chdir=infra/terraform apply plans/<the file named in the "==> PLAN FILE" line>.tfplan
+#   6. Run Experiment D yourself, in your own terminal (human decision D5): the load test is
+#      load-tests/experiment-d/run-load-d.sh. Collect the window evidence with scripts/evidence/collect-scale-window.sh (read-only, human-run).
+#
+# CLOSE THE WINDOW (revert), right after the run:
+#   1. Restore the human-local file:  cp "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d" "$SCHOLARCHAIN_LOCAL_TFVARS"
+#      (or delete the four keys below from it). Check that none of the four keys is left:
+#        grep -En '^[[:space:]]*(query_api_max_capacity|ingress_enabled|ingress_allowed_cidr|ingress_certificate_arn)[[:space:]]*=' "$SCHOLARCHAIN_LOCAL_TFVARS"
+#      must print nothing.
+#   2. scripts/deploy/plan.sh dev
+#   3. Review the FULL plan. Expect the window's resources as deletes (load balancer, listener(s),
+#      listener rules, target group, 443 ingress rule, tracking policy; plan.sh labels them
+#      DESTRUCTIVE: they hold no data, but they still need your explicit sign-off) and the
+#      scalable target max_capacity 3 -> 1. Expect NO warnings from
+#      query_api_multi_replica_splits_state or query_api_not_ready_behind_alb. Stop on any delete
+#      or replace of anything else.
+#   4. terraform -chdir=infra/terraform apply plans/<the file named in the "==> PLAN FILE" line>.tfplan
+#   5. Confirm (read-only):
+#        terraform -chdir=infra/terraform output -json ingress_dns_name           -> null
+#        terraform -chdir=infra/terraform output -json ingress_target_group_arns  -> {}
+#        aws ecs describe-services --cluster <ecs_cluster_name output> --services <query-api service name> \
+#          --query 'services[0].{desired:desiredCount,running:runningCount,lb:loadBalancers}'
+#          -> desired 1, running 1, lb []
+#        aws application-autoscaling describe-scalable-targets --service-namespace ecs \
+#          --query 'ScalableTargets[].{id:ResourceId,min:MinCapacity,max:MaxCapacity}'
+#          -> min 1, max 1
+#      Desired count drops to 1 when max is lowered (INFERRED: Application Auto Scaling clamps
+#      the desired count into the new range); if it does not, stop and report it.
+#   6. Delete the backup:  rm "$SCHOLARCHAIN_LOCAL_TFVARS.pre-experiment-d"
+
+# --- the four overlay keys (merge into SCHOLARCHAIN_LOCAL_TFVARS for the window only) ---------
+query_api_max_capacity  = 3
+ingress_enabled         = true
+ingress_allowed_cidr    = "<HUMAN-SUPPLIED client IPv4>/32"
+ingress_certificate_arn = "<HUMAN-SUPPLIED ACM certificate ARN in the dev Region>"

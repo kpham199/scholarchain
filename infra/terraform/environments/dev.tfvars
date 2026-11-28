@@ -81,10 +81,13 @@ ingress_enabled = false
 ingress_allowed_cidr = null
 
 # query-api autoscaling (EXPENSIVE SCALE CHANGE: human approval for every edit). Target tracking
-# on ALBRequestCountPerTarget, only while ingress is on. max = 3 is HUMAN-APPROVED but held at 1
-# pending the single-replica decision: query-api keeps jobs, query records and idempotency
-# records in memory per process (modules/services Stores.scala), and its LLM and embedding spend
-# caps are per process, so more tasks split that state and multiply the caps.
+# on ALBRequestCountPerTarget, only while ingress is on. max = 3 is HUMAN-APPROVED for the
+# Experiment D window only (decision D1, 2026-11-28; overlay
+# environments/dev.experiment-d.tfvars.example). dev holds max 1: query-api keeps jobs, query
+# records and idempotency records in memory per process (modules/services Stores.scala), and its
+# LLM and embedding spend caps are per process, so more tasks split that state and multiply the
+# caps. tests/root.tftest.hcl run dev_tfvars_holds_query_api_at_1_and_ingress_off reads the two
+# lines below and fails if they change.
 query_api_min_capacity = 1
 query_api_max_capacity = 1
 

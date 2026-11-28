@@ -6,6 +6,10 @@
 #   commands (written by setup), a wrapper for the real git and jq, and /usr/bin:/bin. The stub
 #   terraform does nothing on init, so the repository's .terraform directory is not touched.
 #   Nothing is written inside this repository.
+#   Missing-tool cases (05-08) run with PATH = <dir>/cNN/bin ONLY (plus a wrapper for the real
+#   bash, which env needs to start the script), so a real curl, jq, aws or terraform in /usr/bin
+#   or /bin (usual on Linux) cannot satisfy the tool check. query-smoke.sh runs nothing but
+#   `command -v` before that check, so no other coreutils are needed in those cases.
 #
 # The self-test runs in three steps, because the PreToolUse guard refuses script chains deeper
 # than three levels (this script -> query-smoke.sh -> common.sh), so this script never runs
@@ -15,7 +19,7 @@
 #        parent must exist). Writes one directory per case (stub commands and a fake.env that
 #        selects the stub behavior), <dir>/cases.tsv and <dir>/commands.txt.
 #   2. From the repository root, run the lines of <dir>/commands.txt as written. Each is
-#        env [-u CLAUDECODE] PATH=<dir>/cNN/bin:/usr/bin:/bin ... bash scripts/smoke/query-smoke.sh
+#        env [-u CLAUDECODE] PATH=<dir>/cNN/bin[:/usr/bin:/bin] ... bash scripts/smoke/query-smoke.sh
 #          dev ... ><dir>/out/NN.txt 2>&1; echo $? ><dir>/out/NN.rc
 #      Every case runs with environment variables naming a DUMMY token only.
 #   3. bash scripts/smoke/test-query-smoke.sh verify <dir>
@@ -77,9 +81,14 @@ CASES=$(
 EOF
 )
 
-write_stubs() { # write_stubs <bin dir> <real git> <real jq or empty> <missing tool>
-  local bin="$1" git_real="$2" jq_real="$3" missing="$4"
+write_stubs() { # write_stubs <bin dir> <real git> <real jq or empty> <missing tool> <real bash>
+  local bin="$1" git_real="$2" jq_real="$3" missing="$4" bash_real="$5"
   mkdir -p "$bin"
+  if [ "$missing" != "-" ]; then
+    # PATH is this directory only: env must find bash here, and the other wrappers' shebang
+    # (#!/usr/bin/env bash) resolves to this one, whose own shebang is absolute (no loop).
+    printf '#!%s\nexec "%s" "$@"\n' "$bash_real" "$bash_real" >"$bin/bash"
+  fi
   printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$git_real" >"$bin/git"
   if [ -n "$jq_real" ] && [ "$missing" != "jq" ]; then
     printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$jq_real" >"$bin/jq"
@@ -217,7 +226,7 @@ STUB
 }
 
 setup() {
-  local dir="${1:-}" git_real jq_real id rc posts auth needs missing fake extra pats c
+  local dir="${1:-}" git_real jq_real bash_real path id rc posts auth needs missing fake extra pats c
   [ -n "$dir" ] || die "usage: test-query-smoke.sh setup <absolute dir outside the repository>"
   [[ "$dir" == /* ]] || die "<dir> must be absolute"
   [ ! -e "$dir" ] || die "$dir already exists"
@@ -228,6 +237,7 @@ setup() {
   dir="$parent/$(basename "$dir")"
   git_real="$(command -v git)"
   jq_real="$(command -v jq || true)"
+  bash_real="$(command -v bash)"
   mkdir -p "$dir/out"
   printf 'bucket = "stub"\n' >"$dir/dev.backend.hcl"
   printf '%s\n' "$CASES" >"$dir/cases.tsv"
@@ -237,7 +247,7 @@ setup() {
     c="$dir/c$id"
     mkdir -p "$c"
     : >"$c/calls.log"
-    write_stubs "$c/bin" "$git_real" "$jq_real" "$missing"
+    write_stubs "$c/bin" "$git_real" "$jq_real" "$missing" "$bash_real"
     {
       printf 'FAKE_QID=%s\n' "$QID"
       case "$extra" in
@@ -247,6 +257,8 @@ setup() {
       [ "$fake" = "-" ] || printf '%s\n' "$fake"
     } >"$c/fake.env"
     local pre="env -u CLAUDECODE" flag="SMOKE_HUMAN_RUN=1" tok="SMOKE_API_TOKEN=$TOKEN"
+    path="$c/bin:/usr/bin:/bin"
+    [ "$missing" = "-" ] || path="$c/bin"
     local envarg="dev" url="https://smoke.example.test" q="--question 'Who coauthored with Ada Lovelace?'" more=""
     case "$extra" in
       noflag) flag="" ;;
@@ -261,8 +273,8 @@ setup() {
       httpurl) url="http://smoke.example.test" ;;
       noquestion) q="" ;;
     esac
-    printf '%s PATH=%s/bin:/usr/bin:/bin SCHOLARCHAIN_BACKEND_CONFIG=%s/dev.backend.hcl %s %s bash scripts/smoke/query-smoke.sh %s --base-url %s %s %s >%s/out/%s.txt 2>&1; echo $? >%s/out/%s.rc\n' \
-      "$pre" "$c" "$dir" "$flag" "$tok" "$envarg" "$url" "$q" "$more" "$dir" "$id" "$dir" "$id" >>"$dir/commands.txt"
+    printf '%s PATH=%s SCHOLARCHAIN_BACKEND_CONFIG=%s/dev.backend.hcl %s %s bash scripts/smoke/query-smoke.sh %s --base-url %s %s %s >%s/out/%s.txt 2>&1; echo $? >%s/out/%s.rc\n' \
+      "$pre" "$path" "$dir" "$flag" "$tok" "$envarg" "$url" "$q" "$more" "$dir" "$id" "$dir" "$id" >>"$dir/commands.txt"
   done <<<"$CASES"
   printf '==> setup done: %s cases in %s (jq: %s)\n' "$(wc -l <"$dir/cases.tsv" | tr -d ' ')" "$dir" "${jq_real:-NOT ON PATH, jq cases will be SKIPPED}"
   printf '    next: from %s run the lines of %s/commands.txt, then: bash scripts/smoke/test-query-smoke.sh verify %s\n' "$REPO_ROOT" "$dir" "$dir"

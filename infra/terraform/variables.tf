@@ -497,8 +497,12 @@ variable "ecs_services" {
       - min_count = desired_count = max_count = 1 (the default): one task runs while image_tag
         is set. No task definition or service exists while image_tag is null.
       - min_count = desired_count = max_count = 0: the service exists but runs nothing.
-      - Any count above 1 is REJECTED at plan time (not just defaulted), because a second
-        replica would silently split the in-memory job and idempotency state.
+      - A min_count, desired_count or max_count above 1 is REJECTED here. This is NOT the
+        replica limit: the running count is set by query_api_min_capacity /
+        query_api_max_capacity (validation ceiling 3, human-approved; environments/dev.tfvars
+        holds max 1). A max above 1 is accepted with only a tfvars edit, and the plan then
+        warns (check query_api_multi_replica_splits_state) that a second replica splits the
+        in-memory job, query-record and idempotency state and multiplies the spend caps.
     desired_count is used only when the service is first created (lifecycle ignore_changes).
     min_count / max_count switch the service on (1) or off (0); while it is on, the running
     count is held inside [query_api_min_capacity, query_api_max_capacity] by the scalable
@@ -660,7 +664,7 @@ variable "ingress_enabled" {
 }
 
 variable "ingress_allowed_cidr" {
-  description = "The ONE client IPv4 CIDR allowed to reach the load balancer on 443 (one security group rule). No default, on purpose: every environment states it explicitly. Set it to null while ingress_enabled = false (environments/dev.tfvars does); a valid IPv4 CIDR is required when ingress_enabled = true. Prefix length /16 or longer; 0.0.0.0/0 and anything wider than /16 are refused. NETWORK EXPOSURE: security change, human approval required."
+  description = "The ONE client IPv4 CIDR allowed to reach the load balancer on 443 (one security group rule). No default, on purpose: every environment states it explicitly. Set it to null while ingress_enabled = false (environments/dev.tfvars does); a valid IPv4 CIDR is required when ingress_enabled = true, and it must then be a /32 (one client address; human decision D4, 2026-11-28, review F6-2). Any value given must also be /16 or longer; 0.0.0.0/0 and anything wider than /16 are refused. NETWORK EXPOSURE: security change, human approval required."
   type        = string
 
   validation {
@@ -676,6 +680,13 @@ variable "ingress_allowed_cidr" {
   validation {
     condition     = !var.ingress_enabled || var.ingress_allowed_cidr != null
     error_message = "ingress_enabled = true needs ingress_allowed_cidr (one IPv4 CIDR)."
+  }
+
+  # Decision D4 (2026-11-28): ingress only to ONE human-supplied /32 (review F6-2: a failure,
+  # not a warning). A null CIDR is reported by the validation above.
+  validation {
+    condition     = !var.ingress_enabled || var.ingress_allowed_cidr == null || try(endswith(var.ingress_allowed_cidr, "/32"), false)
+    error_message = "ingress_enabled = true requires ingress_allowed_cidr to be a /32 (one client address; decision D4). A wider range needs a new human decision and a change to this validation."
   }
 }
 

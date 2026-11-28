@@ -360,17 +360,30 @@ check "budget_has_subscribers" {
 check "query_api_not_ready_behind_alb" {
   assert {
     condition     = !(var.ingress_enabled && var.image_tag != null && anytrue([for k, s in var.ecs_services : s.ingress && s.max_count > 0]))
-    error_message = "ingress_enabled with a running query-api: the load balancer health check is GET /readyz (exact 200), and /readyz returns 503 until production adapters exist (Phase 10 report, section 9). Expected result after apply: the target stays unhealthy, ECS stops and replaces the task after the 120 s grace period, the deployment circuit breaker marks the deployment FAILED (rolling back to the last COMPLETED deployment, if any), and scripts/deploy/deploy.sh verify fails. Keep ingress_enabled = false until /readyz is ready."
+    error_message = "ingress_enabled with a running query-api: the load balancer health check is GET /readyz (exact 200). The production adapters exist in code, but /readyz has not yet run on dev; it answers 200 only when auth, queryEngine and graphStore all pass. If it answers 503, the target stays unhealthy, ECS stops and replaces the task after the 120 s grace period, the deployment circuit breaker marks the deployment FAILED (rolling back to the last COMPLETED deployment, if any), and scripts/deploy/deploy.sh verify fails. Remove this check once /readyz has been seen to return 200 on dev."
   }
 }
 
 # Not a failure on purpose (dev, with ingress off, must stay plannable): the request-count
-# tracking policy needs the load balancer, so with ingress off no policy exists and the service
-# stays at query_api_min_capacity whatever query_api_max_capacity says.
+# tracking policy needs the load balancer AND a running service with ingress = true. Without
+# both, no policy exists and the service stays at query_api_min_capacity whatever
+# query_api_max_capacity says. Covers ingress_enabled = false, and ingress_enabled = true with a
+# running service whose ingress is false (review F3-6).
 check "query_api_autoscaling_without_ingress" {
   assert {
-    condition     = var.ingress_enabled || var.query_api_max_capacity == var.query_api_min_capacity
-    error_message = "query_api_max_capacity (${var.query_api_max_capacity}) > query_api_min_capacity (${var.query_api_min_capacity}) with ingress_enabled = false: the ALBRequestCountPerTarget policy needs the load balancer, so no scaling policy is created and query-api stays at ${var.query_api_min_capacity} task(s)."
+    condition     = var.query_api_max_capacity == var.query_api_min_capacity || (var.ingress_enabled && alltrue([for k, s in var.ecs_services : s.ingress if s.max_count > 0]))
+    error_message = "query_api_max_capacity (${var.query_api_max_capacity}) > query_api_min_capacity (${var.query_api_min_capacity}), but ingress_enabled is false or the running service has ingress = false: the ALBRequestCountPerTarget policy needs the service behind the load balancer, so no scaling policy is created and query-api stays at ${var.query_api_min_capacity} task(s)."
+  }
+}
+
+# Not a failure on purpose: max 3 is the human-approved validation ceiling, for the Experiment D
+# window only (environments/dev.experiment-d.tfvars.example); environments/dev.tfvars holds max 1.
+# The warning makes every plan that raises max show what a second task does to the in-memory
+# state (review F3-3).
+check "query_api_multi_replica_splits_state" {
+  assert {
+    condition     = var.query_api_max_capacity == 1
+    error_message = "query_api_max_capacity is ${var.query_api_max_capacity}: with more than one query-api task, the in-memory stores in modules/services/src/main/scala/Stores.scala are per task and NOT shared: idempotency keys (InMemoryIdempotencyStore, :52), jobs (InMemoryJobStore, :138) and query records (InMemoryQueryRecordStore, :185). A poll or retry routed to another task does not find its job, query record or idempotency key, and a scale-in loses the stopped task's records. The per-process LLM and embedding spend caps apply per task, so worst-case spend multiplies by the task count. Use only for the Experiment D window, then revert to max 1."
   }
 }
 

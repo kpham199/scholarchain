@@ -45,8 +45,9 @@
 #   - ingress off (dev default): ECS only runs the container liveness check (/healthz). The
 #     task stays HEALTHY even though /readyz answers 503, the deployment COMPLETES and verify
 #     can pass. Readiness is NOT verified in this mode (nothing probes /readyz).
-#   - ingress on: the target group checks /readyz and accepts exactly 200. Until production
-#     adapters exist (/readyz 503) the deployment is expected to FAIL: ECS replaces the
+#   - ingress on: the target group checks /readyz and accepts exactly 200. The production
+#     adapters exist in code, but /readyz has not yet run on dev. If it answers 503 (any of
+#     auth, queryEngine, graphStore failing), the deployment FAILS: ECS replaces the
 #     unhealthy task, the circuit breaker marks the deployment FAILED and rolls back, and verify
 #     FAILS with that rolloutState (or the services-stable wait times out, or the image tag no
 #     longer matches after the rollback). No option accepts a not-ready service.
@@ -339,7 +340,7 @@ cmd_verify() {
   local state_tag cluster svc td image rollout fails=0
   if [ "$(jq -r '.ingress_probe_paths.value // {} | length' <<<"$SC_OUTPUTS")" != "0" ]; then
     sc_info "query-api is behind the load balancer (health check GET /readyz, exact 200)."
-    sc_info "While /readyz answers 503 (no production adapters yet) this deployment is EXPECTED to fail verification."
+    sc_info "/readyz has not yet been seen to return 200 on dev: if it answers 503 (auth, queryEngine or graphStore failing), this deployment fails verification."
   else
     sc_info "ingress is off: only the container liveness check (/healthz) applies; readiness (/readyz) is not verified."
   fi

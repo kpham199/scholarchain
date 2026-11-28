@@ -3,15 +3,23 @@
 # Makes no network connection. Put on PATH by the self-test. Behaviour:
 #   --version            prints a stub version line
 #   GET  .../readyz      200 {"status":"ready"} unless STUB_READYZ_CODE is set
+#   GET  .../healthz     200 (time_total 0.004) unless STUB_HEALTHZ_CODE is set; logs "healthz
+#                        <method> <auth yes|no>" to healthz.log (a /healthz request must carry no token)
 #   POST .../v1/query    by request sequence s (the X-Request-Id suffix):
 #                          s % 7 == 6  -> no response, exit 28 (client timeout), -w "000\t35.000"
 #                          s % 5 == 3  -> 503 {"error":{"code":"overloaded",...}}
 #                          otherwise   -> 200, time_total (s + 1) / 100 seconds
 # Logs (in STUB_LOG_DIR): argv.log (every argument, to prove the token is not on the command
-# line) and auth.log ("yes" when the stdin config carried the header with STUB_EXPECT_TOKEN, else
-# "no"). The token itself is never written.
+# line), auth.log ("yes" when the stdin config carried the header with STUB_EXPECT_TOKEN, else
+# "no"), env.log (per invocation: "absent" when neither the variable named STUB_TOKEN_ENV_NAME
+# nor any other environment entry except STUB_EXPECT_TOKEN holds the token, else "present").
+# The token itself is never written.
 set -u
 log="${STUB_LOG_DIR:?STUB_LOG_DIR not set}"
+envstate="absent"
+if [[ -n "${STUB_TOKEN_ENV_NAME:-}" && -n "${!STUB_TOKEN_ENV_NAME+x}" ]]; then envstate="present"; fi
+if [[ -n "${STUB_EXPECT_TOKEN:-}" ]] && env | grep -v '^STUB_EXPECT_TOKEN=' | grep -qF -- "$STUB_EXPECT_TOKEN"; then envstate="present"; fi
+echo "$envstate" >> "$log/env.log"
 if [[ "${1:-}" == "--version" ]]; then echo "curl 0.0.0-stub (selftest)"; exit 0; fi
 printf '%s\n' "$*" >> "$log/argv.log"
 out=""; method="GET"; rid=""; url=""; cfg=""
@@ -30,6 +38,11 @@ case "$url" in
   */readyz)
     [[ -n "$out" ]] && printf '{"status":"ready","checks":{"auth":"ok"}}' > "$out"
     printf '%s' "${STUB_READYZ_CODE:-200}"; exit 0 ;;
+  */healthz)
+    a="no"; [[ -n "$cfg" ]] && a="yes"
+    echo "healthz $method $a" >> "$log/healthz.log"
+    [[ -n "$out" && "$out" != "/dev/null" ]] && printf '{"status":"ok"}' > "$out"
+    printf '%s\t0.004' "${STUB_HEALTHZ_CODE:-200}"; exit 0 ;;
   */v1/query)
     if [[ -n "${STUB_EXPECT_TOKEN:-}" && "$cfg" == *"${STUB_EXPECT_TOKEN}"* ]]; then echo yes >> "$log/auth.log"
     else echo no >> "$log/auth.log"; fi

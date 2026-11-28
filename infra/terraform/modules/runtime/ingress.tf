@@ -78,7 +78,8 @@ resource "aws_lb_listener" "https" {
 
 # Graph API refused at the load balancer. The /v1/graph/* routes (GET /v1/graph/nodes/{nodeId}
 # and .../neighbors, modules/services Application.scala) are not served through the ALB until the
-# human lifts this rule (Phase 11b N1: GraphService can serve stale data). Priority 10 is evaluated BEFORE the /* forward rules (100+): lower number first.
+# human lifts this rule (Phase 11b N1: GraphService can serve stale data). Priority 10 is
+# evaluated BEFORE the /* forward rules (100+): lower number first.
 #
 # 404, not 403: it is the same answer the listener default gives for any unrouted path ("not
 # found"), so the ALB does not disclose that the route exists, and a 403 would read as an
