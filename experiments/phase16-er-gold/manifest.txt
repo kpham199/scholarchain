@@ -48,7 +48,8 @@ manifest_version: 1
 experiment_id: phase16-er-gold
 title: "Phase 16 group 1: entity-resolution metrics on the human-labeled gold set (dev/test separate)"
 owner: experiment-engineer
-approval: draft
+approval: human-approved
+approved_commit: 1299c02eb32138670c563cb4fce83193dc9c993b
 environment: local
 runner: local-script
 script: experiments/phase16-er-gold/run-er-eval.sh
