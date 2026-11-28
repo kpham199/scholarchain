@@ -5,8 +5,8 @@
 # agent runs it against a live target. Agents run only the offline self-test (stub curl).
 #
 # Two phases, run in the order given by --phases (default: query):
-#   query  POST /v1/query (sync mode) at each concurrency level in sequence (default 1, 10, 25,
-#          50), one raw line per request. This is the REAL query path (planner and synthesis LLM
+#   query  POST /v1/query (sync mode) at each concurrency level in sequence (default levels 1 and
+#          10 with 6 and 20 requests), one raw line per request. This is the REAL query path (planner and synthesis LLM
 #          calls, one query embedding), at LOW volume: latency numbers come from this phase.
 #   scale  GET /healthz (liveness only: no auth, no admission, no LLM, no embedding;
 #          modules/services Application.scala:16 and :131-138, Http.scala:411-419) at a fixed
@@ -22,7 +22,7 @@
 #
 # The Experiment D window (human decision D1): dev keeps query_api_max_capacity = 1 and ingress
 # off (infra/terraform/environments/dev.tfvars:77, :91-92). For the window only, the overlay
-# infra/terraform/environments/dev.experiment-d.tfvars.example (infra-engineer; :72-75) raises
+# infra/terraform/environments/dev.experiment-d.tfvars.example (infra-engineer; :73-76) raises
 # query_api_max_capacity to 3 and opens ingress to one human-supplied /32. Policy (D2):
 # ALBRequestCountPerTarget target tracking, scale-out cooldown 60 s, scale-in cooldown 120 s
 # (modules/runtime/main.tf:398-399), target value var.query_api_requests_per_target (infra/terraform/variables.tf:604-607,
@@ -54,13 +54,15 @@
 #                             scale_max_requests, and the planned run time (rounded up to whole
 #                             minutes) is <= max_runtime_minutes.
 #  query phase:
-#   --levels LIST             concurrency levels, run in this order [1,10,25,50]
+#   --levels LIST             concurrency levels, run in this order [1,10]. The 25 and 50 levels
+#                             were dropped by the 8 USD cost decision (load-tests/README.md).
 #   --requests SPEC           per-level request count: "auto" (= each level's concurrency, one
 #                             request per worker), one integer for every level, or a comma list
-#                             with one integer per level. Each count must be >= its level. [auto]
+#                             with one integer per level. Each count must be >= its level. [6,20];
+#                             required whenever --levels is given.
 #   --duration-s N            optional: also stop each level after N seconds (1..3600). The
 #                             per-level counts stay the upper bound, so the cap check still holds.
-#   --max-total-requests N    hard cap on query requests across ALL levels (1..172) [86]. The
+#   --max-total-requests N    hard cap on query requests across ALL levels (1..26) [26]. The
 #                             runner refuses to start (exit 4) if the planned total exceeds it.
 #   --questions FILE          fixed question set [load-tests/experiment-d/questions.txt]
 #   --token-env NAME          NAME of the environment variable holding the API token
@@ -126,13 +128,16 @@ is_int() { [[ "$1" =~ ^[0-9]{1,9}$ ]]; }
 
 # ---- 0. Arguments (pure bash: no child process may start before the token is unset)
 TARGET=""; GRAPH_RUN_ID=""; PHASES="query"; MANIFEST=""
-LEVELS="1,10,25,50"; REQUESTS="auto"; DURATION_S=""; MAX_TOTAL=86; HARD_MAX_TOTAL=172
+# Query cap (human cost decision, 2026-11-28): INFERRED worst case, retries billed in full, <= 8 USD
+# with the scale phase. 26 queries give 7.8087 USD; 27 would give 8.10. HARD_MAX_TOTAL equals the
+# cap, so raising it needs a reviewed script change, not a flag.
+LEVELS="1,10"; REQUESTS="6,20"; DURATION_S=""; MAX_TOTAL=26; HARD_MAX_TOTAL=26
 QUESTIONS=""; OUT_ROOT=""; TOKEN_ENV="SCHOLARCHAIN_API_TOKEN"
 AUTH_SCHEME="bearer"; MAX_TIME_S=35; CONNECT_TIMEOUT_S=5; QUERY_TIMEOUT_MS=""; PAUSE_S=10
 SC_TARGET=20; SC_RATE=""; SC_DUR=900; SC_MAX=1860; SC_HARD_MAX=3600; SC_IDLE=1800; SC_WORKERS=4
 SC_IDLE_RATE=2
 SC_MAX_TIME=5
-CACERT=""; RUN_ID=""; ALLOW_NOT_READY=0; DRY_RUN=0; SHOW_HELP=0
+CACERT=""; RUN_ID=""; ALLOW_NOT_READY=0; DRY_RUN=0; SHOW_HELP=0; LEVELS_SET=0; REQUESTS_SET=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --help|-h) SHOW_HELP=1; shift ;;
@@ -142,7 +147,7 @@ while [[ $# -gt 0 ]]; do
       [[ $# -ge 2 ]] || die "$1 needs a value"
       case "$1" in
         --target) TARGET="$2" ;; --graph-run-id) GRAPH_RUN_ID="$2" ;; --phases) PHASES="$2" ;;
-        --manifest) MANIFEST="$2" ;; --levels) LEVELS="$2" ;; --requests) REQUESTS="$2" ;;
+        --manifest) MANIFEST="$2" ;; --levels) LEVELS="$2"; LEVELS_SET=1 ;; --requests) REQUESTS="$2"; REQUESTS_SET=1 ;;
         --duration-s) DURATION_S="$2" ;; --max-total-requests) MAX_TOTAL="$2" ;;
         --questions) QUESTIONS="$2" ;; --out-root) OUT_ROOT="$2" ;; --token-env) TOKEN_ENV="$2" ;;
         --auth-scheme) AUTH_SCHEME="$2" ;; --max-time-s) MAX_TIME_S="$2" ;;
@@ -210,7 +215,7 @@ MAX_MODEL_CALLS=300               # limits.maxModelCalls per process (hard: coun
 ASSUMED_MAX_TASKS=3               # max tasks in the Experiment D window (overlay, decision D1)
 SCALE_ALLOWANCE_S=1200            # extra tasks billed after the requests: scale-in "roughly 15-17
                                   # minutes after the load drops" (modules/runtime/main.tf:385-386,
-                                  # working tree, INFERRED there); 1200 s = 20 min (INFERRED)
+                                  # INFERRED there); 1200 s = 20 min (INFERRED)
 
 # ---- 1. Phases, plan and caps (checked before anything else; nothing is created on refusal)
 case "$PHASES" in query|scale|query,scale|scale,query) ;; *) die "--phases must be query, scale, query,scale or scale,query" ;; esac
@@ -221,6 +226,9 @@ HAS_QUERY=0; HAS_SCALE=0
   || die "--graph-run-id is required: run:<64 lower-case hex> or run-<64 lower-case hex>, was '${GRAPH_RUN_ID}'"
 GRAPH_RUN_ID_NORM="run:${GRAPH_RUN_ID:4}"
 
+# The default counts (6,20) belong to the default levels (1,10); other levels need their own.
+(( LEVELS_SET == 0 || REQUESTS_SET == 1 )) \
+  || die "--levels $LEVELS needs --requests (one count per level, \"auto\", or one integer); the default 6,20 belongs to the default levels 1,10"
 IFS=',' read -r -a LV <<< "$LEVELS"
 [[ ${#LV[@]} -ge 1 ]] || die "--levels is empty"
 for c in "${LV[@]}"; do in_range "--levels entry" "$c" 1 "$HARD_MAX_TOTAL"; done

@@ -182,9 +182,9 @@ fi
   echo "  reach a different replica (in-memory state per replica, no ALB stickiness); the query phase"
   echo "  uses none of them. Spend caps count per process."
   echo "- Each query level is one burst of its planned requests that then drains; it is not a sustained"
-  echo "  rate. With the auto plan, levels 1 and 10 have n = 1 and n = 10, so their p95 and p99 are the"
-  echo "  maximum. A percentile marked (=max) is the largest value of fewer than 20 (p95) or 100 (p99)"
-  echo "  ok requests."
+  echo "  rate. With the default plan (level 1 x 6 requests, level 10 x 20), n is at most 6 and 20, so"
+  echo "  p95 and p99 are the maximum or near it. A percentile marked (=max) is the largest value of"
+  echo "  fewer than 20 (p95) or 100 (p99) ok requests."
   echo
   echo "Raw request lines without a level row: $orphans"
   if [[ -f "$RAW/phases.tsv" ]]; then

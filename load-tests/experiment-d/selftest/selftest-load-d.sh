@@ -55,7 +55,7 @@ rn() { bash "$RUNNER" --graph-run-id "$GR" "$@"; }
 # Manifests for the bound tests (copies of the real one with one field changed).
 M="$D/manifest.txt"
 sed 's/^max_cost_usd: .*/max_cost_usd: 0.01/' "$M" > "$W/m-cost.txt"
-sed 's/^max_requests: .*/max_requests: 50/' "$M" > "$W/m-req.txt"
+sed 's/^max_requests: .*/max_requests: 20/' "$M" > "$W/m-req.txt"
 sed 's/^scale_max_requests: .*/scale_max_requests: 10/' "$M" > "$W/m-scale.txt"
 grep -v '^scale_max_requests:' "$M" > "$W/m-noscale.txt"
 sed 's/^max_runtime_minutes: .*/max_runtime_minutes: 2/' "$M" > "$W/m-rt.txt"
@@ -72,22 +72,22 @@ rm -rf "$W/ctl"
 OR="$W/runs-cap"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --dry-run \
   >"$W/cap0.out" 2>"$W/cap0.err"; rc=$?
-check "cap: default plan 1+10+25+50 = 86 fits the default cap 86 and the manifest (dry run exit 0; got $rc)" test "$rc" -eq 0
-check "cap: dry run states cap 86 and the manifest max_requests" grep -q 'requests 1 + 10 + 25 + 50 = 86 (cap 86, manifest max_requests 86)' "$W/cap0.out"
+check "cap: default plan levels 1,10 x 6 + 20 = 26 fits the default cap 26 and the manifest (dry run exit 0; got $rc)" test "$rc" -eq 0
+check "cap: dry run states cap 26 and the manifest max_requests" grep -q 'levels 1 10; requests 6 + 20 = 26 (cap 26, manifest max_requests 26)' "$W/cap0.out"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
-  --max-total-requests 85 >"$W/cap1.out" 2>"$W/cap1.err"; rc=$?
-check "cap: 86 > --max-total-requests 85 refused with exit 4 (got $rc)" test "$rc" -eq 4
-check "cap: refusal message states the planned total and cap" grep -q 'planned total 1 + 10 + 25 + 50 = 86 requests exceeds --max-total-requests 85. Raising the cap is a human decision (load-tests/README.md, "Default cap").$' "$W/cap1.err"
+  --max-total-requests 25 >"$W/cap1.out" 2>"$W/cap1.err"; rc=$?
+check "cap: 26 > --max-total-requests 25 refused with exit 4 (got $rc)" test "$rc" -eq 4
+check "cap: refusal message states the planned total and cap" grep -q 'planned total 6 + 20 = 26 requests exceeds --max-total-requests 25. Raising the cap is a human decision (load-tests/README.md, "Default cap").$' "$W/cap1.err"
 check "cap: nothing created on refusal" test ! -e "$OR"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
-  --max-total-requests 173 >"$W/cap1b.out" 2>"$W/cap1b.err"; rc=$?
-check "cap: --max-total-requests above the hard maximum 172 refused (exit 2; got $rc)" test "$rc" -eq 2
+  --max-total-requests 27 >"$W/cap1b.out" 2>"$W/cap1b.err"; rc=$?
+check "cap: --max-total-requests above the hard maximum 26 (= the cost cap) refused (exit 2; got $rc)" test "$rc" -eq 2
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
   --levels 1,10 --requests 1,10 --max-total-requests 10 >"$W/cap2.out" 2>"$W/cap2.err"; rc=$?
 check "cap: 1+10 = 11 > 10 refused with exit 4 (got $rc)" test "$rc" -eq 4
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
-  --levels 1,10 --duration-s 30 --requests 5,40 --max-total-requests 44 >"$W/cap3.out" 2>"$W/cap3.err"; rc=$?
-check "cap: duration mode is still bounded by the per-level counts (5+40 = 45 > 44, exit 4; got $rc)" test "$rc" -eq 4
+  --levels 1,10 --duration-s 30 --requests 5,20 --max-total-requests 24 >"$W/cap3.out" 2>"$W/cap3.err"; rc=$?
+check "cap: duration mode is still bounded by the per-level counts (5+20 = 25 > 24, exit 4; got $rc)" test "$rc" -eq 4
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
   --levels 10 --requests 5 >"$W/cap4.out" 2>"$W/cap4.err"; rc=$?
 check "cap: a level with fewer requests than its concurrency is refused (exit 2; got $rc)" test "$rc" -eq 2
@@ -96,22 +96,36 @@ SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root 
 check "levels: a repeated level (raw files would be overwritten) is refused (exit 2; got $rc)" \
   bash -c '[[ $0 -eq 2 ]] && grep -q "entry 1 is repeated" "$1"' "$rc" "$W/cap4b.err"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
+  --levels 25 --dry-run >"$W/cap4c.out" 2>"$W/cap4c.err"; rc=$?
+check "levels: --levels without --requests is refused, naming the rule (exit 2; got $rc)" \
+  bash -c '[[ $0 -eq 2 ]] && grep -q "needs --requests" "$1"' "$rc" "$W/cap4c.err"
+SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
+  --phases query,scale --levels 25 --requests 25 --dry-run >"$W/cap4d.out" 2>"$W/cap4d.err"; rc=$?
+check "levels: the documented alternative --levels 25 --requests 25 fits the cap and the manifest (worst case 7.5070; got exit $rc)" \
+  bash -c '[[ $0 -eq 0 ]] && grep -q "^WORST-CASE TOTAL    7.5070 USD; first-attempt total 0.9669 USD$" "$1"' "$rc" "$W/cap4d.out"
+SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
   --manifest "$W/m-req.txt" >"$W/cap5.out" 2>"$W/cap5.err"; rc=$?
-check "cap: 86 > manifest max_requests 50 refused (exit 4; got $rc)" bash -c '[[ $0 -eq 4 ]] && grep -q "exceed the manifest max_requests 50" "$1"' "$rc" "$W/cap5.err"
+check "cap: 26 > manifest max_requests 20 refused (exit 4; got $rc)" bash -c '[[ $0 -eq 4 ]] && grep -q "exceed the manifest max_requests 20" "$1"' "$rc" "$W/cap5.err"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
   --manifest "$W/m-cost.txt" >"$W/cap6.out" 2>"$W/cap6.err"; rc=$?
 check "cost: INFERRED worst case > manifest max_cost_usd 0.01 refused (exit 4; got $rc)" bash -c '[[ $0 -eq 4 ]] && grep -q "exceeds the manifest max_cost_usd 0.01" "$1"' "$rc" "$W/cap6.err"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --phases query,scale --dry-run \
   >"$W/cap7.out" 2>"$W/cap7.err"; rc=$?
 check "cost: the real manifest's max_cost_usd covers the default query,scale worst case (dry run exit 0; got $rc)" test "$rc" -eq 0
-check "cost: dry run prints the worst-case total" grep -q '^WORST-CASE TOTAL    [0-9.]* USD' "$W/cap7.out"
+check "cost: default query,scale worst case 7.8087 USD (<= 8 USD decision), first attempts 1.0071 USD" \
+  grep -q '^WORST-CASE TOTAL    7.8087 USD; first-attempt total 1.0071 USD$' "$W/cap7.out"
+check "cost: the manifest max_cost_usd is 7.81 and the default worst case fits under 8 USD" bash -c \
+  'grep -qx "max_cost_usd: 7.81" "$0" && awk "BEGIN { exit !(7.8087 <= 7.81 && 7.81 <= 8) }"' "$M"
+SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --levels 50 --requests 50 \
+  --dry-run >"$W/cap9.out" 2>"$W/cap9.err"; rc=$?
+check "cap: a level of 50 (above the hard maximum 26) is refused (exit 2; got $rc)" test "$rc" -eq 2
 rn --target "$T" --out-root "$OR" --manifest "$W/m-noscale.txt" --dry-run >"$W/cap8.out" 2>"$W/cap8.err"; rc=$?
 check "manifest: no scale_max_requests field refused (exit 2; got $rc)" test "$rc" -eq 2
-check "runtime: dry run of the default query,scale plan states 2890 s = 49 min against max_runtime_minutes 60" \
-  grep -q 'planned run time 2890 s = 49 min (preflight 10 s + query 170 s + scale 2710 s; manifest max_runtime_minutes 60)' "$W/cap7.out"
+check "runtime: dry run of the default query,scale plan states 3010 s = 51 min against max_runtime_minutes 60" \
+  grep -q 'planned run time 3010 s = 51 min (preflight 10 s + query 290 s + scale 2710 s; manifest max_runtime_minutes 60)' "$W/cap7.out"
 rn --target "$T" --out-root "$OR" --manifest "$W/m-rt.txt" --dry-run >"$W/rt1.out" 2>"$W/rt1.err"; rc=$?
-check "runtime: default query plan 180 s = 3 min > manifest max_runtime_minutes 2 refused (exit 4; got $rc)" \
-  bash -c '[[ $0 -eq 4 ]] && grep -q "planned run time 3 min exceeds the manifest max_runtime_minutes 2" "$1"' "$rc" "$W/rt1.err"
+check "runtime: default query plan 300 s = 5 min > manifest max_runtime_minutes 2 refused (exit 4; got $rc)" \
+  bash -c '[[ $0 -eq 4 ]] && grep -q "planned run time 5 min exceeds the manifest max_runtime_minutes 2" "$1"' "$rc" "$W/rt1.err"
 rn --target "$T" --out-root "$OR" --manifest "$W/m-nort.txt" --dry-run >"$W/rt2.out" 2>"$W/rt2.err"; rc=$?
 check "manifest: no max_runtime_minutes field refused (exit 2; got $rc)" test "$rc" -eq 2
 check "cap: no request was sent by any refused plan" test ! -s "$W/logs/argv.log"
@@ -160,21 +174,21 @@ check "graph run id: nothing created by the dry runs" test ! -e "$OR"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" \
   --dry-run >"$W/dry.out" 2>"$W/dry.err"; rc=$?
 check "dry-run: exit 0 (got $rc), nothing created, nothing sent" test "$rc" -eq 0 -a ! -e "$OR" -a ! -s "$W/logs/argv.log"
-check "dry-run: prints the INFERRED cost arithmetic" grep -q 'generation input  86 x 17700 tokens' "$W/dry.out"
+check "dry-run: prints the INFERRED cost arithmetic" grep -q 'generation input  26 x 17700 tokens' "$W/dry.out"
 
 # ---- 5. Target and token refusals -------------------------------------------------------------------
 SELFTEST_TOKEN="$SECRET" rn --target "https://user:pw@example.invalid" --token-env SELFTEST_TOKEN \
-  --out-root "$OR" --levels 1 >"$W/url.out" 2>"$W/url.err"; rc=$?
+  --out-root "$OR" --levels 1 --requests 1 >"$W/url.out" 2>"$W/url.err"; rc=$?
 check "target: a URL with user info is refused (exit 2; got $rc)" test "$rc" -eq 2
-rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --levels 1 \
+rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --levels 1 --requests 1 \
   >"$W/tok1.out" 2>"$W/tok1.err"; rc=$?
 check "token: unset variable refused (exit 2; got $rc) and named" bash -c '[[ $0 -eq 2 ]] && grep -q "SELFTEST_TOKEN is not set" "$1"' "$rc" "$W/tok1.err"
-SELFTEST_TOKEN="short-tok" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --levels 1 \
+SELFTEST_TOKEN="short-tok" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OR" --levels 1 --requests 1 \
   >"$W/tok2.out" 2>"$W/tok2.err"; rc=$?
 check "token: short value refused (exit 2; got $rc) without echoing it" test "$rc" -eq 2
 check "token: the short value is not in the refusal output" bash -c '! grep -q "short-tok" "$0" "$1"' "$W/tok2.out" "$W/tok2.err"
 for nm in TOKEN TOKEN_ENV TOKEN_STATE TOKEN_CFG; do
-  env "$nm=$SECRET" bash "$RUNNER" --graph-run-id "$GR" --target "$T" --token-env "$nm" --out-root "$OR" --levels 1 \
+  env "$nm=$SECRET" bash "$RUNNER" --graph-run-id "$GR" --target "$T" --token-env "$nm" --out-root "$OR" --levels 1 --requests 1 \
     --dry-run >"$W/tok3-$nm.out" 2>"$W/tok3-$nm.err"; rc=$?
   check "token: --token-env $nm (a name the runner uses itself) refused (exit 2; got $rc)" \
     bash -c '[[ $0 -eq 2 ]] && grep -q "is a name the runner uses itself" "$1"' "$rc" "$W/tok3-$nm.err"
@@ -185,7 +199,7 @@ check "token: nothing created by the token refusals" test ! -e "$OR"
 OW="$W/runs-ow"; mkdir -p "$OW/d-20261128T000000Z-ow"; echo "prior run" > "$OW/d-20261128T000000Z-ow/marker"
 before="$(cd "$OW" && find . -type f | sort | xargs sha256sum)"
 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$OW" \
-  --levels 1 --pause-s 0 --run-id d-20261128T000000Z-ow >"$W/ow.out" 2>"$W/ow.err"; rc=$?
+  --levels 1 --requests 1 --pause-s 0 --run-id d-20261128T000000Z-ow >"$W/ow.out" 2>"$W/ow.err"; rc=$?
 after="$(cd "$OW" && find . -type f | sort | xargs sha256sum)"
 check "overwrite: existing run directory refused with exit 5 (got $rc)" test "$rc" -eq 5
 check "overwrite: existing directory content unchanged" test "$before" == "$after"
@@ -194,7 +208,7 @@ check "overwrite: no request sent" test ! -s "$W/logs/argv.log"
 # ---- 7. Readiness refusal is recorded, not hidden ----------------------------------------------------
 NR="$W/runs-nr"
 STUB_READYZ_CODE=503 SELFTEST_TOKEN="$SECRET" rn --target "$T" --token-env SELFTEST_TOKEN \
-  --out-root "$NR" --levels 1 --run-id d-20261128T000001Z-nr >"$W/nr.out" 2>"$W/nr.err"; rc=$?
+  --out-root "$NR" --levels 1 --requests 1 --run-id d-20261128T000001Z-nr >"$W/nr.out" 2>"$W/nr.err"; rc=$?
 check "readyz 503: refused with exit 6 (got $rc)" test "$rc" -eq 6
 check "readyz 503: preflight recorded with status refused-not-ready" bash -c \
   'grep -q "	503	" "$0/raw/preflight.tsv" && grep -q "refused-not-ready" "$0/run-end.json" && (cd "$0/raw" && sha256sum -c --quiet SHA256SUMS)' "$NR/d-20261128T000001Z-nr"
@@ -272,7 +286,7 @@ check "scale-only: 2 raw lines, no query file, no trickle file (idle 0 s), colle
 FR="$W/runs-fail"; FRID="d-20261128T000004Z-fail"
 auth_before="$(wc -l < "$W/logs/auth.log")"
 PATH="$W/failbin:$PATH" SELFTEST_TOKEN="$SECRET" bash "$RUNNER" --graph-run-id "$GR" --target "$T" \
-  --token-env SELFTEST_TOKEN --out-root "$FR" --levels 1 --run-id "$FRID" >"$W/fail.out" 2>"$W/fail.err"; rc=$?
+  --token-env SELFTEST_TOKEN --out-root "$FR" --levels 1 --requests 1 --run-id "$FRID" >"$W/fail.out" 2>"$W/fail.err"; rc=$?
 check "failed run: unexpected failure (injected mktemp failure) exits nonzero outside the documented codes (got $rc)" \
   bash -c 'case "$0" in 0|2|4|5|6|7|130) exit 1 ;; esac' "$rc"
 check "failed run: run-end.json status failed with the exit code" bash -c \

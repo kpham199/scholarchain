@@ -144,17 +144,25 @@ Live result: not yet run.
 
 **Load-test runner** (human-run; `load-tests/experiment-d/run-load-d.sh:3-19`, `:38-39`): `run-load-d.sh --target <https://alb-host[:port]> --graph-run-id <run:hex64|run-hex64> [options]`. Agents run only the offline self-test. It has two phases:
 
-- The `query` phase measures latency on the real query path (POST `/v1/query`, sync mode) at low volume.
+- The `query` phase measures latency on the real query path (POST `/v1/query`, sync mode) at low volume. By default it runs concurrency 1 with 6 requests and concurrency 10 with 20 requests (2 rounds), 26 queries in total. The 25 and 50 levels are dropped under the cost decision below, so no result at concurrency 25 or 50 will exist (`load-tests/experiment-d/manifest.txt:22-28`; `load-tests/README.md:107`; `run-load-d.sh:134`).
 - The `scale` phase produces the scale evidence. `/healthz` is the non-LLM liveness endpoint. By default the phase runs:
   - a paced `GET /healthz` burst at 120/min for 900 s (1,800 requests);
-  - then an 1,800 s idle period with a paced `/healthz` trickle of 2/min (60 requests), below the target value. The trickle is meant to keep the ALB publishing `RequestCountPerTarget` datapoints so that scale-in can be observed. That this works is INFERRED and UNVERIFIED (`load-tests/experiment-d/manifest.txt:8-13`, `:25-29`; `load-tests/README.md:56-58`, `:157`).
+  - then an 1,800 s idle period with a paced `/healthz` trickle of 2/min (60 requests), below the target value. The trickle is meant to keep the ALB publishing `RequestCountPerTarget` datapoints so that scale-in can be observed. That this works is INFERRED and UNVERIFIED (`manifest.txt:8-13`, `:30-34`; `load-tests/README.md:57-59`, `:160`).
 
-The runner refuses (exit 4) any plan that exceeds one of the manifest bounds (`manifest.txt:46-54`, `:71-74`; `load-tests/README.md:15`, `:101-103`, `:113`; `run-load-d.sh:80-83`, `:408`; arithmetic in `load-tests/README.md`, "INFERRED cost"):
+**Cost decision (human, 2026-11-28).** The course cap is 25 USD, cumulative across AWS and external APIs, and the earlier 25.47 USD worst case was rejected (that rejection is recorded by the orchestrator's message of 2026-11-28; no repository file states the 25.47 figure any more). This run's INFERRED worst case therefore had to stay at or under 8 USD, and the cap was not raised to fit more levels (`manifest.txt:24-28`; `load-tests/README.md:104-107`). The INFERRED figures, with list prices from memory (`manifest.txt:49-56`; `load-tests/README.md:110-138`):
 
-- the query cap, 86 requests: the levels 1 + 10 + 25 + 50, with a hard maximum of 172 (`max_requests: 86`);
+- Worst case 7.8087 USD: query 7.6951, with retries billed in full and 9 billed calls per stage, plus scale 0.1136. It holds only while the provider bills at most UTF-8 bytes / 3 input tokens, that is for ASCII English text.
+- First attempts only: 1.0071 USD.
+- A 27th query would raise the worst case to 8.1040 USD, so it is refused.
+
+The run's 7.81 USD bound counts against the cumulative 25 USD cap, together with all other spend (`load-tests/README.md:138`).
+
+The runner refuses (exit 4) any plan that exceeds one of the manifest bounds (`manifest.txt:57-61`, `:78-81`; `load-tests/README.md:15`, `:106`, `:116`; `run-load-d.sh:82-83`, `:134`, `:416`):
+
+- the query cap, 26 requests, which is also the runner's hard maximum `HARD_MAX_TOTAL` (`max_requests: 26`). Going above it needs a reviewed script change;
 - the scale cap, burst plus trickle = 1,860 requests, with a hard maximum of 3,600 (`scale_max_requests: 1860`);
-- the planned run time, about 49 min planned against `max_runtime_minutes: 60`;
-- the INFERRED worst-case cost (all retries billed), `max_cost_usd: 25.47`.
+- the planned run time, 3,010 s or 51 min, against `max_runtime_minutes: 60`;
+- the INFERRED worst-case cost, `max_cost_usd: 7.81` (the worst case rounded up to the cent).
 
 **Evidence collector** (human-run, read-only; `scripts/evidence/collect-scale-window.sh:6-11`, `:33-48`):
 
