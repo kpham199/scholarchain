@@ -1,0 +1,163 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] AwsAdapterSpec:
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+[info] - production wiring builds UrlConnectionHttpClient explicitly
+[info] - S3 put: If-None-Match, SHA-256 checksum, sc-* metadata, owner check; 412 means exists
+[info] - S3 list: ListObjectsV2 pages by continuation token, with prefix, owner check and bound
+[info] - DynamoDB put carries the condition expression; ConditionalCheckFailed maps to ConditionFailed
+[info] - DynamoDB get is strongly consistent and maps the item back
+[info] - Neptune reads go to the reader endpoint with openCypher parameters
+[info] - Neptune bulk loads go to the writer endpoint with format opencypher and the role ARN
+[info] - F11: only I/O or timeout client failures are retryable; other client errors are fatal
+[info] - S3 Vectors put sends bucket, index, keys, float32 data and metadata
+[info] GraphReaderContractSpec:
+[info] - every named template passes the write-clause guard and uses only declared parameters
+[info] - the lexical guard rejects write and procedure clauses in any case
+[info] - parameters are JSON with the row limit from config; the caller cannot set the limit
+[info] - results are truncated to the configured row limit
+[info] - Neptune endpoint validation: reads use the reader endpoint, never the writer
+[info] StorageVisibilitySpec:
+[info] - F12: raw Neptune query adapter and Neptune clients are not visible outside storage
+[info] VoyageEmbedderSpec:
+[info] - happy path: request shape, Bearer header, vectors ordered by index, usage read
+[info] - input_type query is sent for runtime retrieval
+[info] - a vector of the wrong length rejects the whole batch, without retry
+[info] - a count different from the input count is rejected
+[info] - duplicate, out-of-range, fractional and missing indexes are rejected
+[info] - non-JSON, missing fields and non-finite numbers are rejected
+[info] - 401, 403, 400 and 422 are Fatal and never retried
+[info] - 429 then 200 succeeds within maxRetries, with one backoff sleep
+[info] - 5xx past maxRetries: exactly maxRetries + 1 attempts, then Fatal (no outer re-retry)
+[info] - a single attempt that times out is Retryable; the call ends Fatal after the retries
+[info] - connect failure is Retryable per attempt
+[info] - a missing or empty key fails Fatal without any request
+[info] - redaction: the key never appears in errors, logs or toString, even when echoed
+[info] - provider switch: voyage builds a VoyageEmbedder; bedrock fails closed without a request
+[info] EmbedCapSpec:
+[info] - estimate: UTF-8 bytes / 3 rounded up, per text
+[info] - usage.total_tokens replaces the estimate; a call that would exceed the cap is refused
+[info] - without usage the estimate stays charged; failures keep the estimate
+[info] - a refused call over the Voyage fake makes no HTTP request
+[info] - thread-safe: concurrent callers never exceed the shared cap
+[info] AuditStoreSpec:
+[info] - one item per entry: key, payload, hash, created timestamp and TTL; put-if-absent
+[info] - a duplicate ID with other content is a conflict and never overwrites
+[info] - blank IDs and non-JSON payloads are refused before any put
+[info] - fromConfig: the store from ConfigLoader.auditTable writes the configured table and TTL
+[info] LoadGuardContractSpec:
+[info] - clean code versions are exactly 7 to 40 lower-case hex digits
+[info] - dirty-run refusal: every loader refuses a -dirty code version in production mode
+[info] - local-fake test mode accepts a dirty version only when every port is a local fake
+[info] - F5: every loader refuses a dirty or malformed storage loader code version before any write
+[info] - manifest validation failure refusal: the core validator's errors are returned
+[info] - manifest JSON that the core reader rejects is refused (null runId, wrong format name)
+[info] - a manifest for another store is refused
+[info] - tables whose rows break the column contract or the row count are refused
+[info] LoaderMainSpec:
+[info] - happy path: neptune then s3vectors through the existing loaders, exit 0, provenance
+[info] - a dirty loader code version is refused by LoadGuard: exit 1, nothing written
+[info] - dynamodb has no existing loader: refused, later stages not run
+[info] - a missing manifest is refused
+[info] - neptune jobs still pending after the confirm polls: exit 1, bounded polling
+[info] - bedrock embedder: s3vectors refused at preflight, no vector and no ledger write
+[info] - the embedding cap is reached during the load: CAP_REACHED, exit 1, no vector put
+[info] - Parquet row source: neptune and s3vectors load the rows of Spark-layout Parquet files
+[info] - Parquet row source without data files: every load is refused before its first write
+[info] - argument parsing: explicit source and stages, canonical order, bounds
+[info] - fromConfig: core loaders read the config; code version from the environment
+[info] - productionPorts: Parquet source over the S3 port, capped switched embedder (no call)
+[info] ObjectStoreRetryContractSpec:
+[info] - S3 key layout: every area under its configured prefix, versioned by run or content
+[info] - objects carry SHA-256 and source refs; same content is idempotent; other content conflicts
+[info] - S3 user metadata round-trips; source refs are percent-encoded ASCII
+[info] - retry: bounded attempts, exponential backoff with jitter, only retryable failures
+[info] VectorLoadContractSpec:
+[info] - serialization: stable keys, index routing and compact metadata per index
+[info] - long text never in vector metadata: it is in S3 under semantic-context with key and hash
+[info] - batch writes are sized by storage.vectorWriteBatchSize
+[info] - duplicate vector keys: every copy is rejected and reported to S3
+[info] - missing and malformed metadata are rejected, not written
+[info] - idempotent reload: same runId skipped; a new runId upserts by the same stable key
+[info] - embedding provenance: model, version, dimensions, dataset version and indexes in the ledger
+[info] - an embedder that does not match the configured model or dimensions is refused
+[info] - bounded retries with backoff; a batch that keeps failing is split and failures are rejected
+[info] - F4: per-table ledger status and written count; a table with rejections is never skipped
+[info] - F4: a table whose puts all fail is COMPLETED_WITH_REJECTIONS with its count, not COMPLETED
+[info] - F5: EmbeddingRun records the storage loader commit and parameters; the input commit apart
+[info] - F8: the same vector key in two tables of one load is rejected in every copy, never written
+[info] - F9: a vector rejected for metadata bounds writes no text object; accepted ones do
+[info] NeptuneRunStampSpec:
+[info] - C-F2: every vertex-property value column has its own run stamp column in the same row
+[info] - C-F2 (KeepsOld): a null or missing per-window metric in R2 never reads as current in R2
+[info] - C-F2 (Clears): a null or missing per-window metric in R2 never reads as current in R2
+[info] - C-F2: currentProperty fails closed on unstamped, foreign and value-less stamps
+[info] - C-F2: a vertex_properties column that collides with a stamp property is refused
+[info] GraphRunStampSpec:
+[info] - C-F1: every template returns the loadRunId of each edge and endpoint vertex it returns
+[info] - C-F1: the reader passes the stamp columns through unchanged (fake port, no endpoint)
+[info] - C-F1: runStamps lists exactly the stamp columns; foreignStamps fails closed
+[info] DynamoContractSpec:
+[info] - serialization: AttributeValue mapping round-trips every attribute type
+[info] - conditions render to DynamoDB expressions and agree with the reference semantics
+[info] - schemas: explicit keys; only QuerySession and Audit have a TTL attribute
+[info] - RunLedger: create-only start, resume of the same content, conflict on other content, version check
+[info] - F7 EntityLinkCache: identical same-run write is skipped; other target or policy in the same run conflicts; a new runId overwrites
+[info] - QuerySession: TTL from config, create-only, optimistic version updates
+[info] - EvidenceBundle: no TTL, immutable; identical re-put is skipped, different content conflicts
+[info] - F14 EvidenceBundle: a stored bundle that does not match its stored sha256 is refused
+[info] - F4 RunLedger: status set, only COMPLETED is skipped, COMPLETED requires zero rejections
+[info] - ArtifactRegistry: immutable per (runId, key); missing and malformed metadata are errors
+[info] - items above the item size bound are refused before any put
+[info] ParquetRowSourceSpec:
+[info] - snappy Parquet files (example GroupWriteSupport) read back into the typed rows
+[info] - an uncompressed file is read; a codec outside the allowed set is refused before decoding
+[info] - a missing column fails closed, required or nullable
+[info] - an undeclared column, or a partition column stored in the file, fails closed
+[info] - a column of another Parquet type fails closed
+[info] - a null array element fails closed
+[info] - an object over the size bound is refused without being fetched
+[info] - a corrupt or truncated file fails closed
+[info] - objects outside the Spark layout fail closed; hidden files are skipped
+[info] - locations: only s3 in an allowed bucket; nothing is listed otherwise
+[info] - a store that cannot list, too many objects, or more rows than declared fail closed
+[info] - the in-memory seekable stream: position, seek, bounds
+[info] ResearcherNameSpec:
+[info] - planner: Researcher vertices carry normalizedName = Names.normalize(displayName) and a stamp
+[info] - planner: a Researcher table with a normalizedName column is refused
+[info] - template: parameters only, the configured LIMIT, read-only, both stamps
+[info] - lookup normalizes the name, sends it only as a parameter, and drops stale rows
+[info] NeptuneLoadContractSpec:
+[info] - ID equality: vertex :ID values are the Spark export ID columns verbatim
+[info] - ID equality: COAUTHORED_WITH :ID is the export edgeId; other edges use derivedEdgeId
+[info] - serialization: openCypher CSV headers, types, evidence pointer and run ID
+[info] - vertex properties keep one attribute set per window under distinct property names
+[info] - evidence validation: a coauthor edge whose work evidence is missing or empty is rejected
+[info] - evidence validation: non-work evidence, zero count, bad years are rejected
+[info] - edges: malformed edge ID, dangling endpoint and non-canonical pair are rejected
+[info] - vertices: malformed and duplicate IDs are rejected; IDs of another kind are rejected
+[info] - loader: CSVs to the staging prefix, nodes then edges, role and region from config
+[info] - idempotent reload: same runId is skipped; a new runId loads again (upsert by ID)
+[info] - same runId with different table content is a conflict, not an overwrite
+[info] - F1: duplicated evidence work IDs or a count other than the distinct evidence are rejected
+[info] - F2: a coauthor edge ID replayed onto another pair, window or policy is rejected
+[info] - F2: a COAUTHORED_WITH table is refused when the provenance lacks graph.policyVersion
+[info] - F3: edge endpoints must be vertices of the expected labels
+[info] - F3: an edge label without expected endpoint labels refuses its table
+[info] - F13: rejections are sorted, so identical inputs give the same report every time
+[info] - F4: confirm advances SUBMITTED to COMPLETED or COMPLETED_WITH_REJECTIONS; rejections are rerun
+[info] - F4: a failed bulk-load job marks its tables FAILED, and a same-run rerun loads them again
+[info] - F4: a pending job keeps SUBMITTED; a same-run reload is refused, never skipped or duplicated
+[info] - F5: the storage loader's code version and parameters are recorded next to the input provenance
+[info] - F11: startLoad is never retried; a failed submission leaves the entries STARTED to resume
+[info] Run completed in 9 seconds, 397 milliseconds.
+[info] Total number of tests run: 133
+[info] Suites: completed 16, aborted 0
+[info] Tests: succeeded 133, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 12 s, completed Nov 27, 2026, 2:29:32 AM

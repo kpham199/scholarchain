@@ -1,0 +1,87 @@
+tests\identity_operators.tftest.hcl... in progress
+  run "no_operator_roles_by_default"... pass
+  run "plan_role_requires_state_location"... pass
+  run "deployment_role_requires_state_location"... pass
+  run "pipeline_operator_role_requires_state_location"... pass
+  run "pipeline_operator_role_needs_emr_enabled"... pass
+  run "operator_roles_created_with_state_location"... pass
+tests\identity_operators.tftest.hcl... tearing down
+tests\identity_operators.tftest.hcl... pass
+tests\pipeline.tftest.hcl... in progress
+  run "disabled_creates_nothing"... pass
+  run "definition_validates_types_and_pins_loader_revision"... pass
+  run "max_capacity_below_core_capacity_rejected"... pass
+  run "release_label_required_when_enabled"... pass
+  run "loader_command_built_from_validated_input"... pass
+  run "single_element_arrays_read_with_lookup"... pass
+  run "emr_spark_8_1_0_requests_spark_only"... pass
+  run "emr_7_label_refused_by_module"... pass
+tests\pipeline.tftest.hcl... tearing down
+tests\pipeline.tftest.hcl... pass
+tests\root.tftest.hcl... in progress
+  run "dev_defaults_create_no_services_no_emr_no_alb"... pass
+  run "neptune_1_2_0_0_rejected"... pass
+  run "neptune_1_1_1_0_rejected"... pass
+  run "neptune_three_part_version_rejected"... pass
+  run "neptune_1_2_0_1_accepted"... pass
+  run "neptune_1_10_0_0_accepted"... pass
+  run "ecs_service_that_may_run_needs_min_count_1"... pass
+  run "ecs_service_running_with_min_count_1_accepted"... pass
+  run "query_api_desired_and_max_count_2_rejected"... pass
+  run "query_api_max_count_2_rejected"... pass
+  run "query_api_port_other_than_8080_rejected"... pass
+  run "worker_service_entry_rejected"... pass
+  run "ingress_with_running_query_api_is_flagged_not_ready"... pass
+  run "allowed_account_ids_must_not_be_empty"... pass
+  run "allowed_account_ids_must_be_12_digits"... pass
+  run "emr_enabled_requires_release_label"... pass
+  run "emr_release_label_emr_spark_8_1_0_accepted"... pass
+  run "emr_release_label_emr_7_refused"... pass
+  run "emr_release_label_emr_6_refused_even_when_disabled"... pass
+  run "emr_release_label_unreviewed_8_2_0_refused"... pass
+  run "budget_without_subscribers_is_flagged"... pass
+  run "alarm_topic_without_subscribers_is_flagged"... pass
+  run "ingress_enabled_without_cidr_rejected"... pass
+  run "ingress_cidr_slash_15_rejected"... pass
+  run "ingress_cidr_slash_8_rejected"... pass
+  run "ingress_cidr_slash_16_accepted"... pass
+  run "ingress_cidr_whole_internet_rejected"... pass
+  run "ingress_cidr_two_cidrs_rejected"... pass
+  run "ingress_cidr_host_bits_rejected"... pass
+  run "ingress_cidr_ipv6_rejected"... pass
+  run "ingress_cidr_single_host_accepted"... pass
+  run "secret_arn_without_suffix_rejected"... pass
+  run "secret_arns_not_needed_without_image_tag"... pass
+  run "deploy_without_anthropic_secret_rejected"... pass
+  run "deploy_without_voyage_secret_rejected"... pass
+  run "deploy_without_api_token_secret_rejected"... pass
+  run "graph_run_id_not_needed_without_image_tag"... pass
+  run "deploy_without_graph_run_id_rejected"... pass
+  run "graph_run_id_short_hex_rejected"... pass
+  run "graph_run_id_uppercase_hex_rejected"... pass
+  run "graph_run_id_colon_form_accepted"... pass
+  run "graph_api_enabled_refused_in_dev"... pass
+  run "graph_api_enabled_refused_with_ingress"... pass
+  run "secret_arn_not_secretsmanager_rejected"... pass
+  run "unknown_embedding_provider_rejected"... pass
+  run "bedrock_generation_without_model_id_rejected"... pass
+  run "container_environment_audit_table_and_providers"... pass
+  run "dev_defaults_set_no_provider_variables"... pass
+  run "dashboard_dev_defaults_has_no_empty_metric_widget"... pass
+  run "dashboard_with_service_renders_ecs_widget"... pass
+  run "dev_defaults_single_query_api_no_worker_no_queue"... pass
+  run "ingress_probes_readyz_and_container_probes_healthz"... pass
+  run "budget_zero_needs_no_subscribers"... pass
+  run "audit_table_matches_dynamo_schema"... pass
+  run "model_ids_without_bedrock_provider_grant_no_bedrock"... pass
+  run "bedrock_generation_grants_runtime_only"... pass
+  run "bedrock_embedding_grants_runtime_and_loader"... pass
+  run "query_api_graph_settings_and_code_version"... pass
+  run "no_secret_grant_or_injection_without_image_tag"... pass
+  run "container_secrets_per_task_and_execution_role"... pass
+  run "alb_refuses_graph_api_before_forward"... pass
+  run "dev_defaults_no_graph_rule"... pass
+tests\root.tftest.hcl... tearing down
+tests\root.tftest.hcl... pass
+
+Success! 76 passed, 0 failed.

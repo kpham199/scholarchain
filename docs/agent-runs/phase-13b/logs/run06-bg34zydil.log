@@ -1,0 +1,99 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[success] Total time: 3 s, completed Nov 27, 2026, 4:05:06 AM
+[info] scalafmt: Checking 1 Scala sources (C:\Users\kalvi\scholarchain)...
+[info] scalafmt: Checking 2 Scala sources (C:\Users\kalvi\scholarchain)...
+[success] Total time: 2 s, completed Nov 27, 2026, 4:05:08 AM
+[info] compiling 2 Scala sources to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\test-classes ...
+[info] compiling 2 Scala sources to C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\classes ...
+[info] done compiling
+[info] compiling 4 Scala sources to C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\test-classes ...
+[info] compiling 11 Scala sources to C:\Users\kalvi\scholarchain\tests\target\scala-3.3.9\test-classes ...
+[info] done compiling
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:131:8 
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\modules\services\src\test\scala\ServiceFakes.scala:127:76 
+[error] 127 |        DirectoryEntry(alice, "Alice Archer", Nil, List(alice), Some(0.95), 0, 0)
+[error] 131 |        0,
+[error]     |        ^
+[error]     |                                                                            ^
+[error]     |        Found:    (0 : Int)
+[error]     |                                                Found:    (0 : Int)
+[error]     |        Required: Option[Long]
+[error]     |
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\modules\services\src\test\scala\ServiceFakes.scala:127:79 
+[error] 127 |        DirectoryEntry(alice, "Alice Archer", Nil, List(alice), Some(0.95), 0, 0)
+[error]     |                                                                               ^
+[error]     |                                                Found:    (0 : Int)
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:132:8 
+[error] 132 |        0
+[error]     |        ^
+[error]     |        Found:    (0 : Int)
+[error]     |        Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] two errors found
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:147:85 
+[error] 147 |    val evil = DirectoryEntry("rid:sc:x' OR 1=1 --", "Alice Archer", Nil, Nil, None, 0, 0)
+[error]     |                                                                                     ^
+[error]     |                                                Found:    (0 : Int)
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:147:88 
+[error] 147 |    val evil = DirectoryEntry("rid:sc:x' OR 1=1 --", "Alice Archer", Nil, Nil, None, 0, 0)
+[error]     |                                                                                        ^
+[error]     |                                                Found:    (0 : Int)
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+exception caught when loading module class ActiveStandbyElector$: java.lang.AssertionError: assertion failed: failure to resolve inner class:
+externalName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback$StatCallback,
+outerName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback,
+innerName = StatCallback
+owner.fullName = org.apache.hadoop.shaded.org.apache.zookeeper.AsyncCallback
+while parsing C:\Users\kalvi\AppData\Local\Coursier\Cache\v1\https\repo1.maven.org\maven2\org\apache\hadoop\hadoop-client-api\3.4.3\hadoop-client-api-3.4.3.jar(org/apache/hadoop/ha/ActiveStandbyElector.class)
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:197:92 
+[error] 197 |    val poisoned = DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, 0, 0)
+[error]     |                                                                                            ^
+[error]     |                                                Found:    (0 : Int)
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\AdversarialCollabIdentitySpec.scala:197:95 
+[error] 197 |    val poisoned = DirectoryEntry(jon.rid, "Alice Archer", List("Alice Archer"), Nil, None, 0, 0)
+[error]     |                                                                                               ^
+[error]     |                                                Found:    (0 : Int)
+[error]     |                                                Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\CollabAdv.scala:375:6 
+[error] 375 |      0,
+[error]     |      ^
+[error]     |      Found:    (0 : Int)
+[error]     |      Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: C:\Users\kalvi\scholarchain\tests\src\test\scala\ragadv\CollabAdv.scala:376:6 
+[error] 376 |      conflicts
+[error]     |      ^^^^^^^^^
+[error]     |      Found:    (conflicts : Long)
+[error]     |      Required: Option[Long]
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] 8 errors found
+[error] (services / Test / compileIncremental) Compilation failed
+[error] (tests / Test / compileIncremental) Compilation failed
+[error] Total time: 27 s, completed Nov 27, 2026, 4:05:35 AM
+verify-tests-ran run: 'sbt check' exited with status 1; no marker written.
+
+[exited with code 1]

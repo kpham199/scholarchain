@@ -1,0 +1,31 @@
+# experiments/phase16-er-gold/inputs.sha256: pinned SHA-256 of every input file the evaluation reads.
+# Format: sha256sum text format (hash, two spaces, repository-relative path); '#' lines are comments.
+# The experiment script refuses to run unless every line passes `sha256sum -c --strict`.
+# Written 2026-11-27 by experiment-engineer from the files on disk at commit 9a9dfdb. The gold CSV
+# hash equals the LABELED-file hash recorded in docs/agent-runs/phase-05/human-gate.md ("Final
+# state") and in the header of docs/agent-runs/phase-05/evaluation-raw.txt. The Hadoop part files
+# live under modules/hadoop/target (git-ignored; `sbt clean` deletes them). If they are regenerated,
+# the hashes here must be re-pinned in a new, re-approved manifest revision.
+dab52323a9d9f929d9cc57c24befa75d6a910112be367ada75b5db705a92915a  modules/entity-resolution/gold/review-queue-v2.csv
+69fe79df1d9ad14a502166501d10d049839c7af02180a2f179fbfe3825b837ce  modules/entity-resolution/gold/review-queue-v2.meta.json
+4495b55baa850b2971228f403c4f21623abe8efc31e1bb505a52d59c5925e9d6  modules/entity-resolution/gold/review-queue-v2.md
+f3a57bba3e8f11fa54425571fdf8efbb88cb63196102c457c83424a46e164983  modules/entity-resolution/config/er-values.PROVISIONAL.json
+d6b7886fbee60a7ad4c5292923cb2fd428e6c3125bd32ca8c763dcb70a979638  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/_RUN.json
+9dee38856df121e4a93bd994864ed86ee29bd5984f375db4c59f345fa89c4531  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention/part-r-00000.gz
+163559041c4534a90e4c300266482d25bb9953933f6d2a0c42e8d2fc87da6dde  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention/part-r-00001.gz
+1beeeaaaaf06932d4ecdb9d632df6ec398cc2fadfff07a832a7453e3bc74cf8d  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention/part-r-00002.gz
+3c4263d3911dd26644d787f9dcdf0a916a460b8e99fe6c33139f0425951b2d52  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/mention/part-r-00003.gz
+c965a38e5b668e91b7fd87f4ce53943d35450a7289f42e6fc54551c0c29ec44d  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work/part-r-00000.gz
+5b9dde011779c9144e2d29f48ff02fe00d4d9b038af6e41d1e5f9f31b40d8b4a  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work/part-r-00001.gz
+8cf81f3bc1916e1bac337a7917b220a4ecbd42feb0ceca6740c7f85ab9878cfb  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work/part-r-00002.gz
+07356e5564027239de9a075d67edc88dd8d8ca48b72efe1468034803555fa17b  modules/hadoop/target/local-run-both/run-38a63da66be02c579cee3cf5df9ff562555f7deb7d543bf4e5a737c4dc9f05d8/crossref-dblp-openalex-orcid-e66777f4/work/part-r-00003.gz
+7ede30a875c247fe31f8147653fda0455c472e08d8953459ef37cea1ae00ab4b  modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/_RUN.json
+019400029ecd99da0f203a9fa24028caa37e7ec23c41a6c9c583d65f859d1e62  modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup/part-r-00000.gz
+c82f11e4dd46a932e95fa3beba1a7499e4fa25248524749cfcaea9425de4cb2f  modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup/part-r-00001.gz
+7ce1f9472f2059ec1f23876564bad3e51d0a733ded8b25e068ff64aa484feee4  modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup/part-r-00002.gz
+a62400d07b6d1ec30aa14cfa86d8b8a3dc5e67829927d3e17b220a35d8c54f39  modules/hadoop/target/local-run-both/run-6bf13505da89afbb64b651d4b19831417f71f929cb0212b591f50a31e65416dc/crossref-dblp-openalex-orcid-e66777f4/exactIdGroup/part-r-00003.gz
+2ea863de46c388c5b69fab1e15dfe6b9b8371c6f1c461a46d06adf7ce4195683  modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/_RUN.json
+10b7ce504a9a81c041c22cd01198009bb81691a3d0ea8db46dc9bed0e84546c0  modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate/part-r-00000.gz
+adfbc68601e49349c3bd4f859cc5df220c6a305bd3c9997132288c0fa00a8f71  modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate/part-r-00001.gz
+027b48e71019a009c0b64c8c11cf5660a110c00a8c856fc75dc7e9b39dd74f0b  modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate/part-r-00002.gz
+f1aa02d64d618ffb1d49f36b9962db55765384ce910e6792abc91c6e3269544f  modules/hadoop/target/local-run-both/run-7686a7edd1802f507ecca7f20ed9960c3e166f535b8ee9367f35c68110abdb86/crossref-dblp-openalex-orcid-e66777f4/matchCandidate/part-r-00003.gz

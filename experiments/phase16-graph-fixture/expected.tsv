@@ -1,0 +1,98 @@
+# experiments/phase16-graph-fixture/expected.tsv: hand-derived expected values for the Phase 16
+# group 2 graph-correctness check. Derived by hand by experiment-engineer on 2026-11-27 from the
+# fixture definition (inputs only) and the written counter definitions; never from pipeline output.
+# The step-by-step derivation is in derivation.md (column "ref" names its section).
+# Columns (tab-separated): check_id, source, window, key, expected, ref
+#   source counter: key is a counter name in _RUN.json (window "-" for run-wide counters; for
+#                   window counters the full name is window.<window>.<key> or
+#                   invariantFailure.<window>.<key>)
+#   source edge:    key is "<labelA>|<labelB>" (labels sorted by name); expected is
+#                   weight=<n>;first=<year>;last=<year>. The edge set per window is exact: an
+#                   observed edge not listed here is a mismatch too.
+#   source node:    key is a researcher label; expected is degree=<n>;coreness=<n>;component=<n>.
+#                   The node set per window is exact.
+# Edge and node rows need the table dump of the fixture hook (see README.md); without it they are
+# reported NOT_COMPARED, never as matches.
+check_id	source	window	key	expected	ref
+C01	counter	-	canonical.researcher.nodes	8	D2
+C02	counter	-	canonical.work.nodes	8	D2
+C03	counter	-	authored.edges.beforeValidation	16	D3
+C04	counter	-	canonical.authored.edges	15	D3
+C05	counter	-	authored.edges.rejected	1	D3
+C06	counter	-	authored.edges.mergedFromSeveralMentions	3	D3
+C07	counter	-	violation.authored.workNodeMissing	1	D3
+C08	counter	-	violation.authored.researcherNodeMissing	1	D3
+C09	counter	-	pair.selfAfterResolution.dropped	1	D4
+C10	counter	-	pair.duplicatesMerged	1	D4
+C11	counter	-	decision.open.conflict	1	D2
+C12	counter	-	decision.open.unresolved	1	D2
+C13	counter	-	violation.decision.conflictPairInsideOneCluster	0	D2
+W01	counter	2020-2021	works	7	D5
+W02	counter	2020-2021	authorshipEdges	13	D5
+W03	counter	2020-2021	researcherNodes	7	D5
+W04	counter	2020-2021	edges	6	D6
+W05	counter	2020-2021	componentCount	2	D7
+W06	counter	2020-2021	largestComponentSize	6	D7
+W07	counter	2020-2021	singletonComponents	1	D7
+W08	counter	2020-2021	maxCoreness	2	D7
+W11	counter	2020-2020	works	4	D5
+W12	counter	2020-2020	authorshipEdges	8	D5
+W13	counter	2020-2020	researcherNodes	6	D5
+W14	counter	2020-2020	edges	5	D6
+W15	counter	2020-2020	componentCount	2	D7
+W16	counter	2020-2020	largestComponentSize	5	D7
+W17	counter	2020-2020	singletonComponents	1	D7
+W18	counter	2020-2020	maxCoreness	2	D7
+W21	counter	2021-2021	works	3	D5
+W22	counter	2021-2021	authorshipEdges	5	D5
+W23	counter	2021-2021	researcherNodes	4	D5
+W24	counter	2021-2021	edges	2	D6
+W25	counter	2021-2021	componentCount	2	D7
+W26	counter	2021-2021	largestComponentSize	3	D7
+W27	counter	2021-2021	singletonComponents	1	D7
+W28	counter	2021-2021	maxCoreness	1	D7
+I01	counter	2020-2021	invariantFailure.degreeHandshake	0	D8
+I02	counter	2020-2021	invariantFailure.coreAboveDegree	0	D8
+I03	counter	2020-2021	invariantFailure.edgeWeightNotWorkCount	0	D8
+I04	counter	2020-2021	invariantFailure.edgeYearOutsideWindow	0	D8
+I05	counter	2020-2021	invariantFailure.edgeNotCanonicalOrder	0	D8
+I11	counter	2020-2020	invariantFailure.degreeHandshake	0	D8
+I12	counter	2020-2020	invariantFailure.coreAboveDegree	0	D8
+I13	counter	2020-2020	invariantFailure.edgeWeightNotWorkCount	0	D8
+I14	counter	2020-2020	invariantFailure.edgeYearOutsideWindow	0	D8
+I15	counter	2020-2020	invariantFailure.edgeNotCanonicalOrder	0	D8
+I21	counter	2021-2021	invariantFailure.degreeHandshake	0	D8
+I22	counter	2021-2021	invariantFailure.coreAboveDegree	0	D8
+I23	counter	2021-2021	invariantFailure.edgeWeightNotWorkCount	0	D8
+I24	counter	2021-2021	invariantFailure.edgeYearOutsideWindow	0	D8
+I25	counter	2021-2021	invariantFailure.edgeNotCanonicalOrder	0	D8
+E01	edge	2020-2021	Ann|Bob	weight=2;first=2020;last=2021	D6
+E02	edge	2020-2021	Ann|Cy	weight=1;first=2020;last=2020	D6
+E03	edge	2020-2021	Bob|Cy	weight=1;first=2020;last=2020	D6
+E04	edge	2020-2021	Cy|Dee	weight=1;first=2020;last=2020	D6
+E05	edge	2020-2021	Ann|Gus1	weight=1;first=2020;last=2020	D6
+E06	edge	2020-2021	Bob|Gus2	weight=1;first=2021;last=2021	D6
+E11	edge	2020-2020	Ann|Bob	weight=1;first=2020;last=2020	D6
+E12	edge	2020-2020	Ann|Cy	weight=1;first=2020;last=2020	D6
+E13	edge	2020-2020	Bob|Cy	weight=1;first=2020;last=2020	D6
+E14	edge	2020-2020	Cy|Dee	weight=1;first=2020;last=2020	D6
+E15	edge	2020-2020	Ann|Gus1	weight=1;first=2020;last=2020	D6
+E21	edge	2021-2021	Ann|Bob	weight=1;first=2021;last=2021	D6
+E22	edge	2021-2021	Bob|Gus2	weight=1;first=2021;last=2021	D6
+N01	node	2020-2021	Ann	degree=3;coreness=2;component=6	D7
+N02	node	2020-2021	Bob	degree=3;coreness=2;component=6	D7
+N03	node	2020-2021	Cy	degree=3;coreness=2;component=6	D7
+N04	node	2020-2021	Dee	degree=1;coreness=1;component=6	D7
+N05	node	2020-2021	Gus1	degree=1;coreness=1;component=6	D7
+N06	node	2020-2021	Gus2	degree=1;coreness=1;component=6	D7
+N07	node	2020-2021	Fay	degree=0;coreness=0;component=1	D7
+N11	node	2020-2020	Ann	degree=3;coreness=2;component=5	D7
+N12	node	2020-2020	Bob	degree=2;coreness=2;component=5	D7
+N13	node	2020-2020	Cy	degree=3;coreness=2;component=5	D7
+N14	node	2020-2020	Dee	degree=1;coreness=1;component=5	D7
+N15	node	2020-2020	Gus1	degree=1;coreness=1;component=5	D7
+N16	node	2020-2020	Fay	degree=0;coreness=0;component=1	D7
+N21	node	2021-2021	Ann	degree=1;coreness=1;component=3	D7
+N22	node	2021-2021	Bob	degree=2;coreness=1;component=3	D7
+N23	node	2021-2021	Gus2	degree=1;coreness=1;component=3	D7
+N24	node	2021-2021	Dee	degree=0;coreness=0;component=1	D7

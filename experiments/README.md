@@ -1,0 +1,74 @@
+# ScholarChain experiments (Phase 16, groups that need no live service)
+
+Owner: experiment-engineer (`docs/agents.md` section 2). Everything here runs locally, with no AWS,
+no network, and no embedding or LLM provider. Every run goes through
+`scripts/experiment/run-experiment.sh` (`docs/agents.md` section 7).
+
+| Group | Directory | State |
+|---|---|---|
+| 1. Entity-resolution metrics from the gold set | `phase16-er-gold/` | scripts ready; manifest DRAFT, awaiting human approval; not run |
+| 2. Graph correctness on the hand-checkable fixture | `phase16-graph-fixture/` | expected values, comparator and script ready; BLOCKED on a fixture hook from spark-engineer; not run |
+
+## Files
+
+`phase16-er-gold/`
+- `manifest.txt`: runner manifest (DRAFT). Its comments record the hypothesis, dataset, parameters, repetitions, metrics and cost.
+- `inputs.sha256`: pinned SHA-256 of the gold CSV, the queue meta and md, the ER config, and the Hadoop part files the evaluator reads.
+- `run-er-eval.sh`: the experiment. It checks the pins, writes `raw/provenance.json`, runs the existing evaluator `scholarchain.er.eval.EvalRunner` with the Phase 5 arguments, and hashes and freezes `raw/`.
+- `collect-er-eval.sh`: the derived tables (`derived/summary.csv`, `derived/summary.md`), built from `raw/evaluation-raw.txt` only.
+
+`phase16-graph-fixture/`
+- `manifest.txt`: runner manifest (DRAFT; the writer class is a placeholder).
+- `expected.tsv`: hand-derived expected values (counters, edges, nodes per window).
+- `derivation.md`: the step-by-step derivation of every value in `expected.tsv`, and the independence statement.
+- `run-graph-fixture.sh`: the experiment. The owner's hook writes the fixture, the unchanged `scholarchain.spark.Main` runs on it, and the optional table dump follows.
+- `compare-graph.sh`: the derived tables (`derived/comparison.tsv`, `derived/summary.md`), built from `raw/` and `expected.tsv`.
+
+## Run directory layout (both groups)
+
+The runner creates `<record dir>/<experiment_id>/<experiment_id>-<UTC stamp>-<commit12>/` and refuses an
+existing directory. Inside it:
+- `manifest.txt`, `run.log` and `run-record.json` are written by the runner (commit, tree state, manifest hash, times, exit status).
+- `raw/` is written once by the experiment script, listed with hashes in `raw/SHA256SUMS`, and made read-only. A failed run keeps its raw logs and exits nonzero. Nothing is dropped or retried.
+- `derived/` is written by the collector. The collector refuses raw files that no longer match `SHA256SUMS`. Rerunning it is a reproducibility check: it either confirms the tables are byte-identical or fails. It never overwrites. To check reproducibility into a fresh place, use `--out <new dir>` and `cmp`.
+
+The default record directory `target/experiment-runs` is emptied by `sbt clean`. After a run, archive it
+with `scripts/evidence/archive-evidence.sh`, or copy the run directory unchanged to
+`experiments/<group>/runs/<run id>/` and commit it. Results are quoted only from a filed run directory.
+
+## Approval sequence (per group)
+
+1. Commit the group's files. The orchestrator commits on request.
+2. Change `approval: draft` to `approval: human-approved`, and add `approved_commit: <the commit of step 1>`. For group 2, first set the real `--fixture-writer` (and `--table-dumper`) class names, commit the scripts again, and use that commit. Commit the manifest.
+3. The human writes this line into a signed `docs/agent-runs/<phase>/human-gate.md` (with a `Decision:` line and no `AWAITING HUMAN SIGNATURE`), then commits it:
+   `APPROVED-EXPERIMENT experiments/<group>/manifest.txt sha256=<sha256 of the committed manifest> env=local`
+4. experiment-engineer runs, from the repository root with a clean tree:
+   `bash scripts/experiment/run-experiment.sh local experiments/<group>/manifest.txt --approved-sha256 <sha256> --approval-ref docs/agent-runs/<phase>/human-gate.md`
+5. To re-derive tables later: `bash experiments/phase16-er-gold/collect-er-eval.sh <run dir>` or `bash experiments/phase16-graph-fixture/compare-graph.sh <run dir>`.
+
+Both manifests say `results_use: exploratory`. Using the numbers as reported Phase 16 results needs
+`results_use: reported` plus `conditions_ref`. That is a human gate line
+`CONDITIONS-CLEARED <manifest> sha256=<hex>` recording the decision on Phase 11 condition 2. The human
+decides this.
+
+## Independence rule: how each group meets it
+
+### Group 1 (entity resolution)
+- Gold labels: the human labeled all 306 rows on 2026-11-21 (`docs/agent-runs/phase-05/human-gate.md`, "Final state"). The model labels were superseded and are not used. The labelers did not see matcher scores, decisions or strata (Phase 5 leakage checks, `LeakageSpec`). The gold file is pinned by hash (`dab52323...`) and is read, never written.
+- Usable base: 179 rows (142 same, 37 different). The 127 `unsure` rows are excluded by the evaluator (`GoldVerification.usable`). The run prints the counts, and `derived/summary.md` cites the raw line.
+- Split and thresholds: the evaluator splits 50/50, clustered by work group, with the fixed seed 20261121 (dev 86 and test 93 in Phase 5). It chooses the researcher accept/review thresholds on the DEV part only (`Sensitivity.chooseOnDev(devR, ...)`). The TEST headline is computed once, at those thresholds. This experiment passes no threshold, seed, weight or split argument, and it changes nothing in `modules/**` or the config.
+- DEV and TEST are reported as separate rows (`part` column). The TEST sensitivity grid is printed by the evaluator as analysis only. It is shown as `test-grid`, a consistency check, and it is never used to choose anything.
+- Limits, carried as found: the evaluator prints DEV results only for researchers and only in the strict view. Work resolution has no tuned thresholds and no DEV view. The queue is stratified and was partly sampled using matcher state (Phase 5 gate, sampling-bias caveat), so the rates are not population estimates.
+
+### Group 2 (graph)
+- The fixture is a hand-written synthetic input defined in `PipelineSpec.scala`. It was not drawn from or tuned on any pipeline output.
+- `expected.tsv` is derived by hand from the fixture definition and the meaning of each measure (`derivation.md`). It is not read from any pipeline run. The derivation discloses that the spec's own hand-computed assertions were read first, and it lists where they overlap (they agree).
+- There is no split and no parameter choice. The pipeline runs with the committed provisional configuration, pinned by hash.
+- A disagreement is reported as MISMATCH. The expected file is never edited to make a run pass.
+
+## Requested hook (group 2, owner spark-engineer)
+
+The fixture exists only as code inside `PipelineSpec` (private `writeFixture`), so no input files exist
+for `scholarchain.spark.Main`. Group 2 needs, in `modules/spark` (Test scope is enough):
+1. A fixture writer main: `<class> --out <dir>`. It writes the default fixture (`FixtureOpts()`) as `<dir>/teams/{authorPaper,pair}`, `<dir>/ingest/{work,mention,venue,institution,link}` and `<dir>/er/{researcherCluster,workCluster,researcherDecision}` (the layout `Main` reads). It also writes `<dir>/labels.tsv` (`label<TAB>researcherId`, one line per person Ann, Bob, Cy, Dee, Eve, Fay, Gus1, Gus2, from the fixture's `canonical(who)`). Ideally `PipelineSpec` uses the same code, so there is one fixture.
+2. Optional, for the edge and node checks: a table dumper main, `<class> --run <pipeline run dir> --out <file>`. It writes the lines `edge<TAB>window<TAB>a<TAB>b<TAB>jointPublicationCount<TAB>firstCollaborationYear<TAB>lastCollaborationYear` (from `edges_coauthored`) and `node<TAB>window<TAB>researcherId<TAB>c_r<TAB>coreness<TAB>componentSize` (from `researcher_metrics`). Without it, the 30 edge and node checks (13 edges, 17 nodes) are reported NOT_COMPARED.

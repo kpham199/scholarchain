@@ -1,0 +1,175 @@
+==> STEP preflight
+    working tree has uncommitted changes (--allow-dirty): tag 3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty, deployable=false
+    commit 3ca528f3b33a52bc7e28258de1936357bb6dec86
+    tag 3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty
+    record directory /tmp/claude/34076d5e59219357/d822baaf-cb8d-47f8-9e13-dcd794612098/scratchpad/package/3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty-20261127T095401Z
+    docker: skipped by --skip-image
+==> STEP sbt-build (packageJobs services/Docker/stage storage/Docker/stage)
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] compiling 1 Scala source to C:\Users\kalvi\scholarchain\project\target\scala-2.12\sbt-1.0\classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] 23 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: C:\Users\kalvi\scholarchain\modules\hadoop\target\scala-3.3.9\scholarchain-hadoop-job.jar
+[info] Jar hash: a6799973b0f02cf6c518f01a31f53b957659aed9
+[success] Total time: 4 s, completed Nov 27, 2026, 3:54:28 AM
+[warn] multiple main classes detected: run 'show discoveredMainClasses' to see the list
+[info] 8 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: C:\Users\kalvi\scholarchain\modules\spark\target\scala-3.3.9\scholarchain-spark-job.jar
+[info] Jar hash: 8edcee2989d97ab52cbb9b8818961fad65d2f8a5
+[success] Total time: 3 s, completed Nov 27, 2026, 3:54:31 AM
+[info] Wrote C:\Users\kalvi\scholarchain\modules\services\target\scala-3.3.9\services_3-0.1.0-SNAPSHOT.pom
+[info] Wrote C:\Users\kalvi\scholarchain\modules\core\target\scala-3.3.9\core_3-0.1.0-SNAPSHOT.pom
+[info] Wrote C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\storage_3-0.1.0-SNAPSHOT.pom
+[info] Wrote C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\rag_3-0.1.0-SNAPSHOT.pom
+[info] Main Scala API documentation to C:\Users\kalvi\scholarchain\modules\rag\target\scala-3.3.9\api...
+[warn] -- Warning: modules\rag\src\main\scala\Verification.scala:528:6 ----------------
+[warn] 528 |  def coreText(v: VerifiedClaim, b: Option[RagBundle]): String = v.verdict match
+[warn]     |      ^
+[warn]     |      Couldn't resolve a member for the given link query: AnswerClaim
+[warn] -- Warning: modules\rag\src\main\scala\Render.scala:16:5 -----------------------
+[warn] 16 |enum DocKind(val wire: String, val index: VectorIndexKind, val summaryKind: Option[SummaryKind]):
+[warn]    |     ^
+[warn]    |     Couldn't resolve a member for the given link query: SummaryKind
+[warn] -- Warning: modules\rag\src\main\scala\StorageBridges.scala:29:12 --------------
+[warn] 29 |final class DynamoAuditSink(store: DynamoAuditStore) extends AuditSink:
+[warn]    |            ^
+[warn]    |    Couldn't resolve a member for the given link query: DynamoAuditStore
+[warn] -- Warning: modules\rag\src\main\scala\StorageBridges.scala:69:6 ---------------
+[warn] 69 |  def fromSettings(
+[warn]    |      ^
+[warn]    |  Couldn't resolve a member for the given link query: AuditTableSettings
+[warn] -- Warning: modules\rag\src\main\scala\StorageBridges.scala:105:12 -------------
+[warn] 105 |final class GraphResearcherDirectory(reader: GraphReader, runId: RunId, rowLimit: Int)
+[warn]     |            ^
+[warn]     |Couldn't resolve a member for the given link query: ResearcherNames.lookup
+[warn] -- Warning: modules\rag\src\main\scala\StorageBridges.scala:147:6 --------------
+[warn] 147 |  def apply(reader: GraphReader, runId: RunId, neptune: NeptuneSettings): GraphResearcherDirectory =
+[warn]     |      ^
+[warn]     |Couldn't resolve a member for the given link query: NeptuneSettings.resultRowLimit
+[warn] -- Warning: modules\rag\src\main\scala\GraphAccess.scala:27:7 ------------------
+[warn] 27 |object GraphTemplateIds:
+[warn]    |       ^
+[warn]    |       Couldn't resolve a member for the given link query: QueryTemplate
+[warn] -- Warning: modules\rag\src\main\scala\Render.scala:53:17 ----------------------
+[warn] 53 |final case class InputRun(runId: RunId, provenance: Provenance, sourceIds: List[String]):
+[warn]    |                 ^
+[warn]    |          Couldn't resolve a member for the given link query: Provenance
+[warn] -- Warning: modules\rag\src\main\scala\Planner.scala:119:5 ---------------------
+[warn] 119 |enum PlanOp(
+[warn]     |     ^
+[warn]     |     Couldn't resolve a member for the given link query: QueryTemplate
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:76:6 ----------------------
+[warn] 76 |  def toCore(
+[warn]    |      ^
+[warn]    |      Couldn't resolve a member for the given link query: AnswerResponse
+[warn] -- Warning: modules\rag\src\main\scala\Evidence.scala:167:6 --------------------
+[warn] 167 |  def toCore(p: Provenance): Either[List[ValidationError], EvidenceBundle] =
+[warn]     |      ^
+[warn]     |    Couldn't resolve a member for the given link query: EvidenceBundle
+[warn] -- Warning: modules\rag\src\main\scala\Planner.scala:265:6 ---------------------
+[warn] 265 |  def toCore(provenance: Provenance): Either[List[ValidationError], QueryPlan] =
+[warn]     |      ^
+[warn]     |      Couldn't resolve a member for the given link query: QueryPlan
+[warn] -- Warning: modules\rag\src\main\scala\Retrieval.scala:239:12 ------------------
+[warn] 239 |final class RetrievalRetry(
+[warn]     |            ^
+[warn]     |Couldn't resolve a member for the given link query: StoreFailure.isRetryable
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:125:17 --------------------
+[warn] 125 |final case class RuntimeConfig private (
+[warn]     |                 ^
+[warn]     |   Couldn't resolve a member for the given link query: NeptuneSettings
+[warn] -- Warning: modules\rag\src\main\scala\Runtime.scala:141:6 ---------------------
+[warn] 141 |  def fromSettings(
+[warn]     |      ^
+[warn]     |   Couldn't resolve a member for the given link query: NeptuneSettings
+[warn] -- Warning: modules\rag\src\main\scala\Retrieval.scala:298:12 ------------------
+[warn] 298 |final class SemanticRetriever(
+[warn]     |            ^
+[warn]     |   Couldn't resolve a member for the given link query: StorageSettings
+[warn] -- Warning: modules\rag\src\main\scala\Permission.scala:160:5 ------------------
+[warn] 160 |enum TextPermission:
+[warn]     |     ^
+[warn]     |     Couldn't resolve a member for the given link query: Unknown
+[warn] -- Warning: modules\rag\src\main\scala\Verification.scala:9:5 ------------------
+[warn] 9 |enum Verdict(val wire: String):
+[warn]   |     ^
+[warn]   |    Couldn't resolve a member for the given link query: VerificationStatus
+[info] Main Scala API documentation successful.
+[warn] [1] sbt-native-packager wasn't able to identify the docker version. Some features may not be enabled
+[warn] sbt-native packager tries to parse the `docker version` output. This can fail if
+[warn] 
+[warn]   - the output has changed:
+[warn]     $ docker version --format '{{.Server.APIVersion}}'
+[warn] 
+[warn]   - no `docker` executable is available
+[warn]     $ which docker
+[warn] 
+[warn]   - you have not the required privileges to run `docker`
+[warn] 
+[warn] You can display the parsed docker version in the sbt console with:
+[warn] 
+[warn]   sbt:your-project> show dockerApiVersion
+[warn] 
+[warn] As a last resort you could hard code the docker version, but it's not recommended!!
+[warn] 
+[warn]   import com.typesafe.sbt.packager.docker.DockerApiVersion
+[warn]   dockerApiVersion := Some(DockerApiVersion(1, 40))
+[warn]           
+[success] All package validations passed
+[success] Total time: 16 s, completed Nov 27, 2026, 3:54:47 AM
+[info] Wrote C:\Users\kalvi\scholarchain\modules\storage\target\scala-3.3.9\storage_3-0.1.0-SNAPSHOT.pom
+[info] Wrote C:\Users\kalvi\scholarchain\modules\core\target\scala-3.3.9\core_3-0.1.0-SNAPSHOT.pom
+[warn] [1] There are no exposed ports for your docker image
+[warn]  Configure the `dockerExposedPorts` or `dockerExposedUdpPorts` setting. E.g.
+[warn] 
+[warn]  // standard tcp ports
+[warn]  dockerExposedPorts ++= Seq(9000, 9001)
+[warn] 
+[warn]  // for udp ports
+[warn]  dockerExposedUdpPorts += 4444
+[warn]           
+[warn] [2] sbt-native-packager wasn't able to identify the docker version. Some features may not be enabled
+[warn] sbt-native packager tries to parse the `docker version` output. This can fail if
+[warn] 
+[warn]   - the output has changed:
+[warn]     $ docker version --format '{{.Server.APIVersion}}'
+[warn] 
+[warn]   - no `docker` executable is available
+[warn]     $ which docker
+[warn] 
+[warn]   - you have not the required privileges to run `docker`
+[warn] 
+[warn] You can display the parsed docker version in the sbt console with:
+[warn] 
+[warn]   sbt:your-project> show dockerApiVersion
+[warn] 
+[warn] As a last resort you could hard code the docker version, but it's not recommended!!
+[warn] 
+[warn]   import com.typesafe.sbt.packager.docker.DockerApiVersion
+[warn]   dockerApiVersion := Some(DockerApiVersion(1, 40))
+[warn]           
+[success] All package validations passed
+[success] Total time: 1 s, completed Nov 27, 2026, 3:54:48 AM
+==> CHECK sbt-build PASS packageJobs services/Docker/stage storage/Docker/stage
+==> STEP jars
+==> CHECK jar-hadoop PASS scholarchain-hadoop-job.jar sha256=1b538931c5d077306f545a43dd9643afdb55239df2b837b68087a08e79c17a9c bytes=12025573
+==> CHECK jar-spark PASS scholarchain-spark-job.jar sha256=75741913253e489cf83ed3064104e06d754328139976b278382c09118d6d2183 bytes=11356744
+==> STEP image-context
+==> CHECK image-context-query-api PASS modules/services/target/docker/stage files=67 context_sha256=7d6a8e1afc168bb4c15f185de7ab7ecba3cbc6c3be62b20f0c82c819ec440574
+==> CHECK image-context-loader PASS modules/storage/target/docker/stage files=63 context_sha256=6a5b91bfa395e5d41c81c0eeac95428165d379265ed0d46913fa6ac72056adff
+==> STEP dockerfile
+==> CHECK dockerfile-query-api PASS ENTRYPOINT ["/opt/docker/bin/query-api"]; CMD []; USER 1001:0
+==> CHECK dockerfile-loader PASS ENTRYPOINT ["/opt/docker/bin/loader", "--"]; CMD []; USER 1001:0
+==> STEP loader-args
+==> CHECK loader-args PASS LoaderMain received all 13 arguments verbatim (incl. -h -d -D -main -J -- 'a b' ''); JVM options: -XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=70.0 -XX:+ExitOnOutOfMemoryError
+==> STEP image
+==> CHECK image-query-api SKIP UNVERIFIED: skipped by --skip-image
+==> CHECK image-loader SKIP UNVERIFIED: skipped by --skip-image
+==> STEP record
+==> CHECK record PASS /tmp/claude/34076d5e59219357/d822baaf-cb8d-47f8-9e13-dcd794612098/scratchpad/package/3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty-20261127T095401Z/package-record.json
+==> RESULT packaged tag 3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty (jars PASS, image UNVERIFIED) record /tmp/claude/34076d5e59219357/d822baaf-cb8d-47f8-9e13-dcd794612098/scratchpad/package/3ca528f3b33a52bc7e28258de1936357bb6dec86-dirty-20261127T095401Z
+rc=0

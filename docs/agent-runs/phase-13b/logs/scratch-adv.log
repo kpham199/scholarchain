@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] AdversarialGraphReadSpec:
+[info] - write-clause guard: case, comment and whitespace tricks are still detected
+[info] - every closed template is read-only and contains no literal into which a value could fall
+[info] - a parameter value containing Cypher stays a parameter and never enters the query
+[info] - the caller cannot set or override the row limit under any key spelling
+[info] - the row limit is enforced on the result even when the port ignores LIMIT
+[info] - the reader endpoint can never be the writer endpoint
+[info] - Phase 13b: non-object rows never hide a truncated result from read() callers
+[info] Run completed in 2 seconds, 82 milliseconds.
+[info] Total number of tests run: 7
+[info] Suites: completed 1, aborted 0
+[info] Tests: succeeded 7, failed 0, canceled 0, ignored 0, pending 0
+[info] All tests passed.
+[success] Total time: 6 s, completed Nov 27, 2026, 4:23:38 AM
