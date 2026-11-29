@@ -1,0 +1,39 @@
+{
+  "recordType": "scholarchain-experiment-run",
+  "experimentId": "phase16-graph-fixture",
+  "runId": "phase16-graph-fixture-20261129T010100Z-4ac92490de77",
+  "commit": "4ac92490de7793a7ee24acc874a77379e28718b5",
+  "approvedCommit": "4ff7883f59d7fd6df876f4b13ce04572ae74f57f",
+  "treeDirty": false,
+  "treeStatus": "",
+  "environment": "local",
+  "region": "none (local run)",
+  "runner": "local-script",
+  "manifest": "experiments/phase16-graph-fixture/manifest.txt",
+  "manifestSha256": "c48516d2e0af43a8cbc198cd3d07a67ea7f4d14c0f0886f2a220ae5a8926fd95",
+  "approvalRef": "docs/agent-runs/phase-16/human-gate.md",
+  "codeFile": "experiments/phase16-graph-fixture/run-graph-fixture.sh",
+  "codeFileSha256": "fa55828402271df431b568afddf6c88d14fe0acdcffe2e42548bff7abaee305c",
+  "datasetType": "repo-file",
+  "datasetId": "modules/spark/src/test/scala/PipelineFixture.scala",
+  "datasetSha256": "8238a1084f2167a0be000269beed9f2f7fd3509314be73cc9beff47a13f9b08a",
+  "datasetVersion": "pipeline-fixture-default-8238a108",
+  "resourceLimits": {
+    "maxRuntimeMinutes": 45,
+    "maxCostUsd": 0,
+    "maxCostEnforced": false,
+    "description": "local machine only; one sbt JVM at a time; local Spark, 2 partitions; Coursier offline; no network, no AWS"
+  },
+  "resultsUse": "exploratory",
+  "conditionsRef": "",
+  "startedAtUtc": "2026-11-29T01:01:01Z",
+  "endedAtUtc": "2026-11-29T01:02:04Z",
+  "exitStatus": 1,
+  "status": "FAILED",
+  "metricsLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T010100Z-4ac92490de77/derived/summary.md",
+  "outputs": { "runDir": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T010100Z-4ac92490de77", "log": "run.log", "pipelineRecords": "pipeline/" },
+  "reminders": [
+    "Phase 11 gate condition 1: semantic (description) claims are not shown to users in a live deployment until R-1, RR2-F1 and RR2-F2 are fixed",
+    "Phase 11 gate condition 6: fake-backed results stay labelled UNVERIFIED against the real services"
+  ]
+}
