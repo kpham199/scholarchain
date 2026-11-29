@@ -93,6 +93,39 @@ Written by the orchestrator (Claude Code main session), started 2026-11-28, unde
 - Review: CHANGES-REQUIRED (4 MINOR, 5 NIT) -> APPROVE-RECOMMENDED.
 - Stage: `git add scripts/ infra/terraform/environments/dev.emr-bounded.tfvars.example load-tests/`
 
+### O4: run-prep.ps1 step 4 Neptune version bug (infra-engineer; code-reviewer 1 round)
+
+- Cause: the old line piped the `aws neptune describe-db-engine-versions` JSON array through `ConvertFrom-Json`; in PowerShell 5.1 the array arrives as one object, so every entry read as empty and the "no Neptune engine version" FAIL fired. Quoting was not the cause.
+- Fix: fetch with `--output json` and no `--query`, parse with `ConvertFrom-Json -InputObject`, select numerically with `[version]`. Default is the highest 1.4.x (`1.4.8.1` / `neptune1.4`), never 1.5.x. New `-NeptuneEngineVersion`; it must exist in the returned list. The `describe-secret` `--query` projection was removed the same way. `scripts/deploy/run-prep.ps1` sha256 `32ec04fc…d5e1`; new offline test `scripts/deploy/test-run-prep-neptune.ps1` 19 passed, 0 failed (Windows PowerShell 5.1, rerun by the orchestrator); parse errors 0.
+- Review: APPROVE-RECOMMENDED. Open MINOR (not fixed): an empty `DBEngineVersions` list gives a misleading message; a kept tfvars Neptune pair is not re-validated; a dry run cannot rehearse a version outside its canned list; no test reproduces the old pitfall; the merge and kept-version branch has no test. Neither script is in `docs/agents.md` section 7.
+- Stage: `git add scripts/deploy/run-prep.ps1 scripts/deploy/test-run-prep-neptune.ps1 docs/agent-runs/phase-17/progress.md`
+
+### O1: overnight task 1, one-shot prep script (infra-engineer; code-reviewer 2 rounds; NOT RUN)
+
+- Written: `scripts/deploy/run-prep.ps1` (1,511 lines, sha256 `d4e0e057…`, parse check 0 errors). It is under `scripts/deploy/` because `scripts/prep/` has no owner (`docs/agents.md` s3, s6). It runs steps 1 to 7a of `prep-commands.md` with fail-fast checks, redacts every log, reads the keys only from the environment, refuses under an agent or on a dirty `infra/terraform`, and contains no apply or destroy text. Switches: `-DryRun -Force -SkipProbe -ReuseExistingSecrets -StartAt -Only -EmbeddingModelId -EmbeddingDimensions -GenerationModelId`.
+- Finding: `scholarchain-defaults.json` has no embedding model, no embedding dimensions and no generation model. The script therefore refuses without `-EmbeddingModelId` and `-EmbeddingDimensions`, and it warns when `-GenerationModelId` is missing. It never guesses.
+- Review: CHANGES-REQUIRED twice (round 1: 2 MAJOR, 7 MINOR; round 2: 1 MAJOR, 2 MINOR; no secret leak found) -> all fixed. The last fixes were verified by the orchestrator (hash, parse, no apply text) but not re-reviewed.
+- Not run. The orchestrator did a parse-only check. UNVERIFIED: the Add-Type C# on PowerShell 5.1, Git Bash from .NET, the merge and `-StartAt` paths. `-DryRun` first.
+- Stage: `git add scripts/deploy/run-prep.ps1 docs/agent-runs/phase-17/progress.md docs/agent-runs/phase-17/needs-human.md`
+
+### O2: overnight task 2, first local docker build (orchestrator; no push, no AWS)
+
+- Docker Desktop server 29.9.3. At HEAD `b1f1055`, `sbt -batch -no-colors services/Docker/stage storage/Docker/stage` passed (rc 0, 34 s of sbt time, no `[error]`, 08:40-08:45Z). The only warn is "no exposed ports" for the loader, which is expected.
+- `docker build` of both images passed (rc 0). The first query-api build wrote its result only to the build cache ("No output specified with docker-container driver"), so no image was loaded; a rerun of the same command loaded it (builders afterwards: `default` and `desktop-linux`, both `docker` driver). Cause not diagnosed. If `deploy.sh build-push` ever prints that warning, no image exists to push.
+- Contract check (`deploy.sh:139-159`) matches on both images: query-api Entrypoint `["/opt/docker/bin/query-api"]`, User `1001:0`, port `8080/tcp`, Cmd null, revision label = HEAD; loader Entrypoint `["/opt/docker/bin/loader","--"]`, User `1001:0`, no ports, Cmd null, revision label = HEAD. There are no differences from the contract. Image sizes: 603 MB and 597 MB, amd64.
+- Not pushed. Local tags: `scholarchain-query-api:prep-b1f10558612d` and `scholarchain-loader:prep-b1f10558612d`. Redacted logs: `docs/agent-runs/phase-17/logs/task2-*.txt` (the user profile path and user name are masked; a leak scan found none).
+- Stage: `git add docs/agent-runs/phase-17/logs/task2-sbt-docker-stage.txt docs/agent-runs/phase-17/logs/task2-docker-build-query-api-attempt1.txt docs/agent-runs/phase-17/logs/task2-docker-build-query-api-attempt2.txt docs/agent-runs/phase-17/logs/task2-docker-build-loader.txt docs/agent-runs/phase-17/logs/task2-inspect-query-api.json.txt docs/agent-runs/phase-17/logs/task2-inspect-loader.json.txt docs/agent-runs/phase-17/progress.md`
+
+### O3: overnight task 3, graph-fixture rerun (orchestrator): REFUSED, nothing ran
+
+- Memory state before: free physical 4,972 MB; free virtual (commit) 10,865 MB; pagefile allocated 41,305 MB, in use 5,647 MB, peak 7,480 MB; no java process; C: 341 GB free. The commit space is higher than at attempt 4.
+- Command: the approved one, with the hash read from `human-gate.md:10` (`b69b5576…`). The runner exited 3: `FAIL experiment refused: 2 check(s) failed; nothing was run`. Every other check passed, including the manifest hash, the signed approval and `script_sha256`.
+- Failed check 1, `field-approved_commit`: 38 files differ between `approved_commit` 94cc5d7 and HEAD `b1f1055`. They are the evidence you committed under `docs/agent-runs/`.
+- Failed check 2, `tree-approved-code`: a tracked modification, ` M docs/agent-runs/phase-17/progress.md`, which is this session's own log. Logging each task in `progress.md` conflicts with the runner's clean-tree rule.
+- No new run directory exists. The earlier four records are untouched. Nothing was diagnosed or edited.
+- To run it: see `needs-human.md` item 18 (commit everything, set `approved_commit` to that HEAD, re-record the approval, commit only the manifest and gate, then run with nothing else modified).
+- Stage: `git add docs/agent-runs/phase-17/progress.md`
+
 ### F7: preparation commands for tonight (documentation-engineer; code-reviewer 1 round, fixes applied, not re-reviewed)
 
 - Written: `docs/agent-runs/phase-17/prep-commands.md` (8 steps: key variable names, Voyage host, state bucket and backend, the local tfvars file, three secrets, the plan script and its checksum, EMR label and `test-state`, first docker build). Every command is for the human to run; no key value is in the file.
