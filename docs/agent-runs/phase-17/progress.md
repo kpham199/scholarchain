@@ -93,6 +93,13 @@ Written by the orchestrator (Claude Code main session), started 2026-11-28, unde
 - Review: CHANGES-REQUIRED (4 MINOR, 5 NIT) -> APPROVE-RECOMMENDED.
 - Stage: `git add scripts/ infra/terraform/environments/dev.emr-bounded.tfvars.example load-tests/`
 
+### F7: preparation commands for tonight (documentation-engineer; code-reviewer 1 round, fixes applied, not re-reviewed)
+
+- Written: `docs/agent-runs/phase-17/prep-commands.md` (8 steps: key variable names, Voyage host, state bucket and backend, the local tfvars file, three secrets, the plan script and its checksum, EMR label and `test-state`, first docker build). Every command is for the human to run; no key value is in the file.
+- Findings: the key names match what the code reads, but no repo script reads them on the human's machine (only the containers, from Secrets Manager). The Voyage host is allowlisted to `api.voyageai.com` in code. Terraform creates no secrets, so they can pre-exist (pay-per-secret, INFERRED). The backend uses `use_lockfile`, so there is no lock table.
+- Review: CHANGES-REQUIRED (2 MAJOR: wrong step number in the safety note; bearer token not saved) -> all fixed by the author; the orchestrator checked the headings and found no key-like string. Not re-reviewed.
+- Stage: `git add docs/agent-runs/phase-17/prep-commands.md docs/agent-runs/phase-17/progress.md`
+
 ### F6: graph-fixture run 1 failed; MSYS path-conversion fix (experiment-engineer; code-reviewer 1 round)
 
 - Run 1 of the approved Group 2 experiment failed at the fixture-writer step (exit 1, about 86 s; no run 2, no counts). The failed record is filed in `docs/agent-runs/phase-16/graph-fixture-runs/`. Cause: Git Bash rewrote the sbt command argument that contains a `C:/` path, turning `sparkAnalytics/Test/runMain` into backslashes.
