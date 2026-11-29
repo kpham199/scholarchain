@@ -2,7 +2,7 @@
 
 # ScholarChain final report
 
-**Status: DRAFT, written from evidence on 2026-11-29, not reviewed.** Written by documentation-engineer at the human's order. No command was run while writing it (no shell tool). Every number below cites the file it comes from. At the time of writing, git status listed only three modified `scripts/deploy/*.ps1` files and no untracked file, so the cited files are in the working tree at HEAD `08aeb29`; two cited logs are git-ignored and are marked where used. Anything not in a file is marked `UNVERIFIED` or `TODO (human, live AWS)`. A result that was not run is never described as passed.
+**Status: DRAFT, written from evidence on 2026-11-29, not reviewed.** Written by documentation-engineer at the human's order. No command was run while writing it (no shell tool). Every number below cites the file it comes from. This is the state as of the time of writing (2026-11-29, before the final check); the cited files were checked in the working tree. Two cited logs are git-ignored and are marked where used. Anything not in a file is marked `UNVERIFIED` or `TODO (human, live AWS)`. A result that was not run is never described as passed.
 
 Paths are relative to the repository root. `phase-NN` means `docs/agent-runs/phase-NN`.
 
@@ -97,7 +97,7 @@ Status words come from `docs/deliverables.md:19-30`. "EXISTS" means the artifact
 | D12 | Terraform | `infra/terraform/**` | PARTIAL: plan-only, never applied | Security-scan results MISSING: scanners not available (`phase-12/human-gate.md:118`, cited at `docs/deliverables.md:30`) |
 | D13 | Reproducibility scripts | `scripts/reproduce/**` | PARTIAL | `bounded-emr-steps.json` holds 14 `{{UNVERIFIED_...}}` placeholders and is blocked by B1-B6 (`docs/results.md:171-172`) |
 
-Test evidence: the Windows fresh-clone `sbt check` shows 10 `Tests:` lines totalling 2,183 succeeded, 0 failed, 2 canceled, 7 ignored, 4 pending (`phase-17/fresh-clone-rehearsal.md:21`). The 2 canceled tests were not investigated (`fresh-clone-rehearsal.md:28`). An earlier full `sbt check` on 2026-11-27 ended `[success] Total time: 1215 s` (`docs/results.md:245`).
+Test evidence: the Windows fresh-clone `sbt check` shows 10 `Tests:` lines totalling 2,183 succeeded, 0 failed, 2 canceled, 7 ignored, 4 pending (`phase-17/fresh-clone-rehearsal.md:21`). The 2 canceled tests were not investigated (`fresh-clone-rehearsal.md:28`). The later `sbt clean check` at the final stage also passed: rc 0, 23 min 13 s, 2,183 tests succeeded, 0 failed, 2 canceled, 7 ignored, 4 pending (`phase-17/final-check.md` section 2, lines 26-27). An earlier full `sbt check` on 2026-11-27 ended `[success] Total time: 1215 s` (`docs/results.md:245`).
 
 Docker: at HEAD `b1f1055` the first local `docker build` of both images (`query-api`, `loader`) passed, and `docker image inspect` matched the image contract on entrypoint, user `1001:0`, port 8080 for `query-api` only, no default arguments and a revision label equal to HEAD. Nothing was pushed (`phase-17/overnight-report.md:5`; logs `phase-17/logs/task2-*.txt`). The first `query-api` build wrote only to the build cache and loaded no image; the identical command run again loaded it. The cause is not diagnosed (`needs-human.md:102`).
 
@@ -248,7 +248,7 @@ Four attempts, filed under `phase-16/graph-fixture-runs/` (mapping in its `READM
 | Attempt | Directory | Result | Source |
 |---|---|---|---|
 | 1 | `run1-FAILED-*` | FAILED at the fixture writer, exit 1, about 86 s: sbt received backslashes and answered `Not a valid command: sparkAnalytics` (Git Bash path conversion) | `README.txt:1-2,7` |
-| 2 | `run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76` | **SUCCEEDED**, 456 s, **82 of 82 checks MATCH** | `README.txt:8`; `needs-human.md:95`; `run2-SUCCEEDED-*/derived/summary.md:9` |
+| 2 | `run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76` | **SUCCEEDED**, 456 s per the run notes (446 s per `run-record.json` timestamps; 10 s difference unexplained), **82 of 82 checks MATCH** | `README.txt:8`; `needs-human.md:95`; `run2-SUCCEEDED-*/derived/summary.md:9` |
 | 3 | `run3-TIMED_OUT-*` | TIMED_OUT at the 45-minute limit, exit 124, no derived tables; the cause is not diagnosed | `README.txt:9`; `needs-human.md:97` |
 | 4 | `run4-FAILED-*` | FAILED, exit 1, 212 s: the pipeline JVM aborted with "The paging file is too small for this operation to complete (DOS error 1455)"; not diagnosed | `README.txt:10`; `needs-human.md:98` |
 
@@ -258,7 +258,7 @@ Caveats, from the same file (`summary.md:20-24`): the expected values were deriv
 
 **The byte-identical second run is still open.** Attempt 2 is the only completed run, so no byte-identical comparison exists (`needs-human.md:98`). Attempt 5 was refused by the runner's approval-drift check and did not run (`needs-human.md:99`).
 
-The repository README still describes G2's `results.md` entry as predating this run (`README.md:344`): `docs/results.md:146-155` says "BUILT NOT RUN" for G2 and is stale. This report follows the run record.
+Run time: the run notes give 456 s; `run-record.json` gives 03:54:25Z to 04:01:51Z, which is 446 s. The 10 s difference is unexplained (as `docs/results.md` records).
 
 ### G7: clean checkout build (Windows only)
 
@@ -426,7 +426,7 @@ The ten numbers a reader is most likely to rely on.
 |---|---|---|
 | 1 | First plan: `add=130 change=0 delete=0 replace=0`, destructive 0, safety-reducing 0, security-change 40 | `docs/agent-runs/phase-17/logs/plan-checksum.txt:1` |
 | 2 | Plan sha256 `a6c0bec4...d946` at HEAD `eaba60fe4dab` | `docs/agent-runs/phase-17/logs/plan-checksum.txt:1` |
-| 3 | Graph fixture attempt 2: 82 of 82 checks MATCH, 456 s | `docs/agent-runs/phase-16/graph-fixture-runs/run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76/derived/summary.md:9`; `.../README.txt:8` |
+| 3 | Graph fixture attempt 2: 82 of 82 checks MATCH, 456 s per run notes (446 s per `run-record.json`; unexplained) | `docs/agent-runs/phase-16/graph-fixture-runs/run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76/derived/summary.md:9`; `.../README.txt:8` |
 | 4 | Windows clean build: 2,183 tests succeeded, 0 failed, `RESULT PASS`, rc 0 | `docs/agent-runs/phase-17/fresh-clone-rehearsal.md:7,21`; `.../logs/fresh-clone-check.log:6511-6513` |
 | 5 | G1 ER TEST researcher decided: P 1.000, R 0.976, F1 0.988; strict R 0.741 (Phase 11b re-baseline; Phase 5 strict R was 0.833) | `docs/results.md:83-84,124-128`; `phase-16/er-gold-runs/phase16-er-gold-20261128T145203Z-3403d111bdeb/derived/summary.csv:2-3` |
 | 6 | G1 gold set: 306 rows, 142 same, 37 different, 127 unsure; split DEV 86, TEST 93 | `docs/results.md:69-71` (from `.../raw/evaluation-raw.txt:7-8`) |

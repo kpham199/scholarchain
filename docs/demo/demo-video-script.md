@@ -23,7 +23,7 @@ Before recording:
 | 12 | 6:35 | 0:50 | `cat load-tests/experiment-d/runs/<run id>/derived/summary.md` | p50/p95/p99 at concurrency 1 and 10, error classes (only if the A8 branch keeps the query phase); scale burst and idle per minute. The human's collector writes to the default `<run dir>/derived` | **PENDING (Sunday)**, B12-B13a |
 | 13 | 7:25 | 0:45 | `jq '.ScalingActivities[] \| {StartTime, StatusCode, Description}' <collector out>/raw/autoscaling-scaling-activities.json` | desired count 1 -> 3 -> 1 with UTC times (if it happened) | **PENDING (Sunday)**, B13b. JSON field names are the AWS CLI's, INFERRED |
 | 14 | 8:10 | 0:30 | saved output of `terraform -chdir=infra/terraform output -json ingress_dns_name` and the `describe-scalable-targets` check | `null`; min 1, max 1: the window is closed | **PENDING (Sunday)**, B15 |
-| 15 | 8:40 | 0:30 | `sed -n '1,25p' docs/results.md` | status at a glance: what was measured (G1 two runs; G2 one run, 82 of 82 MATCH, second run open; both exploratory); built but not run (Exp A local, D, F, G4); not run (Exp A on EMR, which is denied by an organization policy, B, C, E; G3). Say: nothing is pushed or applied; the first Terraform plan exists, with no apply | exists (update after Sunday) |
+| 15 | 8:40 | 0:30 | `sed -n '1,40p' docs/results.md` | status at a glance: what was measured (G1 two runs; G2 one run, 82 of 82 MATCH, second run open; both exploratory); built but not run (Exp A local, D, F, G4); not run (Exp A on EMR, which is denied by an organization policy, B, C, E; G3). Say: nothing is pushed or applied; the first Terraform plan exists, with no apply | exists (update after Sunday) |
 
 Total: 9 min 10 s. In shot 13, type a plain `|` (the `\|` only escapes the table).
 
