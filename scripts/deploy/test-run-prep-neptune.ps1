@@ -77,7 +77,7 @@ $trap = @(ConvertFrom-NeptuneVersionJson (New-Json @((New-Entry '1.4.8.1' 'neptu
 $s = Select-NeptuneEngineVersion -Items $trap
 Check 'numeric order: 1.4.10.0 beats 1.4.8.1 (string order trap)' ($s.Version -ceq '1.4.10.0')
 
-Expect-Throw 'empty list fails clearly' { Select-NeptuneEngineVersion -Items @() } 'no Neptune engine version on the 1\.4\.x line'
+Expect-Throw 'empty list fails clearly' { Select-NeptuneEngineVersion -Items @() } 'returned no usable Neptune engine versions \(0 skipped as malformed\)'
 
 # dry run: no aws call, canned list goes through the real parse-and-select code
 $script:DryRun = $true

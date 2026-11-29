@@ -951,6 +951,7 @@ function Select-NeptuneEngineVersion {
   $sorted = @($cands.ToArray() | Sort-Object -Property Ver -Descending)
   $newest = (@($sorted | Select-Object -First 5 | ForEach-Object { $_.Version + ' ' + $_.Family }) -join '; ')
   if (-not $newest) { $newest = '(none usable)' }
+  if ($cands.Count -eq 0) { throw ('describe-db-engine-versions returned no usable Neptune engine versions (' + $skipped + ' skipped as malformed)') }
   $pick = $null
   if ($Requested) {
     $pick = @($sorted | Where-Object { $_.Version -ceq $Requested }) | Select-Object -First 1
@@ -1327,7 +1328,8 @@ function Get-CostlyCounts {
   $counts = @{}
   foreach ($a in @($Addresses)) {
     if (-not $seen.Add([string]$a)) { continue }
-    $cm = [regex]::Match([string]$a, '(aws_(?:nat_gateway|neptune_cluster_instance|neptune_cluster|lb|ecs_service|emr[a-z_]*|vpc_endpoint|eip|kms_key))\.[^.]+$')
+    $noIdx = ([string]$a) -replace '\[.*$', ''   # drop the count/for_each key (it may contain dots); dedup above used the full address
+    $cm = [regex]::Match($noIdx, '(aws_(?:nat_gateway|neptune_cluster_instance|neptune_cluster|lb|ecs_service|emr[a-z_]*|vpc_endpoint|eip|kms_key))\.[^.]+$')
     if ($cm.Success) { $k2 = $cm.Groups[1].Value; if ($counts.ContainsKey($k2)) { $counts[$k2]++ } else { $counts[$k2] = 1 } }
   }
   return $counts
@@ -1399,7 +1401,8 @@ function Step-Plan {
   Write-Log ('    DESTRUCTIVE lines: {0} (expected 0 on a first plan); SAFETY-REDUCING lines: {1} (expected 0)' -f $destructive, $safety)
   $byType = @{}
   foreach ($a in $secAddr) {
-    $tm = [regex]::Match([string]$a, '(aws_[a-z0-9_]+)\.[^.]+$')
+    $tAddr = ([string]$a) -replace '\[.*$', ''
+    $tm = [regex]::Match($tAddr, '(aws_[a-z0-9_]+)\.[^.]+$')
     $ty = 'other'
     if ($tm.Success) { $ty = $tm.Groups[1].Value }
     if ($byType.ContainsKey($ty)) { $byType[$ty]++ } else { $byType[$ty] = 1 }

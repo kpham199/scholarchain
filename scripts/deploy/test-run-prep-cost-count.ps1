@@ -55,6 +55,14 @@ $summaryRepeat = @(
   'Plan: 5 to add, 0 to change, 0 removed.',
   '  # aws_nat_gateway.main will be created'
 )
+$dotKeys = @(
+  '  # aws_vpc_endpoint.interface["ecr.api"] will be created',
+  '  + resource "aws_vpc_endpoint" "interface" {',
+  '    }',
+  '  # aws_vpc_endpoint.interface["ecr.dkr"] will be created',
+  '  + resource "aws_vpc_endpoint" "interface" {',
+  '    }'
+)
 $once = @($block + $summaryRepeat)
 $twice = @($once + $once)
 
@@ -75,6 +83,10 @@ $o2 = Get-CostlyCountsOld (Get-Created $twice)
 Check 'old logic on the single transcript over-counts nat gateway (2, fixture has one) so the fixture catches the bug' ($o1['aws_nat_gateway'] -eq 2)
 Check 'old logic on the doubled transcript over-counts nat gateway again (4)' ($o2['aws_nat_gateway'] -eq 4)
 
+$dk = Get-CostlyCounts (Get-Created @($dotKeys + $dotKeys))
+Check 'for_each keys containing dots (ecr.api, ecr.dkr) count as 2 vpc endpoints, doubled input too' ($dk['aws_vpc_endpoint'] -eq 2)
+$dkOld = Get-CostlyCountsOld (Get-Created $dotKeys)
+Check 'old logic misses dotted-key addresses entirely' (-not $dkOld.ContainsKey('aws_vpc_endpoint'))
 Check 'empty input gives no entries' ((Get-CostlyCounts @()).Count -eq 0)
 
 Write-Host ('RESULT: {0} passed, {1} failed' -f $pass, $fail)
