@@ -28,7 +28,7 @@ Abbreviations used for the two filed er-gold run directories:
 | Exp F: failure behaviour on fakes (behaviour only) | **BUILT NOT RUN** | `experiments/phase15-f-failure-behaviour/` (`manifest.txt:46` `approval: draft`) |
 | Exp F: dead-letter, recovery time, failure in the deployed system | **NOT RUN / NOT BUILT** | `spec-feasibility.md:37`; `phase15-f-failure-behaviour/manifest.txt:11-14` |
 | G1: entity resolution (gold set, local) | **DONE** (exploratory) | `RUN1`, `RUN2`; approval `docs/agent-runs/phase-16/human-gate.md:6` |
-| G2: graph correctness (fixture, local) | **BUILT NOT RUN** | `experiments/phase16-graph-fixture/` (`manifest.txt:50` `approval: draft`) |
+| G2: graph correctness (fixture, local) | **DONE** (exploratory; one successful run, 82 of 82 MATCH; byte-identical second run still open) | `docs/agent-runs/phase-16/graph-fixture-runs/run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76/` |
 | G3: retrieval metrics | **NOT RUN / NOT BUILT** | `spec-feasibility.md:38` |
 | G4: answer benchmark, fake-backed (FakeLlm, fake stores) | **BUILT NOT RUN** | `experiments/phase16-g4-answer-benchmark/` (`manifest.txt:49` `approval: draft`) |
 | G4: model answer quality and human ratings | **NOT RUN / NOT BUILT** | excluded (`spec-feasibility.md:39`; `phase16-g4-answer-benchmark/manifest.txt:12-14`) |
@@ -145,14 +145,18 @@ The evaluator prints DEV only for researchers and only in the strict view (`expe
 
 ## G2: graph correctness on the hand-checkable fixture
 
-**BUILT NOT RUN. No result exists.**
+**DONE (exploratory): one successful run, 82 of 82 checks MATCH. The byte-identical second run is still open.**
 
-- Directory: `experiments/phase16-graph-fixture/` (runner `run-graph-fixture.sh`, comparator `compare-graph.sh`, `expected.tsv`, `derivation.md`). The manifest is `approval: draft` (`manifest.txt:50`). No run directory exists under `experiments/phase16-graph-fixture/`.
-- What it would measure: MATCH / MISMATCH / MISSING / UNEXPECTED / NOT_COMPARED for 82 checks (52 counter, 13 edge, 17 node) on one synthetic fixture (`experiments/README.md:30`).
+- Directory: `experiments/phase16-graph-fixture/` (runner `run-graph-fixture.sh`, comparator `compare-graph.sh`, `expected.tsv`, `derivation.md`).
+- Run record: `RUN_G2 = docs/agent-runs/phase-16/graph-fixture-runs/run2-SUCCEEDED-phase16-graph-fixture-20261129T035424Z-81f1d9efee76/` (attempt 2 of the approved run; env local; commit `81f1d9efee76`, approved commit `94cc5d77ee47`; status SUCCEEDED, exit 0; `resultsUse: exploratory`; `RUN_G2/run-record.json:5-6,27,31-32`). Raw output: `RUN_G2/raw/`.
+- Result: MATCH 82, and no other row (`RUN_G2/derived/summary.md:7-15`). The checks are 52 counter, 13 edge and 17 node on one synthetic fixture (`RUN_G2/derived/summary.md:21`).
+- Duration: `graph-fixture-runs/README.txt:8` states 456 s. `run-record.json:29-30` gives start 03:54:25Z and end 04:01:51Z, which subtract to 446 s. The two do not agree; the 10 s difference is unexplained (owner: experiment-engineer).
+- Other attempts, filed and not discarded (`docs/agent-runs/phase-16/graph-fixture-runs/README.txt:6-10`): attempt 1 FAILED at the fixture writer, exit 1, because Git Bash path conversion mangled the sbt command; attempt 3 TIMED OUT at the 45-minute limit, exit 124, no derived tables; attempt 4 FAILED, exit 1, 212 s, JVM abort for insufficient memory (paging file too small, DOS error 1455), no derived tables. Directory names run1 to run4 are copy order, not the attempt counter (same file, line 6).
+- Open: the byte-identical second run (as done for G1) has not been made. Nothing in this section is a repeated result.
 - Self-test (test evidence, not a result): `experiments/phase16-graph-fixture/selftest/comparator-selftest-2026-11-28.txt`.
-- Caveat: the expected values are hand-derived by the same project, so a full MATCH shows only that the pipeline reproduces them on one small synthetic fixture (`experiments/README.md:30`).
+- Caveat: the expected values are hand-derived by the same project, and `derivation.md` discloses that the spark tests were read first. A full MATCH shows only that the pipeline reproduces them on one small synthetic fixture. It does not show correctness at scale, on real data, or that the derivation is free of error (`RUN_G2/derived/summary.md:20-24`). Results are exploratory, not reported.
 - Not covered: the rest of the G2 definition (sampled provenance audit and graph-wide referential-integrity, duplicate and orphan rates on a real graph; `spec-feasibility.md:16`) has no experiment.
-- To run it: commit, then the approval sequence (`experiments/README.md:54-62`).
+- To repeat it: a fresh `APPROVED-EXPERIMENT` hash if the manifest pin changed (`graph-fixture-runs/README.txt:4`), then the approval sequence (`experiments/README.md:54-62`).
 
 ## Experiment A: Hadoop and Spark baseline
 
