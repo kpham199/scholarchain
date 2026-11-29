@@ -1,0 +1,274 @@
+#0 building with "desktop-linux" instance using docker-container driver
+
+#1 [internal] booting buildkit
+#1 pulling image moby/buildkit:buildx-stable-1
+#1 pulling image moby/buildkit:buildx-stable-1 320.3s done
+#1 creating container buildx_buildkit_desktop-linux
+#1 creating container buildx_buildkit_desktop-linux 16.7s done
+#1 DONE 339.2s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.32kB 0.0s done
+#2 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:17.0.21_9-jre
+#3 DONE 2.3s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 2B 0.1s done
+#4 DONE 0.2s
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 resolve docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0 0.0s done
+#5 sha256:9f91f906b57e3ea85b9cc5213189b1396be12e3d9efe7daf0914aa87df167ca9 0B / 2.46kB 0.2s
+#5 sha256:0da477f8aebe52de5772cfbd7f5bdcc27ff491ebc798f1d488bbc5af8b2f9141 0B / 158B 0.2s
+#5 sha256:9f91f906b57e3ea85b9cc5213189b1396be12e3d9efe7daf0914aa87df167ca9 2.46kB / 2.46kB 0.6s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 0B / 47.62MB 0.3s
+#5 sha256:0da477f8aebe52de5772cfbd7f5bdcc27ff491ebc798f1d488bbc5af8b2f9141 158B / 158B 0.5s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 0B / 20.14MB 0.3s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 1.22MB 6.4s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:0da477f8aebe52de5772cfbd7f5bdcc27ff491ebc798f1d488bbc5af8b2f9141 158B / 158B 10.7s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 0B / 47.62MB 10.7s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 0B / 20.14MB 7.2s
+#5 sha256:9f91f906b57e3ea85b9cc5213189b1396be12e3d9efe7daf0914aa87df167ca9 2.46kB / 2.46kB 12.0s done
+#5 sha256:0da477f8aebe52de5772cfbd7f5bdcc27ff491ebc798f1d488bbc5af8b2f9141 158B / 158B 13.7s done
+#5 sha256:96aae9022e0e1b310a415e7c2ff1b435d853e8eabb2711cc70f4ad4010cc81b7 0B / 389B 0.3s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 0B / 47.62MB 19.8s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 0B / 20.14MB 16.4s
+#5 sha256:96aae9022e0e1b310a415e7c2ff1b435d853e8eabb2711cc70f4ad4010cc81b7 0B / 389B 5.4s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 0B / 42.17MB 3.9s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 1.49MB 22.9s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 1.05MB / 47.62MB 25.2s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 0B / 20.14MB 21.8s
+#5 sha256:96aae9022e0e1b310a415e7c2ff1b435d853e8eabb2711cc70f4ad4010cc81b7 389B / 389B 10.8s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 0B / 42.17MB 9.3s
+#5 sha256:96aae9022e0e1b310a415e7c2ff1b435d853e8eabb2711cc70f4ad4010cc81b7 389B / 389B 11.5s done
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 1.05MB / 20.14MB 23.0s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 0B / 42.17MB 14.4s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 2.10MB / 47.62MB 30.3s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 2.10MB / 20.14MB 27.2s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 2.41MB 33.9s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 3.15MB / 20.14MB 29.1s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 3.15MB / 42.17MB 18.8s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 4.19MB / 47.62MB 35.4s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 4.19MB / 20.14MB 32.0s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 3.15MB / 42.17MB 23.9s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 5.24MB / 47.62MB 40.7s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 4.19MB / 20.14MB 37.2s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 5.24MB / 20.14MB 37.7s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 3.80MB 44.1s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 6.29MB / 20.14MB 39.8s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 5.24MB / 42.17MB 29.0s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 7.34MB / 20.14MB 41.6s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 7.34MB / 47.62MB 45.8s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 8.39MB / 20.14MB 43.7s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 6.16MB 51.7s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 9.44MB / 47.62MB 53.0s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 9.44MB / 20.14MB 49.5s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 7.34MB / 42.17MB 37.1s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 10.49MB / 20.14MB 53.0s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 11.53MB / 47.62MB 58.1s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 11.53MB / 20.14MB 54.6s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 9.44MB / 42.17MB 42.2s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 12.58MB / 20.14MB 57.2s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 13.63MB / 20.14MB 58.4s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 14.68MB / 47.62MB 62.3s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 12.58MB / 42.17MB 46.5s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 14.68MB / 20.14MB 59.3s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 8.68MB 65.9s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 15.73MB / 20.14MB 60.6s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 16.78MB / 20.14MB 62.0s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 17.83MB / 47.62MB 65.7s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 17.83MB / 20.14MB 63.2s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 15.73MB / 42.17MB 51.2s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 18.87MB / 20.14MB 64.4s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 20.97MB / 47.62MB 69.3s
+#5 sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 20.14MB / 20.14MB 65.7s done
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 18.87MB / 42.17MB 54.3s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 24.12MB / 47.62MB 71.7s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 11.58MB 76.1s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 22.02MB / 42.17MB 57.8s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 26.21MB / 47.62MB 78.2s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 23.07MB / 42.17MB 62.9s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 28.31MB / 47.62MB 83.3s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 12.99MB 86.3s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 25.17MB / 42.17MB 68.0s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 31.46MB / 47.62MB 86.3s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 28.31MB / 42.17MB 71.6s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 34.60MB / 47.62MB 90.2s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 31.46MB / 42.17MB 76.5s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 16.61MB 96.5s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 37.75MB / 47.62MB 94.5s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 33.55MB / 42.17MB 81.6s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 40.89MB / 47.62MB 97.8s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 36.70MB / 42.17MB 86.3s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 42.99MB / 47.62MB 102.9s
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 20.41MB 106.8s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 46.14MB / 47.62MB 105.9s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 38.80MB / 42.17MB 93.6s
+#5 sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 47.62MB / 47.62MB 110.4s done
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 41.94MB / 42.17MB 96.8s
+#5 sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 42.17MB / 42.17MB 98.1s done
+#5 extracting sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 23.34MB 117.2s
+#6 transferring context: 26.33MB 122.3s
+#6 transferring context: 28.27MB 127.4s
+#6 transferring context: 31.39MB 135.8s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 extracting sha256:517b871c26eac1b24d47992388bcc20e2afba3643a89e8c4a3921bfa5e1d1d28 19.6s done
+#5 extracting sha256:96aae9022e0e1b310a415e7c2ff1b435d853e8eabb2711cc70f4ad4010cc81b7 0.1s done
+#5 extracting sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1
+#5 extracting sha256:ecfbee40ff52480611a57be5ca34ceb73845284e293a0e57dd134c0bebc444a1 4.6s done
+#5 DONE 141.4s
+
+#6 [internal] load build context
+#6 transferring context: 35.38MB 141.3s
+#6 transferring context: 38.92MB 146.4s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 extracting sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5
+#5 ...
+
+#6 [internal] load build context
+#6 transferring context: 42.35MB 151.7s
+#6 ...
+
+#5 [stage0 1/9] FROM docker.io/library/eclipse-temurin:17.0.21_9-jre@sha256:fb2cec8da84e3f086b59e29bf432d372e396fe0c247adcfb89303a28c2e313c0
+#5 extracting sha256:9bcdae0b91eec704032ffc045f8cf3ddbfb9968daf311414b59e1de26faa52d5 13.2s done
+#5 extracting sha256:0da477f8aebe52de5772cfbd7f5bdcc27ff491ebc798f1d488bbc5af8b2f9141 0.3s done
+#5 extracting sha256:9f91f906b57e3ea85b9cc5213189b1396be12e3d9efe7daf0914aa87df167ca9 0.1s done
+#5 DONE 155.0s
+
+#6 [internal] load build context
+#6 transferring context: 46.07MB 156.7s
+#6 ...
+
+#7 [stage0 2/9] WORKDIR /opt/docker
+#7 DONE 1.9s
+
+#6 [internal] load build context
+#6 ...
+
+#8 [mainstage 2/7] RUN id -u scholarchain 1>/dev/null 2>&1 || (( getent group 0 1>/dev/null 2>&1 || ( type groupadd 1>/dev/null 2>&1 && groupadd -g 0 root || addgroup -g 0 -S root )) && ( type useradd 1>/dev/null 2>&1 && useradd --system --create-home --uid 1001 --gid 0 scholarchain || adduser -S -u 1001 -G root scholarchain ))
+#8 1.934 useradd warning: scholarchain's uid 1001 is greater than SYS_UID_MAX 999
+#8 DONE 2.4s
+
+#6 [internal] load build context
+#6 ...
+
+#9 [mainstage 3/7] WORKDIR /opt/docker
+#9 DONE 1.3s
+
+#6 [internal] load build context
+#6 transferring context: 49.85MB 161.9s
+#6 transferring context: 54.14MB 167.0s
+#6 transferring context: 60.61MB 172.2s
+#6 transferring context: 67.33MB 177.2s
+#6 transferring context: 75.72MB 182.2s
+#6 transferring context: 81.02MB 187.3s
+#6 transferring context: 86.38MB 192.5s
+#6 transferring context: 92.10MB 197.8s
+#6 transferring context: 92.43MB 198.4s done
+#6 DONE 198.8s
+
+#10 [stage0 3/9] COPY 1/opt /1/opt
+#10 DONE 0.4s
+
+#11 [stage0 4/9] COPY 2/opt /2/opt
+#11 DONE 1.3s
+
+#12 [stage0 5/9] COPY 4/opt /4/opt
+#12 DONE 0.6s
+
+#13 [stage0 6/9] RUN ["chmod", "-R", "u=rX,g=rX", "/1/opt/docker"]
+#13 DONE 0.5s
+
+#14 [stage0 7/9] RUN ["chmod", "-R", "u=rX,g=rX", "/2/opt/docker"]
+#14 DONE 2.3s
+
+#15 [stage0 8/9] RUN ["chmod", "-R", "u=rX,g=rX", "/4/opt/docker"]
+#15 DONE 0.6s
+
+#16 [stage0 9/9] RUN ["chmod", "u+x,g+x", "/4/opt/docker/bin/query-api"]
+#16 DONE 0.6s
+
+#17 [mainstage 4/7] COPY --from=stage0 --chown=scholarchain:root /1/opt/docker /opt/docker
+#17 DONE 0.2s
+
+#18 [mainstage 5/7] COPY --from=stage0 --chown=scholarchain:root /2/opt/docker /opt/docker
+#18 DONE 3.6s
+
+#19 [mainstage 6/7] COPY --from=stage0 --chown=scholarchain:root /4/opt/docker /opt/docker
+#19 DONE 1.0s
+
+#20 [mainstage 7/7] RUN ["/bin/bash", "-c", "out=$( (exec 3<>/dev/tcp/127.0.0.1/1) 2>&1 ) && exit 0; case $out in *refused*) exit 0 ;; esac; echo bash-dev-tcp-check failed: $out >&2; exit 1"]
+#20 DONE 4.5s
+WARNING: No output specified with docker-container driver. Build result will only remain in the build cache. To push result image into registry use --push or to load image into docker use --load
+rc=0

@@ -1,0 +1,11 @@
+Phase 17 prep run summary (redacted, no secrets)
+date_utc: 
+2026-11-29T11:29:03Z
+
+1   Preflight and derived config                 PASS
+2   Voyage probe (api.voyageai.com)              SKIP
+3   State bucket, backend file, init             SKIP
+4   dev.local.tfvars outside the repository      PASS
+5   Secrets Manager secrets and token file       PASS
+6   plan.sh dev and plan checksum                PASS
+7a  EMR describe-release-label (OPTIONAL)        FAIL-EVIDENCE

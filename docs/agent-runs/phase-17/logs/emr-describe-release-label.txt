@@ -1,0 +1,6 @@
+# aws emr describe-release-label --release-label emr-spark-8.1.0 --region us-east-2
+# exit=254
+# recorded by scripts/deploy/run-prep.ps1, redacted
+
+# redaction note (orchestrator, before commit): the STS session id, the organization id and the SCP policy id were replaced by placeholders; the account id was already redacted by the script.
+aws: [ERROR]: An error occurred (AccessDeniedException) when calling the DescribeReleaseLabel operation: User: arn:aws:sts::<redacted>:assumed-role/AccountFullAccessRole/<redacted-session-id> is not authorized to perform: elasticmapreduce:DescribeReleaseLabel on resource: * with an explicit deny in a service control policy: arn:aws:organizations::<account-id>:policy/<redacted-org-id>/service_control_policy/<redacted-policy-id>
