@@ -1,11 +1,11 @@
-# Command (2026-11-28, experiment-engineer, local, --dry-run: executes nothing, writes nothing; rerun after code-reviewer CHANGES-REQUIRED):
-# bash scripts/experiment/run-experiment.sh local experiments/phase15-a-local-baseline/manifest.txt --approved-sha256 b87499552d3619b763120a5218be42847ea9fa96b3e20e67ecfaba6db05fce60 --approval-ref none/not-a-gate.md --dry-run
-# Exit status: 3 (refused). Expected refusals: the manifest is a DRAFT, its files are not committed, and there is no APPROVED-EXPERIMENT line. --approval-ref deliberately names a path that is not a gate file, only so the checks can be exercised; it approves nothing. Syntax and field checks pass.
+# Command (2026-11-28, experiment-engineer, local, --dry-run: executes nothing, writes nothing; rerun after the run_sbt change to run-local-baseline.sh):
+# bash scripts/experiment/run-experiment.sh local experiments/phase15-a-local-baseline/manifest.txt --approved-sha256 6f7fd8a5695244c26fbfa643833d2affaedf58bec8f8e7505f9a338fac469189 --approval-ref none/not-a-gate.md --dry-run
+# Exit status: 3 (refused). Expected refusals: the manifest is a DRAFT, its files are not committed, no gate file. --approval-ref deliberately names a path that is not a gate file; it approves nothing. Syntax and field checks pass.
 # Output, unmodified:
 ==> STEP approval manifest=experiments/phase15-a-local-baseline/manifest.txt environment=local
 ==> CHECK manifest-location PASS experiments/phase15-a-local-baseline/manifest.txt
-==> CHECK manifest-committed FAIL experiments/phase15-a-local-baseline/manifest.txt is not committed at HEAD (the approved bytes must be the committed bytes)
-==> CHECK manifest-sha256 PASS b87499552d3619b763120a5218be42847ea9fa96b3e20e67ecfaba6db05fce60
+==> CHECK manifest-committed FAIL experiments/phase15-a-local-baseline/manifest.txt differs from HEAD (working tree 9f622bc17d98a5720d51456ec33234fa884b84d4, HEAD 9bd1091056c853b4d5905395abe8b205dd13422a) (the approved bytes must be the committed bytes)
+==> CHECK manifest-sha256 PASS 6f7fd8a5695244c26fbfa643833d2affaedf58bec8f8e7505f9a338fac469189
 ==> CHECK approval-record FAIL none/not-a-gate.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
 ==> CHECK manifest-syntax PASS 
 ==> CHECK field-manifest_version PASS 1
@@ -17,7 +17,7 @@
 ==> CHECK field-environment PASS local
 ==> CHECK field-runner PASS local-script
 ==> CHECK field-dataset_type PASS repo-file
-==> CHECK field-dataset_id FAIL experiments/phase15-a-local-baseline/inputs.sha256 is not committed at HEAD (a repo-file dataset must be committed)
+==> CHECK field-dataset_id PASS experiments/phase15-a-local-baseline/inputs.sha256 (committed, unmodified, regular file)
 ==> CHECK field-dataset_sha256 PASS experiments/phase15-a-local-baseline/inputs.sha256 sha256 1496a1aa1e038f0d18bf37a254eb366a8135b323a498f698ad1b78d411dd435f
 ==> CHECK field-dataset_version PASS samples-105-pinned-50-corpus-1496a1aa
 ==> CHECK field-max_runtime_minutes PASS 60
@@ -25,53 +25,15 @@
 ==> CHECK field-resource_limits PASS local machine only; one sbt JVM at a time plus one forked Spark JVM (local[2]); Coursier offline; no network, no AWS, no model provider
 ==> CHECK field-results_use PASS exploratory
 ==> CHECK field-metrics_location PASS {{RUN_DIR}}/derived/stages.csv
-==> CHECK field-script FAIL experiments/phase15-a-local-baseline/run-local-baseline.sh is not committed at HEAD (the approved code must be committed)
-==> CHECK field-script_sha256 PASS experiments/phase15-a-local-baseline/run-local-baseline.sh sha256 bbbc19bb47860030204a6eed1bf9b3880a57b0df2adb7621f3505be761d33535
-       M README.md
-       M docs/agent-runs/phase-17/needs-human.md
-       M docs/agent-runs/phase-17/phase15-16-status.md
-       M docs/agent-runs/phase-17/progress.md
-       M docs/agents.md
-       M docs/deliverables.md
-       M docs/preflight-checklist.md
-       M docs/results.md
-       M docs/runbook-sunday.md
-       M docs/runbook.md
-       M docs/threat-model.md
-       M experiments/README.md
-       M load-tests/README.md
-       M load-tests/experiment-d/collect-load-d.sh
-       M load-tests/experiment-d/manifest.txt
-       M load-tests/experiment-d/run-load-d.sh
-       M load-tests/experiment-d/selftest/bin/curl
-       M load-tests/experiment-d/selftest/selftest-load-d.sh
-       M scripts/evidence/test-release-manifest.sh
-       M scripts/smoke/query-smoke.sh
-       M scripts/smoke/smoke-test.sh
-       M scripts/smoke/test-query-smoke.sh
-      ?? experiments/phase15-a-local-baseline/collect-local-baseline.sh
-      ?? experiments/phase15-a-local-baseline/corpus.list
-      ?? experiments/phase15-a-local-baseline/inputs.sha256
-      ?? experiments/phase15-a-local-baseline/manifest.txt
-      ?? experiments/phase15-a-local-baseline/run-local-baseline.sh
-      ?? experiments/phase15-a-local-baseline/selftest/collector-selftest-2026-11-28.txt
-      ?? experiments/phase15-a-local-baseline/selftest/run-experiment-dry-run-2026-11-28.txt
-      ?? experiments/phase15-a-local-baseline/test-collect-local-baseline.sh
-      ?? experiments/phase15-f-failure-behaviour/behaviours.tsv
-      ?? experiments/phase15-f-failure-behaviour/collect-failure-behaviour.sh
-      ?? experiments/phase15-f-failure-behaviour/inputs.sha256
-      ?? experiments/phase15-f-failure-behaviour/manifest.txt
-      ?? experiments/phase15-f-failure-behaviour/run-failure-behaviour.sh
-      ?? experiments/phase15-f-failure-behaviour/selftest/collector-selftest-2026-11-28.txt
-      ?? experiments/phase15-f-failure-behaviour/selftest/run-experiment-dry-run-2026-11-28.txt
-      ?? experiments/phase15-f-failure-behaviour/test-collect-failure-behaviour.sh
-      ?? experiments/phase16-g4-answer-benchmark/collect-answer-benchmark.sh
-      ?? experiments/phase16-g4-answer-benchmark/inputs.sha256
-      ?? experiments/phase16-g4-answer-benchmark/manifest.txt
-      ?? experiments/phase16-g4-answer-benchmark/run-answer-benchmark.sh
-      ?? experiments/phase16-g4-answer-benchmark/selftest/collector-selftest-2026-11-28.txt
-      ?? experiments/phase16-g4-answer-benchmark/selftest/run-experiment-dry-run-2026-11-28.txt
-      ?? experiments/phase16-g4-answer-benchmark/test-collect-answer-benchmark.sh
-      ?? load-tests/experiment-d/selftest/selftest-load-d-2026-11-28-r2.txt
+==> CHECK field-script FAIL experiments/phase15-a-local-baseline/run-local-baseline.sh differs from HEAD (working tree 54d6ab10b34977cb42dd991a8677b1abea8b7e47, HEAD 767c5c42f840f1c8a26a81aea6779f8ac19e9f94) (the approved code must be committed)
+==> CHECK field-script_sha256 PASS experiments/phase15-a-local-baseline/run-local-baseline.sh sha256 4dda1a5701063b3255c10cfe3a2bd79178b9bfe1952342398a3d87220ebca939
+       M docs/agent-runs/phase-16/graph-fixture-runs/README.txt
+       M experiments/phase15-a-local-baseline/manifest.txt
+       M experiments/phase15-a-local-baseline/run-local-baseline.sh
+       M experiments/phase15-a-local-baseline/selftest/run-experiment-dry-run-2026-11-28.txt
+       M experiments/phase16-graph-fixture/manifest.txt
+       M experiments/phase16-graph-fixture/run-graph-fixture.sh
+      ?? experiments/phase16-graph-fixture/selftest/run-graph-fixture-args-selftest-2026-11-28.txt
+      ?? experiments/phase16-graph-fixture/test-run-graph-fixture-args.sh
 ==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
-==> FAIL experiment refused: 7 check(s) failed; nothing was run
+==> FAIL experiment refused: 6 check(s) failed; nothing was run

@@ -1,0 +1,6 @@
+PASS real runner (env -i start): 3 sbt calls; command starts with sparkAnalytics/Test/runMain, no backslash, --out is the cygpath -m path, both MSYS variables set
+PASS real runner made exactly 3 sbt calls
+PASS MSYS variables are set only inside run_sbt (scoped, not exported)
+PASS mutant built (scoped variables removed)
+PASS mutant detected: 6 assertion(s) failed as required
+==> 5 passed, 0 failed

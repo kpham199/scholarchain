@@ -52,7 +52,7 @@ approved_commit: 4ff7883f59d7fd6df876f4b13ce04572ae74f57f
 environment: local
 runner: local-script
 script: experiments/phase16-graph-fixture/run-graph-fixture.sh
-script_sha256: fa55828402271df431b568afddf6c88d14fe0acdcffe2e42548bff7abaee305c
+script_sha256: 32994631be358b0b74c2049bc9f6b7d9f6b5b296f2114a12556bdffdbf3798d8
 script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}} --fixture-writer scholarchain.spark.FixtureWriter --table-dumper scholarchain.spark.TableDumper
 dataset_type: repo-file
 dataset_id: modules/spark/src/test/scala/PipelineFixture.scala

@@ -93,6 +93,15 @@ Written by the orchestrator (Claude Code main session), started 2026-11-28, unde
 - Review: CHANGES-REQUIRED (4 MINOR, 5 NIT) -> APPROVE-RECOMMENDED.
 - Stage: `git add scripts/ infra/terraform/environments/dev.emr-bounded.tfvars.example load-tests/`
 
+### F6: graph-fixture run 1 failed; MSYS path-conversion fix (experiment-engineer; code-reviewer 1 round)
+
+- Run 1 of the approved Group 2 experiment failed at the fixture-writer step (exit 1, about 86 s; no run 2, no counts). The failed record is filed in `docs/agent-runs/phase-16/graph-fixture-runs/`. Cause: Git Bash rewrote the sbt command argument that contains a `C:/` path, turning `sparkAnalytics/Test/runMain` into backslashes.
+- Fix: `run_sbt` in `run-graph-fixture.sh` sets `MSYS_NO_PATHCONV=1` and `MSYS2_ARG_CONV_EXCL='*'` for the sbt call only; `cygpath -m` stays for real paths. The same scoped fix is in `run-local-baseline.sh` (Experiment A). New offline stub-sbt test `test-run-graph-fixture-args.sh`: 5/5, and a mutant without the fix fails 6 checks. `test-compare-graph.sh` 28/28.
+- Grep: `run-er-eval.sh`, F, G4 and `scripts/check.sh`, `package.sh`, `deploy.sh` pass no path in an sbt argument, so they are SAFE (er-gold's real run passed). They would be at risk if a `C:/` path were added.
+- Pins: the Group 2 manifest changed only `script_sha256` (manifest sha256 `1f1a1bb6…`); `approval` and `approved_commit` are unchanged, so the human must approve it again. Experiment A's manifest (draft) pin was updated (manifest `6f7fd8a5…`).
+- Review: APPROVE-RECOMMENDED. Limit: a bash stub gets no native-argument conversion, so only a real run proves that `java.exe` leaves the argument intact.
+- Stage: `git add experiments/ docs/agent-runs/phase-16/graph-fixture-runs/ docs/agent-runs/phase-17/progress.md docs/agent-runs/phase-17/needs-human.md`
+
 ### F5: Sunday runbook, A8/A9 documents, results and deliverables (documentation-engineer; code-reviewer 2 rounds)
 
 - `docs/runbook-sunday.md` has the A8(b) steps S1-S10 and the A9 steps C1-C4. EMR step 0 and the 12:00 fallback (d) are included. `docs/results.md` and `docs/deliverables.md` state every item as DONE, BUILT NOT RUN or NOT RUN. The A9 exception is in the README, threat model and runbook.

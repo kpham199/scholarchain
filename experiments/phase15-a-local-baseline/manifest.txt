@@ -70,7 +70,7 @@ approval: draft
 environment: local
 runner: local-script
 script: experiments/phase15-a-local-baseline/run-local-baseline.sh
-script_sha256: bbbc19bb47860030204a6eed1bf9b3880a57b0df2adb7621f3505be761d33535
+script_sha256: 4dda1a5701063b3255c10cfe3a2bd79178b9bfe1952342398a3d87220ebca939
 script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
 dataset_type: repo-file
 dataset_id: experiments/phase15-a-local-baseline/inputs.sha256

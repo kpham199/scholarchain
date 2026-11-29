@@ -106,6 +106,11 @@ CONFIG_J="$(jvm_path "$CONFIG")"
 SBT=(sbt -batch -Dsbt.color=false -Dsbt.supershell=false -Dcoursier.mode=offline
   'set sparkAnalytics / Test / run / fork := true'
   'set sparkAnalytics / Test / run / javaOptions ++= Seq("--add-opens=java.base/java.lang=ALL-UNNAMED", "--add-opens=java.base/java.nio=ALL-UNNAMED", "--add-opens=java.base/java.util=ALL-UNNAMED", "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED")')
+# run_sbt <sbt args...>: Git Bash (MSYS) rewrites an argument that contains a Windows path (C:/...) and
+# turns its other slashes into backslashes, which broke `sparkAnalytics/Test/runMain` in run 1. The two
+# variables are set for the sbt process only (never globally) and inside this runner, because
+# run-experiment.sh starts it under `env -i`, so nothing exported by the caller reaches it.
+run_sbt() { MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "${SBT[@]}" "$@"; }
 PIPE_TASK="sparkAnalytics/Test/runMain scholarchain.spark.Main --local --teams $FIX_J/teams --ingest $FIX_J/ingest --er $FIX_J/er --out $POUT_J --checkpoint-dir $CKPT_J --code-version $CODE_VERSION --nonce $NONCE --partitions 2 --config-file $CONFIG_J"
 
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -145,7 +150,7 @@ finish() {
 }
 
 # ---- 1. fixture inputs from the owner's hook ---------------------------------------------------
-"${SBT[@]}" "sparkAnalytics/Test/runMain $WRITER --out $FIX_J" >"$RAW/fixture-writer.log" 2>&1 </dev/null || RC=$?
+run_sbt "sparkAnalytics/Test/runMain $WRITER --out $FIX_J" >"$RAW/fixture-writer.log" 2>&1 </dev/null || RC=$?
 if [ "$RC" -ne 0 ] || [ ! -f "$FIX/labels.tsv" ]; then
   [ "$RC" -ne 0 ] || RC=1
   finish
@@ -155,7 +160,7 @@ fi
 cp -- "$FIX/labels.tsv" "$RAW/labels.tsv"
 
 # ---- 2. the unchanged pipeline -----------------------------------------------------------------
-"${SBT[@]}" "$PIPE_TASK" >"$RAW/pipeline-stdout.txt" 2>"$RAW/pipeline-stderr.txt" </dev/null || RC=$?
+run_sbt "$PIPE_TASK" >"$RAW/pipeline-stdout.txt" 2>"$RAW/pipeline-stderr.txt" </dev/null || RC=$?
 mapfile -t REPORTS < <(find "$POUT" -name _RUN.json -type f 2>/dev/null | sort)
 if [ "$RC" -ne 0 ] || [ "${#REPORTS[@]}" -ne 1 ]; then
   [ "$RC" -ne 0 ] || RC=1
@@ -171,7 +176,7 @@ if [ -n "$DUMPER" ]; then
     finish
     die "cannot convert the pipeline run directory for the table dumper"
   }
-  "${SBT[@]}" "sparkAnalytics/Test/runMain $DUMPER --run $REPORT_DIR_J --out $RAW_J/graph-dump.tsv" \
+  run_sbt "sparkAnalytics/Test/runMain $DUMPER --run $REPORT_DIR_J --out $RAW_J/graph-dump.tsv" \
     >"$RAW/table-dumper.log" 2>&1 </dev/null || RC=$?
   if [ "$RC" -ne 0 ]; then
     finish

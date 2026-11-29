@@ -195,6 +195,8 @@ cat >"$RAW/provenance.json" <<EOF
 }
 EOF
 
+# run_sbt: MSYS_NO_PATHCONV alone is exported above; MSYS2_ARG_CONV_EXCL=* is added for the sbt call only.
+run_sbt() { MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "${SBT[@]}" "$@"; }
 now_ms() { date +%s%3N; }
 # stage <name> <sbt args...>: runs one sbt process, appends its line to raw/stages.tsv.
 stage() {
@@ -203,7 +205,7 @@ stage() {
   u0="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   t0="$(now_ms)"
   printf '==> stage %s\n' "$name"
-  "${SBT[@]}" "$@" >"$RAW/$name-stdout.txt" 2>"$RAW/$name-stderr.txt" </dev/null || rc=$?
+  run_sbt "$@" >"$RAW/$name-stdout.txt" 2>"$RAW/$name-stderr.txt" </dev/null || rc=$?
   t1="$(now_ms)"
   printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$u0" "$t0" "$t1" "$rc" >>"$RAW/stages.tsv"
   return "$rc"
