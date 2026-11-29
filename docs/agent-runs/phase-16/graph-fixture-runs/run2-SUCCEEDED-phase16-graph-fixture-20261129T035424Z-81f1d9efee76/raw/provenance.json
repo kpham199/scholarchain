@@ -1,0 +1,25 @@
+{
+  "recordType": "scholarchain-experiment-provenance",
+  "experimentGroup": "phase16-graph-fixture",
+  "runId": "phase16-graph-fixture-20261129T035424Z-81f1d9efee76",
+  "codeVersion": "81f1d9efee76e1093e5a498c36dce9ad8a3f11c2",
+  "gitHead": "81f1d9efee76e1093e5a498c36dce9ad8a3f11c2",
+  "startedAtUtc": "2026-11-29T03:54:26Z",
+  "inputs": {
+    "fixture": "PipelineSpec default fixture (FixtureOpts()), written by scholarchain.spark.FixtureWriter at this commit",
+    "fixtureFileHashes": "raw/fixture-input.sha256",
+    "config": "modules/spark/config/spark-values.PROVISIONAL.json",
+    "configSha256": "c5313f1eee33d88397d416ac149b9af26a52d391f829186a44f147993e5648da",
+    "expected": "experiments/phase16-graph-fixture/expected.tsv",
+    "expectedSha256": "b889f951d8b84908e92bf48114cf0161ee5f8054eb985b7c531a8dbf39bce6ce"
+  },
+  "parameters": { "mode": "local", "partitions": 2, "nonce": "11111111-2222-4333-8444-555555555555", "window": "from config (2020-2021) plus yearly slices", "fixtureWriter": "scholarchain.spark.FixtureWriter", "tableDumper": "scholarchain.spark.TableDumper" },
+  "code": {
+    "experimentScript": "experiments/phase16-graph-fixture/run-graph-fixture.sh",
+    "experimentScriptSha256": "32994631be358b0b74c2049bc9f6b7d9f6b5b296f2114a12556bdffdbf3798d8",
+    "comparator": "experiments/phase16-graph-fixture/compare-graph.sh",
+    "comparatorSha256": "7a6cdc71b1374fe994bd6c53fc57089be3c880db79f440749dc15b6d73a7bf16"
+  },
+  "pipelineCommand": "sparkAnalytics/Test/runMain scholarchain.spark.Main --local --teams C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/teams --ingest C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/ingest --er C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/er --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/pipeline-out --checkpoint-dir C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/checkpoints --code-version 81f1d9efee76e1093e5a498c36dce9ad8a3f11c2 --nonce 11111111-2222-4333-8444-555555555555 --partitions 2 --config-file C:/Users/kalvi/scholarchain/modules/spark/config/spark-values.PROVISIONAL.json",
+  "outputLocation": "/c/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76"
+}

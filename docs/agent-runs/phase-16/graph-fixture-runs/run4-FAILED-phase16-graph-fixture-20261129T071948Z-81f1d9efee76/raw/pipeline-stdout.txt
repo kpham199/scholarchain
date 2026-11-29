@@ -1,0 +1,26 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.Main --local --teams C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T071948Z-81f1d9efee76/fixture-input/teams --ingest C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T071948Z-81f1d9efee76/fixture-input/ingest --er C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T071948Z-81f1d9efee76/fixture-input/er --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T071948Z-81f1d9efee76/pipeline-out --checkpoint-dir C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T071948Z-81f1d9efee76/checkpoints --code-version 81f1d9efee76e1093e5a498c36dce9ad8a3f11c2 --nonce 11111111-2222-4333-8444-555555555555 --partitions 2 --config-file C:/Users/kalvi/scholarchain/modules/spark/config/spark-values.PROVISIONAL.json
+[info] 01:22:32 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+[info] 01:22:32 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[info] 01:22:34 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] #
+[info] # There is insufficient memory for the Java Runtime Environment to continue.
+[error] OpenJDK 64-Bit Server VM warning: INFO: os::commit_memory(0x0000000631400000, 1593835520, 0) failed; error='The paging file is too small for this operation to complete' (DOS error/errno=1455)
+[info] # Native memory allocation (mmap) failed to map 1593835520 bytes. Error detail: G1 virtual space
+[info] # An error report file with more information is saved as:
+[info] # C:\Users\kalvi\scholarchain\modules\spark\hs_err_pid35076.log
+[error] nonzero exit code returned from runner: 1
+[error] (sparkAnalytics / Test / runMain) nonzero exit code returned from runner: 1
+[error] Total time: 67 s (0:01:07.0), completed Nov 29, 2026, 1:23:17 AM

@@ -1,0 +1,65 @@
+# experiments/phase16-graph-fixture/manifest.txt: Phase 16 group 2 (graph correctness on the small fixture)
+# Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
+# STATUS: DRAFT, awaiting human approval. The hook exists (spark-engineer, reviewed by code-reviewer
+#   APPROVE WITH CONDITIONS): scholarchain.spark.FixtureWriter and scholarchain.spark.TableDumper,
+#   Test scope in modules/spark/src/test/scala/. run-graph-fixture.sh carries the P2-1 fix (every
+#   path handed to sbt is absolute and cygpath -m converted). Next: the approval sequence in
+#   experiments/README.md.
+#
+# Hypothesis: on the fixture, every counter, edge and node value of the unchanged Spark pipeline
+#   equals the hand-derived value in experiments/phase16-graph-fixture/expected.tsv (derivation.md).
+#   Any difference is reported as MISMATCH. Neither file is edited to make a run pass.
+# Dataset: the synthetic default fixture, written at approved_commit by FixtureWriter. It is not
+#   from any dataset of datasets/dataset-manifest.yaml, so it is named with dataset_type repo-file.
+#   dataset_id is modules/spark/src/test/scala/PipelineFixture.scala because that file IS the
+#   fixture definition (records, labels, defaults); FixtureWriter only serializes it, and
+#   PipelineSpec now uses the same shared fixture. Pinning its sha256 makes the runner refuse a run
+#   if the fixture content changes. The writer and the pipeline code are bound by approved_commit;
+#   the written input files are hashed per run in raw/fixture-input.sha256.
+# Code commit: approved_commit (added at approval). Pipeline: scholarchain.spark.Main, unchanged.
+# Parameters: --local --partitions 2 --nonce 11111111-2222-4333-8444-555555555555 --config-file
+#   modules/spark/config/spark-values.PROVISIONAL.json (sha256 pinned in the script; window 2020-2021).
+# Environment: local (Windows 11 Home 10.0.26300, Git Bash; `bash --version` on 2026-11-28, first
+#   line: "GNU bash, version 5.3.9(1)-release (x86_64-pc-cygwin)"; sbt 1.13.1 from
+#   project/build.properties "sbt.version=1.13.1", Java from `java -version` on 2026-11-28:
+#   "openjdk version "17.0.21.1" 2026-11-17 LTS", "OpenJDK Runtime Environment Microsoft-16059596
+#   (build 17.0.21.1+2-LTS)"), no network, no AWS.
+# Repetitions: 1 per approval. A second run must give byte-identical derived tables.
+# Metrics: per check MATCH / MISMATCH / MISSING / UNEXPECTED / NOT_COMPARED (counts in
+#   derived/summary.md). Comparator: experiments/phase16-graph-fixture/compare-graph.sh (pins
+#   expected.tsv sha256 b889f951d8b84908e92bf48114cf0161ee5f8054eb985b7c531a8dbf39bce6ce and
+#   refuses a changed or malformed expected file, modified raw files, a partial or malformed table
+#   dump). Offline self-test: test-compare-graph.sh (output saved in selftest/).
+# Caveat (results are exploratory): the expected values were derived by hand from the fixture
+#   definition (expected.tsv, derivation.md) by the same project (experiment-engineer); they were
+#   not produced independently. derivation.md discloses that the hand-computed assertions in
+#   PipelineSpec.scala (spark-engineer) were read before the derivation was written. The 82 checks
+#   (52 counter = 13 run-wide + 3 windows x 13; 13 edge = 6 + 5 + 2; 17 node = 7 + 6 + 4 for
+#   windows 2020-2021, 2020-2020, 2021-2021; counted from expected.tsv on 2026-11-28) can show only
+#   that the pipeline reproduces those hand-derived values on one small synthetic fixture (8
+#   researchers, 8 canonical works). They do not show correctness at scale, on real DBLP or other
+#   source data, or on any other fixture; they say nothing about performance; and they do not show
+#   that the derivation itself is free of error (a misreading shared by derivation and pipeline
+#   would still MATCH). The comparator restates this caveat, with the counts read from
+#   expected.tsv, in derived/summary.md.
+# Expected cost: 0 USD (local). Expected runtime: under 20 minutes (three sbt starts, local Spark).
+manifest_version: 1
+experiment_id: phase16-graph-fixture
+title: "Phase 16 group 2: pipeline output vs hand-derived values on the hand-checkable fixture"
+owner: experiment-engineer
+approval: human-approved
+approved_commit: 94cc5d77ee47a64da73ced9cb279bcbf37c85560
+environment: local
+runner: local-script
+script: experiments/phase16-graph-fixture/run-graph-fixture.sh
+script_sha256: 32994631be358b0b74c2049bc9f6b7d9f6b5b296f2114a12556bdffdbf3798d8
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}} --fixture-writer scholarchain.spark.FixtureWriter --table-dumper scholarchain.spark.TableDumper
+dataset_type: repo-file
+dataset_id: modules/spark/src/test/scala/PipelineFixture.scala
+dataset_sha256: 8238a1084f2167a0be000269beed9f2f7fd3509314be73cc9beff47a13f9b08a
+dataset_version: pipeline-fixture-default-8238a108
+max_runtime_minutes: 45
+max_cost_usd: 0
+resource_limits: "local machine only; one sbt JVM at a time; local Spark, 2 partitions; Coursier offline; no network, no AWS"
+results_use: exploratory
+metrics_location: {{RUN_DIR}}/derived/summary.md

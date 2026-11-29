@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.Main --local --teams C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T040223Z-81f1d9efee76/fixture-input/teams --ingest C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T040223Z-81f1d9efee76/fixture-input/ingest --er C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T040223Z-81f1d9efee76/fixture-input/er --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T040223Z-81f1d9efee76/pipeline-out --checkpoint-dir C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T040223Z-81f1d9efee76/checkpoints --code-version 81f1d9efee76e1093e5a498c36dce9ad8a3f11c2 --nonce 11111111-2222-4333-8444-555555555555 --partitions 2 --config-file C:/Users/kalvi/scholarchain/modules/spark/config/spark-values.PROVISIONAL.json
+[info] 22:04:06 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+[info] 22:04:06 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[info] 22:04:06 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).

@@ -1,0 +1,224 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.Main --local --teams C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/teams --ingest C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/ingest --er C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input/er --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/pipeline-out --checkpoint-dir C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/checkpoints --code-version 81f1d9efee76e1093e5a498c36dce9ad8a3f11c2 --nonce 11111111-2222-4333-8444-555555555555 --partitions 2 --config-file C:/Users/kalvi/scholarchain/modules/spark/config/spark-values.PROVISIONAL.json
+[info] 21:56:24 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+[info] 21:56:24 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[info] 21:56:24 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] run run:db6f9138bd52ec8ffffd9aaa3187a04423fccbe097724c2d6bb962ff8e6a296a written to C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/pipeline-out/run-db6f9138bd52ec8ffffd9aaa3187a04423fccbe097724c2d6bb962ff8e6a296a
+[info] COUNTER input.authorPaper.rows = 19
+[info] COUNTER input.pair.rows = 10
+[info] COUNTER input.work.rows = 9
+[info] COUNTER input.mention.rows = 18
+[info] COUNTER input.venue.rows = 1
+[info] COUNTER input.institution.rows = 1
+[info] COUNTER input.link.rows = 2
+[info] COUNTER input.researcherCluster.rows = 8
+[info] COUNTER input.workCluster.rows = 1
+[info] COUNTER input.researcherDecision.rows = 2
+[info] COUNTER violation.input.authorPaper.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.pair.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.work.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.mention.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.venue.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.institution.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.link.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.researcherCluster.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.workCluster.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.researcherDecision.unsupportedSchemaVersion = 0
+[info] COUNTER violation.input.pair.invalidId = 0
+[info] COUNTER violation.input.authorPaper.invalidId = 0
+[info] COUNTER violation.input.work.invalidId = 0
+[info] COUNTER violation.input.mention.invalidId = 0
+[info] COUNTER violation.input.researcherCluster.invalidId = 0
+[info] COUNTER violation.input.workCluster.invalidId = 0
+[info] COUNTER violation.workCluster.workInSeveralClusters = 0
+[info] COUNTER input.work.records = 9
+[info] COUNTER input.work.distinctWorkIds = 9
+[info] COUNTER work.map.rows = 9
+[info] COUNTER violation.workCluster.memberWithoutWorkRecord = 0
+[info] COUNTER canonical.work.nodes = 8
+[info] COUNTER canonical.work.yearDisagreementWorks = 0
+[info] COUNTER violation.researcherCluster.mentionInSeveralClusters = 0
+[info] COUNTER input.mention.records = 18
+[info] COUNTER violation.mention.withoutIdentity = 0
+[info] COUNTER mention.viaCluster = 18
+[info] COUNTER mention.provisionalIdFallback = 0
+[info] COUNTER violation.researcherCluster.memberWithoutMention = 0
+[info] COUNTER decision.open.unresolved = 1
+[info] COUNTER decision.open.conflict = 1
+[info] COUNTER violation.decision.conflictPairInsideOneCluster = 0
+[info] COUNTER decision.open.unresolvedInsideOneCluster = 1
+[info] COUNTER canonical.researcher.nodes = 8
+[info] COUNTER canonical.researcher.nodes.multiMention = 4
+[info] COUNTER canonical.researcher.nodes.withOpenPairs = 3
+[info] COUNTER input.authorPaper.records = 19
+[info] COUNTER authored.edges.beforeValidation = 16
+[info] COUNTER authored.edges.mergedFromSeveralMentions = 3
+[info] COUNTER canonical.slot.openSplit = 0
+[info] COUNTER canonical.slot.openSplit.unresolved = 0
+[info] COUNTER canonical.slot.openSplit.conflict = 0
+[info] COUNTER canonical.work.unresolvedSlotSplit = 0
+[info] COUNTER canonical.authored.unresolvedSlotShadowed = 0
+[info] COUNTER canonical.work.teamSizeAboveMaxSourceTeam = 0
+[info] COUNTER violation.authored.workNodeMissing = 1
+[info] COUNTER violation.authored.researcherNodeMissing = 1
+[info] COUNTER canonical.authored.edges = 15
+[info] COUNTER authored.edges.rejected = 1
+[info] COUNTER canonical.venue.nodes = 1
+[info] COUNTER canonical.institution.nodes = 1
+[info] COUNTER canonical.topic.nodes = 0
+[info] COUNTER violation.affiliated.mentionUnmapped = 0
+[info] COUNTER violation.affiliated.institutionNodeMissing = 1
+[info] COUNTER canonical.affiliated.edges = 1
+[info] COUNTER violation.publishedIn.venueNodeMissing = 7
+[info] COUNTER canonical.publishedIn.edges = 1
+[info] COUNTER canonical.work.nodes.withoutVenueId = 0
+[info] COUNTER rejects.rows = 10
+[info] COUNTER input.pair.records = 10
+[info] COUNTER violation.pair.mentionUnmapped = 0
+[info] COUNTER pair.selfAfterResolution.dropped = 1
+[info] COUNTER violation.pair.canonicalWorkMissing = 0
+[info] COUNTER pair.sourceYearDiffersFromCanonicalYear = 0
+[info] COUNTER pair.unresolvedSlotShadowed.dropped = 0
+[info] COUNTER pair.canonical.distinct(a,b,work) = 8
+[info] COUNTER pair.duplicatesMerged = 1
+[info] COUNTER window.2020-2021.works = 7
+[info] COUNTER window.2020-2021.authorshipEdges = 13
+[info] COUNTER window.2020-2021.researcherNodes = 7
+[info] COUNTER window.2020-2021.edges = 6
+[info] COUNTER violation.window.2020-2021.edgeIdFailed = 0
+[info] COUNTER violation.window.2020-2021.edgeEndpointNotInWindowNodes = 0
+[info] COUNTER window.2020-2021.worksWithTeamOver1ButNoPairs = 0
+[info] COUNTER window.2020-2020.works = 4
+[info] COUNTER window.2020-2020.authorshipEdges = 8
+[info] COUNTER window.2020-2020.researcherNodes = 6
+[info] COUNTER window.2020-2020.edges = 5
+[info] COUNTER violation.window.2020-2020.edgeIdFailed = 0
+[info] COUNTER violation.window.2020-2020.edgeEndpointNotInWindowNodes = 0
+[info] COUNTER window.2020-2020.worksWithTeamOver1ButNoPairs = 0
+[info] COUNTER window.2021-2021.works = 3
+[info] COUNTER window.2021-2021.authorshipEdges = 5
+[info] COUNTER window.2021-2021.researcherNodes = 4
+[info] COUNTER window.2021-2021.edges = 2
+[info] COUNTER violation.window.2021-2021.edgeIdFailed = 0
+[info] COUNTER violation.window.2021-2021.edgeEndpointNotInWindowNodes = 0
+[info] COUNTER window.2021-2021.worksWithTeamOver1ButNoPairs = 0
+[info] COUNTER invariantFailure.2020-2021.edgeNotCanonicalOrder = 0
+[info] COUNTER invariantFailure.2020-2021.edgeWeightNotWorkCount = 0
+[info] COUNTER invariantFailure.2020-2021.edgeYearOutsideWindow = 0
+[info] COUNTER invariantFailure.2020-2021.componentRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2021.communityRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2021.corenessRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2021.communitySizesNotNodes = 0
+[info] COUNTER invariantFailure.2020-2021.degreeHandshake = 0
+[info] COUNTER invariantFailure.2020-2021.coreAboveDegree = 0
+[info] COUNTER window.2020-2021.components.rounds = 3
+[info] COUNTER window.2020-2021.components.converged = 1
+[info] COUNTER window.2020-2021.kcore.rounds = 5
+[info] COUNTER window.2020-2021.kcore.converged = 1
+[info] COUNTER window.2020-2021.communities.rounds = 13
+[info] COUNTER window.2020-2021.communities.converged = 1
+[info] COUNTER window.2020-2021.componentCount = 2
+[info] COUNTER window.2020-2021.largestComponentSize = 6
+[info] COUNTER window.2020-2021.singletonComponents = 1
+[info] COUNTER window.2020-2021.communityCount = 2
+[info] COUNTER window.2020-2021.crossCommunityEdges = 0
+[info] COUNTER window.2020-2021.maxCoreness = 2
+[info] COUNTER window.2020-2021.metricRows = 7
+[info] COUNTER window.2020-2021.paths.dropped.pathCap = 0
+[info] COUNTER window.2020-2021.paths.dropped.frontierCap = 0
+[info] COUNTER window.2020-2021.paths.hopsRun = 3
+[info] COUNTER window.2020-2021.paths.rows = 15
+[info] COUNTER window.2020-2021.paths.pairs.found = 15
+[info] COUNTER window.2020-2021.summaries = 24
+[info] COUNTER invariantFailure.2020-2020.edgeNotCanonicalOrder = 0
+[info] COUNTER invariantFailure.2020-2020.edgeWeightNotWorkCount = 0
+[info] COUNTER invariantFailure.2020-2020.edgeYearOutsideWindow = 0
+[info] COUNTER invariantFailure.2020-2020.componentRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2020.communityRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2020.corenessRowsNotNodes = 0
+[info] COUNTER invariantFailure.2020-2020.communitySizesNotNodes = 0
+[info] COUNTER invariantFailure.2020-2020.degreeHandshake = 0
+[info] COUNTER invariantFailure.2020-2020.coreAboveDegree = 0
+[info] COUNTER window.2020-2020.components.rounds = 3
+[info] COUNTER window.2020-2020.components.converged = 1
+[info] COUNTER window.2020-2020.kcore.rounds = 5
+[info] COUNTER window.2020-2020.kcore.converged = 1
+[info] COUNTER window.2020-2020.communities.rounds = 10
+[info] COUNTER window.2020-2020.communities.converged = 1
+[info] COUNTER window.2020-2020.componentCount = 2
+[info] COUNTER window.2020-2020.largestComponentSize = 5
+[info] COUNTER window.2020-2020.singletonComponents = 1
+[info] COUNTER window.2020-2020.communityCount = 2
+[info] COUNTER window.2020-2020.crossCommunityEdges = 0
+[info] COUNTER window.2020-2020.maxCoreness = 2
+[info] COUNTER window.2020-2020.metricRows = 6
+[info] COUNTER window.2020-2020.paths.dropped.pathCap = 0
+[info] COUNTER window.2020-2020.paths.dropped.frontierCap = 0
+[info] COUNTER window.2020-2020.paths.hopsRun = 3
+[info] COUNTER window.2020-2020.paths.rows = 10
+[info] COUNTER window.2020-2020.paths.pairs.found = 10
+[info] COUNTER window.2020-2020.summaries = 18
+[info] COUNTER invariantFailure.2021-2021.edgeNotCanonicalOrder = 0
+[info] COUNTER invariantFailure.2021-2021.edgeWeightNotWorkCount = 0
+[info] COUNTER invariantFailure.2021-2021.edgeYearOutsideWindow = 0
+[info] COUNTER invariantFailure.2021-2021.componentRowsNotNodes = 0
+[info] COUNTER invariantFailure.2021-2021.communityRowsNotNodes = 0
+[info] COUNTER invariantFailure.2021-2021.corenessRowsNotNodes = 0
+[info] COUNTER invariantFailure.2021-2021.communitySizesNotNodes = 0
+[info] COUNTER invariantFailure.2021-2021.degreeHandshake = 0
+[info] COUNTER invariantFailure.2021-2021.coreAboveDegree = 0
+[info] COUNTER window.2021-2021.components.rounds = 3
+[info] COUNTER window.2021-2021.components.converged = 1
+[info] COUNTER window.2021-2021.kcore.rounds = 4
+[info] COUNTER window.2021-2021.kcore.converged = 1
+[info] COUNTER window.2021-2021.communities.rounds = 5
+[info] COUNTER window.2021-2021.communities.converged = 1
+[info] COUNTER window.2021-2021.componentCount = 2
+[info] COUNTER window.2021-2021.largestComponentSize = 3
+[info] COUNTER window.2021-2021.singletonComponents = 1
+[info] COUNTER window.2021-2021.communityCount = 2
+[info] COUNTER window.2021-2021.crossCommunityEdges = 0
+[info] COUNTER window.2021-2021.maxCoreness = 1
+[info] COUNTER window.2021-2021.metricRows = 4
+[info] COUNTER window.2021-2021.paths.dropped.pathCap = 0
+[info] COUNTER window.2021-2021.paths.dropped.frontierCap = 0
+[info] COUNTER window.2021-2021.paths.hopsRun = 2
+[info] COUNTER window.2021-2021.paths.rows = 3
+[info] COUNTER window.2021-2021.paths.pairs.found = 3
+[info] COUNTER window.2021-2021.summaries = 9
+[info] TABLE nodes_researcher rows=8 partitions=4 files=4
+[info] TABLE nodes_work rows=8 partitions=4 files=4
+[info] TABLE nodes_venue rows=1 partitions=1 files=1
+[info] TABLE nodes_institution rows=1 partitions=1 files=1
+[info] TABLE nodes_topic rows=0 partitions=0 files=0
+[info] TABLE edges_authored rows=15 partitions=4 files=4
+[info] TABLE edges_affiliated rows=1 partitions=1 files=1
+[info] TABLE edges_published_in rows=1 partitions=1 files=1
+[info] TABLE mention_resolution rows=18 partitions=4 files=4
+[info] TABLE unlinked_mention_pairs rows=2 partitions=1 files=1
+[info] TABLE rejects rows=10 partitions=4 files=4
+[info] TABLE edges_coauthored rows=13 partitions=3 files=4
+[info] TABLE researcher_metrics rows=17 partitions=3 files=4
+[info] TABLE components rows=17 partitions=3 files=4
+[info] TABLE communities rows=17 partitions=3 files=4
+[info] TABLE community_stats rows=6 partitions=3 files=4
+[info] TABLE bridge_measures rows=17 partitions=3 files=4
+[info] TABLE path_evidence rows=28 partitions=3 files=4
+[info] TABLE path_status rows=28 partitions=3 files=4
+[info] TABLE summaries rows=51 partitions=3 files=4
+[info] TABLE window_summary rows=3 partitions=3 files=3
+[info] TABLE temporal_metrics rows=136 partitions=3 files=4
+[info] TABLE window_transitions rows=1 partitions=1 files=1
+[success] Total time: 269 s (0:04:29.0), completed Nov 28, 2026, 10:00:37 PM

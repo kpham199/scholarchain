@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.TableDumper --run C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/pipeline-out/run-db6f9138bd52ec8ffffd9aaa3187a04423fccbe097724c2d6bb962ff8e6a296a --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/raw/graph-dump.tsv
+[info] 22:01:34 WARN Shell: Did not find winutils.exe: java.io.FileNotFoundException: java.io.FileNotFoundException: HADOOP_HOME and hadoop.home.dir are unset. -see https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems
+[info] 22:01:34 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[info] 22:01:34 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in standalone/kubernetes and LOCAL_DIRS in YARN).
+[info] dumped 30 lines to C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/raw/graph-dump.tsv
+[success] Total time: 33 s, completed Nov 28, 2026, 10:01:47 PM

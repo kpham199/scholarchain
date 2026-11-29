@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.13.1 (Microsoft Java 17.0.21.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from C:\Users\kalvi\scholarchain\project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / fork
+[info] The new value will be used by sparkAnalytics / Test / run / runner, sparkAnalytics / Test / run / testGrouping
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] Defining sparkAnalytics / Test / run / javaOptions
+[info] The new value will be used by sparkAnalytics / Test / run / forkOptions, sparkAnalytics / Test / run / runner
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/C:/Users/kalvi/scholarchain/)
+[info] running (fork) scholarchain.spark.FixtureWriter --out C:/Users/kalvi/scholarchain/target/experiment-runs/phase16-graph-fixture/phase16-graph-fixture-20261129T035424Z-81f1d9efee76/fixture-input
+[info] fixture written: authorPaper=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\teams\authorPaper pair=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\teams\pair work=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\ingest\work mention=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\ingest\mention venue=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\ingest\venue institution=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\ingest\institution link=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\ingest\link researcherCluster=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\er\researcherCluster workCluster=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\er\workCluster researcherDecision=C:\Users\kalvi\scholarchain\target\experiment-runs\phase16-graph-fixture\phase16-graph-fixture-20261129T035424Z-81f1d9efee76\fixture-input\er\researcherDecision
+[success] Total time: 14 s, completed Nov 28, 2026, 9:55:29 PM
