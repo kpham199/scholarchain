@@ -2,7 +2,7 @@
 
 Reviewer: Kalvin Pham
 Date prepared: 2026-11-23
-Status: AWAITING HUMAN SIGNATURE
+Status: ACCEPT WITH CONDITIONS
 
 Drafted by Claude Code (the orchestrator) from the Phase 9 evidence on disk, at the human's instruction. The human signs; no agent signs this file. Paths are relative to `docs/agent-runs/phase-09/` unless they start with `modules/`, `tests/`, `.claude/` or `docs/`. A claim with no filed evidence is marked UNBACKED.
 
