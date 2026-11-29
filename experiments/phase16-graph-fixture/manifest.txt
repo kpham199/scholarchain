@@ -47,7 +47,8 @@ manifest_version: 1
 experiment_id: phase16-graph-fixture
 title: "Phase 16 group 2: pipeline output vs hand-derived values on the hand-checkable fixture"
 owner: experiment-engineer
-approval: draft
+approval: human-approved
+approved_commit: 4ff7883f59d7fd6df876f4b13ce04572ae74f57f
 environment: local
 runner: local-script
 script: experiments/phase16-graph-fixture/run-graph-fixture.sh
