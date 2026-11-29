@@ -1318,6 +1318,21 @@ function Step-Secrets {
 # ---------------------------------------------------------------------------------------------
 # STEP 6: plan
 # ---------------------------------------------------------------------------------------------
+# Counts costly resource types from a list of "will be created" addresses. plan.sh prints the full plan twice
+# (terraform plan, then terraform show), so the same address arrives several times: count each ADDRESS once.
+# Distinct instances (count/for_each indexes, module paths) have distinct addresses and are counted separately.
+function Get-CostlyCounts {
+  param([string[]]$Addresses)
+  $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+  $counts = @{}
+  foreach ($a in @($Addresses)) {
+    if (-not $seen.Add([string]$a)) { continue }
+    $cm = [regex]::Match([string]$a, '(aws_(?:nat_gateway|neptune_cluster_instance|neptune_cluster|lb|ecs_service|emr[a-z_]*|vpc_endpoint|eip|kms_key))\.[^.]+$')
+    if ($cm.Success) { $k2 = $cm.Groups[1].Value; if ($counts.ContainsKey($k2)) { $counts[$k2]++ } else { $counts[$k2] = 1 } }
+  }
+  return $counts
+}
+
 function Step-Plan {
   $planLog = Join-Path $script:LogDir 'plan-first-dev.log'
   $sumFile = Join-Path $script:LogDir 'plan-checksum.txt'
@@ -1391,11 +1406,7 @@ function Step-Plan {
   }
   Write-Log ('    security changes (IAM, KMS, security groups, policies; each needs your approval): {0}' -f $secAddr.Count)
   foreach ($k in ($byType.Keys | Sort-Object)) { Write-Log ('      {0} x {1}' -f $k, $byType[$k]) }
-  $costly = @{}
-  foreach ($a in $created) {
-    $cm = [regex]::Match([string]$a, '(aws_(?:nat_gateway|neptune_cluster_instance|neptune_cluster|lb|ecs_service|emr[a-z_]*|vpc_endpoint|eip|kms_key))\.[^.]+$')
-    if ($cm.Success) { $k2 = $cm.Groups[1].Value; if ($costly.ContainsKey($k2)) { $costly[$k2]++ } else { $costly[$k2] = 1 } }
-  }
+  $costly = Get-CostlyCounts @($created)
   Write-Log '    resources that cost money while they exist (expected: 1 NAT gateway, 1 Neptune cluster and instance, no load balancer, no ECS service, no EMR):'
   foreach ($k in ($costly.Keys | Sort-Object)) { Write-Log ('      {0} x {1}' -f $k, $costly[$k]) }
   if ($costly.Count -eq 0) { Write-Log '      (none matched)' }
