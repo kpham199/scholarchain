@@ -1,0 +1,30 @@
+# Command (2026-11-28, experiment-engineer, local; offline, synthetic input, no sbt; rerun after code-reviewer CHANGES-REQUIRED): bash experiments/phase15-a-local-baseline/test-collect-local-baseline.sh
+# Output, unmodified:
+==> collector experiments/phase15-a-local-baseline/collect-local-baseline.sh sha256 213a8cb10ea14658ba36f22e0b528b626a70738682d4f068046f91c121e2c865
+PASS 1 collector exit 0 on a complete synthetic run
+PASS 1 compile wall 3500 ms, two sbt Total times
+PASS 1 spark wall 400000 ms, sbt 395 s
+PASS 1 ingest row dataset.crossref 215/213/2
+PASS 1 Spark TABLE row count copied
+PASS 1 LocalEr cluster line parsed
+PASS 1 ER output line count copied
+PASS 1 Hadoop job counter copied with raw file
+PASS 1 reject rows listed, zero included
+PASS 1 NOT-EMR statement
+PASS 1 both measurement gaps cited
+PASS 1 run state COMPLETE
+PASS 2 second collection byte-identical
+PASS 3 raw file not matching SHA256SUMS refused (exit 1)
+PASS 4 partial run collected, spark FAILED
+PASS 4 FAILED stated, earlier counts kept
+PASS 5 input failure collected, 4 stages NOT_RUN
+PASS 6 exit 0 without TABLE lines refused
+PASS 7 exit 0 without stages.tsv refused
+PASS 8 unlisted raw file refused
+PASS 9 duplicate SHA256SUMS line refused
+PASS 10 exit 0 without spark-RUN.json refused
+PASS 11 exit 0 without the blocking-candidates _RUN.json refused
+PASS 12 exit 0 with 3 stage rows refused
+PASS 13 exit 0 with a failed stage row refused
+==> RESULT collector self-test PASS (25 checks)
+# Exit status: 0

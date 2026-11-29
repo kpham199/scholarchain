@@ -4,6 +4,13 @@ Filed by the orchestrator (Claude Code main session) on 2026-11-28, from a read-
 
 Definitions: no file in the repository lists experiments A-F or groups 1-7. The only full definitions are in the human's course specification, which is outside the repository (`C:\Users\<user>\course-spec.md`: Phase 15 lines 1935-1958, Phase 16 lines 2008-2047). Inside the repository, only groups 1 and 2 (`experiments/README.md:7-10`), Experiment D (`load-tests/README.md:9-11`, `load-tests/experiment-d/manifest.txt`) and group 6 (`docs/factory-statistics.md:15-17`, which defines it itself) are written down.
 
+**Update (orchestrator, 2026-11-28 evening):** the rows for Exp A, Exp F and G4 below are superseded. Each now has a local, offline, draft build (runner, `approval: draft` manifest, collector, saved collector self-test), and none has been run:
+- `experiments/phase15-a-local-baseline/`: a local-mode substitute, not EMR.
+- `experiments/phase15-f-failure-behaviour/`: behaviour tests only; no DLQ, no recovery time.
+- `experiments/phase16-g4-answer-benchmark/`: FakeLlm, so it tests mechanics only and gives no model quality.
+
+The Experiment D self-test now has 161 or more cases (`-r2`). Current statuses and feasibility are in `docs/results.md` and `spec-feasibility.md`.
+
 Status words: **built** (runner, manifest and collector exist); **offline-tested** (a saved, passing self-test exists); **needs live AWS**; **needs human approval**; **done** (run, with evidence); **not built**.
 
 | Item | Definition | Runner | Manifest | Collector | Offline self-test (saved output) | Status |

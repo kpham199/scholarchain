@@ -1,0 +1,47 @@
+[
+  {
+    "name": "hadoop-pipeline",
+    "kind": "hadoop",
+    "job": "scholarchain-hadoop-job",
+    "args": [
+      "--manifest", "{{UNVERIFIED_DATASET_MANIFEST_PATH_ON_PRIMARY}}",
+      "--config", "{{UNVERIFIED_HADOOP_VALUES_PATH_ON_PRIMARY}}",
+      "--output-root", "s3://{{DATA_BUCKET}}/curated/runs/{{RUN_ID}}/hadoop",
+      "--work-dir", "/mnt/tmp/scholarchain-hadoop-work",
+      "--code-version", "{{CODE_VERSION}}",
+      "--nonce", "{{UNVERIFIED_HADOOP_NONCE_UUID4}}",
+      "--dblp", "s3://{{DATA_BUCKET}}/raw/dblp/{{UNVERIFIED_DBLP_VERSION_AND_PATH}}",
+      "--openalex", "s3://{{DATA_BUCKET}}/raw/openalex/{{UNVERIFIED_OPENALEX_VERSION_AND_PATH}}",
+      "--crossref", "s3://{{DATA_BUCKET}}/raw/crossref/{{UNVERIFIED_CROSSREF_VERSION_AND_PATH}}"
+    ]
+  },
+  {
+    "name": "entity-resolution",
+    "kind": "spark",
+    "job": "scholarchain-er-job",
+    "args": [
+      "--candidates", "{{UNVERIFIED_HADOOP_MATCH_CANDIDATE_DIR}}",
+      "--works", "{{UNVERIFIED_HADOOP_WORK_DIR}}",
+      "--mentions", "{{UNVERIFIED_HADOOP_MENTION_DIR}}",
+      "--exact-groups", "{{UNVERIFIED_HADOOP_EXACT_GROUPS_DIR}}",
+      "--author-paper", "{{UNVERIFIED_HADOOP_AUTHOR_PAPER_DIR}}",
+      "--values", "{{UNVERIFIED_ER_VALUES_PATH}}",
+      "--samples", "{{UNVERIFIED_ER_SAMPLES_DIR}}",
+      "--out", "s3://{{DATA_BUCKET}}/curated/runs/{{RUN_ID}}/er",
+      "--code-version", "{{CODE_VERSION}}"
+    ]
+  },
+  {
+    "name": "spark-graph",
+    "kind": "spark",
+    "job": "scholarchain-spark-job",
+    "args": [
+      "--teams", "{{UNVERIFIED_HADOOP_TEAMS_RUN_SNAPSHOT_DIR}}",
+      "--ingest", "{{UNVERIFIED_HADOOP_INGEST_RUN_SNAPSHOT_DIR}}",
+      "--er", "s3://{{DATA_BUCKET}}/curated/runs/{{RUN_ID}}/er",
+      "--out", "s3://{{DATA_BUCKET}}/graph/runs",
+      "--checkpoint-dir", "hdfs:///tmp/scholarchain-spark-checkpoints",
+      "--code-version", "{{CODE_VERSION}}"
+    ]
+  }
+]

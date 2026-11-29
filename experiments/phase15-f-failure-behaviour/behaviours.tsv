@@ -1,0 +1,39 @@
+# experiments/phase15-f-failure-behaviour/behaviours.tsv: which existing test evidences which
+# failure behaviour. Columns (tab separated): sbt project, suite (simple class name), behaviour,
+# exact ScalaTest test name. '#' lines are comments. Written 2026-11-28 by experiment-engineer from
+# the test sources at 98aa697; every name is copied verbatim from a test(...) call. Tests of the
+# named suites that are not listed here still run and are listed in derived/tests.csv as
+# "unmapped" (they are not failure-behaviour evidence, for example authentication tests).
+# The collector refuses a run whose sbt exit status is 0 but in which a listed test is missing
+# (a renamed test means this file needs a new, re-approved revision).
+storage	ObjectStoreRetryContractSpec	store-retry	retry: bounded attempts, exponential backoff with jitter, only retryable failures
+rag	RetrievalRetrySpec	retrieval-retry	control: no fault, one call each, no sleep, the context is kept
+rag	RetrievalRetrySpec	retrieval-retry	D2: one S3 Vectors throttle is retried once; the context is kept with exactly 2 calls
+rag	RetrievalRetrySpec	retrieval-retry	D3: one S3 read throttle is retried; the hit is accepted, not rejected
+rag	RetrievalRetrySpec	retrieval-retry	persistent throttling: bounded calls, then the existing failure is returned
+rag	RetrievalRetrySpec	retrieval-retry	the attempts never exceed storage.retry.maxAttempts, even with a larger rag policy
+rag	RetrievalRetrySpec	retrieval-retry	a validation or other fatal error is never retried: exactly 1 call, no sleep
+rag	RetrievalRetrySpec	retrieval-retry	the retry policy is validated and recorded as provenance
+rag	RetrievalRetrySpec	retry-backoff-and-deadline	backoff: delays are full-jitter exponential from storage.retry.baseBackoffMs
+rag	RetrievalRetrySpec	retry-backoff-and-deadline	backoff: every delay stays within maxBackoffMs, and the total within maxTotalDelayMs
+rag	RetrievalRetrySpec	retry-backoff-and-deadline	backoff: one budget is shared by all store calls of a retrieval
+rag	RetrievalRetrySpec	retry-backoff-and-deadline	deadline: no retry sleep may end at or after the request deadline
+rag	RetrievalRetrySpec	retry-backoff-and-deadline	SemanticSource.of forwards the deadline to the production retriever
+services	OpsAndUnitSpec	circuit-breaker	circuit breaker: closed -> open -> half-open trial -> closed or open again
+services	OpsAndUnitSpec	circuit-breaker	circuit breaker: release gives back a half-open trial without changing state
+services	OpsAndUnitSpec	circuit-breaker	circuit breaker: a stale success never closes an open breaker or a half-open one
+services	OpsAndUnitSpec	circuit-breaker	circuit breaker: the effective state turns half-open by time alone (readiness)
+services	QueryApiSpec	circuit-breaker	the circuit breaker opens after consecutive downstream failures and sheds with 503
+services	OpsAndUnitSpec	idempotency	idempotency store: replay, conflict, in-progress, abandon, TTL and bound
+services	QueryApiSpec	idempotency	a repeated request with the same Idempotency-Key replays the first response
+services	QueryApiSpec	timeout	a sync query over its timeout is 504 upstream_timeout; the job is marked failed
+services	QueryApiSpec	timeout	an async job over its timeout is failed with upstream_timeout
+services	QueryApiSpec	downstream-failure	a downstream failure is 502 downstream_failure with no internal detail
+services	QueryApiSpec	load-shedding	when the query workers are saturated a new query is shed with 503 overloaded
+storage	NeptuneLoadContractSpec	loader-rerun	idempotent reload: same runId is skipped; a new runId loads again (upsert by ID)
+storage	NeptuneLoadContractSpec	loader-rerun	same runId with different table content is a conflict, not an overwrite
+storage	VectorLoadContractSpec	loader-rerun	idempotent reload: same runId skipped; a new runId upserts by the same stable key
+storage	LoaderMainSpec	loader-stage-failure	dynamodb has no existing loader: refused, later stages not run
+storage	LoaderMainSpec	loader-stage-failure	neptune jobs still pending after the confirm polls: exit 1, bounded polling
+storage	LoaderMainSpec	loader-stage-failure	the embedding cap is reached during the load: CAP_REACHED, exit 1, no vector put
+storage	ObjectStoreRetryContractSpec	idempotency	objects carry SHA-256 and source refs; same content is idempotent; other content conflicts

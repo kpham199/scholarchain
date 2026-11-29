@@ -1,0 +1,23 @@
+# Command (2026-11-28, experiment-engineer, local; offline, captured-shape input, no sbt; rerun after code-reviewer CHANGES-REQUIRED): bash experiments/phase15-f-failure-behaviour/test-collect-failure-behaviour.sh
+# Output, unmodified:
+==> source docs/agent-runs/phase-17/logs/fresh-clone-check.log sha256 44a29e010258ea732a36525838ad2ca03218a68234995ab9f9a5e918fe17df9d (matches the pinned value)
+==> collector experiments/phase15-f-failure-behaviour/collect-failure-behaviour.sh sha256 6a4d7d6051dd8ef90f37da689b5545ee430862b81b00ada22c521b259dff5543
+PASS 1 collector exit 0 on the copied suite blocks
+PASS 1 all 31 mapped tests PASSED
+PASS 1 all 10 behaviours ALL_PASSED
+PASS 1 breaker 5/5, loader-rerun 3/3, idempotency 3/3
+PASS 1 unmapped test listed as unmapped
+PASS 1 NOT RUN rows and behaviour-only statement
+PASS 2 second collection byte-identical
+PASS 3 raw file not matching SHA256SUMS refused
+PASS 4 one FAILED breaker test: circuit-breaker FAILED, 9 others ALL_PASSED
+PASS 4 FAILED state and failed row kept
+PASS 5 exit 0 with a missing mapped test refused
+PASS 6 services build failure: services behaviours NO_RESULT or INCOMPLETE, storage kept
+PASS 7 exit 0 with a FAILED line refused
+PASS 8 unlisted raw file refused
+PASS 9 duplicate SHA256SUMS line refused
+PASS 10 exit-status 0 with a project rc 1 refused
+PASS 11 exit-status 0 with a project not run refused
+==> RESULT collector self-test PASS (17 checks)
+# Exit status: 0

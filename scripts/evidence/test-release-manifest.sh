@@ -198,7 +198,42 @@ SELF_STATUS_AFTER="$(git -C "$SELF_ROOT" status --porcelain=v1 --untracked-files
 # the names this test creates: none of them may appear among the changed status entries. Any
 # other difference is printed as INFO and is not attributed to this test.
 NEW_ENTRIES="$(diff <(printf '%s\n' "$SELF_STATUS_BEFORE") <(printf '%s\n' "$SELF_STATUS_AFTER") | grep '^[<>]' || true)"
-check "nothing this test creates appears in this repository" '! printf "%s\n" "$NEW_ENTRIES" | grep -Eq "(^|[ /])(manifest\.txt|fresh\.txt|existing\.txt|new-untracked[.]s[h]|untracked\.md|m\.txt|with space\.md|dangle|dangle-target\.txt)\"?$|(^|[ /])(test-)?release-manifest\.[A-Za-z0-9]{6}(/|\"?$)"'
+# Everything this test creates (the fixture repository, its files such as manifest.txt,
+# fresh.txt or m.txt, and every --out target) lives under its own mktemp directory $T, and
+# release-manifest.sh writes its temporary files under its own mktemp directory. So an entry is
+# attributed to this test only when one of its path components is such a temporary directory
+# (compared per component with the mktemp template glob). A file name like manifest.txt is
+# never matched by its base name alone, so an unrelated repository file with the same name
+# (for example load-tests/experiment-d/manifest.txt) is not reported. No regular expression is
+# built.
+CREATED_DIR_GLOBS=("test-release-manifest.??????" "release-manifest.??????")
+created_by_this_test() { # created_by_this_test <one "< XY path" / "> XY path" diff line>
+  local p="${1:5}" comp g comps
+  p="${p##* -> }"     # a rename "old -> new": the new path
+  p="${p#\"}"
+  p="${p%\"}"         # git quotes unusual paths
+  p="${p%/}"          # an untracked or ignored directory ends in /
+  IFS=/ read -r -a comps <<<"$p"
+  for comp in "${comps[@]}"; do
+    for g in "${CREATED_DIR_GLOBS[@]}"; do
+      # shellcheck disable=SC2053 # $g is a glob on purpose
+      [[ "$comp" == $g ]] && return 0
+    done
+  done
+  return 1
+}
+# The attribution rule itself, on synthetic status lines.
+check "leak rule: a same-named file outside the temp dirs is not attributed" \
+  '! created_by_this_test "> M  load-tests/experiment-d/manifest.txt" && ! created_by_this_test "> ?? m.txt"'
+check "leak rule: a file inside this test's temp dir is attributed" \
+  'created_by_this_test "> ?? tmp/test-release-manifest.AbC123/manifest.txt" && created_by_this_test "> !! x/release-manifest.Zz9_aB/"'
+LEAKED=""
+while IFS= read -r entry; do
+  [ -n "$entry" ] || continue
+  created_by_this_test "$entry" && LEAKED="$LEAKED${entry:5}; "
+done <<<"$NEW_ENTRIES"
+check "nothing this test creates appears in this repository" '[ -z "$LEAKED" ]'
+[ -z "$LEAKED" ] || printf '      created inside the repository: %s\n' "$LEAKED"
 if [ -n "$NEW_ENTRIES" ]; then
   echo "INFO: status of this repository changed during the test (concurrent activity, not created by this test):"
   printf '%s\n' "$NEW_ENTRIES" | head -n 20

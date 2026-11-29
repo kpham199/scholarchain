@@ -34,6 +34,7 @@ set -euo pipefail
 
 TOKEN="dummy-SMOKETESTTOKEN-0123456789abcdef"
 QID="q-0123456789abcdef0123456789abcdef"
+CONNECT="smoke.example.test:443:alb-123.us-east-2.elb.example.test:443"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 REPO_ROOT="$(cd "$REPO_ROOT" && pwd -P)"
 
@@ -45,6 +46,9 @@ die() {
 # id  expected-rc  posts  auth(match|none)  needs-jq  missing-tool  fake settings  extra  patterns
 # extra: one of  -  noflag  flag0  claudecode  notoken  shorttoken  spacetoken  wrongtoken
 #        apikey  badenv  httpurl  noquestion
+#        cacert  connectto  pinboth  relcacert  nocacert  nopem  connectmismatch  connectbad
+#        (cacert / connectto / pinboth: every stub curl call must carry the option; in every
+#        other case no call may carry --cacert or --connect-to, so the default is unchanged)
 # patterns: ";;"-separated fixed strings that must appear in the output
 CASES=$(
   cat <<'EOF'
@@ -78,6 +82,14 @@ CASES=$(
 28	14	1	match	1	-	FAKE_AUDIT=mismatch	-	==> CHECK audit FAIL audit entry auditId=rag:q-0123456789abcdef0123456789abcdef does not match
 29	14	1	match	1	-	FAKE_AUDIT=error	-	==> CHECK audit FAIL dynamodb get-item on scholarchain-dev-Audit key auditId=rag:q-0123456789abcdef0123456789abcdef failed: An error occurred (AccessDeniedException)
 30	0	1	match	1	-	-	apikey	==> CHECK citations PASS;;==> CHECK audit PASS;;==> RESULT query smoke passed
+31	0	1	match	1	-	-	cacert	==> CHECK healthz PASS;;==> CHECK query PASS;;==> RESULT query smoke passed
+32	0	1	match	1	-	-	connectto	==> CHECK healthz PASS;;==> CHECK query PASS;;==> RESULT query smoke passed
+33	0	1	match	1	-	-	pinboth	==> CHECK readyz PASS;;==> CHECK audit PASS;;==> RESULT query smoke passed
+34	2	0	none	1	-	-	relcacert	--cacert needs an absolute path
+35	2	0	none	1	-	-	nocacert	is not a readable file
+36	2	0	none	1	-	-	connectmismatch	--connect-to must start with the --base-url host and port (smoke.example.test:443)
+37	2	0	none	1	-	-	connectbad	--connect-to must be <host>:<port>:<target host>:<port>
+38	2	0	none	1	-	-	nopem	--cacert file is not a PEM certificate bundle (no BEGIN CERTIFICATE line)
 EOF
 )
 
@@ -240,6 +252,10 @@ setup() {
   bash_real="$(command -v bash)"
   mkdir -p "$dir/out"
   printf 'bucket = "stub"\n' >"$dir/dev.backend.hcl"
+  # A dummy pin file: query-smoke.sh checks it is readable and holds a BEGIN CERTIFICATE line,
+  # and hands its path to curl. not-pem.crt is readable but has no such line (case 38).
+  printf -- '-----BEGIN CERTIFICATE-----\nU2VsZlRlc3REdW1teUNlcnRpZmljYXRl\n-----END CERTIFICATE-----\n' >"$dir/pin-cacert.crt"
+  printf 'dummy file without a certificate block\n' >"$dir/not-pem.crt"
   printf '%s\n' "$CASES" >"$dir/cases.tsv"
   printf '%s\n' "${jq_real:-NONE}" >"$dir/jq.txt"
   : >"$dir/commands.txt"
@@ -272,6 +288,14 @@ setup() {
       badenv) envarg="prod" ;;
       httpurl) url="http://smoke.example.test" ;;
       noquestion) q="" ;;
+      cacert) more="--cacert $dir/pin-cacert.crt" ;;
+      connectto) more="--connect-to $CONNECT" ;;
+      pinboth) more="--cacert $dir/pin-cacert.crt --connect-to $CONNECT" ;;
+      relcacert) more="--cacert pin-cacert.crt" ;;
+      nocacert) more="--cacert $dir/missing.crt" ;;
+      nopem) more="--cacert $dir/not-pem.crt" ;;
+      connectmismatch) more="--connect-to other.example.test:443:alb-123.us-east-2.elb.example.test:443" ;;
+      connectbad) more="--connect-to smoke.example.test:443" ;;
     esac
     printf '%s PATH=%s SCHOLARCHAIN_BACKEND_CONFIG=%s/dev.backend.hcl %s %s bash scripts/smoke/query-smoke.sh %s --base-url %s %s %s >%s/out/%s.txt 2>&1; echo $? >%s/out/%s.rc\n' \
       "$pre" "$path" "$dir" "$flag" "$tok" "$envarg" "$url" "$q" "$more" "$dir" "$id" "$dir" "$id" >>"$dir/commands.txt"
@@ -318,6 +342,20 @@ verify() {
         grep -q '^getitem table=scholarchain-dev-Audit consistent=1$' "$dir/c$id/calls.log" || why="$why; no consistent GetItem on the audit table"
       fi
       if [ "$rc" = 3 ] && [ -s "$dir/c$id/calls.log" ]; then why="$why; a refused run called a command"; fi
+      # --cacert / --connect-to: on every curl call when given, on none otherwise.
+      ncurl="$(grep -c '^curl ' "$dir/c$id/calls.log" || true)"
+      nca="$(grep '^curl ' "$dir/c$id/calls.log" | grep -c ' \[--cacert\] \[[^]]*pin-cacert\.crt\]' || true)"
+      nct="$(grep '^curl ' "$dir/c$id/calls.log" | grep -cF " [--connect-to] [$CONNECT]" || true)"
+      case "$extra" in
+        cacert | pinboth)
+          { [ "$ncurl" = 3 ] && [ "$nca" = 3 ]; } || why="$why; --cacert on $nca of $ncurl curl calls (expected 3 of 3)" ;;
+        *) ! grep -q '^curl .*\[--cacert\]' "$dir/c$id/calls.log" || why="$why; --cacert sent without the flag" ;;
+      esac
+      case "$extra" in
+        connectto | pinboth)
+          { [ "$ncurl" = 3 ] && [ "$nct" = 3 ]; } || why="$why; --connect-to on $nct of $ncurl curl calls (expected 3 of 3)" ;;
+        *) ! grep -q '^curl .*\[--connect-to\]' "$dir/c$id/calls.log" || why="$why; --connect-to sent without the flag" ;;
+      esac
     fi
     why="${why#; }"
     if [ -z "$why" ]; then

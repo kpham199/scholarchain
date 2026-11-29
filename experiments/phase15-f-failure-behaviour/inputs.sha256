@@ -1,0 +1,16 @@
+# experiments/phase15-f-failure-behaviour/inputs.sha256: pinned SHA-256 of the test sources the
+# experiment runs, of Resilience.scala (the CircuitBreaker under test) and of the behaviour
+# mapping. Format: sha256sum text format; '#' lines are comments. run-failure-behaviour.sh
+# refuses to run unless every line passes `sha256sum -c --strict`. Written 2026-11-28 by
+# experiment-engineer from the working tree at 98aa697 (all module files committed and
+# unmodified). The module files are owned by storage-engineer, rag-engineer and service-engineer;
+# this experiment only reads them.
+c04f4790d1382e428d639c898bbbc05606c16c452a0c7d357bdc4524b0a52d54  modules/storage/src/test/scala/ObjectStoreRetryContractSpec.scala
+b5f08c26524a80f31ef2e61bd206e0b55a4c91989b6fb9fac9e4e0ff4e797bcf  modules/storage/src/test/scala/NeptuneLoadContractSpec.scala
+13966aae5cb1729f466d26810fd46f1fd2ace2e14594cefebee8f86496f1779c  modules/storage/src/test/scala/VectorLoadContractSpec.scala
+710485b97fbebb1f82ef668aae061066cac7246e376682aba28a5e44a064e28f  modules/storage/src/test/scala/LoaderMainSpec.scala
+e56f51a852fcab6309bb79c30cdf753295504c0082f3a86563c1e4c803b9bd74  modules/rag/src/test/scala/RetrievalRetrySpec.scala
+854ffbced505625e40a7d418c4faf25c48102a70607735aecd88b68e7a3e913d  modules/services/src/test/scala/OpsAndUnitSpec.scala
+3ed7be8503d562fcdcb68a7082e27bdc5e24b60b1349e7ce780eca4d197997ee  modules/services/src/test/scala/QueryApiSpec.scala
+66fd0fc578e8694dae5dc32657104fcdc25d0caacd9dab4c16e8c7f0f659f221  modules/services/src/main/scala/Resilience.scala
+b5d36f18027cd575e920a49761971c8695e93e3fe04941b67b1852f2fb0ab4cd  experiments/phase15-f-failure-behaviour/behaviours.tsv

@@ -1,0 +1,62 @@
+# Command (2026-11-28, experiment-engineer, local, --dry-run: executes nothing, writes nothing):
+# bash scripts/experiment/run-experiment.sh local experiments/phase16-g4-answer-benchmark/manifest.txt --approved-sha256 e2d15cfffd7406136d51517957f8df78e303daa19fd804a8332dcb42f68dbfd9 --approval-ref none/not-a-gate.md --dry-run
+# Exit status: 3 (refused). Expected refusals: the manifest is a DRAFT, its files are not committed, and there is no APPROVED-EXPERIMENT line. --approval-ref deliberately names a path that is not a gate file, only so the checks can be exercised; it approves nothing. Syntax, field and repo-file dataset checks pass.
+# Output, unmodified:
+==> STEP approval manifest=experiments/phase16-g4-answer-benchmark/manifest.txt environment=local
+==> CHECK manifest-location PASS experiments/phase16-g4-answer-benchmark/manifest.txt
+==> CHECK manifest-committed FAIL experiments/phase16-g4-answer-benchmark/manifest.txt is not committed at HEAD (the approved bytes must be the committed bytes)
+==> CHECK manifest-sha256 PASS e2d15cfffd7406136d51517957f8df78e303daa19fd804a8332dcb42f68dbfd9
+==> CHECK approval-record FAIL none/not-a-gate.md is not a human gate file docs/agent-runs/<phase>/human-gate.md
+==> CHECK manifest-syntax PASS 
+==> CHECK field-manifest_version PASS 1
+==> CHECK field-experiment_id PASS phase16-g4-answer-benchmark
+==> CHECK field-title PASS Phase 16 G4 FAKE-BACKED answer benchmark collab-benchmark-v1 (FakeLlm, fake stores, fixture data; not a model evaluation)
+==> CHECK field-owner PASS experiment-engineer
+==> CHECK field-approval FAIL 'draft' is not human-approved (draft manifests are refused)
+==> CHECK field-approved_commit FAIL missing or not a 40-character lowercase commit SHA
+==> CHECK field-environment PASS local
+==> CHECK field-runner PASS local-script
+==> CHECK field-dataset_type PASS repo-file
+==> CHECK field-dataset_id PASS modules/rag/src/test/resources/benchmark/collab-benchmark-v1.json (committed, unmodified, regular file)
+==> CHECK field-dataset_sha256 PASS modules/rag/src/test/resources/benchmark/collab-benchmark-v1.json sha256 55a58654d24ac09b285cf6234c31bdc04fe60eb11929c6259ea19cc79ef939b2
+==> CHECK field-dataset_version PASS collab-benchmark-v1-55a58654
+==> CHECK field-max_runtime_minutes PASS 30
+==> CHECK field-max_cost_usd PASS 0
+==> CHECK field-resource_limits PASS local machine only; one sbt JVM plus its forked test JVM; Coursier offline; no network, no AWS, no model provider
+==> CHECK field-results_use PASS exploratory
+==> CHECK field-metrics_location PASS {{RUN_DIR}}/derived/summary.csv
+==> CHECK field-script FAIL experiments/phase16-g4-answer-benchmark/run-answer-benchmark.sh is not committed at HEAD (the approved code must be committed)
+==> CHECK field-script_sha256 PASS experiments/phase16-g4-answer-benchmark/run-answer-benchmark.sh sha256 7b82370f10ee2b9a8de34cbb1bd8c9bcac693416e88f5f9fa37f436c0bf38aad
+       M README.md
+       M docs/agent-runs/phase-17/needs-human.md
+       M docs/agent-runs/phase-17/progress.md
+       M docs/agents.md
+       M docs/deliverables.md
+       M docs/results.md
+       M docs/runbook.md
+       M load-tests/README.md
+       M load-tests/experiment-d/collect-load-d.sh
+       M load-tests/experiment-d/manifest.txt
+       M load-tests/experiment-d/run-load-d.sh
+       M load-tests/experiment-d/selftest/bin/curl
+       M load-tests/experiment-d/selftest/selftest-load-d.sh
+       M scripts/evidence/test-release-manifest.sh
+       M scripts/smoke/query-smoke.sh
+       M scripts/smoke/smoke-test.sh
+       M scripts/smoke/test-query-smoke.sh
+      ?? experiments/phase15-a-local-baseline/collect-local-baseline.sh
+      ?? experiments/phase15-a-local-baseline/inputs.sha256
+      ?? experiments/phase15-a-local-baseline/manifest.txt
+      ?? experiments/phase15-a-local-baseline/run-local-baseline.sh
+      ?? experiments/phase15-a-local-baseline/selftest/collector-selftest-2026-11-28.txt
+      ?? experiments/phase15-a-local-baseline/selftest/run-experiment-dry-run-2026-11-28.txt
+      ?? experiments/phase15-a-local-baseline/test-collect-local-baseline.sh
+      ?? experiments/phase16-g4-answer-benchmark/collect-answer-benchmark.sh
+      ?? experiments/phase16-g4-answer-benchmark/inputs.sha256
+      ?? experiments/phase16-g4-answer-benchmark/manifest.txt
+      ?? experiments/phase16-g4-answer-benchmark/run-answer-benchmark.sh
+      ?? experiments/phase16-g4-answer-benchmark/selftest/collector-selftest-2026-11-28.txt
+      ?? experiments/phase16-g4-answer-benchmark/test-collect-answer-benchmark.sh
+      ?? load-tests/experiment-d/selftest/selftest-load-d-2026-11-28-r2.txt
+==> CHECK tree-approved-code FAIL tracked modifications or untracked files under experiments/ or load-tests/ (listed above) would run unapproved code
+==> FAIL experiment refused: 6 check(s) failed; nothing was run

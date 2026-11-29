@@ -26,7 +26,7 @@ out=""; method="GET"; rid=""; url=""; cfg=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -o) out="$2"; shift 2 ;;
-    -w|--max-time|--connect-timeout|--proto|--data-binary|--cacert) shift 2 ;;
+    -w|--max-time|--connect-timeout|--proto|--data-binary|--cacert|--connect-to) shift 2 ;;
     -X) method="$2"; shift 2 ;;
     -H) case "$2" in X-Request-Id:*) rid="${2#X-Request-Id: }" ;; esac; shift 2 ;;
     -K) [[ "$2" == "-" ]] && cfg="$(cat)"; shift 2 ;;

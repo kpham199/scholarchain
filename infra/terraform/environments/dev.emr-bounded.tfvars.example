@@ -1,0 +1,65 @@
+# OVERLAY TEMPLATE for ONE bounded EMR pipeline run in dev (Phase 17, human-approved: parallel,
+# non-critical-path, 2-hour budget, about 1.50 USD INFERRED, 3 USD worst case). Dummy values
+# only: no real IDs, no secrets. Based on environments/emr-proposal.tfvars.example.
+#
+# HOW IT IS USED: plan.sh has no --var-file, so this file is NEVER passed to Terraform directly.
+# Merge its keys into the human-local SCHOLARCHAIN_LOCAL_TFVARS file (outside the repository; it
+# is passed after environments/dev.tfvars and wins on overlapping keys), produce a plan with
+# scripts/deploy/plan.sh dev, review it, and run the reviewed plan yourself. Revert by taking the
+# keys out again (emr_enabled = false in dev.tfvars) and planning again after the run.
+#
+# WHAT A PLAN WITH THIS OVERLAY CREATES (emr_enabled gates all of it; modules/pipeline and the
+# pipeline roles in modules/identity): the Step Functions state machine, its log group, and the
+# EMR service role, EMR EC2 role and instance profile, and Step Functions role. Those roles are
+# a SECURITY CHANGE (IAM): human approval. Running the machine also needs a pipeline-operator
+# principal (pipeline_operator_principal_arns in the local file; SECURITY CHANGE) and, for the
+# LoadStores step, a deployed loader image (image_tag).
+#
+# NOT RUNNABLE YET: scripts/reproduce/steps/bounded-emr-steps.json is a draft with
+# {{UNVERIFIED_...}} placeholders that run-bounded-pipeline.sh refuses before any cluster is
+# created; after read-only terraform/sts/ecs describe calls (terraform output, sts
+# get-caller-identity, ecs describe-task-definition); see scripts/reproduce/steps/README.md for the open blockers (Spark job jar has no Main-Class, no
+# cluster-mode Hadoop or entity-resolution driver). Do not enable EMR before they are closed.
+#
+# --- size: the minimum the module accepts ----------------------------------------------------
+# 1 on-demand primary + 1 on-demand core node, no Spot task fleet, managed scaling capped at the
+# core capacity (modules/pipeline main.tf:333-336 uses core_capacity as the minimum and
+# max_capacity as the maximum; main.tf:504 needs max >= core). Fixed 2 x m5.xlarge.
+emr_enabled                = true
+emr_release_label          = "emr-spark-8.1.0" # the only label var.emr_release_label accepts (variables.tf:720-742)
+emr_primary_instance_type  = "m5.xlarge"
+emr_core_instance_type     = "m5.xlarge"
+emr_core_capacity          = 1
+emr_task_max_spot_capacity = 0
+emr_max_capacity           = 1
+
+# --- time bounds ------------------------------------------------------------------------------
+pipeline_timeout_seconds        = 7200 # 2 h run budget: cluster start + every step; a timeout terminates the cluster
+emr_idle_timeout_seconds        = 900  # 15 min auto-termination safety net if TerminateCluster never ran
+pipeline_loader_timeout_seconds = 3600 # LoadStores Fargate task, after the cluster is gone
+
+# --- RELEASE LABEL ----------------------------------------------------------------------------
+# The variable takes a release label string (variables.tf:720, passed as ReleaseLabel at
+# CreateCluster, modules/pipeline main.tf:296). For emr-spark-* labels the module requests only
+# the Spark application (main.tf:106-118). Human step 0, before any plan (read-only):
+#   aws emr describe-release-label --release-label emr-spark-8.1.0 --region us-east-2
+# Save its full output (or its error) as documented evidence, not a blocker, to
+#   docs/agent-runs/phase-17/logs/emr-describe-release-label.txt
+# (filed by the orchestrator / documentation-engineer). Check that it lists Spark and whether it
+# lists Hadoop (MapReduce JAR steps need YARN/MapReduce on the cluster; UNVERIFIED).
+#
+# --- cost (INFERRED: no price list or pricing API was read in this session) --------------------
+# Prices are the same us-east-1 list prices from memory as emr-proposal.tfvars.example, and are
+# INFERRED to equal us-east-2 (dev Region, dev.tfvars:15):
+#   m5.xlarge EC2 0.192 USD/h + EMR uplift 0.048 USD/h            = 0.240 USD/h per node
+#   EBS gp3 about 64 GiB per node at 0.08 USD/GB-month (/730 h)    ~ 0.007 USD/h per node
+#   Fargate loader 1 vCPU (loader_cpu 1024) + 4 GiB (loader_memory 4096):
+#     0.04048 USD/vCPU-h + 4 x 0.004445 USD/GB-h                  ~ 0.058 USD/h
+#   2 nodes: 2 x 0.247                                             ~ 0.49 USD/h
+# Expected (about 10 min provisioning + about 45 min of steps, 1 h total; 15 min loader):
+#   1.0 h x 0.49 + 0.25 h x 0.058                                  ~ 0.51 USD
+# Worst case (full 2 h budget + 15 min idle timeout + 1 h loader timeout):
+#   2.25 h x 0.49 + 1.0 h x 0.058                                  ~ 1.17 USD
+# Within the human's approval (about 1.50 USD INFERRED, 3 USD worst case). Excluded: NAT gateway
+# hours and data processing, S3 requests, CloudWatch logs, Neptune and DynamoDB (they exist with
+# or without EMR), and any S3 Vectors embedding spend of the loader (capped by the embedder).

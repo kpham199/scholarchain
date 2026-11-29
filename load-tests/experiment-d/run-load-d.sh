@@ -89,7 +89,16 @@
 #  common:
 #   --out-root DIR            parent of run directories [load-tests/experiment-d/runs]
 #   --connect-timeout-s N     client connect timeout, seconds (1..60) [5]
-#   --cacert FILE             optional CA bundle for the load balancer certificate
+#   --cacert FILE             optional PEM CA bundle (or the pinned self-signed certificate) for
+#                             the load balancer; must contain a BEGIN CERTIFICATE line. Passed to
+#                             every curl call; its path and sha256 (never its contents) are printed
+#                             by the dry run and recorded in run-record.json.
+#   --connect-to SPEC         optional curl --connect-to HOST:PORT:CONNECT_HOST:CONNECT_PORT, passed
+#                             to every curl call. HOST:PORT must be the --target host and port
+#                             (443 for https, 80 for http, when the target names no port), so TLS
+#                             verifies the target name while the connection goes to CONNECT_HOST:
+#                             --target https://<name> --cacert <pem>
+#                             --connect-to <name>:443:<alb dns>:443. Printed and recorded.
 #   --run-id ID               optional explicit run ID, d-YYYYMMDDTHHMMSSZ[-suffix]; default is
 #                             d-<UTC now>. An existing run directory is never reused.
 #   --allow-not-ready         start even if GET /readyz is not 200 (the result is recorded)
@@ -137,13 +146,13 @@ AUTH_SCHEME="bearer"; MAX_TIME_S=35; CONNECT_TIMEOUT_S=5; QUERY_TIMEOUT_MS=""; P
 SC_TARGET=20; SC_RATE=""; SC_DUR=900; SC_MAX=1860; SC_HARD_MAX=3600; SC_IDLE=1800; SC_WORKERS=4
 SC_IDLE_RATE=2
 SC_MAX_TIME=5
-CACERT=""; RUN_ID=""; ALLOW_NOT_READY=0; DRY_RUN=0; SHOW_HELP=0; LEVELS_SET=0; REQUESTS_SET=0
+CACERT=""; CONNECT_TO=""; RUN_ID=""; ALLOW_NOT_READY=0; DRY_RUN=0; SHOW_HELP=0; LEVELS_SET=0; REQUESTS_SET=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --help|-h) SHOW_HELP=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --allow-not-ready) ALLOW_NOT_READY=1; shift ;;
-    --target|--graph-run-id|--phases|--manifest|--levels|--requests|--duration-s|--max-total-requests|--questions|--out-root|--token-env|--auth-scheme|--max-time-s|--connect-timeout-s|--query-timeout-ms|--pause-s|--scale-target-value|--scale-rate-per-min|--scale-duration-s|--scale-max-requests|--scale-idle-s|--scale-idle-rate-per-min|--scale-workers|--scale-max-time-s|--cacert|--run-id)
+    --target|--graph-run-id|--phases|--manifest|--levels|--requests|--duration-s|--max-total-requests|--questions|--out-root|--token-env|--auth-scheme|--max-time-s|--connect-timeout-s|--query-timeout-ms|--pause-s|--scale-target-value|--scale-rate-per-min|--scale-duration-s|--scale-max-requests|--scale-idle-s|--scale-idle-rate-per-min|--scale-workers|--scale-max-time-s|--cacert|--connect-to|--run-id)
       [[ $# -ge 2 ]] || die "$1 needs a value"
       case "$1" in
         --target) TARGET="$2" ;; --graph-run-id) GRAPH_RUN_ID="$2" ;; --phases) PHASES="$2" ;;
@@ -157,7 +166,7 @@ while [[ $# -gt 0 ]]; do
         --scale-max-requests) SC_MAX="$2" ;; --scale-idle-s) SC_IDLE="$2" ;;
         --scale-workers) SC_WORKERS="$2" ;; --scale-max-time-s) SC_MAX_TIME="$2" ;;
         --scale-idle-rate-per-min) SC_IDLE_RATE="$2" ;;
-        --cacert) CACERT="$2" ;; --run-id) RUN_ID="$2" ;;
+        --cacert) CACERT="$2" ;; --connect-to) CONNECT_TO="$2" ;; --run-id) RUN_ID="$2" ;;
       esac
       shift 2 ;;
     *) die "unknown argument: $1 (see --help)" ;;
@@ -305,6 +314,24 @@ fi
 case "$AUTH_SCHEME" in bearer) AUTH_HEADER="Authorization"; AUTH_PREFIX="Bearer " ;;
   api-key) AUTH_HEADER="X-Api-Key"; AUTH_PREFIX="" ;; *) die "--auth-scheme must be bearer or api-key" ;; esac
 [[ -z "$CACERT" || -f "$CACERT" ]] || die "--cacert file not found"
+CACERT_ABS=""; CACERT_SHA=""
+if [[ -n "$CACERT" ]]; then
+  grep -q -e '-----BEGIN CERTIFICATE-----' -- "$CACERT" 2>/dev/null \
+    || die "--cacert file is not a PEM certificate bundle (no BEGIN CERTIFICATE line): $CACERT"
+  CACERT_ABS="$(cd "$(dirname "$CACERT")" && pwd -P)/$(basename "$CACERT")"
+  CACERT_SHA="$(sha256sum "$CACERT_ABS" | cut -d' ' -f1)"
+fi
+if [[ -n "$CONNECT_TO" ]]; then
+  [[ "$CONNECT_TO" =~ ^([A-Za-z0-9.-]+):([0-9]{1,5}):([A-Za-z0-9.-]+):([0-9]{1,5})$ ]] \
+    || die "--connect-to must be HOST:PORT:CONNECT_HOST:CONNECT_PORT (DNS name or IPv4, ports 1..65535), was '$CONNECT_TO'"
+  ct_host="${BASH_REMATCH[1]}"; ct_port=$((10#${BASH_REMATCH[2]})); ct_cport=$((10#${BASH_REMATCH[4]}))
+  (( ct_port >= 1 && ct_port <= 65535 && ct_cport >= 1 && ct_cport <= 65535 )) \
+    || die "--connect-to ports must be in 1..65535, was '$CONNECT_TO'"
+  t_hp="${TARGET#*://}"; t_host="${t_hp%%:*}"
+  if [[ "$t_hp" == *:* ]]; then t_port=$((10#${t_hp##*:})); elif [[ "$PROTO" == "=https" ]]; then t_port=443; else t_port=80; fi
+  [[ "${ct_host,,}" == "${t_host,,}" ]] && (( ct_port == t_port )) \
+    || die "--connect-to $CONNECT_TO does not start with the --target host and port ($t_host:$t_port); curl would ignore it"
+fi
 [[ -f "$QUESTIONS" ]] || die "question set not found: $QUESTIONS"
 QUESTIONS="$(cd "$(dirname "$QUESTIONS")" && pwd -P)/$(basename "$QUESTIONS")"
 qerr="$(awk '/\r/ { print "line " NR ": carriage return (CRLF file)"; exit }
@@ -331,6 +358,18 @@ for t in curl date awk sort sha256sum git sleep; do command -v "$t" >/dev/null 2
 [[ "$(date -u +%3N)" =~ ^[0-9]{3}$ ]] || die "GNU date with %N is required (millisecond timestamps)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null)" || die "not inside a git checkout: the run record needs the commit"
 REPO="$(cd "$REPO" && pwd -P)"
+# The recorded and printed pem path (review NIT, Phase 17): repo-relative inside the repository,
+# else "~/..." under $HOME, so no local username reaches committed evidence. caCertSha256 is the
+# identity; curl itself is still given the absolute path. Comparison is case-insensitive (Windows).
+CACERT_REC=""
+if [[ -n "$CACERT_ABS" ]]; then
+  CACERT_REC="$CACERT_ABS"
+  HOME_P="$( [[ -n "${HOME:-}" ]] && cd "$HOME" 2>/dev/null && pwd -P || true)"
+  if [[ "${CACERT_ABS,,}" == "${REPO,,}"/* ]]; then CACERT_REC="${CACERT_ABS:${#REPO}+1}"
+  elif [[ -n "$HOME_P" && "$HOME_P" != "/" && "${CACERT_ABS,,}" == "${HOME_P,,}"/* ]]; then
+    CACERT_REC="~/${CACERT_ABS:${#HOME_P}+1}"
+  fi
+fi
 COMMIT="$(git -C "$REPO" rev-parse HEAD)"
 # Run directories under load-tests/experiment-d/runs are this runner's own output: not counted.
 DIRTY="$(git -C "$REPO" status --porcelain -- . ':(exclude)load-tests/experiment-d/runs' 2>/dev/null | awk 'END { print NR }')"
@@ -407,6 +446,9 @@ COST_TEXT="$(printf '%s\n' "$COST_TEXT" | awk '!/^COST_[A-Z]+=/')"
 echo "run-load-d: plan: phases $PHASES; graph run $GRAPH_RUN_ID; target $TARGET; commit $COMMIT (dirty paths: $DIRTY); manifest sha256 $MSHA"
 (( HAS_QUERY )) && echo "run-load-d: query phase: POST /v1/query sync; levels ${LV[*]}; requests $PLAN_TEXT (cap $MAX_TOTAL, manifest max_requests $M_MAX_REQ); duration ${DURATION_S:-none}; questions $NQ (sha256 $QSHA); token env $TOKEN_ENV: $TOKEN_STATE"
 (( HAS_SCALE )) && echo "run-load-d: scale phase: GET /healthz (no auth, no LLM); burst $SC_RATE/min for $SC_DUR s = $SC_BURST requests, $SC_WORKERS workers, then idle $SC_IDLE s with a $SC_IDLE_RATE/min trickle = $SC_IDLE_N requests; total $SC_PLANNED (cap $SC_MAX, manifest scale_max_requests $M_SC_MAX); target value $SC_TARGET/target/min; scale-out expected: $EXPECT_SCALE_OUT (ceil($SC_RATE / $SC_TARGET) capped at $ASSUMED_MAX_TASKS = $EXPECT_MAX_TASKS tasks, INFERRED)"
+if [[ -n "$CACERT" || -n "$CONNECT_TO" ]]; then
+  echo "run-load-d: tls: cacert ${CACERT_REC:-none}${CACERT_SHA:+ (sha256 $CACERT_SHA)}; connect-to ${CONNECT_TO:-none} (passed to every curl call)"
+fi
 printf '%s\n' "$COST_TEXT"
 echo "run-load-d: planned run time $PLAN_RUN_S s = $PLAN_RUN_MIN min (preflight 10 s + query $Q_PLAN_S s + scale $S_PLAN_S s; manifest max_runtime_minutes $M_MAX_RT)"
 (( PLAN_RUN_MIN > 10#$M_MAX_RT )) && die "REFUSED: planned run time $PLAN_RUN_MIN min exceeds the manifest max_runtime_minutes $M_MAX_RT." 4
@@ -542,6 +584,9 @@ cat > "$RUN_DIR/run-record.json" <<EOF
   "connectTimeoutS": $CONNECT_TIMEOUT_S,
   "curlProto": "$PROTO",
   "caCertGiven": $([[ -n "$CACERT" ]] && echo true || echo false),
+  "caCertPath": $([[ -n "$CACERT" ]] && printf '"%s"' "$(jesc "$CACERT_REC")" || echo null),
+  "caCertSha256": $([[ -n "$CACERT" ]] && printf '"%s"' "$CACERT_SHA" || echo null),
+  "connectTo": $([[ -n "$CONNECT_TO" ]] && printf '"%s"' "$CONNECT_TO" || echo null),
   "allowNotReady": $([[ $ALLOW_NOT_READY -eq 1 ]] && echo true || echo false),
   "client": "$(jesc "$(uname -s) $(curl --version 2>/dev/null | head -n 1)")",
   "query": {
@@ -602,7 +647,9 @@ for qi in "${!QS[@]}"; do
   fi
 done
 
-CA_ARGS=(); [[ -z "$CACERT" ]] || CA_ARGS=(--cacert "$CACERT")
+# TLS arguments for every curl call (readyz, query, healthz); empty by default.
+CA_ARGS=(); [[ -z "$CACERT" ]] || CA_ARGS=(--cacert "$CACERT_ABS")
+[[ -z "$CONNECT_TO" ]] || CA_ARGS+=(--connect-to "$CONNECT_TO")
 STATUS="running"; EXIT_CODE=0
 
 phase_begin() { CUR_PHASE="$1"; CUR_PHASE_PLANNED="$2"; CUR_PHASE_START="$(now_pair)"; echo "run-load-d: phase $1: started ${CUR_PHASE_START% *}"; }

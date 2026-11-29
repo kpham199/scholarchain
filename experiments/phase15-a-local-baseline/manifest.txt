@@ -1,0 +1,83 @@
+# experiments/phase15-a-local-baseline/manifest.txt: Phase 15 Experiment A, LOCAL-MODE SUBSTITUTE.
+# Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
+# STATUS: DRAFT. The runner refuses it until the human approves it (see experiments/README.md,
+# "Approval sequence"): approval becomes human-approved, approved_commit is added, and the gate
+# line APPROVED-EXPERIMENT experiments/phase15-a-local-baseline/manifest.txt sha256=<this file> env=local
+# is written into a signed human gate.
+#
+# NOT EMR. Experiment A in the specification is a baseline on the EMR cluster. This manifest runs
+#   the same unchanged entry points on ONE local Windows machine (Hadoop LocalJobRunner, Spark
+#   local[2]). It is a substitute that gives record counts, rejects and stage wall times on the
+#   bounded corpus; it gives no evidence about cluster throughput, node counts, scaling or cost,
+#   and must not be reported as the EMR baseline. The EMR baseline needs a human-approved bounded
+#   EMR run through deploy-engineer.
+# Hypothesis: the unchanged pipeline (Hadoop LocalPipeline, entity-resolution LocalEr, Spark Main
+#   --local) completes end to end on the pinned 50-file corpus at approved_commit, and its record
+#   counts and rejects are as the run prints them. Descriptive, not a comparison: no prior number
+#   is asserted. Earlier local runs on the same corpus (Phase 4 ingest 642 input / 640 accepted /
+#   2 rejected; Phase 6/7 Spark ~385-427 s) were made at other commits and are context only.
+# Dataset: the 50 committed sample files under datasets/samples (crossref 20, dblp 2, openalex 27,
+#   orcid 1 SYNTHETIC derived from dblp), exactly the file list of the Phase 4 combined run, listed
+#   in experiments/phase15-a-local-baseline/corpus.list. inputs.sha256 pins ALL 105 committed files
+#   of datasets/samples (including crossref-works-sample.json, openalex-works-sample.json, the .meta
+#   files and README.md, none of which goes to the Hadoop driver), because LocalEr --samples hashes
+#   the whole directory (Run.scala line 169); it also pins corpus.list, the dataset manifest and
+#   the three PROVISIONAL values files. dataset_type repo-file names that pin list: the runner
+#   checks it is committed, unmodified and hashes to dataset_sha256; the experiment script checks
+#   every pinned file with sha256sum -c and refuses a datasets/samples holding any unpinned file,
+#   before anything runs. Hadoop jobs 1-4 must each write _RUN.json; candidate-consolidation is
+#   optional in Pipeline.scala (lines 154-162) but required here, because LocalEr reads its
+#   matchCandidate output (a run without candidates stops before the er stage). Dataset versions per
+#   source come from datasets/dataset-manifest.yaml (snapshot fields) and are recorded by the
+#   Hadoop driver in every _RUN.json.
+# Code commit: approved_commit (added at approval). Entry points, unchanged:
+#   scholarchain.hadoop.LocalPipeline (sbt hadoop/Test/runMain: the Windows DiskChecker shim is
+#   test-only, Phase 4 gate disclosure 8; the order's `hadoop/runMain` lacks it on Windows),
+#   scholarchain.er.run.LocalEr (entityResolution/runMain; needed because Spark Main reads --er),
+#   scholarchain.spark.Main --local (sparkAnalytics/Test/runMain, forked, add-opens as in
+#   experiments/phase16-graph-fixture/run-graph-fixture.sh).
+# Parameters: fixed nonces (Hadoop aaaaaaaa-1111-4222-8333-444444444444, Spark
+#   bbbbbbbb-1111-4222-8333-444444444444), Spark --partitions 4 (its local default, made explicit),
+#   --code-version = the runner's code version. Everything else from the pinned values files.
+# Environment: local (Windows 11 Home 10.0.26300, Git Bash; `bash --version` on 2026-11-28, first
+#   line: "GNU bash, version 5.3.9(1)-release (x86_64-pc-cygwin)"; sbt 1.13.1 from
+#   project/build.properties; Java "openjdk version "17.0.21.1" 2026-11-17 LTS" (Microsoft build),
+#   as recorded for experiments/phase16-er-gold on 2026-11-28), no network, no AWS, no model provider.
+# Repetitions: 1 per approval. Counts are expected to be deterministic for a fixed commit, corpus
+#   and output root; wall times are not, and one run gives no variance estimate. A second approved
+#   run is a repeat, not a new sample, and both are kept.
+# Metrics: per-stage status, exit status, wall time (ms, includes sbt and JVM start-up) and sbt
+#   Total time; Hadoop project counters per job (input, accepted, rejected, duplicate, emitted and
+#   merged counts); ER output line counts and summary lines; Spark counters and TABLE row counts;
+#   every reject/violation/failure counter. Collector:
+#   experiments/phase15-a-local-baseline/collect-local-baseline.sh.
+# Gaps, not measured (stated in derived/summary.md): no MapReduce task, spill or shuffle counters
+#   (modules/hadoop/src/main/scala/Pipeline.scala lines 108-111 keep only scholarchain* and
+#   dataset.* groups); no Spark stage/task/shuffle metrics (modules/spark/src/main/scala/
+#   LocalCompat.scala line 60 disables the Spark UI, no event log); no wall time per MapReduce job
+#   (five jobs in one sbt process). Closing them needs module changes by hadoop-engineer and
+#   spark-engineer; this experiment changes no module source or build file.
+# Caveat (results are exploratory): local substitute, one machine, one repetition, small bounded
+#   corpus with a synthetic orcid file and PROVISIONAL thresholds; Phase 11b condition 2 applies
+#   to any reported use of the entity-resolution and graph outputs.
+# Expected cost: 0 USD (local). Expected runtime: about 15-25 minutes (compile, Hadoop, ER, Spark;
+#   the Phase 6/7 Spark stage alone took 385-427 s); bounded at 60 minutes by the runner.
+manifest_version: 1
+experiment_id: phase15-a-local-baseline
+title: "Phase 15 Exp A local-mode substitute (NOT EMR): Hadoop LocalPipeline, LocalEr, Spark Main --local on the 50-file corpus"
+owner: experiment-engineer
+approval: draft
+environment: local
+runner: local-script
+script: experiments/phase15-a-local-baseline/run-local-baseline.sh
+script_sha256: bbbc19bb47860030204a6eed1bf9b3880a57b0df2adb7621f3505be761d33535
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
+dataset_type: repo-file
+dataset_id: experiments/phase15-a-local-baseline/inputs.sha256
+dataset_sha256: 1496a1aa1e038f0d18bf37a254eb366a8135b323a498f698ad1b78d411dd435f
+dataset_version: samples-105-pinned-50-corpus-1496a1aa
+max_runtime_minutes: 60
+max_cost_usd: 0
+resource_limits: "local machine only; one sbt JVM at a time plus one forked Spark JVM (local[2]); Coursier offline; no network, no AWS, no model provider"
+results_use: exploratory
+metrics_location: {{RUN_DIR}}/derived/stages.csv

@@ -20,7 +20,8 @@
 # Usage:
 #   read -rs SMOKE_API_TOKEN && export SMOKE_API_TOKEN   # paste the token; it is not echoed
 #   SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> \
-#     --question "<question>" [--auth-scheme bearer|api-key]
+#     --question "<question>" [--auth-scheme bearer|api-key] \
+#     [--cacert <absolute pem path>] [--connect-to <host>:<port>:<target host>:<port>]
 #   (or set SMOKE_API_TOKEN with your own Secrets Manager fetch in your shell; never type the
 #   token on the command line, where it reaches shell history and the process list)
 #
@@ -29,6 +30,14 @@
 #   --question     one question the loaded graph can answer. It is sent once, as a sync query
 #   --auth-scheme  must match SCHOLARCHAIN_SERVICES_AUTH_SCHEME of the service (default bearer:
 #                  "Authorization: Bearer <token>"; api-key: "X-Api-Key: <token>")
+#   --cacert       optional, absolute path; passed to every curl call (healthz, readyz, query):
+#                  trust only this certificate (the self-signed dev certificate of
+#                  scripts/deploy/make-selfsigned-cert.sh; Phase 17 A9 exception). It must
+#                  contain a BEGIN CERTIFICATE line, else the script refuses it.
+#   --connect-to   optional; passed to every curl call: connect to <target host>:<port> (the ALB
+#                  DNS name) while TLS and Host use the --base-url host. <host>:<port> must be the
+#                  --base-url host and port (443 by default), else curl would silently ignore it.
+#                  Without either flag every curl call is as before (system trust store, DNS).
 #
 # Inputs from the environment:
 #   SMOKE_HUMAN_RUN=1            required; any other value or none is refused (exit 3)
@@ -123,7 +132,7 @@ source scripts/deploy/lib/common.sh
 
 usage() {
   printf '==> FAIL %s\n' "$*" >&2
-  printf '    usage: read -rs SMOKE_API_TOKEN && export SMOKE_API_TOKEN; SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> --question "<question>" [--auth-scheme bearer|api-key]\n' >&2
+  printf '    usage: read -rs SMOKE_API_TOKEN && export SMOKE_API_TOKEN; SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> --question "<question>" [--auth-scheme bearer|api-key] [--cacert <absolute pem path>] [--connect-to <host>:<port>:<target host>:<port>]\n' >&2
   exit "$E_USAGE"
 }
 
@@ -138,14 +147,18 @@ shift
 BASE_URL=""
 QUESTION=""
 AUTH_SCHEME="bearer"
+CACERT=""
+CONNECT_TO=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --base-url | --question | --auth-scheme)
+    --base-url | --question | --auth-scheme | --cacert | --connect-to)
       { [ $# -ge 2 ] && [ -n "$2" ] && [[ "$2" != --* ]]; } || usage "$1 needs a value"
       case "$1" in
         --base-url) BASE_URL="$2" ;;
         --question) QUESTION="$2" ;;
         --auth-scheme) AUTH_SCHEME="$2" ;;
+        --cacert) CACERT="$2" ;;
+        --connect-to) CONNECT_TO="$2" ;;
       esac
       shift 2
       ;;
@@ -161,6 +174,24 @@ case "$AUTH_SCHEME" in
   api-key) AUTH_HEADER="X-Api-Key: " ;;
   *) usage "--auth-scheme must be bearer or api-key" ;;
 esac
+# Extra curl options for every call (empty by default: unchanged behaviour).
+CURL_TLS=()
+if [ -n "$CACERT" ]; then
+  [[ "$CACERT" == /* || "$CACERT" =~ ^[A-Za-z]:[/\\] ]] || usage "--cacert needs an absolute path (got '$CACERT')"
+  { [ -f "$CACERT" ] && [ -r "$CACERT" ]; } || usage "--cacert $CACERT is not a readable file"
+  grep -q -e '-----BEGIN CERTIFICATE-----' -- "$CACERT" 2>/dev/null ||
+    usage "--cacert file is not a PEM certificate bundle (no BEGIN CERTIFICATE line): $CACERT"
+  CURL_TLS+=(--cacert "$(sc_native_path "$CACERT")")
+fi
+if [ -n "$CONNECT_TO" ]; then
+  [[ "$CONNECT_TO" =~ ^[A-Za-z0-9.-]+:[0-9]{1,5}:[A-Za-z0-9.-]+:[0-9]{1,5}$ ]] ||
+    usage "--connect-to must be <host>:<port>:<target host>:<port> (got '$CONNECT_TO')"
+  hp="${BASE_URL#https://}"
+  [[ "$hp" == *:* ]] || hp="$hp:443"
+  [ "${CONNECT_TO%:*:*}" = "$hp" ] ||
+    usage "--connect-to must start with the --base-url host and port ($hp), got '${CONNECT_TO%:*:*}'"
+  CURL_TLS+=(--connect-to "$CONNECT_TO")
+fi
 
 WORK="$(mktemp -d)"
 cleanup() { rm -rf "$WORK"; }
@@ -176,7 +207,7 @@ fail_check() { # fail_check <name> <exit status> <evidence>
 # probe <path> <body file>: prints the HTTP status (000 on a transport error). No auth: the
 # probes are public routes.
 probe() {
-  curl -sS --proto '=https' --max-time 15 -o "$(np "$2")" -w '%{http_code}' "$BASE_URL$1" 2>"$WORK/curl.err" || true
+  curl -sS "${CURL_TLS[@]+"${CURL_TLS[@]}"}" --proto '=https' --max-time 15 -o "$(np "$2")" -w '%{http_code}' "$BASE_URL$1" 2>"$WORK/curl.err" || true
 }
 
 sc_step "query smoke environment=$ENVIRONMENT base-url=$BASE_URL"
@@ -214,7 +245,7 @@ RID="smoke-$(sc_utc_stamp)-$RANDOM"
 jq -n --arg q "$QUESTION" '{question: $q, mode: "sync"}' >"$WORK/request.json"
 # The auth header goes to curl on stdin, never on its command line.
 code="$(printf 'header = "%s%s"\n' "$AUTH_HEADER" "$TOKEN" |
-  curl -sS --config - --proto '=https' --max-time 45 -X POST \
+  curl -sS --config - "${CURL_TLS[@]+"${CURL_TLS[@]}"}" --proto '=https' --max-time 45 -X POST \
     -H 'Content-Type: application/json' -H "X-Request-Id: $RID" \
     --data-binary "@$(np "$WORK/request.json")" \
     -o "$(np "$WORK/query.json")" -w '%{http_code}' "$BASE_URL/v1/query" 2>"$WORK/curl.err")" || true

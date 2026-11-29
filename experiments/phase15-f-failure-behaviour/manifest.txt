@@ -1,0 +1,60 @@
+# experiments/phase15-f-failure-behaviour/manifest.txt: Phase 15 Experiment F, BEHAVIOUR EVIDENCE ONLY.
+# Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
+# STATUS: DRAFT. The runner refuses it until the human approves it (see experiments/README.md,
+# "Approval sequence"): approval becomes human-approved, approved_commit is added, and the gate
+# line APPROVED-EXPERIMENT experiments/phase15-f-failure-behaviour/manifest.txt sha256=<this file> env=local
+# is written into a signed human gate.
+#
+# NOT A FAILURE INJECTED INTO A DEPLOYED SYSTEM. Experiment F in the specification injects
+#   failures and measures recovery and dead-letter behaviour. This manifest only re-runs the
+#   existing unit and contract tests whose faults come from fakes (throttling stubs, failing fake
+#   engines, fake clocks), and tabulates pass/fail per behaviour. NOT RUN, with reasons:
+#   dead-letter behaviour (there is no SQS queue, worker or DLQ: infra/terraform/main.tf lines
+#   17-20); recovery time (nothing is injected into a running system); a failure in the deployed
+#   system (not designed or approved; a cloud run needs human approval and deploy-engineer).
+# Hypothesis: at approved_commit, every mapped test passes, so each behaviour (store retry,
+#   retrieval retry, backoff and deadline, circuit breaker, idempotency, timeout, downstream
+#   failure, load shedding, loader rerun, loader stage failure) holds as its tests assert. Any
+#   failing test is reported as found.
+# Dataset: no data set. The inputs are the test sources and the behaviour mapping, pinned in
+#   experiments/phase15-f-failure-behaviour/inputs.sha256 (named as the repo-file dataset):
+#   storage ObjectStoreRetryContractSpec, NeptuneLoadContractSpec, VectorLoadContractSpec,
+#   LoaderMainSpec; rag RetrievalRetrySpec; services OpsAndUnitSpec, QueryApiSpec; services
+#   Resilience.scala (CircuitBreaker); behaviours.tsv (31 mapped tests in 10 behaviours).
+# Code commit: approved_commit (added at approval). Tests unchanged, run as
+#   sbt "storage/testOnly ...", sbt "rag/testOnly ...", sbt "services/testOnly ..." (three separate
+#   sbt processes so that one failing project does not stop the others).
+# Parameters: none. Whole suites run; no test is selected or skipped inside a suite.
+# Environment: local (Windows 11 Home 10.0.26300, Git Bash 5.3.9(1)-release; sbt 1.13.1 from
+#   project/build.properties; Java 17.0.21.1 Microsoft build, as recorded for
+#   experiments/phase16-er-gold on 2026-11-28), no network, no AWS, no model provider.
+# Repetitions: 1 per approval. The tests are deterministic (fake clocks and stubs); a second run is
+#   a reproducibility check, not a new sample.
+# Metrics (collect-failure-behaviour.sh): per test PASSED, FAILED, IGNORED, CANCELED, PENDING or
+#   NOT_FOUND; per behaviour tests mapped, passed, failed, other, not found and a verdict
+#   (ALL_PASSED, FAILED, INCOMPLETE, NO_RESULT); per project sbt exit status and wall time (the
+#   wall time includes sbt start-up and test compilation and is NOT a recovery time).
+# Caveat (results are exploratory): passing tests show behaviour against fakes, not the deployed
+#   system under real AWS faults or load. The test-to-behaviour mapping was written by
+#   experiment-engineer; the tests were written by the module owners.
+# Expected cost: 0 USD (local). Expected runtime: about 5-12 minutes (three sbt starts and test
+#   compilation of storage, rag and services); bounded at 40 minutes by the runner.
+manifest_version: 1
+experiment_id: phase15-f-failure-behaviour
+title: "Phase 15 Exp F behaviour evidence only: existing retry, breaker, idempotency and loader-rerun tests (no injected failure, no DLQ, no recovery time)"
+owner: experiment-engineer
+approval: draft
+environment: local
+runner: local-script
+script: experiments/phase15-f-failure-behaviour/run-failure-behaviour.sh
+script_sha256: e848ec3af5ae81a6f8363ec8362c91d5271760671df3225b54b17f73fa6c19ab
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
+dataset_type: repo-file
+dataset_id: experiments/phase15-f-failure-behaviour/inputs.sha256
+dataset_sha256: df1e94561fbaecdf2a6ab40ad031c7cab1f656865d163cbe3b735d96dbcee539
+dataset_version: failure-behaviour-tests-df1e9456
+max_runtime_minutes: 40
+max_cost_usd: 0
+resource_limits: "local machine only; one sbt JVM at a time plus its forked test JVM; Coursier offline; no network, no AWS, no model provider"
+results_use: exploratory
+metrics_location: {{RUN_DIR}}/derived/behaviours.csv

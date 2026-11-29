@@ -16,7 +16,10 @@
 # --graph-run-id validation and normalization; dry run; target and token refusals;
 # overwrite refusal; readiness refusal; an end-to-end query + scale stub run (hashes, read-only raw
 # files, UTC timestamps, run record, phase windows, summary and error breakdown against values
-# derived by hand); a scale-only run without any token; /healthz carries no token; an unexpected
+# derived by hand); --cacert and --connect-to (dry-run print of the pem path and sha256 and the
+# spec, malformed or non-matching --connect-to and non-PEM --cacert refused, both passed to every
+# curl call of a stub run and recorded in run-record.json, absent by default); a scale-only run
+# without any token; /healthz carries no token; an unexpected
 # failure after the run directory exists (EXIT trap: status failed, hashes written); TERM during
 # the scale idle period and during a pause between levels (prompt exit 130, status interrupted);
 # the token absent from every child environment (git wrapper and curl stub logs, with positive
@@ -292,6 +295,79 @@ check "secret: auth header delivered on stdin config for all 15 queries" \
 check "secret: /healthz requests (burst and trickle) carried no token (6 lines, all 'no')" \
   test "$(grep -c '^healthz GET no$' "$W/logs/healthz.log")" -eq 6 -a "$(grep -vc '^healthz GET no$' "$W/logs/healthz.log")" -eq 0
 
+# ---- 9b. TLS pinning flags: --cacert <pem> and --connect-to <host:port:target:port> ----------------------
+# Defaults first: the e2e run above was started without either flag.
+check "tls default: no e2e curl call carried --cacert or --connect-to" bash -c '! grep -qE -- "--cacert|--connect-to" "$0"' "$W/logs/argv.log"
+check "tls default: e2e run record has caCertGiven false and null caCertPath, caCertSha256, connectTo" bash -c \
+  'grep -q "\"caCertGiven\": false," "$0" && grep -q "\"caCertPath\": null," "$0" && grep -q "\"caCertSha256\": null," "$0" && grep -q "\"connectTo\": null," "$0"' "$R/run-record.json"
+check "tls default: the default dry run prints no tls line" bash -c '! grep -q "^run-load-d: tls:" "$0"' "$W/dry.out"
+TL="$W/tls"; mkdir -p "$TL/logs"; : > "$TL/logs/argv.log"
+# A dummy PEM (not a real certificate; the stub never parses it).
+printf -- '-----BEGIN CERTIFICATE-----\nU2VsZlRlc3REdW1teUNlcnRpZmljYXRl\n-----END CERTIFICATE-----\n' > "$TL/ca.pem"
+printf 'not a certificate\n' > "$TL/not-pem.txt"
+PEMSHA="$(sha256sum "$TL/ca.pem" | cut -d' ' -f1)"
+PEMABS="$(cd "$TL" && pwd -P)/ca.pem"
+# The runner records and prints the pem path with $HOME as "~" (no local username in evidence).
+HOMEP="$(cd "$HOME" && pwd -P)"; PEMREC="$PEMABS"
+[[ "$HOMEP" != "/" && "${PEMABS,,}" == "${HOMEP,,}"/* ]] && PEMREC="~/${PEMABS:${#HOMEP}+1}"
+HT="https://scholarchain-d.example"; CT="scholarchain-d.example:443:alb-d.example.invalid:443"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --cacert "$TL/ca.pem" --connect-to "$CT" \
+  --dry-run >"$TL/dry.out" 2>"$TL/dry.err"; rc=$?
+check "tls dry-run: --cacert and --connect-to accepted with an https target (exit 0; got $rc)" test "$rc" -eq 0
+check "tls dry-run: prints the pem path, its sha256 and the --connect-to spec" \
+  grep -qxF "run-load-d: tls: cacert $PEMREC (sha256 $PEMSHA); connect-to $CT (passed to every curl call)" "$TL/dry.out"
+check "tls dry-run: the pem contents are not printed" bash -c '! grep -q "U2VsZlRlc3REdW1teUNlcnRpZmljYXRl" "$0" "$1"' "$TL/dry.out" "$TL/dry.err"
+check "tls dry-run: nothing created, nothing sent" test ! -e "$TL/runs" -a ! -s "$TL/logs/argv.log"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --connect-to "$CT" \
+  --dry-run >"$TL/dry2.out" 2>"$TL/dry2.err"; rc=$?
+check "tls dry-run: --connect-to alone accepted and printed with cacert none (exit 0; got $rc)" bash -c \
+  '[[ $0 -eq 0 ]] && grep -qxF "run-load-d: tls: cacert none; connect-to $2 (passed to every curl call)" "$1"' "$rc" "$TL/dry2.out" "$CT"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --connect-to "scholarchain-d.example:443:alb-d.example.invalid" \
+  --dry-run >"$TL/r1.out" 2>"$TL/r1.err"; rc=$?
+check "tls refusal: a --connect-to without four fields refused (exit 2; got $rc)" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "connect-to must be HOST:PORT:CONNECT_HOST:CONNECT_PORT" "$1"' "$rc" "$TL/r1.err"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --connect-to "other.example:443:alb-d.example.invalid:443" \
+  --dry-run >"$TL/r2.out" 2>"$TL/r2.err"; rc=$?
+check "tls refusal: a --connect-to for another host (curl would ignore it) refused (exit 2; got $rc)" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "does not start with the --target host and port (scholarchain-d.example:443)" "$1"' "$rc" "$TL/r2.err"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --connect-to "scholarchain-d.example:8443:alb-d.example.invalid:443" \
+  --dry-run >"$TL/r3.out" 2>"$TL/r3.err"; rc=$?
+check "tls refusal: a --connect-to port other than the target's (443) refused (exit 2; got $rc)" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "does not start with the --target host and port" "$1"' "$rc" "$TL/r3.err"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --connect-to "scholarchain-d.example:443:alb-d.example.invalid:70000" \
+  --dry-run >"$TL/r4.out" 2>"$TL/r4.err"; rc=$?
+check "tls refusal: a --connect-to port above 65535 refused (exit 2; got $rc)" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "connect-to ports must be in 1..65535" "$1"' "$rc" "$TL/r4.err"
+STUB_LOG_DIR="$TL/logs" rn --target "$HT" --out-root "$TL/runs" --phases scale --cacert "$TL/not-pem.txt" \
+  --dry-run >"$TL/r5.out" 2>"$TL/r5.err"; rc=$?
+check "tls refusal: a --cacert file with no BEGIN CERTIFICATE line refused (exit 2; got $rc)" bash -c \
+  '[[ $0 -eq 2 ]] && grep -q "is not a PEM certificate bundle" "$1"' "$rc" "$TL/r5.err"
+check "tls refusal: nothing created, nothing sent" test ! -e "$TL/runs" -a ! -s "$TL/logs/argv.log"
+# Stub run (loopback target; the stub never connects): query and scale phases with both flags.
+TCT="127.0.0.1:9:alb-d.example.invalid:9"; TRID="d-20261128T000009Z-tls"; TR="$TL/runs/$TRID"
+SELFTEST_TOKEN="$SECRET" STUB_LOG_DIR="$TL/logs" rn --target "$T" --token-env SELFTEST_TOKEN --out-root "$TL/runs" \
+  --phases query,scale --levels 1 --requests 2 --pause-s 0 --scale-rate-per-min 60 --scale-duration-s 2 \
+  --scale-idle-s 0 --scale-workers 1 --cacert "$TL/ca.pem" --connect-to "$TCT" --run-id "$TRID" \
+  >"$TL/run.out" 2>"$TL/run.err"; rc=$?
+check "tls run: exit 0 with both flags (got $rc)" test "$rc" -eq 0
+check "tls run: 5 curl calls (1 readyz, 2 queries, 2 healthz), each with --cacert <pem> and --connect-to <spec>" bash -c \
+  '[[ $(grep -c . "$0") -eq 5 ]] && [[ $(grep -cF -- "--cacert $1 --connect-to $2 " "$0") -eq 5 ]] && [[ $(grep -c "/readyz$" "$0") -eq 1 ]] && [[ $(grep -c "/v1/query$" "$0") -eq 2 ]] && [[ $(grep -c "/healthz$" "$0") -eq 2 ]]' \
+  "$TL/logs/argv.log" "$PEMABS" "$TCT"
+check "tls run: run record has caCertGiven true, the pem path, its sha256 and connectTo" bash -c \
+  'grep -q "\"caCertGiven\": true," "$0" && grep -qF "\"caCertPath\": \"$1\"," "$0" && grep -qF "\"caCertSha256\": \"$2\"," "$0" && grep -qF "\"connectTo\": \"$3\"," "$0"' \
+  "$TR/run-record.json" "$PEMREC" "$PEMSHA" "$TCT"
+# Deterministic home case: HOME set to the tls dir, so the pem must be recorded as "~/ca.pem" and
+# the record must not contain the pem's absolute directory.
+HRID="d-20261128T000010Z-home"; HR="$TL/runs/$HRID"
+HOME="$TL" STUB_LOG_DIR="$TL/logs" rn --target "$T" --out-root "$TL/runs" --phases scale --scale-rate-per-min 60 \
+  --scale-duration-s 2 --scale-idle-s 0 --scale-workers 1 --cacert "$TL/ca.pem" --run-id "$HRID" \
+  >"$TL/home.out" 2>"$TL/home.err"; rc=$?
+check "tls home: a pem under \$HOME is recorded as ~/ca.pem, with no absolute home path in the record (exit 0; got $rc)" bash -c \
+  '[[ $0 -eq 0 ]] && grep -qF "\"caCertPath\": \"~/ca.pem\"," "$1" && ! grep -qiF "$2" "$1"' "$rc" "$HR/run-record.json" "$(cd "$TL" && pwd -P)"
+check "tls run: the pem contents are not in the run record, raw files or output" bash -c \
+  '! grep -rq "U2VsZlRlc3REdW1teUNlcnRpZmljYXRl" "$0" "$1" "$2"' "$TR" "$TL/run.out" "$TL/run.err"
+check "tls run: RECORD-SHA256SUMS verifies (run record covered)" bash -c 'cd "$0" && sha256sum -c --quiet --strict RECORD-SHA256SUMS' "$TR"
+
 # ---- 10. Scale-only run needs no token -----------------------------------------------------------------
 SO="$W/runs-so"; SRID="d-20261128T000003Z-so"
 rn --target "$T" --out-root "$SO" --phases scale --scale-rate-per-min 60 --scale-duration-s 2 --scale-idle-s 0 \
@@ -471,5 +547,6 @@ check "secret: token in no file anywhere under the work dir (run dirs, raw, reco
 check "secret: token not in any runner stdout or stderr" bash -c '! grep -qF "$0" "$1"/*.out "$1"/*.err' "$SECRET" "$W"
 
 echo
-echo "selftest-load-d: $PASS passed, $FAIL failed (work dir: $W)"
+WSHOW="$W"; [[ "$HOMEP" != "/" && "${W,,}" == "${HOMEP,,}"/* ]] && WSHOW="~/${W:${#HOMEP}+1}"
+echo "selftest-load-d: $PASS passed, $FAIL failed (work dir: $WSHOW)"
 (( FAIL == 0 ))

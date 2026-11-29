@@ -1,0 +1,63 @@
+# experiments/phase16-g4-answer-benchmark/manifest.txt: Phase 16 G4 (answer quality), FAKE-BACKED.
+# Format: scripts/experiment/run-experiment.sh (flat key: value; '#' lines are comments).
+# STATUS: DRAFT. The runner refuses it until the human approves it (see experiments/README.md,
+# "Approval sequence"): approval becomes human-approved, approved_commit is added, and the gate
+# line APPROVED-EXPERIMENT experiments/phase16-g4-answer-benchmark/manifest.txt sha256=<this file> env=local
+# is written into a signed human gate.
+#
+# FAKE MODEL, FAKE STORES, FIXTURE DATA. The runtime is driven by FakeLlm (a rule-based planner and
+#   an evidence-copying synthesizer) over fake stores (CollabFixture: 11 synthetic researchers, 10
+#   synthetic works). This measures the pipeline and the claim verifier (planning, bounded graph
+#   reads, evidence bundling, verification verdicts, abstention), NOT the answer quality of any
+#   language model. A high claim-support rate is expected by construction. No human rated any
+#   answer: human-rated answer quality is NOT RUN. A live-model run is NOT RUN (it needs a
+#   model-provider call, excluded in this window).
+# Independence threat: the 18 questions, expected facts, expected statuses and abstention codes
+#   were written by this project (rag-engineer) against its own fixture with knowledge of the
+#   runtime; they are not an external benchmark.
+# Hypothesis: at approved_commit, every benchmark question gets its expected status, every expected
+#   fact appears as a VERIFIED claim, no claim is CONFLICTING, and every expected abstention carries
+#   its expected code. Any failure is reported as found (failed questions are kept as results).
+# Dataset: modules/rag/src/test/resources/benchmark/collab-benchmark-v1.json (benchmarkVersion
+#   collab-benchmark-v1, 18 questions: 13 expect answered, 5 expect abstained), sha256
+#   55a58654d24ac09b285cf6234c31bdc04fe60eb11929c6259ea19cc79ef939b2, named as repo-file; the spec,
+#   the fixture and FakeLlm are pinned in experiments/phase16-g4-answer-benchmark/inputs.sha256.
+# Code commit: approved_commit (added at approval). Test: scholarchain.rag.CollabBenchmarkSpec,
+#   unchanged (sbt "rag/testOnly scholarchain.rag.CollabBenchmarkSpec").
+# Parameters: none. All questions of the file run; none is selected or skipped here.
+# Environment: local (Windows 11 Home 10.0.26300, Git Bash 5.3.9(1)-release; sbt 1.13.1 from
+#   project/build.properties; Java 17.0.21.1 Microsoft build, as recorded for
+#   experiments/phase16-er-gold on 2026-11-28), no network, no AWS, no model provider.
+# Repetitions: 1 per approval. FakeLlm and the fixture are deterministic; a second run must give
+#   byte-identical derived tables (a reproducibility check, not a new sample).
+# Metrics (collect-answer-benchmark.sh, definitions in derived/summary.csv): claim-support rate
+#   (VERIFIED / all claims; and including PARTIALLY_SUPPORTED), contradiction count (CONFLICTING
+#   claims), expected-fact rate (sum n / sum m of expectedFactsVerified=n/m), abstention outcomes
+#   against expectStatus/expectAbstain (correct, wrong code, missed, false) and abstention
+#   correctness, per-question test result.
+# Context, not a result of this experiment: committed sbt check logs (for example
+#   docs/agent-runs/phase-17/logs/fresh-clone-check.log lines 1437-1474) already show the 18 lines
+#   at other commits; the collector self-test uses a copy of them only as captured-shape input.
+# Caveat (results are exploratory): fake-backed, project-written, 18 questions on one synthetic
+#   fixture, no intervals, no human ratings.
+# Expected cost: 0 USD (local). Expected runtime: about 3-8 minutes (sbt start, rag test compile,
+#   one spec); bounded at 30 minutes by the runner.
+manifest_version: 1
+experiment_id: phase16-g4-answer-benchmark
+title: "Phase 16 G4 FAKE-BACKED answer benchmark collab-benchmark-v1 (FakeLlm, fake stores, fixture data; not a model evaluation)"
+owner: experiment-engineer
+approval: draft
+environment: local
+runner: local-script
+script: experiments/phase16-g4-answer-benchmark/run-answer-benchmark.sh
+script_sha256: 7b82370f10ee2b9a8de34cbb1bd8c9bcac693416e88f5f9fa37f436c0bf38aad
+script_args: {{RUN_DIR}} {{RUN_ID}} {{CODE_VERSION}}
+dataset_type: repo-file
+dataset_id: modules/rag/src/test/resources/benchmark/collab-benchmark-v1.json
+dataset_sha256: 55a58654d24ac09b285cf6234c31bdc04fe60eb11929c6259ea19cc79ef939b2
+dataset_version: collab-benchmark-v1-55a58654
+max_runtime_minutes: 30
+max_cost_usd: 0
+resource_limits: "local machine only; one sbt JVM plus its forked test JVM; Coursier offline; no network, no AWS, no model provider"
+results_use: exploratory
+metrics_location: {{RUN_DIR}}/derived/summary.csv

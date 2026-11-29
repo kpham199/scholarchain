@@ -8,6 +8,9 @@ no network, and no embedding or LLM provider. Every run goes through
 |---|---|---|
 | 1. Entity-resolution metrics from the gold set | `phase16-er-gold/` | scripts ready; dataset named as repo-file (gold CSV, sha256 `dab52323...`); manifest DRAFT, awaiting human approval; not run (skipped under human order 3: no human APPROVED-EXPERIMENT line) |
 | 2. Graph correctness on the hand-checkable fixture | `phase16-graph-fixture/` | hook provided by spark-engineer (reviewed APPROVE WITH CONDITIONS); P2-1 path fix in the script; dataset named as repo-file (`PipelineFixture.scala`); manifest DRAFT, awaiting commit and human approval; not run |
+| Phase 15 Exp A, LOCAL-MODE SUBSTITUTE (not EMR) | `phase15-a-local-baseline/` | scripts ready (Phase 17); unchanged Hadoop `LocalPipeline`, `LocalEr`, Spark `Main --local` on the pinned 50-file corpus; no task/shuffle counters (gap stated); corpus in `corpus.list`, all 105 `datasets/samples` files pinned (LocalEr hashes the directory); collector self-test 25/25 PASS; code-reviewer CHANGES-REQUIRED addressed, re-review pending; manifest DRAFT, awaiting commit, review and human approval; not run |
+| Phase 16 G4 answer benchmark, FAKE-BACKED | `phase16-g4-answer-benchmark/` | scripts ready (Phase 17); unchanged `CollabBenchmarkSpec` on `collab-benchmark-v1.json` (FakeLlm, fake stores; not a model evaluation; no human ratings; project-written questions); collector self-test 24/24 PASS; re-review pending; manifest DRAFT, awaiting commit, review and human approval; not run |
+| Phase 15 Exp F, behaviour evidence only | `phase15-f-failure-behaviour/` | scripts ready (Phase 17); unchanged retry, breaker, idempotency, timeout and loader-rerun specs, 31 mapped tests in 10 behaviours; no DLQ exists, no recovery time, nothing injected into a deployed system; collector self-test 17/17 PASS; re-review pending; manifest DRAFT, awaiting commit, review and human approval; not run |
 
 ## Files
 
@@ -28,7 +31,15 @@ no network, and no embedding or LLM provider. Every run goes through
 - `test-compare-graph.sh`: offline self-test of `compare-graph.sh` on synthetic raw files generated from `expected.tsv` in a temporary directory outside the repository; runs no pipeline, sbt, network or AWS.
 - `selftest/`: saved, unmodified output of the comparator self-test and of a `run-experiment.sh --dry-run` validation (2026-11-28); test evidence, not results.
 
-## Run directory layout (both groups)
+`phase15-a-local-baseline/`, `phase16-g4-answer-benchmark/`, `phase15-f-failure-behaviour/` (Phase 17, same layout as `phase16-er-gold/`)
+- `manifest.txt`: runner manifest (DRAFT, `results_use: exploratory`), with the hypothesis, dataset, parameters, environment, repetitions, metrics, cost and caveats in its comments.
+- `inputs.sha256`: pinned inputs; the experiment script refuses to run unless they match. For A and F this file is also the repo-file dataset; for G4 the dataset is the benchmark JSON. A also has `corpus.list` (the 50 Hadoop input files) and refuses a `datasets/samples` holding any unpinned file.
+- `run-*.sh`: the experiment, started only by `scripts/experiment/run-experiment.sh`; writes `raw/` once, hashes and freezes it, then calls the collector. Failed and partial runs keep their raw output and are still collected.
+- `collect-*.sh`: the derived tables, refusing raw files that no longer match `raw/SHA256SUMS`. A: `stages.csv`, `counters.csv`, `summary.md`. G4: `questions.csv`, `summary.csv`, `summary.md`. F: `tests.csv`, `behaviours.csv`, `summary.md` (F also reads `behaviours.tsv`, the fixed test-to-behaviour mapping).
+- `test-collect-*.sh`: offline collector self-test (no sbt, network or AWS). A uses synthetic raw files in the captured shapes; G4 and F use copies of blocks of the committed log `docs/agent-runs/phase-17/logs/fresh-clone-check.log` (pinned by sha256) plus synthetic edits.
+- `selftest/`: saved, unmodified output of the collector self-test and of a `run-experiment.sh --dry-run` validation (2026-11-28); test evidence, not results.
+
+## Run directory layout (all groups)
 
 The runner creates `<record dir>/<experiment_id>/<experiment_id>-<UTC stamp>-<commit12>/` and refuses an
 existing directory. Inside it:
@@ -48,9 +59,9 @@ with `scripts/evidence/archive-evidence.sh`, or copy the run directory unchanged
    `APPROVED-EXPERIMENT experiments/<group>/manifest.txt sha256=<sha256 of the committed manifest> env=local`
 4. experiment-engineer runs, from the repository root with a clean tree:
    `bash scripts/experiment/run-experiment.sh local experiments/<group>/manifest.txt --approved-sha256 <sha256> --approval-ref docs/agent-runs/<phase>/human-gate.md`
-5. To re-derive tables later: `bash experiments/phase16-er-gold/collect-er-eval.sh <run dir>` or `bash experiments/phase16-graph-fixture/compare-graph.sh <run dir>`.
+5. To re-derive tables later: `bash experiments/<group>/<collector> <run dir>`, with the collector `collect-er-eval.sh` (phase16-er-gold), `compare-graph.sh` (phase16-graph-fixture), `collect-local-baseline.sh` (phase15-a-local-baseline), `collect-answer-benchmark.sh` (phase16-g4-answer-benchmark) or `collect-failure-behaviour.sh` (phase15-f-failure-behaviour).
 
-Both manifests say `results_use: exploratory`. Using the numbers as reported Phase 16 results needs
+All five manifests say `results_use: exploratory`. Using the numbers as reported Phase 15 or 16 results needs
 `results_use: reported` plus `conditions_ref`. That is a human gate line
 `CONDITIONS-CLEARED <manifest> sha256=<hex>` recording the decision on Phase 11b condition 2, which replaced Phase 11 condition 2 (`docs/agent-runs/phase-11b/human-gate.md` line 181: N2 fixed with a test, and decision 3 made). The human
 decides this.

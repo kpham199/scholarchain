@@ -1,0 +1,11 @@
+# experiments/phase16-g4-answer-benchmark/inputs.sha256: pinned SHA-256 of the benchmark file and
+# of the test code that runs it. Format: sha256sum text format; '#' lines are comments.
+# run-answer-benchmark.sh refuses to run unless every line passes `sha256sum -c --strict`.
+# Written 2026-11-28 by experiment-engineer from the working tree at 98aa697 (all four files
+# committed and unmodified). All four are owned by rag-engineer (module tests, docs/agents.md
+# section 3); this experiment only reads them. FakeLlm and CollabFixture are FAKES: the numbers
+# this experiment produces measure the runtime's plumbing and verifier, not a model.
+55a58654d24ac09b285cf6234c31bdc04fe60eb11929c6259ea19cc79ef939b2  modules/rag/src/test/resources/benchmark/collab-benchmark-v1.json
+b44f01ef9486b81e47a3457fa2e1dc39bef06f964ab053d2fa1f6ae96b55f731  modules/rag/src/test/scala/CollabBenchmarkSpec.scala
+d044cf9bb18d05eacfed84b81254475f414332f9134322ccd181b6556ad3f323  modules/rag/src/test/scala/CollabFixture.scala
+7592d58ce1c17788ebf6ad7e05ea6a5d6cdf4570dc6a552a43bd70cf9bae591a  modules/rag/src/test/scala/FakeLlm.scala

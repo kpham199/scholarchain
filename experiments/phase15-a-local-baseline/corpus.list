@@ -1,0 +1,56 @@
+# experiments/phase15-a-local-baseline/corpus.list: the 50 input files handed to the Hadoop driver,
+# one repository-relative path per line ('#' lines are comments): exactly the "inputs" list of the
+# Phase 4 combined run (modules/hadoop/target/local-run-both/run-38a63da6.../_RUN.json, job
+# ingest-normalize): crossref 20, dblp 2, openalex 27, orcid 1 (SYNTHETIC). Every path is also
+# pinned by hash in inputs.sha256. run-local-baseline.sh builds the --dblp/--openalex/--crossref/
+# --orcid lists from the datasets/samples/<dataset>/ lines of this file, sorted.
+datasets/samples/crossref/crossref-works-by-dblp-doi-part1.json
+datasets/samples/crossref/crossref-works-by-dblp-doi-part2.json
+datasets/samples/crossref/crossref-works-by-dblp-doi-part3.json
+datasets/samples/crossref/crossref-works-by-dblp-doi-part4.json
+datasets/samples/crossref/crossref-works-second-part01.json
+datasets/samples/crossref/crossref-works-second-part02.json
+datasets/samples/crossref/crossref-works-second-part03.json
+datasets/samples/crossref/crossref-works-second-part04.json
+datasets/samples/crossref/crossref-works-second-part05.json
+datasets/samples/crossref/crossref-works-second-part06.json
+datasets/samples/crossref/crossref-works-second-part07.json
+datasets/samples/crossref/crossref-works-second-part08.json
+datasets/samples/crossref/crossref-works-second-part09.json
+datasets/samples/crossref/crossref-works-second-part10.json
+datasets/samples/crossref/crossref-works-second-part11.json
+datasets/samples/crossref/crossref-works-second-part12.json
+datasets/samples/crossref/crossref-works-second-part13.json
+datasets/samples/crossref/crossref-works-second-part14.json
+datasets/samples/crossref/crossref-works-second-part15.json
+datasets/samples/crossref/crossref-works-second-part16.json
+datasets/samples/dblp/dblp-inproceedings-sigir-mobisys-2020-sample.xml
+datasets/samples/dblp/dblp-second-aaai-wcnc-2021-sample.xml
+datasets/samples/openalex/openalex-works-by-dblp-doi-part1.json
+datasets/samples/openalex/openalex-works-by-dblp-doi-part2.json
+datasets/samples/openalex/openalex-works-by-dblp-doi-part3.json
+datasets/samples/openalex/openalex-works-by-dblp-doi-part4.json
+datasets/samples/openalex/openalex-works-by-dblp-doi-part5.json
+datasets/samples/openalex/openalex-works-by-dblp-doi-part6.json
+datasets/samples/openalex/openalex-works-second-part01.json
+datasets/samples/openalex/openalex-works-second-part02.json
+datasets/samples/openalex/openalex-works-second-part03.json
+datasets/samples/openalex/openalex-works-second-part04.json
+datasets/samples/openalex/openalex-works-second-part05.json
+datasets/samples/openalex/openalex-works-second-part06.json
+datasets/samples/openalex/openalex-works-second-part07.json
+datasets/samples/openalex/openalex-works-second-part08.json
+datasets/samples/openalex/openalex-works-second-part09.json
+datasets/samples/openalex/openalex-works-second-part10.json
+datasets/samples/openalex/openalex-works-second-part11.json
+datasets/samples/openalex/openalex-works-second-part12.json
+datasets/samples/openalex/openalex-works-second-part13.json
+datasets/samples/openalex/openalex-works-second-part14.json
+datasets/samples/openalex/openalex-works-second-part15.json
+datasets/samples/openalex/openalex-works-second-part16.json
+datasets/samples/openalex/openalex-works-second-part17.json
+datasets/samples/openalex/openalex-works-second-part18.json
+datasets/samples/openalex/openalex-works-second-part19.json
+datasets/samples/openalex/openalex-works-second-part20.json
+datasets/samples/openalex/openalex-works-second-part21.json
+datasets/samples/orcid/orcid-SYNTHETIC-from-dblp-sample.xml

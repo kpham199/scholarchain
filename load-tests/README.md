@@ -8,7 +8,7 @@ runner's `--dry-run`, or marked INFERRED. No result exists yet.
 
 | Experiment | Directory | State |
 |---|---|---|
-| D. query-api elasticity load test | `experiment-d/` | runner, collector, question set and offline self-test ready; manifest DRAFT; offline self-test passing on 2026-11-28 (142 passed, 0 failed, exit 0, on stubs; output filed at `experiment-d/selftest/selftest-load-d-2026-11-28.txt`); **not run** |
+| D. query-api elasticity load test | `experiment-d/` | runner, collector, question set and offline self-test ready; manifest DRAFT; offline self-test passing on 2026-11-28 (162 passed, 0 failed, exit 0, on stubs, after the A9 `--cacert`/`--connect-to` change and the `caCertPath` home-redaction NIT; output filed at `experiment-d/selftest/selftest-load-d-2026-11-28-r2.txt`; the earlier 142-pass output `experiment-d/selftest/selftest-load-d-2026-11-28.txt` is for the previous runner and collector); **not run** |
 
 ## Experiment D files
 
@@ -38,6 +38,7 @@ bash load-tests/experiment-d/run-load-d.sh --target https://<alb host> --graph-r
 
 - `--graph-run-id` is required: `run:<64 lower-case hex>` or `run-<64 lower-case hex>` (core `Ids.scala`), the value of `SCHOLARCHAIN_SERVICES_GRAPH_RUN_ID` on the deployment. It is recorded as given and normalized to `run:<hex>`. It is not checked against the service (`graphRunIdVerified: false`).
 - The dry run validates everything, prints the plan and the INFERRED cost arithmetic, sends nothing and writes nothing.
+- TLS pinning (decision A9, human, Phase 17): with a self-signed certificate imported into ACM, add `--cacert <pem> --connect-to <name>:443:<alb dns>:443` and use `--target https://<name>`. Both flags are optional (default: neither, behaviour unchanged) and are passed to every curl call (`/readyz`, query and `/healthz`). `--cacert` must contain a `BEGIN CERTIFICATE` line. `--connect-to` must be `HOST:PORT:CONNECT_HOST:CONNECT_PORT` whose `HOST:PORT` is the target host and port (443 for https when the target names none), otherwise it is refused (curl would silently ignore it). The dry run prints the pem path, its sha256 and the spec; `run-record.json` records `caCertPath`, `caCertSha256` and `connectTo`, never the pem contents. The printed and recorded pem path is repo-relative inside the repository, else shown with `$HOME` as `~` (no local username in evidence); `caCertSha256` is the identity.
 - The token is read from `SCHOLARCHAIN_API_TOKEN` (change with `--token-env NAME`; not needed for `--phases scale`). The scheme is `--auth-scheme bearer|api-key`. The token is unset from the environment before any child process starts. It reaches curl only on stdin as a `curl -K -` config line, so it is never in a command line, file, log or raw output. `/healthz` and `/readyz` get no token.
 - Before the first request, the runner calls `GET /readyz` (no auth, no model spend) and records the result. It refuses to start unless the answer is 200 (`--allow-not-ready` overrides; the refusal is still recorded).
 - Ctrl-C or TERM at any point, including during the 1800 s idle or a pause between levels, ends the run within seconds. The self-test fails if it takes more than 15 s; the author's runs took 1.3 to 5.5 s (reported by the author; log not filed in the repo). The run is marked `interrupted` and the partial raw output is hashed.
@@ -147,6 +148,7 @@ It puts the stub curl and the git wrapper first on PATH and targets `http://127.
 - query and scale caps (burst plus idle trickle) against the runner defaults, the hard maximums and the manifest bounds, the INFERRED worst case against `max_cost_usd`, and the planned run time against `max_runtime_minutes`;
 - `--graph-run-id` validation and normalization, a repeated level, the dry run, target and token refusals (including `--token-env TOKEN`), overwrite refusal, readiness refusal;
 - an end-to-end query + scale stub run (hashes, read-only raw files, timestamps, run record, phase windows, burst and idle-trickle pacing and counts, summary and error breakdown against hand-derived values);
+- `--cacert` and `--connect-to`: dry-run print (pem path and sha256, spec), refusal of a malformed or non-matching `--connect-to` and of a non-PEM `--cacert`, both passed to every curl call of a stub run and recorded in `run-record.json` (a pem under `$HOME` recorded as `~/...`), and absent by default;
 - a scale-only run with no token, and `/healthz` requests carrying no token;
 - an injected failure after the run directory exists (EXIT trap: status `failed`, hashes written);
 - a trickle rate not below the target value refused; TERM during the scale idle (with the trickle running) and during a pause between levels (exit 130 within 15 s, status `interrupted`);

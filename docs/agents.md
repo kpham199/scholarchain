@@ -156,10 +156,14 @@ Adding an environment is a matrix amendment. An approved script is one under inf
 | `scripts/package.sh` | `local` | build-engineer (testing); deploy-engineer (approved deployment) |
 | `scripts/experiment/run-experiment.sh` | `local`, `dev` | `local`: experiment-engineer; infra-engineer with `--dry-run` only. `dev`: deploy-engineer only, with recorded human approval |
 | `scripts/evidence/archive-evidence.sh` | `local` | deploy-engineer, experiment-engineer; infra-engineer (testing) |
-| `scripts/evidence/collect-scale-window.sh` (PROPOSED) | `dev` | the human only, in their own terminal with their own read-only credentials. Read-only Experiment D scale-window evidence collector (get/describe AWS calls only; writes a new local directory outside the repository). It refuses unless `SCALE_EVIDENCE_HUMAN_RUN=1` is set and refuses when `CLAUDECODE=1`. No agent runs it against AWS. |
-| `scripts/evidence/test-collect-scale-window.sh` (PROPOSED) | `local` | infra-engineer (testing); the human. Offline self-test of `collect-scale-window.sh` against stub `aws` and `terraform` commands; makes no network or AWS call and writes nothing inside the repository. |
+| `scripts/evidence/collect-scale-window.sh` | `dev` | the human only, in their own terminal with their own read-only credentials. Read-only Experiment D scale-window evidence collector (get/describe AWS calls only; writes a new local directory outside the repository). It refuses unless `SCALE_EVIDENCE_HUMAN_RUN=1` is set and refuses when `CLAUDECODE=1`. No agent runs it against AWS. |
+| `scripts/evidence/test-collect-scale-window.sh` | `local` | infra-engineer (testing); the human. Offline self-test of `collect-scale-window.sh` against stub `aws` and `terraform` commands; makes no network or AWS call and writes nothing inside the repository. |
+| `scripts/evidence/release-manifest.sh` (PROPOSED) | `local` | any agent; the human. Read-only: prints a DRAFT release manifest (SHA-256 of selected files as committed at HEAD; not a release record) from git objects only, with no network, AWS or terraform call. Writes only to stdout, or to an `--out` file that must not already exist and must be outside the repository or a git-ignored, untracked path. |
+| `scripts/evidence/test-release-manifest.sh` (PROPOSED) | `local` | infra-engineer (testing); the human. Offline self-test of `release-manifest.sh` against a throw-away git repository in a temporary directory outside the repository; makes no network, AWS or terraform call and writes nothing inside the repository. |
 
-PROPOSED AMENDMENT (prepared by factory-engineer on 2026-11-28, awaiting human ratification): the two rows marked (PROPOSED) above are not in force. They take effect only after human ratification and a session restart. No agent's tools, ownership or autonomy change.
+The `collect-scale-window.sh` and `test-collect-scale-window.sh` rows were ratified by the human in `docs/agent-runs/phase-13b/human-gate.md` line 4 (2026-11-28).
+
+PROPOSED AMENDMENT (prepared by factory-engineer on 2026-11-28, awaiting human ratification): the two rows marked (PROPOSED) are not in force until human ratification and a session restart.
 
 Every local experiment run by experiment-engineer goes through `scripts/experiment/run-experiment.sh`.
 

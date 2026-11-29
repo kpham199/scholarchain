@@ -213,17 +213,21 @@ From the header of [scripts/check.sh](scripts/check.sh):
 - sbt on `PATH`
 - Terraform 1.10 or later on `PATH`
 - one of jq, node or python3
-- network access for the first sbt and `terraform init` downloads
+- network access for the first sbt and `terraform init` downloads. The Phase 17 fresh-clone rehearsal did not exercise this path: the sbt/Coursier and Terraform caches were already warm, and no download line appears in its log ([fresh-clone rehearsal](docs/agent-runs/phase-17/fresh-clone-rehearsal.md), "Limits").
 
 Deployment-side scripts also need `aws` and `jq`. `deploy.sh build-push` needs `docker`; `publish-jobs` and `run-bounded-pipeline.sh` need `sha256sum`; the smoke HTTP check needs `curl` (each script's header).
 
-**Cloning on Windows (CC-1).** A default Windows clone with `core.autocrlf=true` failed `scripts/check.sh`, because CRLF line endings broke scalafmt and the dataset sample hashes ([Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), `logs/clean-clone-check.log`). Clone with LF line endings:
+**Cloning on Windows (CC-1).** A default Windows clone with `core.autocrlf=true` failed `scripts/check.sh`, because CRLF line endings broke scalafmt and the dataset sample hashes ([Phase 13 gate](docs/agent-runs/phase-13/human-gate.md), `logs/clean-clone-check.log`).
+
+Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") changed [.gitattributes](.gitattributes). As of that commit, the file sets `* text=auto eol=lf` repository-wide and marks the five Phase 6 CRLF or mixed logs `-text`, which keeps them byte-exact. The human closed CC-1 on that basis in [Phase 13b gate](docs/agent-runs/phase-13b/human-gate.md) condition 6 (line 12), with the clean-clone proof set as the fresh-clone build on Monday.
+
+That proof is now on file for Windows. A default Git for Windows clone (`core.autocrlf=true`, no `-c` option) of `ba29d1f` passed every gate of `scripts/check.sh`, including `sbt check` (2,183 tests succeeded, 0 failed; `==> RESULT PASS every gate passed`, rc=0) ([fresh-clone rehearsal](docs/agent-runs/phase-17/fresh-clone-rehearsal.md); `docs/agent-runs/phase-17/logs/fresh-clone-check.log` lines 6511-6513). A plain `git clone` is enough on Windows. If a clone still shows CRLF problems, an optional fallback is to clone with LF line endings:
 
 ```
 git clone -c core.autocrlf=input <repository-url>
 ```
 
-Commit `c14a61f` ("chore: LF line endings repo-wide; phase-06 logs kept byte-exact") changed [.gitattributes](.gitattributes). As of that commit, the file sets `* text=auto eol=lf` repository-wide and marks the five Phase 6 CRLF or mixed logs `-text`, which keeps them byte-exact. The human closed CC-1 on that basis in [Phase 13b gate](docs/agent-runs/phase-13b/human-gate.md) condition 6 (line 12), with the clean-clone proof set as the fresh-clone build on Monday. No clean-clone run of a default Windows clone after that commit is on file yet, so whether the rule removes the need for the workaround is **UNVERIFIED**. Linux and macOS clones are expected to be unaffected (**UNVERIFIED**, per the Phase 13 gate).
+Linux and macOS clones are expected to be unaffected (**UNVERIFIED**: no Linux or macOS clone run is on file).
 
 ### Approved environments ([docs/agents.md](docs/agents.md) section 7)
 
@@ -253,7 +257,7 @@ scripts/check.sh [--skip-sbt] [--skip-terraform] [--fail-fast] [--help]
 | 2 | Usage error |
 | 4 | PARTIAL: a gate was skipped by flag |
 
-`check.sh` does not record the Stop-hook marker. Agents still finish with `bash .claude/hooks/verify-tests-ran.sh run` (finding N8 in the [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md)). The same gates run in [.github/workflows/check.yml](.github/workflows/check.yml). A passing Linux runner result is **UNVERIFIED**: none is on file.
+`check.sh` does not record the Stop-hook marker. Agents still finish with `bash .claude/hooks/verify-tests-ran.sh run` (finding N8 in the [Phase 13 gate](docs/agent-runs/phase-13/human-gate.md)). The same gates run in [.github/workflows/check.yml](.github/workflows/check.yml). A passing Linux runner result is **UNVERIFIED**: none is on file. The only clean-clone run on file is the Windows one ([fresh-clone rehearsal](docs/agent-runs/phase-17/fresh-clone-rehearsal.md)), and `check.sh` did not record the Stop-hook marker for that clone either.
 
 Other sbt aliases in [build.sbt](build.sbt):
 
@@ -301,17 +305,19 @@ scripts/deploy/rollback.sh <env> plan   --to <40-hex sha>
 scripts/deploy/rollback.sh <env> verify --to <40-hex sha>
 ```
 
-**[scripts/smoke/smoke-test.sh](scripts/smoke/smoke-test.sh)** is a read-only check of buckets, tables, vector indexes, Neptune, the ECS service, target health and HTTP `/healthz` and `/readyz`. It sends no query and reads no data (`scripts/smoke/smoke-test.sh:33-35`).
+**[scripts/smoke/smoke-test.sh](scripts/smoke/smoke-test.sh)** is a read-only check of buckets, tables, vector indexes, Neptune, the ECS service, target health and HTTP `/healthz` and `/readyz`. It sends no query and reads no data (`scripts/smoke/smoke-test.sh:43-45`). `--cacert` and `--connect-to` pin the self-signed dev certificate (A9). Both need `--base-url`, and the file must contain a `BEGIN CERTIFICATE` line (`smoke-test.sh:11-22`).
 
 ```
-scripts/smoke/smoke-test.sh <env> [--expect-sha <40-hex sha>] [--base-url https://<host>]
+scripts/smoke/smoke-test.sh <env> [--expect-sha <40-hex sha>] [--base-url https://<host>] \
+    [--cacert <absolute pem path>] [--connect-to <host>:<port>:<target host>:<port>]
 ```
 
-**[scripts/smoke/query-smoke.sh](scripts/smoke/query-smoke.sh)** is the end-to-end check: one real sync query with evidence citations, and its audit entry. It is run by the human only; it refuses unless `SMOKE_HUMAN_RUN=1` is set and refuses inside Claude Code (`query-smoke.sh:5-12`). The token comes from `SMOKE_API_TOKEN`, never the command line (`query-smoke.sh:20-38`). It has never been run against `dev`. Whether it meets every step of Phase 13 condition 4 (query, evidence, idempotency, error path) has not been reviewed at a gate.
+**[scripts/smoke/query-smoke.sh](scripts/smoke/query-smoke.sh)** is the end-to-end check: one real sync query with evidence citations, and its audit entry. It is run by the human only; it refuses unless `SMOKE_HUMAN_RUN=1` is set and refuses inside Claude Code (`query-smoke.sh:5-12`). The token comes from `SMOKE_API_TOKEN`, never the command line (`query-smoke.sh:20-26`, `:42-47`). The pinning flags work as in `smoke-test.sh` (`query-smoke.sh:33-40`). It has never been run against `dev`. Whether it meets every step of Phase 13 condition 4 (query, evidence, idempotency, error path) has not been reviewed at a gate.
 
 ```
 SMOKE_HUMAN_RUN=1 scripts/smoke/query-smoke.sh <env> --base-url https://<host> \
-    --question "<question>" [--auth-scheme bearer|api-key]
+    --question "<question>" [--auth-scheme bearer|api-key] \
+    [--cacert <absolute pem path>] [--connect-to <host>:<port>:<target host>:<port>]
 ```
 
 ### Bounded pipeline reproduction (`dev`, approved cost required; never run)
@@ -378,7 +384,7 @@ scripts/cleanup/cleanup.sh <env> --prepare-teardown-plan \
 | RR2-F2 | Inflections of listed negation cues ("denying", "rejects") and `n't` written with other apostrophes are missed | rag-engineer | as R-1 | [Phase 11 gate](docs/agent-runs/phase-11/human-gate.md) |
 | N1 | `GraphService` returns stale edges and per-window metrics from earlier runs, unmarked, over the public HTTP API | service-engineer | Phase 11b condition 1: the `/v1/graph/**` routes are not exposed in any live deployment until `GraphService` applies the run-stamp checks, has a feature test and is re-reviewed | [Phase 11b gate](docs/agent-runs/phase-11b/human-gate.md) |
 
-Closed at the Phase 13b gate (condition 6, [human-gate.md](docs/agent-runs/phase-13b/human-gate.md) line 12): **M6** (script paths with no owner) by `00b58d5`, and **CC-1** (a default Windows clone fails `scripts/check.sh`) by `c14a61f`. The CC-1 clean-clone proof, the fresh-clone build on Monday, is still pending; until it is filed, keep the `core.autocrlf=input` workaround (section 4).
+Closed at the Phase 13b gate (condition 6, [human-gate.md](docs/agent-runs/phase-13b/human-gate.md) line 12): **M6** (script paths with no owner) by `00b58d5`, and **CC-1** (a default Windows clone fails `scripts/check.sh`) by `c14a61f`. The CC-1 clean-clone proof is now filed for Windows: a default clone of `ba29d1f` passed `scripts/check.sh` ([fresh-clone rehearsal](docs/agent-runs/phase-17/fresh-clone-rehearsal.md), "Result"). `core.autocrlf=input` is only an optional fallback now (section 4). Linux and macOS clones are UNVERIFIED.
 
 ### Selected open conditions and findings
 
@@ -394,6 +400,8 @@ Closed at the Phase 13b gate (condition 6, [human-gate.md](docs/agent-runs/phase
 - **Spark coverage from `tests/` is blocked.** Category 8 and the Spark halves of categories 6 and 9 are not covered from `tests/` (Phase 11b condition 5).
 - **Stale graph data.** Before a second graph run is loaded into the same Neptune cluster, the graph is reloaded under the stamped planner, and N8 and N9 are fixed or accepted (Phase 11b condition 4).
 - **Accepted residual risks L-1 to L-6** in claim verification (Phase 11 gate, "Limitations"). Because verification fails closed, most real description text will produce no verified semantic quote.
+- **Dev TLS certificate outside Terraform (recorded exception, human decision A9, 2026-11-28; the orchestrator relayed it, and no gate file records it yet).** The ACM certificate and the DNS name of the dev load balancer are not managed by Terraform. This is an accepted exception to the `CLAUDE.md` rule that all AWS infrastructure is in Terraform. With no domain, the human makes a self-signed certificate with `scripts/deploy/make-selfsigned-cert.sh`, which is human-run only (`SELFSIGNED_CERT_HUMAN_RUN=1`) and keeps the key outside every git work tree. The human imports it with the `aws acm import-certificate` command the script prints and keeps the ARN aside until the Experiment D window, when it goes into the `ingress_certificate_arn` placeholder of the overlay, which is merged into the human-local tfvars (outside the repository, `SCHOLARCHAIN_LOCAL_TFVARS`). It is not added to that file beforehand: the overlay would then hold a duplicate key (header, lines 6-45; NEXT 2, lines 237-243). Clients pin it with `--cacert <pem> --connect-to <name>:443:<alb dns>:443` in `scripts/smoke/smoke-test.sh`, `scripts/smoke/query-smoke.sh` and `load-tests/experiment-d/run-load-d.sh` (their headers). Windows curl (Schannel) pinning against a real ALB is **UNVERIFIED**. See [docs/threat-model.md](docs/threat-model.md) section 3a and [docs/runbook.md](docs/runbook.md) 5.5.
+- **Graph for the Sunday window (human decision A8(b), 2026-11-28; the orchestrator relayed it, and no gate file records it yet).** The live graph is a bounded load of an existing local pipeline run, not an EMR run: EMR steps after step 0 are BLOCKED by B1-B6 ([scripts/reproduce/steps/README.md](scripts/reproduce/steps/README.md)). The hand-derived G2 `expected.tsv` cannot be compared over HTTP, because `/v1/graph/*` is refused in dev and with ingress on (`infra/terraform/variables.tf:649-657`). The comparison is local only ([docs/runbook-sunday.md](docs/runbook-sunday.md), "A8(b) steps"). If the graph is not loaded and `/readyz` is not 200 by Sunday 12:00 local time, Experiment D and G5 are reported as NOT RUN.
 - **Unchecked image and service behaviour.** Whether the container image has the `jdk.httpserver` module, and bash with `/dev/tcp` for the health check, is **UNVERIFIED**. So are the ALB and ECS behaviour when `/readyz` fails (Phase 10 and Phase 12 gates).
 
 ### Accepted at the Phase 13b gate

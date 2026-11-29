@@ -13,6 +13,17 @@
 # short or malformed, the output directory already exists, or its parent does not exist (or it
 # cannot be created). Every check runs before the output directory is created, so a refusal
 # creates no output directory.
+# Blank rows: a blank row in raw/levels.tsv or raw/phases.tsv is refused (exit 3, "short or
+#   malformed"). A blank row in a request or scale file is NOT refused: it is skipped and counts
+#   as no request (a whitespace-only row has 1 field and is refused as short).
+# CRLF: there is no explicit CR handling. A file converted to CRLF after hashing fails
+#   raw/SHA256SUMS, and a CRLF raw/SHA256SUMS is refused, both exit 3. A CRLF file whose hash
+#   matches is passed to awk as is: with the Git Bash gawk 5.4 (which drops the CR on input,
+#   observed 2026-11-28) levels, phases, request and scale files were all accepted and the derived
+#   tables were byte-identical to the LF ones. With an awk that keeps the CR (INFERRED, not
+#   tested), the CR stays in the last field: levels.tsv and phases.tsv rows then fail the status
+#   pattern and are refused; request rows (last field error_code, unused in the tables) and scale
+#   rows (last field time_total_s, read numerically) are accepted.
 # Never overwrites anything. Requires: bash, awk, sort, sha256sum.
 #
 # Inputs (raw, written once by run-load-d.sh; '#' lines are column headers):

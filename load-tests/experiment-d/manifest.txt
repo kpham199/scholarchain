@@ -39,6 +39,11 @@
 #   D2): ALBRequestCountPerTarget target tracking, target value 20 (infra/terraform/variables.tf:604-607),
 #   scale-out cooldown 60 s, scale-in cooldown 120 s (modules/runtime/main.tf:398-399).
 #   Client: the human's machine (bash >= 4.4, GNU date, curl). Environment record: run-record.json.
+#   TLS (decision A9, human, Phase 17): a self-signed certificate imported into ACM, pinned by the
+#   client with --cacert <pem> --connect-to <name>:443:<alb dns>:443 and --target https://<name>.
+#   Both flags are optional (default: neither), passed to every curl call, printed by the dry run,
+#   and recorded in run-record.json (caCertPath, caCertSha256, connectTo; never the pem contents).
+#   caCertPath is repo-relative inside the repository, else "~/..." under $HOME (no local username).
 # Repetitions: 1 per approval. A repetition needs a fresh service process (the spend caps are
 #   per process; README "Caps").
 # Metrics: query phase per level p50/p95/p99 latency (ok and all responses), completed
@@ -67,9 +72,9 @@ approval: draft
 environment: dev
 runner: human-alb
 script: load-tests/experiment-d/run-load-d.sh
-script_sha256: 70e9a700ef4cadc8ca139ebfd69ec23c27191667a0d21029bf4fb8ed3441c8d6
+script_sha256: 91615b1354af9463da94501fa4ad7c3a373afc1c4cd1c9f272ee4d1ae7a2405b
 collector: load-tests/experiment-d/collect-load-d.sh
-collector_sha256: 50df5aa6426e48388fee294340606446c91b0d76b910132c4e33b875353a6ef6
+collector_sha256: 3e57127d01a3a0d2d3a16586e72d5fff933acf371ce88c63be360d0bf970127c
 script_args: --target <ALB https URL> --graph-run-id <served graph run> --phases query,scale
 dataset_type: repo-file
 dataset_id: load-tests/experiment-d/questions.txt

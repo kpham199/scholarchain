@@ -10,6 +10,16 @@
 #
 # Usage:
 #   scripts/smoke/smoke-test.sh <env> [--expect-sha <40-hex sha>] [--base-url https://<host>]
+#     [--cacert <pem file>] [--connect-to <host>:<port>:<target host>:<port>]
+#
+#   --cacert      (absolute path) passed to every curl call: trust only this certificate (the self-signed dev
+#                 certificate of scripts/deploy/make-selfsigned-cert.sh; Phase 17 A9 exception).
+#                 It must contain a BEGIN CERTIFICATE line, else the script refuses it.
+#   --connect-to  passed to every curl call: connect to <target host>:<port> (the ALB DNS name)
+#                 while TLS and the Host header use <host> of --base-url. <host>:<port> must be
+#                 the --base-url host and port (443 by default), else curl would silently not
+#                 apply it.
+#   Both need --base-url. Without them every curl call is as before (system trust store, DNS).
 #
 # Checks (all read-only; one "==> CHECK <name> PASS|FAIL|SKIP <evidence>" line each):
 #   - S3 buckets reachable; DynamoDB tables ACTIVE; S3 Vectors indexes present with the
@@ -53,6 +63,8 @@ shift
 
 EXPECT_SHA=""
 BASE_URL=""
+CACERT=""
+CONNECT_TO=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --expect-sha)
@@ -67,9 +79,40 @@ while [ $# -gt 0 ]; do
       [[ "$BASE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || sc_die "--base-url must be https://<host>[:port] without a path"
       shift 2
       ;;
+    --cacert)
+      sc_need_arg "$1" "$#" "${2:-}"
+      CACERT="$2"
+      [[ "$CACERT" == /* || "$CACERT" =~ ^[A-Za-z]:[/\\] ]] || sc_die "--cacert needs an absolute path (got '$CACERT')"
+      [ -f "$CACERT" ] && [ -r "$CACERT" ] || sc_die "--cacert $CACERT is not a readable file"
+      grep -q -e '-----BEGIN CERTIFICATE-----' -- "$CACERT" 2>/dev/null ||
+        sc_die "--cacert file is not a PEM certificate bundle (no BEGIN CERTIFICATE line): $CACERT"
+      shift 2
+      ;;
+    --connect-to)
+      sc_need_arg "$1" "$#" "${2:-}"
+      CONNECT_TO="$2"
+      [[ "$CONNECT_TO" =~ ^[A-Za-z0-9.-]+:[0-9]{1,5}:[A-Za-z0-9.-]+:[0-9]{1,5}$ ]] ||
+        sc_die "--connect-to must be <host>:<port>:<target host>:<port> (got '$CONNECT_TO')"
+      shift 2
+      ;;
     *) sc_die "unknown argument: $1" ;;
   esac
 done
+# Extra curl options (empty by default: unchanged behaviour).
+CURL_TLS=()
+if [ -n "$CACERT" ] || [ -n "$CONNECT_TO" ]; then
+  [ -n "$BASE_URL" ] || sc_die "--cacert and --connect-to need --base-url"
+fi
+if [ -n "$CACERT" ]; then
+  CURL_TLS+=(--cacert "$(sc_native_path "$CACERT")")
+fi
+if [ -n "$CONNECT_TO" ]; then
+  hp="${BASE_URL#https://}"
+  [[ "$hp" == *:* ]] || hp="$hp:443"
+  [ "${CONNECT_TO%:*:*}" = "$hp" ] ||
+    sc_die "--connect-to must start with the --base-url host and port ($hp), got '${CONNECT_TO%:*:*}'"
+  CURL_TLS+=(--connect-to "$CONNECT_TO")
+fi
 
 sc_require_cmd git jq aws terraform
 sc_step "smoke environment=$ENVIRONMENT"
@@ -83,23 +126,28 @@ fail() {
   FAILS=$((FAILS + 1))
 }
 
+# Every jq list below is read line by line, so a CR is stripped: jq on Windows (Git Bash) ends
+# its lines with CRLF, which would put a "\r" into bucket, index and service names and into the
+# probe URL. Git Bash command substitution already drops it for the scalar reads. Tested by
+# scripts/smoke/test-smoke-test.sh cases 10 (CRLF jq, passes) and 11 (mutant without these six
+# strips, fails).
 sc_step "s3"
 while IFS= read -r b; do
   if out="$(aws s3api head-bucket --bucket "$b" 2>&1)"; then pass "s3-$b"; else fail "s3-$b" "head-bucket: $out"; fi
-done < <(sc_out '.bucket_names.value[]')
+done < <(sc_out '.bucket_names.value[]' | tr -d '\r')
 
 sc_step "dynamodb"
 while IFS= read -r t; do
   st="$(aws dynamodb describe-table --table-name "$t" --query 'Table.TableStatus' --output text 2>&1)" || true
   if [ "$st" = "ACTIVE" ]; then pass "dynamodb-$t" "$st"; else fail "dynamodb-$t" "$st"; fi
-done < <(sc_out '.dynamodb_table_names.value[]')
+done < <(sc_out '.dynamodb_table_names.value[]' | tr -d '\r')
 
 sc_step "s3vectors"
 VB="$(sc_out '.vector_bucket_name.value')"
 while IFS= read -r i; do
   got="$(aws s3vectors get-index --vector-bucket-name "$VB" --index-name "$i" --query 'index.indexName' --output text 2>&1)" || true
   if [ "$got" = "$i" ]; then pass "vector-index-$i"; else fail "vector-index-$i" "$got"; fi
-done < <(sc_out '.vector_index_names.value[]')
+done < <(sc_out '.vector_index_names.value[]' | tr -d '\r')
 
 sc_step "neptune"
 NC="$(sc_out '.neptune.value.cluster_identifier')"
@@ -108,7 +156,7 @@ if [ "$st" = "available" ]; then pass "neptune-$NC" "$st"; else fail "neptune-$N
 
 sc_step "ecs"
 CLUSTER="$(sc_out '.ecs_cluster_name.value')"
-mapfile -t SERVICES < <(jq -r '.ecs_service_names.value // {} | .[]' <<<"$SC_OUTPUTS")
+mapfile -t SERVICES < <(jq -r '.ecs_service_names.value // {} | .[]' <<<"$SC_OUTPUTS" | tr -d '\r')
 if [ "${#SERVICES[@]}" -eq 0 ]; then
   sc_check "ecs-services" SKIP "no ECS services in state (image_tag not set)"
 fi
@@ -129,7 +177,7 @@ done
 NOT_READY_NOTE="not ready: /readyz answered 503 (at least one of auth, queryEngine, graphStore failing); FAIL, not relaxed"
 
 sc_step "target-health"
-mapfile -t TGS < <(jq -r '.ingress_target_group_arns.value // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$SC_OUTPUTS")
+mapfile -t TGS < <(jq -r '.ingress_target_group_arns.value // {} | to_entries[] | "\(.key)\t\(.value)"' <<<"$SC_OUTPUTS" | tr -d '\r')
 if [ "${#TGS[@]}" -eq 0 ]; then
   sc_check "target-health" SKIP "no ingress target group (ingress_enabled false or image_tag null): /readyz is not probed"
 fi
@@ -151,7 +199,7 @@ for entry in "${TGS[@]+"${TGS[@]}"}"; do
 done
 
 sc_step "http"
-mapfile -t PROBES < <(jq -r '.ingress_probe_paths.value // {} | to_entries[] | "\(.key)\t\(.value.liveness)\t\(.value.readiness)"' <<<"$SC_OUTPUTS")
+mapfile -t PROBES < <(jq -r '.ingress_probe_paths.value // {} | to_entries[] | "\(.key)\t\(.value.liveness)\t\(.value.readiness)"' <<<"$SC_OUTPUTS" | tr -d '\r')
 if [ "${#PROBES[@]}" -eq 0 ]; then
   sc_check "http" SKIP "no ingress service (ingress_enabled false or image_tag null)"
 elif [ -z "$BASE_URL" ]; then
@@ -160,9 +208,9 @@ else
   sc_require_cmd curl
   for entry in "${PROBES[@]}"; do
     IFS=$'\t' read -r svc live ready <<<"$entry"
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$live" 2>&1)" || true
+    code="$(curl -sS "${CURL_TLS[@]+"${CURL_TLS[@]}"}" -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$live" 2>&1)" || true
     if [ "$code" = "200" ]; then pass "http-$svc-liveness" "$BASE_URL$live -> $code"; else fail "http-$svc-liveness" "$BASE_URL$live -> $code"; fi
-    code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$ready" 2>&1)" || true
+    code="$(curl -sS "${CURL_TLS[@]+"${CURL_TLS[@]}"}" -o /dev/null -w '%{http_code}' --max-time 15 "$BASE_URL$ready" 2>&1)" || true
     if [ "$code" = "200" ]; then
       pass "http-$svc-readiness" "$BASE_URL$ready -> $code"
     elif [ "$code" = "503" ]; then

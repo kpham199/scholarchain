@@ -47,3 +47,54 @@ Written by the orchestrator (Claude Code main session), started 2026-11-28, unde
 - Privacy: the local username appears in 261 evidence files, and personal emails appear in commit metadata. Two scans were blocked by the guard and are listed in needs-human.md.
 - Stage: `git add docs/agent-runs/phase-17/secret-scan.md docs/agent-runs/phase-17/needs-human.md docs/agent-runs/phase-17/progress.md`
 
+## Phase audit: phase gate audit, phases 01-13b and 16 (documentation-engineer, read-only; orchestrator git check)
+
+- Written: `docs/agent-runs/phase-17/phase-audit.md`. DONE WITH DOCUMENTED LIMITATIONS: 01, 02, 04, 05, 06, 13b, 16. OPEN: 03, 07, 08, 09, 10, 11, 11b, 12, 13 (open items listed in the file). Phase 00 is outside the requested scope and DONE.
+- `Status: AWAITING HUMAN SIGNATURE` is still the status line in `phase-09/human-gate.md:5` and `phase-12/human-gate.md:5`, although both gates are signed. Every other hit is quoted text or fixture output. Every commit.txt hash exists in git. Phase 16 has no commit.txt, prompt.md or agent-report.md.
+- One audit claim was corrected by the orchestrator: the agents.md:166 "drift" is the new PROPOSED paragraph. needs-human item 7 is resolved.
+- Stage: `git add docs/agent-runs/phase-17/phase-audit.md docs/agent-runs/phase-17/progress.md docs/agent-runs/phase-17/needs-human.md`
+
+## Follow-up order (2026-11-28 evening)
+
+### F1: rehearsal README fixes and the two NITs (documentation-engineer, infra-engineer, experiment-engineer)
+
+- README.md:216, :220-232 and :262, docs/runbook.md:43, docs/results.md:139 and docs/deliverables.md:52 now cite the Windows clean-clone proof. Linux, macOS and CI stay UNVERIFIED.
+- NIT 1: the test-release-manifest.sh name check now uses an exact `CREATED_NAMES` list instead of the regex (29 passed, 1 skipped). NIT 2: the collect-load-d.sh header now states the CRLF and blank-row behaviour as the code implements it. Blank rows are refused only in levels.tsv and phases.tsv; CRLF has no explicit handling, and the awk behaviour is INFERRED.
+- Stage: `git add README.md docs/runbook.md docs/results.md docs/deliverables.md scripts/evidence/test-release-manifest.sh load-tests/experiment-d/collect-load-d.sh`
+
+### F2: docs/agents.md section 7 (factory-engineer)
+
+- The PROPOSED markers are removed from the two collector rows. The removal cites `phase-13b/human-gate.md` line 4. Two new release-manifest rows are marked (PROPOSED), with an amendment paragraph at :166.
+- validate-agent-files.sh --all: OK (18 agent files). The new rows are not in force until the human ratifies them and the session restarts.
+- Stage: `git add docs/agents.md`
+
+### F3a: spec definitions and feasibility (orchestrator)
+
+- The PDF named in the order does not exist; `course-spec.md` was read instead. `docs/agent-runs/phase-17/spec-feasibility.md` gives the verbatim definitions of A-F and G1-G7, D01-D20, and the feasibility of each item.
+- Partly feasible offline: A (local substitute), G4 (fake-backed) and F (behaviour tests). Not feasible: B, C, E and G3, which need new production code or an EMR scaling change.
+- Stage: `git add docs/agent-runs/phase-17/spec-feasibility.md`
+
+### F3b: offline builds of A, G4 and F (experiment-engineer; code-reviewer 2 rounds)
+
+- Built, not run, `approval: draft`, 0 USD local:
+  - `experiments/phase15-a-local-baseline/` (manifest `b8749955…`; self-test 25/25). This is a local-mode substitute, NOT EMR.
+  - `experiments/phase16-g4-answer-benchmark/` (`e2d15cff…`; 24/24). FakeLlm, so it tests mechanics, not model quality.
+  - `experiments/phase15-f-failure-behaviour/` (`5c65bbc1…`; 17/17). Behaviour tests only; no DLQ, no recovery time.
+- All three were finished by 17:50, before the 20:00 cut-off. C, E and G3 were not built: they need new production code. B needs an EMR scaling change.
+- Review: CHANGES-REQUIRED (2 MAJOR: incomplete SHA256SUMS coverage, missing raw files silently accepted) -> APPROVE-RECOMMENDED. Rulings: `hadoop/Test/runMain` and the LocalEr bridge are accepted. Open NIT: a `die` inside a command substitution in the A runner (line 133) skips `finish`; it fails closed.
+- Orchestrator check: every manifest script/dataset sha256 matches its file. Each inputs.sha256 passes `sha256sum -c`. The A, G4 and F self-tests were rerun and pass.
+- Stage: `git add experiments/ docs/agent-runs/phase-17/phase15-16-status.md`
+
+### F4: A8(b) staging, A9 self-signed cert and pinning, EMR draft (infra-engineer, experiment-engineer; code-reviewer 2 rounds)
+
+- New, offline only: `scripts/reproduce/stage-local-graph-run.sh` (stages a local run for upload; `--stages neptune` default; s3vectors needs `--approved-cost-ref`), `scripts/deploy/make-selfsigned-cert.sh` (human-run, key outside the repo), `--cacert` and `--connect-to` in `smoke-test.sh`, `query-smoke.sh` and `run-load-d.sh`. Drafts: `scripts/reproduce/steps/` and `dev.emr-bounded.tfvars.example`. The EMR steps are BLOCKED by B1-B6.
+- Bugs found and fixed: jq CRLF in `smoke-test.sh` (six reads); the cert instruction that put a key into the tfvars twice (HCL "Attribute redefined", verified offline); a home path in the Experiment D run record.
+- Self-tests, rerun by the orchestrator: stage 31/31; query-smoke 38/38; smoke-test 12/12; release-manifest 31 passed, 1 skipped; cert 28 passed, 1 skipped (NTFS mode 600); Experiment D 162/162 (author's run).
+- Review: CHANGES-REQUIRED (4 MINOR, 5 NIT) -> APPROVE-RECOMMENDED.
+- Stage: `git add scripts/ infra/terraform/environments/dev.emr-bounded.tfvars.example load-tests/`
+
+### F5: Sunday runbook, A8/A9 documents, results and deliverables (documentation-engineer; code-reviewer 2 rounds)
+
+- `docs/runbook-sunday.md` has the A8(b) steps S1-S10 and the A9 steps C1-C4. EMR step 0 and the 12:00 fallback (d) are included. `docs/results.md` and `docs/deliverables.md` state every item as DONE, BUILT NOT RUN or NOT RUN. The A9 exception is in the README, threat model and runbook.
+- Review: CHANGES-REQUIRED (2 MAJOR: duplicate certificate key; stale 161 count) -> APPROVE-RECOMMENDED. Two NITs fixed.
+- Stage: `git add README.md docs/ load-tests/README.md experiments/README.md`

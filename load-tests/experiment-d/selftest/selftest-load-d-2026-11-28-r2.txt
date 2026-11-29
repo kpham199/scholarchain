@@ -1,0 +1,187 @@
+# Experiment D offline self-test output, r2 (TEST EVIDENCE ON STUBS, NOT RESULTS; APPROVES NOTHING)
+# Command (from repository root): bash load-tests/experiment-d/selftest/selftest-load-d.sh <scratch work dir outside the repo>
+# Date (UTC): started 2026-11-28T23:52:29Z, ended 2026-11-28T23:55:36Z
+# Exit status: 0
+# Commit (git rev-parse HEAD): 98aa697767a280f9009e9e7229fea8287ae47c3b (working tree dirty: every
+#   file hashed below is uncommitted working-tree content; other trees were also being edited)
+# Change under test: decision A9 (Phase 17), --cacert and --connect-to in run-load-d.sh; collector
+#   header comment on blank rows and CRLF (comment only); review NIT: caCertPath (and the dry-run
+#   tls line and this test's work-dir line) show $HOME as "~", so no local username is recorded.
+#   Regenerated after that NIT; supersedes the earlier r2 output (161 passed). Supersedes
+#   selftest-load-d-2026-11-28.txt (142 passed, earlier runner and collector), kept unmodified.
+# sha256 run-load-d.sh:      91615b1354af9463da94501fa4ad7c3a373afc1c4cd1c9f272ee4d1ae7a2405b (equals manifest script_sha256)
+# sha256 collect-load-d.sh:  3e57127d01a3a0d2d3a16586e72d5fff933acf371ce88c63be360d0bf970127c (equals manifest collector_sha256)
+# sha256 manifest.txt:       a5129408d8dd244bf640123995d6bb9ec87aa2dcab11026e720b4d9f69519220 (approval: draft, unchanged)
+# sha256 selftest-load-d.sh: db56138685925db76e2c0ca908134fdc1e15c09a573ef51861dcf2726709c197
+# sha256 selftest/bin/curl:  b20012ac7fd4aaf04eee27c3375daa64fa9e7b43c029835986f842c646662df4
+# Environment: local, Git Bash on Windows (GNU Awk 5.4.0); stub curl and logging git wrapper
+#   (selftest/bin/) first on PATH; loopback target http://127.0.0.1:9 and an https dry-run target
+#   that is never contacted; no network, AWS or model-provider call; work dir in the session
+#   scratchpad outside the repository. The work-dir path in the last line is that scratch path,
+#   with $HOME shown as "~".
+# This is test evidence against stubs, not an Experiment D result. The manifest stays approval: draft.
+#
+PASS: control: git wrapper reports 'present' when the token is in its environment
+PASS: control: curl stub reports 'present' when the token is in its environment
+PASS: cap: default plan levels 1,10 x 6 + 20 = 26 fits the default cap 26 and the manifest (dry run exit 0; got 0)
+PASS: cap: dry run states cap 26 and the manifest max_requests
+PASS: cap: 26 > --max-total-requests 25 refused with exit 4 (got 4)
+PASS: cap: refusal message states the planned total and cap
+PASS: cap: nothing created on refusal
+PASS: cap: --max-total-requests above the hard maximum 26 (= the cost cap) refused (exit 2; got 2)
+PASS: cap: 1+10 = 11 > 10 refused with exit 4 (got 4)
+PASS: cap: duration mode is still bounded by the per-level counts (5+20 = 25 > 24, exit 4; got 4)
+PASS: cap: a level with fewer requests than its concurrency is refused (exit 2; got 2)
+PASS: levels: a repeated level (raw files would be overwritten) is refused (exit 2; got 2)
+PASS: levels: --levels without --requests is refused, naming the rule (exit 2; got 2)
+PASS: levels: the documented alternative --levels 25 --requests 25 fits the cap and the manifest (worst case 7.5070; got exit 0)
+PASS: cap: 26 > manifest max_requests 20 refused (exit 4; got 4)
+PASS: cost: INFERRED worst case > manifest max_cost_usd 0.01 refused (exit 4; got 4)
+PASS: cost: the real manifest's max_cost_usd covers the default query,scale worst case (dry run exit 0; got 0)
+PASS: cost: default query,scale worst case 7.8087 USD (<= 8 USD decision), first attempts 1.0071 USD
+PASS: cost: the manifest max_cost_usd is 7.81 and the default worst case fits under 8 USD
+PASS: cap: a level of 50 (above the hard maximum 26) is refused (exit 2; got 2)
+PASS: manifest: no scale_max_requests field refused (exit 2; got 2)
+PASS: runtime: dry run of the default query,scale plan states 3010 s = 51 min against max_runtime_minutes 60
+PASS: runtime: default query plan 300 s = 5 min > manifest max_runtime_minutes 2 refused (exit 4; got 4)
+PASS: manifest: no max_runtime_minutes field refused (exit 2; got 2)
+PASS: cap: no request was sent by any refused plan
+PASS: scale cap: 18000 burst + 60 idle trickle = 18060 > --scale-max-requests 1860 refused (exit 4; got 4)
+PASS: scale cap: the idle trickle counts toward the cap (30 burst + 60 trickle = 90 > 89, exit 4; got 4)
+PASS: scale cap: 30 burst + 60 trickle = 90 <= 90 accepted (dry run exit 0; got 0)
+PASS: scale cap: 20 burst + 60 trickle = 80 > manifest scale_max_requests 10 refused (exit 4; got 4)
+PASS: scale: an idle trickle not below the target value (20 >= 20) is refused (exit 2; got 2)
+PASS: scale cap: --scale-max-requests above the hard maximum 3600 refused (exit 2; got 2)
+PASS: scale dry run: defaults burst 1800 + trickle 60 = 1860 (cap 1860, manifest 1860), 3 tasks expected (exit 0; got 0)
+PASS: scale dry run: cost line counts burst and trickle
+PASS: scale: nothing created and nothing sent by the refusals and dry runs
+PASS: graph run id: missing is refused (exit 2; got 2)
+PASS: graph run id: upper-case hex refused (exit 2; got 2)
+PASS: graph run id: 63 hex digits refused (exit 2; got 2)
+PASS: graph run id: a separator other than ':' or '-' refused (exit 2; got 2)
+PASS: graph run id: run-<hex> accepted (exit 0; got 0)
+PASS: graph run id: nothing created by the dry runs
+PASS: dry-run: exit 0 (got 0), nothing created, nothing sent
+PASS: dry-run: prints the INFERRED cost arithmetic
+PASS: target: a URL with user info is refused (exit 2; got 2)
+PASS: token: unset variable refused (exit 2; got 2) and named
+PASS: token: short value refused (exit 2; got 2) without echoing it
+PASS: token: the short value is not in the refusal output
+PASS: token: --token-env TOKEN (a name the runner uses itself) refused (exit 2; got 2)
+PASS: token: --token-env TOKEN_ENV (a name the runner uses itself) refused (exit 2; got 2)
+PASS: token: --token-env TOKEN_STATE (a name the runner uses itself) refused (exit 2; got 2)
+PASS: token: --token-env TOKEN_CFG (a name the runner uses itself) refused (exit 2; got 2)
+PASS: token: nothing created by the token refusals
+PASS: overwrite: existing run directory refused with exit 5 (got 5)
+PASS: overwrite: existing directory content unchanged
+PASS: overwrite: no request sent
+PASS: readyz 503: refused with exit 6 (got 6)
+PASS: readyz 503: preflight recorded with status refused-not-ready
+PASS: readyz 503: no query sent
+PASS: e2e: exit 0 (got 0)
+PASS: e2e: raw SHA256SUMS verifies
+PASS: e2e: RECORD-SHA256SUMS verifies
+PASS: e2e: 15 raw request lines (6 + 9)
+PASS: e2e: every raw line has UTC start and end timestamps
+PASS: e2e: run record has commit, question sha256 and levels
+PASS: e2e: run record keeps run-<hex>, normalizes to run:<hex>, marks it unverified
+PASS: e2e: run record scale plan 4 burst + 2 trickle (15/min x 8 s) = 6, scale-out expected, 3 tasks (INFERRED)
+PASS: e2e: run record holds the planned run time and the manifest max_runtime_minutes
+PASS: e2e: raw files read-only (every raw .tsv not writable)
+PASS: e2e summary level 1: sent 6 ok 5 errors 1 rate 0.1667 timeouts 0 p50 30 p95 60 p99 60 (got: 6 5 1 0.1667 0 30.0 60.0 60.0)
+PASS: e2e summary level 3: sent 9 ok 6 errors 3 rate 0.3333 timeouts 1 p50 30 p95 80 p99 80 (got: 9 6 3 0.3333 1 30.0 80.0 80.0)
+PASS: e2e errors: level 3 http_503 x2 and timeout x1
+PASS: e2e: error code token kept from the 503 body
+PASS: e2e scale: 4 raw /healthz lines over 2 worker files
+PASS: e2e scale: requests paced at least 900 ms apart per worker (due interval 2000 ms)
+PASS: e2e scale: phases.tsv has query, scale-burst and scale-idle, all complete, in order
+PASS: e2e scale: run-end.json has 3 phase windows and a non-null evidence window
+PASS: e2e idle trickle: 2 raw lines in scale-idle-w0.tsv, paced at least 3500 ms apart (due interval 4000 ms)
+PASS: e2e idle trickle: every trickle request starts inside the scale-idle window of phases.tsv
+PASS: e2e idle: scale-idle row planned 2 and lasts its full 8 s (end_ms - start_ms >= 8000)
+PASS: e2e scale: scale-summary.tsv burst 4 ok 4 and idle 2 ok 2, no errors, never mixed
+PASS: e2e scale: per-minute counts sum to 4 (burst) and 2 (idle)
+PASS: e2e scale: summary.md has the phase windows and the scale section
+PASS: secret: auth header delivered on stdin config for all 15 queries
+PASS: secret: /healthz requests (burst and trickle) carried no token (6 lines, all 'no')
+PASS: tls default: no e2e curl call carried --cacert or --connect-to
+PASS: tls default: e2e run record has caCertGiven false and null caCertPath, caCertSha256, connectTo
+PASS: tls default: the default dry run prints no tls line
+PASS: tls dry-run: --cacert and --connect-to accepted with an https target (exit 0; got 0)
+PASS: tls dry-run: prints the pem path, its sha256 and the --connect-to spec
+PASS: tls dry-run: the pem contents are not printed
+PASS: tls dry-run: nothing created, nothing sent
+PASS: tls dry-run: --connect-to alone accepted and printed with cacert none (exit 0; got 0)
+PASS: tls refusal: a --connect-to without four fields refused (exit 2; got 2)
+PASS: tls refusal: a --connect-to for another host (curl would ignore it) refused (exit 2; got 2)
+PASS: tls refusal: a --connect-to port other than the target's (443) refused (exit 2; got 2)
+PASS: tls refusal: a --connect-to port above 65535 refused (exit 2; got 2)
+PASS: tls refusal: a --cacert file with no BEGIN CERTIFICATE line refused (exit 2; got 2)
+PASS: tls refusal: nothing created, nothing sent
+PASS: tls run: exit 0 with both flags (got 0)
+PASS: tls run: 5 curl calls (1 readyz, 2 queries, 2 healthz), each with --cacert <pem> and --connect-to <spec>
+PASS: tls run: run record has caCertGiven true, the pem path, its sha256 and connectTo
+PASS: tls home: a pem under $HOME is recorded as ~/ca.pem, with no absolute home path in the record (exit 0; got 0)
+PASS: tls run: the pem contents are not in the run record, raw files or output
+PASS: tls run: RECORD-SHA256SUMS verifies (run record covered)
+PASS: scale-only: runs with no token variable set (exit 0; got 0)
+PASS: scale-only: 2 raw lines, no query file, no trickle file (idle 0 s), collector scale-summary burst sent 2 ok 2
+PASS: failed run: unexpected failure (injected mktemp failure) exits nonzero outside the documented codes (got 1)
+PASS: failed run: run-end.json status failed with the exit code
+PASS: failed run: raw SHA256SUMS and RECORD-SHA256SUMS written and verify
+PASS: failed run: stderr reports FAILED and keeps the partial output
+PASS: failed run: no query sent
+PASS: TERM in scale idle: run ended within 15 s of TERM (took 783 ms; still alive: 0)
+PASS: TERM in scale idle: exit 130 (got 130)
+PASS: TERM in scale idle: scale-burst complete, scale-idle interrupted, run-end status interrupted, hashes verify
+PASS: TERM in scale idle: the default 2/min trickle was running (planned 20, between 1 and 20 lines kept, hashed)
+PASS: TERM in pause between levels: run ended within 15 s of TERM (took 1154 ms; still alive: 0)
+PASS: TERM in pause between levels: exit 130 (got 130)
+PASS: TERM in pause between levels: one level complete, query phase interrupted, 1 request kept, hashes verify
+PASS: collector: exit 0 on hand-written raw (got 0)
+PASS: percentiles 1..100 ms (nearest rank): p50 50 p95 95 p99 99; all-responses p50 49 p95 95 p99 99; sent 105 ok 100 rate 0.0476 timeouts 2 wall 10 s 10.000/s 10.300/s (got: 105 100 5 0.0476 2 10.000 10.000 10.300 50.0 95.0 99.0 49.0 95.0 99.0)
+PASS: percentiles 10..100 ms step 10: p50 50 p95 100 p99 100 (got: 10 10 0 0.0000 0 4.000 2.500 2.500 50.0 100.0 100.0 50.0 100.0 100.0)
+PASS: no ok request: ok percentiles are '-' (NO RESULT), interrupted level kept (got: 3 0 3 1.0000 0 1.000 0.000 2.000 - - - 500.0 30001.0 30001.0)
+PASS: summary.md marks NO RESULT and the interrupted status
+PASS: errors: level 9 broken down as curl_exit_7, http_502, http_504
+PASS: collector: refuses to overwrite derived/, content unchanged (exit 3; got 3)
+PASS: collector: re-derivation into a fresh directory is byte-identical
+PASS: collector: altered raw line refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: altered raw line refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: unlisted raw requests file refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: unlisted raw requests file refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: unlisted raw scale file refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: unlisted raw scale file refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: missing raw/SHA256SUMS refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: missing raw/SHA256SUMS refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: missing raw/levels.tsv refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: missing raw/levels.tsv refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: missing raw/ directory refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: missing raw/ directory refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw request line with fewer than 13 fields refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw request line with fewer than 13 fields refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw scale line with fewer than 10 fields refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw scale line with fewer than 10 fields refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with 7 fields refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with 7 fields refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with a non-numeric start_ms refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with a non-numeric start_ms refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with a non-UTC start time refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw/levels.tsv row with a non-UTC start time refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw/phases.tsv row with 6 fields refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw/phases.tsv row with 6 fields refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: a hashed raw/phases.tsv row with a non-numeric planned count refused, no derived/ directory left (exit 3; got 3)
+PASS: collector: a hashed raw/phases.tsv row with a non-numeric planned count refused with --out, no --out directory left (exit 3; got 3)
+PASS: collector: --out under a missing parent refused with exit 3, nothing created (got 3)
+PASS: work dir: a directory inside the repository is refused (exit 2; got 2), nothing created
+PASS: work dir: an in-repository path reached through '..' is refused (exit 2; got 2)
+PASS: work dir: '..' after a component that does not exist is refused (exit 2; got 2)
+PASS: work dir: a new path outside the repository passes the check (exit 0; got 0), nothing created
+PASS: e2e: summary sent/ok equal an independent count of the raw lines
+PASS: child env: git wrapper ran and saw no token in any invocation (60 lines)
+PASS: child env: curl stub saw no token in any invocation (36 lines)
+PASS: secret: token not on any curl command line
+PASS: secret: token in no file anywhere under the work dir (run dirs, raw, records, logs)
+PASS: secret: token not in any runner stdout or stderr
+
+selftest-load-d: 162 passed, 0 failed (work dir: ~/AppData/Local/Temp/claude/34076d5e59219357/f50bff66-a1d3-4b0b-b084-e68dea731dc0/scratchpad/st4)
