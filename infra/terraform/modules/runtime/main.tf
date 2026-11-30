@@ -271,6 +271,12 @@ resource "aws_service_discovery_service" "this" {
 
   # ECS reports task health to Cloud Map (the failure threshold is fixed at 1 by AWS).
   health_check_custom_config {}
+
+  # The AWS provider reads the empty health_check_custom_config block back as absent, so every
+  # later plan wants a replacement (provider drift, seen 2026-11-30). Ignore it to avoid that.
+  lifecycle {
+    ignore_changes = [health_check_custom_config]
+  }
 }
 
 # --- services --------------------------------------------------------------------------------
