@@ -85,7 +85,21 @@ Select-NeptuneEngine '' | Out-Null
 Check 'dry run selects 1.4.8.1 / neptune1.4 from the canned list' (($script:NeptuneVersion -ceq '1.4.8.1') -and ($script:NeptuneFamily -ceq 'neptune1.4'))
 Select-NeptuneEngine '1.5.0.1' | Out-Null
 Check 'dry run honors a requested version' ($script:NeptuneVersion -ceq '1.5.0.1')
+Select-NeptuneEngine '1.4.9.9' | Out-Null
+Check 'dry run accepts a well-formed requested version outside the canned list' (($script:NeptuneVersion -ceq '1.4.9.9') -and ($script:NeptuneFamily -ceq 'neptune1.4'))
+Expect-Throw 'dry run still rejects a malformed requested version' { Select-NeptuneEngine '1.4' } 'not four numeric parts'
 $script:DryRun = $false
+
+# PowerShell 5.1 pitfall: a top-level JSON array piped through ConvertFrom-Json arrives as ONE Object[] item
+$arrText = '[ {"EngineVersion":"1.4.8.1"}, {"EngineVersion":"1.4.8.0"} ]'
+if ($PSVersionTable.PSVersion.Major -ge 6) {
+  Write-Host 'SKIP: legacy pipe collapse case (the pitfall does not occur on PowerShell 7)'
+} else {
+  $legacy = @($arrText | ConvertFrom-Json)
+  Check 'legacy "$text | ConvertFrom-Json" collapses a top-level array into one item (5.1)' ($legacy.Count -eq 1)
+  $real = @(ConvertFrom-NeptuneVersionJson ('{"DBEngineVersions": ' + $arrText + '}'))
+  Check 'real parse function does not collapse the array' ($real.Count -eq 2)
+}
 
 Write-Host ('RESULT: {0} passed, {1} failed' -f $pass, $fail)
 if ($fail -gt 0) { exit 1 }

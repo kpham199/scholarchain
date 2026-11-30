@@ -991,7 +991,15 @@ function Select-NeptuneEngine {
     $text = (@($r.Out) -join "`n")
   }
   $items = @(ConvertFrom-NeptuneVersionJson $text)
-  $sel = Select-NeptuneEngineVersion -Items $items -Requested $Requested
+  if ($r.DryRun -and $Requested -and -not (@($items | Where-Object { (Get-Prop $_ 'EngineVersion') -ceq $Requested }))) {
+    # DRYRUN only: the canned list is not AWS's list, so a well-formed requested version is not checked for membership
+    if ($Requested -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' -or [Version]$Requested -lt [Version]'1.2.0.1') { throw ('the requested Neptune engine version ' + $Requested + ' is not four numeric parts of at least 1.2.0.1') }
+    $mj = ([Version]$Requested)
+    $sel = [pscustomobject]@{ Version = $Requested; Family = ('neptune{0}.{1}' -f $mj.Major, $mj.Minor); Considered = @($items).Count; Skipped = 0 }
+    $note = ' (DRYRUN: requested version not checked against the canned list; family derived, not from AWS; never written)'
+  } else {
+    $sel = Select-NeptuneEngineVersion -Items $items -Requested $Requested
+  }
   $script:NeptuneVersion = $sel.Version
   $script:NeptuneFamily = $sel.Family
   $how = ('latest {0}.x' -f $script:NeptunePreferredLine)
@@ -1090,6 +1098,15 @@ function Step-LocalTfvars {
   # keep the engine already chosen in an existing file, so a rerun never silently moves the Neptune version
   $keepV = Get-TfvarsString $cur 'neptune_engine_version'
   $keepF = Get-TfvarsString $cur 'neptune_parameter_group_family'
+  if (($keepV -and -not $keepF) -or ($keepF -and -not $keepV)) {
+    throw ('the existing local tfvars has only one of neptune_engine_version and neptune_parameter_group_family; set both (a matching pair) or remove both by hand: ' + $script:TfvarsPath)
+  }
+  if ($keepV -and $keepF) {
+    $okV = ($keepV -cmatch '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$')
+    if ($okV) { try { $okV = ([Version]$keepV -ge [Version]'1.2.0.1') } catch { $okV = $false } }
+    if (-not $okV) { throw ('the kept neptune_engine_version "' + $keepV + '" in the local tfvars is not four numeric parts of at least 1.2.0.1') }
+    if ($keepF -cnotmatch '^neptune[0-9]+(\.[0-9]+)*$') { throw ('the kept neptune_parameter_group_family "' + $keepF + '" in the local tfvars does not match neptune<N>[.<M>]') }
+  }
   if ($keepV -and $keepF -and (-not $script:ParamNeptune -or $script:ParamNeptune -ceq $keepV)) {
     $script:NeptuneVersion = $keepV
     $script:NeptuneFamily = $keepF
