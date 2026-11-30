@@ -170,13 +170,13 @@ The provider split (Voyage for embeddings in `storage`, an Anthropic Haiku-class
 
 | Item | ID | Source |
 |---|---|---|
-| Support case, denied | 179541737000206 | `README.md:458` (owner's report; UNVERIFIED) |
-| Support case, denied | 179541745600534 | `README.md:458` (same) |
-| Support case, denied | 179541816900270 | `README.md:458` (same) |
-| Support case, closed as a duplicate | 179541852200064 | `README.md:459` (same) |
-| New account-level ticket | `<TO BE FILLED BY THE HUMAN>` | not in any file |
+| Support case, denied: Sonnet 5.5 | 179541737000206 | `README.md:458-459` (owner's report; UNVERIFIED) |
+| Support case, denied: Haiku 4.5 | 179541745600534 | same |
+| Support case, denied: Cohere Embed V4 | 179541816900270 | same |
+| Support case, account-level Bedrock block | 179567622100216 (Account, "Amazon Bedrock blocked account", opened 2026-11-26 06:57 UTC) | same; given by the human on 2026-11-30 |
+| Support case, closed duplicate | 179541852200064 (Account, "Bedrock quotas applied at 0") | same |
 
-The order spoke of four denials. `README.md:458-459` lists three denials and one case closed as a duplicate. `<TO BE FILLED BY THE HUMAN>`: confirm which wording is right, and whether the four IDs above are the ones you mean. No ID was invented; these four are copied from `README.md`.
+Five Support cases were opened: four denials plus one closed duplicate (wording given by the human on 2026-11-30). The case IDs and outcomes are the owner's report and are UNVERIFIED: no AWS document is in the repository.
 
 ## 6. Deployment plan evidence
 

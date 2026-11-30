@@ -147,3 +147,13 @@ Written by the orchestrator (Claude Code main session), started 2026-11-28, unde
 - `docs/runbook-sunday.md` has the A8(b) steps S1-S10 and the A9 steps C1-C4. EMR step 0 and the 12:00 fallback (d) are included. `docs/results.md` and `docs/deliverables.md` state every item as DONE, BUILT NOT RUN or NOT RUN. The A9 exception is in the README, threat model and runbook.
 - Review: CHANGES-REQUIRED (2 MAJOR: duplicate certificate key; stale 161 count) -> APPROVE-RECOMMENDED. Two NITs fixed.
 - Stage: `git add README.md docs/ load-tests/README.md experiments/README.md`
+
+## Live chain step 1
+BLOCKED: the AWS session has expired (sts get-caller-identity says "Your session has expired"). The staging directory sc-staging-graph does not exist, so graph steps 3.1-3.6 have not run. No AWS call succeeded and nothing was changed.
+
+## Live chain (2026-11-30)
+- Step 1 done: graph staged and uploaded (129/129), services_graph_run_id set.
+- Step 2 done: plan add=6 change=2 delete=0, human applied; query-api ACTIVE, rollout COMPLETED, /healthz 200 in the log.
+- Step 3 FAILED after 3 loader attempts (config keys missing from Terraform env; snappy native lib cannot load). Nothing loaded. See live-evidence.md.
+- Step 4 done (evidence collected; Neptune counts and the token smoke not possible).
+- Step 5: demo-script.md written; stack left up for the human to record.

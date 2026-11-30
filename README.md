@@ -455,8 +455,8 @@ No Bedrock adapter exists. Phase 9 open item 1 records that the Bedrock adapter 
 
 The following was reported by the project owner. It is not recorded in any repository file and is **UNVERIFIED**:
 
-- AWS denied the Bedrock quota requests in support cases 179541737000206, 179541745600534 and 179541816900270.
-- Case 179541852200064 was closed as a duplicate.
-- A new account-level case was opened. ID: `<TO BE FILLED BY THE HUMAN>`.
+- Five Support cases were opened: four denials plus one closed duplicate.
+- Denials and blocks: Sonnet 5.5 (case 179541737000206), Haiku 4.5 (179541745600534), Cohere Embed V4 (179541816900270), and the account-level Bedrock block (179567622100216; type Account, "Amazon Bedrock blocked account", opened 2026-11-26 06:57 UTC).
+- Closed duplicate: case 179541852200064 (type Account, "Bedrock quotas applied at 0").
 
 Limitation, provider decision. The embedding provider is Voyage and generation uses an Anthropic Haiku-class model ([docs/agents.md](docs/agents.md) section 3.1). The values passed in the prep run were `voyage-4-lite`, dimensions 1024 and `claude-haiku-5-5` (`docs/agent-runs/phase-17/logs/prep-run-20261129T112713Z.log` lines 27-28, a git-ignored log). All three are **UNVERIFIED**: the code comments say so for the embedding model and dimension ([Embedders.scala](modules/storage/src/main/scala/Embedders.scala):64), no file lists valid Anthropic model IDs, and the Voyage probe was skipped in that run.
