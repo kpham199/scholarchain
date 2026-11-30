@@ -64,6 +64,17 @@ class AwsAdapterSpec extends AnyFunSuite:
     assert(AwsClients.http(AwsWiring()).getClass.getName.endsWith("UrlConnectionHttpClient"))
   }
 
+  test(
+    "Neptune writer client uses a 180 s socket read timeout; default client builds; injected wins"
+  ) {
+    assert(AwsClients.neptuneWriterSocketTimeout == java.time.Duration.ofSeconds(180))
+    assert(
+      AwsClients.neptuneWriterHttp(AwsWiring()).getClass.getName.endsWith("UrlConnectionHttpClient")
+    )
+    val stub = StubHttpClient(_ => (200, Map.empty, ""))
+    assert(AwsClients.neptuneWriterHttp(wiring(stub)) eq stub)
+  }
+
   test("S3 put: If-None-Match, SHA-256 checksum, sc-* metadata, owner check; 412 means exists") {
     val stub = StubHttpClient(_ => (200, Map("ETag" -> "\"e\""), ""))
     val s3   = S3ObjectStore(AwsClients.s3(settings, wiring(stub)), settings.awsAccountId)

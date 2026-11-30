@@ -69,6 +69,16 @@ object AwsClients:
   def http(w: AwsWiring): SdkHttpClient =
     w.httpClient.getOrElse(UrlConnectionHttpClient.builder().build())
 
+  /** Socket read timeout for the Neptune bulk-loader client only (POST /loader can exceed the 30 s
+    * SDK default).
+    */
+  private[storage] val neptuneWriterSocketTimeout: Duration = Duration.ofSeconds(180)
+
+  private[storage] def neptuneWriterHttp(w: AwsWiring): SdkHttpClient =
+    w.httpClient.getOrElse(
+      UrlConnectionHttpClient.builder().socketTimeout(neptuneWriterSocketTimeout).build()
+    )
+
   def credentials(w: AwsWiring): AwsCredentialsProvider =
     w.credentials.getOrElse(DefaultCredentialsProvider.builder().build())
 
@@ -111,7 +121,7 @@ object AwsClients:
       .builder()
       .region(Region.of(s.awsRegion))
       .endpointOverride(NeptuneEndpoints.writer(s.neptune))
-      .httpClient(http(w))
+      .httpClient(neptuneWriterHttp(w))
       .credentialsProvider(credentials(w))
       .overrideConfiguration(overrides(w, None))
       .build()
