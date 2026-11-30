@@ -67,6 +67,15 @@ locals {
       SCHOLARCHAIN_VECTOR_INDEX_COLLABORATION_PATH        = module.vectors.index_names["collaboration_path"]
       SCHOLARCHAIN_VECTOR_INDEX_TOPIC_INSTITUTION_SUMMARY = module.vectors.index_names["topic_institution_summary"]
       SCHOLARCHAIN_EMBEDDING_DIMENSIONS                   = tostring(var.embedding_dimensions)
+      # Storage settings required by modules/core Config.scala and not shipped in
+      # scholarchain-defaults.json. Found missing in a live loader run on 2026-11-30. The values
+      # are dev defaults awaiting human confirmation.
+      SCHOLARCHAIN_NEPTUNE_QUERY_TIMEOUT_MS         = "30000"
+      SCHOLARCHAIN_NEPTUNE_RESULT_ROW_LIMIT         = "10000"
+      SCHOLARCHAIN_DYNAMO_TTL_QUERY_SESSION_SECONDS = "3600"
+      SCHOLARCHAIN_VECTOR_WRITE_BATCH_SIZE          = "100"
+      SCHOLARCHAIN_STORAGE_RETRY_MAX_ATTEMPTS       = "3"
+      SCHOLARCHAIN_STORAGE_RETRY_BASE_BACKOFF_MS    = "200"
     },
     # Provider selection and model IDs are plain settings: setting them never adds an IAM grant by
     # itself (Bedrock grants follow embedding_provider / generation_provider = "bedrock" only, in

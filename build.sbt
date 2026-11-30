@@ -112,7 +112,22 @@ lazy val storage = (project in file("modules/storage"))
     // container Command argument (Step Functions overrides CMD) reaches LoaderMain unchanged.
     dockerEntrypoint := Seq(s"/opt/docker/bin/${Packaging.loaderImage}", "--"),
     dockerCmd        := Nil,
-    Universal / javaOptions ++= Packaging.loaderJavaOptions
+    Universal / javaOptions ++= Packaging.loaderJavaOptions,
+    // Ship snappy-java's native library inside the image (loaded via the -D options above).
+    Universal / mappings += {
+      val entry = "org/xerial/snappy/native/Linux/x86_64/libsnappyjava.so"
+      val jar = (Runtime / dependencyClasspath).value
+        .map(_.data)
+        .find(f => f.getName.startsWith("snappy-java") && f.getName.endsWith(".jar"))
+        .getOrElse(sys.error("snappy-java jar not found on the storage Runtime classpath"))
+      val outDir = target.value / "snappy-native"
+      IO.delete(outDir)
+      IO.createDirectory(outDir)
+      val extracted = IO.unzip(jar, outDir, (name: String) => name == entry)
+      if (extracted.isEmpty)
+        sys.error(s"$entry is missing from ${jar.getName}; cannot ship the snappy native library")
+      (outDir / entry) -> "native/libsnappyjava.so"
+    }
   )
 
 lazy val rag = (project in file("modules/rag"))

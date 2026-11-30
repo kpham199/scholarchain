@@ -67,7 +67,14 @@ object Packaging {
   val loaderJavaOptions = Seq(
     "-J-XX:InitialRAMPercentage=25.0",
     "-J-XX:MaxRAMPercentage=70.0",
-    "-J-XX:+ExitOnOutOfMemoryError"
+    "-J-XX:+ExitOnOutOfMemoryError",
+    // snappy-java normally extracts libsnappyjava.so to a temp dir at run time. On ECS Fargate the
+    // image runs non-root with a read-only root filesystem, /tmp is not writable by that user and
+    // /dev/shm is noexec, so every .snappy.parquet read failed. The build ships the library at
+    // /opt/docker/native (see the storage project in build.sbt) and these two options load it
+    // from there. No -J prefix: the start script passes -D options to the JVM unchanged.
+    "-Dorg.xerial.snappy.lib.path=/opt/docker/native",
+    "-Dorg.xerial.snappy.lib.name=libsnappyjava.so"
   )
 }
 
