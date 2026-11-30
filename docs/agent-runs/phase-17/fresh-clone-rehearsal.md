@@ -34,3 +34,12 @@ sbt test summary lines (log): 10 `Tests:` lines, totalling 2,183 succeeded, 0 fa
 3. README.md:256 and the 13b CC-1 notes in `docs/runbook.md` section 2.1, `docs/results.md` (G7) and `docs/deliverables.md`: the clean-clone proof now exists for Windows. Update "pending" to cite this file.
 
 The clone is left in place for the human to remove (`needs-human.md`, task 7).
+
+## Second rehearsal, at HEAD `2c65d24` (2026-11-29/30): INCOMPLETE, not a pass and not a fail
+
+- Clone: `git clone C:\Users\kalvi\scholarchain C:\Users\kalvi\sc2` (from the local repository, because the later commits are not pushed), `core.autocrlf=true`, 1,095 tracked files, clean tree. Command: `bash scripts/check.sh`, started 01:20:43Z (19:20 local).
+- Passed before the stop: preflight, constitution (18 agent files), json (110 files), hooks-syntax (4), shell-syntax (56 scripts), dataset-schema (0 errors), terraform-fmt, terraform-init (`-backend=false -lockfile=readonly`), terraform-validate. The sbt step started; two project test summaries were complete (375 and 64 succeeded, 0 failed) and a third project's tests were running. No `[error]` and no `FAILED` line in the 1,737 lines of output.
+- Why it is incomplete: Claude Code stopped the background command because the machine was critically low on memory (free commit space was about 2.4 GB at the time; the earlier `sbt clean check` in the main repository had about 7.5 GB). The `check.sh` result line was never printed, so no "RESULT PASS" exists for this clone. I did not restart it, as the stop notice instructs.
+- Cleanup: the two sbt JVMs the stop left running (started 19:26 and 19:51, children of this run) were stopped by the orchestrator. No java process is running now.
+- What still stands: the earlier full rehearsal (above, at `ba29d1f`, 2,183 tests succeeded) and `sbt clean check` in the main repository (`final-check.md` section 2). No Scala, build or module file changed between `ba29d1f` and `2c65d24`.
+- The clone `C:\Users\kalvi\sc2` is left in place: the removal check refused an earlier `rm -rf` of a different path in this chain, and I did not retry. Remove it yourself when you like: `rm -rf /c/Users/kalvi/sc2`. To rerun when memory is free (close Roblox Studio first): `cd C:\Users\kalvi\sc2; bash scripts/check.sh`.
