@@ -33,7 +33,7 @@ Experiment and evaluation status words (BUILT NOT RUN and so on) are defined in 
 | D15 | Experiment package (manifests, load generators, raw metrics, plots, elasticity evidence, failure run) | `experiments/**`, `load-tests/experiment-d/**` | PARTIAL | Manifests, runners, collectors and self-tests exist for A (local substitute), D, F (behaviour only), G2 and G4 (fake-backed). Only G1 has raw metrics. **Plots, elasticity evidence (no scale-out or scale-in event) and a failure run are MISSING** (`docs/results.md`, "Status at a glance") |
 | D16 | Evaluation package (entity, graph, retrieval, answer, performance, factory, reproducibility) | `docs/results.md`, `docs/agent-runs/phase-16/er-gold-runs/`, `docs/factory-statistics.md` | PARTIAL | G1 DONE (exploratory). G6 DONE (draft, Phases 0-13 and 11b only). G7 DONE for the Windows clean build only. G2 DONE (exploratory; one run, 82 of 82 MATCH; byte-identical second run open). G4 (fake-backed) and G5 are BUILT NOT RUN. G3 is NOT RUN / NOT BUILT |
 | D17 | Documentation (README, architecture, data lineage, threat model, service limits, runbook, evaluation, API reference) | see section 2 | PARTIAL | six of eight exist (DRAFT). **`docs/service-limits.md` and `docs/evaluation.md` are MISSING** |
-| D18 | Final report | `reports/final-report.md` | MISSING | No file is at that path, and `docs/final-report/` (the path bound in `docs/agents.md` section 3) holds only `.gitkeep`. Path conflict: see section 4 |
+| D18 | Final report | `reports/final-report.md` | PARTIAL | A DRAFT exists at that path (committed `e9d0abc`, polished later). Not reviewed by the human. The live-AWS sections are `TODO (human, live AWS)`. `docs/final-report/` (the path bound in `docs/agents.md` section 3) holds only `.gitkeep`. Path conflict: see section 4 |
 | D19 | Demonstration video | none | MISSING | only the script exists, `docs/demo/demo-video-script.md` (DRAFT; Sunday shots PENDING) |
 | D20 | Cleanup evidence | `scripts/cleanup/cleanup.sh` | PARTIAL | The script exists (human only, `docs/runbook.md` section 9). **No cleanup run evidence exists**, because nothing has been deployed |
 
@@ -49,7 +49,7 @@ Experiment and evaluation status words (BUILT NOT RUN and so on) are defined in 
 | Service limits, `docs/service-limits.md` | none | MISSING | no file |
 | Evaluation, `docs/evaluation.md` | none (`docs/results.md` holds the per-item results) | MISSING | `docs/results.md` is not the spec-named file |
 | API reference | `docs/api-routes.md` | EXISTS | DRAFT |
-| Final report, `reports/final-report.md` | none | MISSING | see D18 |
+| Final report, `reports/final-report.md` | `reports/final-report.md` | PARTIAL | DRAFT, not reviewed; live-AWS sections are TODO. See D18 |
 | Demo script, `docs/demo-script.md` | `docs/demo/demo-video-script.md` | PARTIAL | The spec path is missing. The script is under the path bound in `docs/agents.md` section 3 (`docs/demo/**`). DRAFT |
 | Release manifest | `docs/agent-runs/phase-17/release-manifest-DRAFT.txt` (generator `scripts/evidence/release-manifest.sh`) | PARTIAL | A DRAFT, not a release record. It has no image digests. `reports/releases/` holds only `.gitkeep` |
 | Diagrams | `docs/diagrams/` | MISSING | only `.gitkeep` |
@@ -68,7 +68,7 @@ Experiment and evaluation status words (BUILT NOT RUN and so on) are defined in 
 
 ## 4. MISSING list and path conflicts
 
-MISSING: Terraform security scan results (D12). Image digests, smoke evidence and rollback evidence (D14). Plots, elasticity evidence and a failure run (D15). `docs/service-limits.md` and `docs/evaluation.md` (D17). `reports/final-report.md` (D18). The demonstration video (D19). Cleanup run evidence (D20). `docs/demo-script.md` at the spec path. `docs/diagrams/` content. Phase 14 and 15 run records, and the D03 per-phase files listed above.
+MISSING: Terraform security scan results (D12). Image digests, smoke evidence and rollback evidence (D14). Plots, elasticity evidence and a failure run (D15). `docs/service-limits.md` and `docs/evaluation.md` (D17). The live-AWS sections of `reports/final-report.md` (D18, a DRAFT exists). The demonstration video (D19). Cleanup run evidence (D20). `docs/demo-script.md` at the spec path. `docs/diagrams/` content. Phase 14 and 15 run records, and the D03 per-phase files listed above.
 
 Path conflicts (ownership, not decided here):
 
