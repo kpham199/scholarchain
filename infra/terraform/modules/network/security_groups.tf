@@ -172,6 +172,17 @@ resource "aws_vpc_security_group_ingress_rule" "neptune_from_workloads" {
   referenced_security_group_id = each.value
 }
 
+# Neptune bulk loader reads staged files from S3 through the gateway endpoint. Without any
+# egress rule the Neptune ENI cannot reach S3 ("Unable to connect to s3 endpoint").
+resource "aws_vpc_security_group_egress_rule" "neptune_to_s3" {
+  security_group_id = aws_security_group.neptune.id
+  description       = "Neptune bulk loader reads staged files from S3 (gateway endpoint prefix list)"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = aws_vpc_endpoint.gateway["s3"].prefix_list_id
+}
+
 resource "aws_vpc_security_group_ingress_rule" "endpoints_from_clients" {
   for_each                     = local.endpoint_clients
   security_group_id            = aws_security_group.endpoints.id
