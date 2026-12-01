@@ -159,6 +159,13 @@ check_image_contract() {
   sc_check "image-contract-$name" PASS "entrypoint $(jq -c '.Entrypoint' <<<"$cfg"); cmd []; user 1001:0; ports $want; revision $sha"
 }
 
+# An absent severity key means 0: the CLI prints None (or empty, or a trailing CR) for it.
+scan_count_norm() {
+  local v="${1//$'\r'/}"
+  case "$v" in "" | None | null) v=0 ;; esac
+  printf '%s' "$v"
+}
+
 cmd_build_push() {
   sc_require_cmd docker sbt sha256sum
   sc_step "preflight build-push"
@@ -232,8 +239,8 @@ cmd_build_push() {
     aws ecr wait image-scan-complete --repository-name "$(repo_name_of "$url")" --image-id "imageTag=$sha" ||
       sc_die "scan on push did not complete for $name:$sha"
     digest="$(aws ecr describe-images --repository-name "$(repo_name_of "$url")" --image-ids "imageTag=$sha" --query 'imageDetails[0].imageDigest' --output text)"
-    crit="$(aws ecr describe-image-scan-findings --repository-name "$(repo_name_of "$url")" --image-id "imageTag=$sha" --query 'imageScanFindings.findingSeverityCounts.CRITICAL' --output text)"
-    [ "$crit" = "None" ] && crit=0
+    crit="$(aws ecr describe-image-scan-findings --repository-name "$(repo_name_of "$url")" --image-id "imageTag=$sha" --query 'imageScanFindings.findingSeverityCounts.CRITICAL || `0`' --output text)"
+    crit="$(scan_count_norm "$crit")"
     sc_check "image-$name" "$([ "$crit" -eq 0 ] && echo PASS || echo FAIL)" "$url:$sha digest=$digest critical=$crit"
     [ "$crit" -eq 0 ] || sc_die "image $name:$sha has $crit CRITICAL scan findings"
   done

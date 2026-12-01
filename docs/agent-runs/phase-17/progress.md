@@ -157,3 +157,4 @@ BLOCKED: the AWS session has expired (sts get-caller-identity says "Your session
 - Step 3 FAILED after 3 loader attempts (config keys missing from Terraform env; snappy native lib cannot load). Nothing loaded. See live-evidence.md.
 - Step 4 done (evidence collected; Neptune counts and the token smoke not possible).
 - Step 5: demo-script.md written; stack left up for the human to record.
+- 17:09 local: loader SUCCEEDED (attempt 9, exit 0, 12 tables, 12,153 rows, 0 rejected); ledger shows all 12 COMPLETED. Re-plan no changes. query-api force-redeployed, reads the neptune manifest, /healthz 200. Real query and Neptune count NOT RUN (no ingress path). See live-evidence.md. Stack left up for the 5:30 PM recording; teardown only after "done recording".

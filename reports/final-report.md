@@ -292,7 +292,7 @@ Limits (`fresh-clone-rehearsal.md:25-28`): caches were warm, so the first-downlo
 | G4 (answer benchmark, fake-backed) | **NOT RUN** (built) | `experiments/phase16-g4-answer-benchmark/`, `approval: draft`; FakeLlm and fake stores, so it measures the pipeline and verifier, not any model's answer quality (`docs/results.md:230-240`). Collector self-test 24 checks, test evidence only (`results.md:234`) |
 | G4, live-model quality and human ratings | **NOT RUN** (not built) | excluded; no human rated any answer (`docs/results.md:240`) |
 | G2 byte-identical rerun | **NOT RUN** | open: attempt 2 is the only completed run (section 7; `needs-human.md:98`) |
-| G7 pipeline replay, deployment from the plan, regeneration of tables and plots | **NOT RUN** | the EMR steps are blocked; no plan has been applied; no plot exists (`docs/results.md:250-252`) |
+| G7 pipeline replay, deployment from the plan, regeneration of tables and plots | **NOT RUN** | the EMR steps are blocked; the services deploy was applied by the human on 2026-11-30 (section 13.0) but the pipeline replay was not; no plot exists (`docs/results.md:250-252`) |
 
 **Phase 15 gate not met.** The gate asks for at least one scale-out and one scale-in event with synchronized timestamps. No scale-out or scale-in event has been shown, and no file records an ECS, EMR or Auto Scaling event (`docs/results.md:44,207`). The Phase 16 gate asks for independent evaluation data; G2 and G4 use project-written expected values and questions (`docs/results.md:45`). Experiment D and G5 are also decided by the fallback time in section 13: if the graph is not loaded and `/readyz` is not 200 by the decision time, they are reported NOT RUN.
 
@@ -364,9 +364,47 @@ The README limitations section is `README.md:390-438` and is not copied. Highlig
 - **Provenance of agent work.** Git authorship cannot separate human from agent work (54 of 55 commits share an author); transcripts are not committed; reports from Phase 8 on are transcribed and not byte-verified (`factory-statistics.md:261-268`).
 - **Missing deliverables:** D12 scan results, D14 image digests, smoke and rollback evidence, D15 plots, elasticity evidence and a failure run, D17 `docs/service-limits.md` and `docs/evaluation.md`, D19 video, D20 cleanup evidence, the Phase 17 gate, and `docs/diagrams/` content (`docs/deliverables.md:71`).
 
-## 13. Live AWS results (TODO sections)
+## 13. Live AWS results
 
-Every section below is empty because the run did not happen. Nothing here may be filled by an agent from memory. Each section names the evidence file the Sunday commands will produce, taken from `docs/agent-runs/phase-17/sunday-commands.md` (cited as "SC", with its step numbers; SC is itself a DRAFT, nothing in it has been run). Where SC names no file for an item, the item says **UNVERIFIED destination** and gives a proposal. A proposal is not bound by any file. `$U` is the human's user-profile directory as SC defines it (P3), outside the repository. Every Sunday item is **NOT RUN** today.
+### 13.0 What the 2026-11-30 live window recorded
+
+Source of every number in this subsection: `docs/agent-runs/phase-17/live-evidence.md` (written by the orchestrator from commands run in the human's AWS session, region us-east-2; account ID and secrets not recorded), and the demo script `docs/agent-runs/phase-17/demo-script.md`. Times are local (CST).
+
+- **Base stack and services.** The base stack was applied earlier by the human; `terraform state list` showed 161 entries at 15:10 (`live-evidence.md`, Summary). The services deploy was applied by the human from reviewed plans: first apply `dev-c72988ef829e` 6 added, 2 changed, 0 destroyed; later applies at image tag `67701af`. query-api: ACTIVE, 1 running, rollout COMPLETED.
+- **Graph staged and uploaded.** 129 files staged from `real-run-fb/run-9e270fd8e601...b53d`; 129 of 129 uploaded to the data bucket under `graph/runs/run-9e270fd8...b53d/`.
+- **The Neptune load succeeded.** The loader (`--stages neptune`) exited 0 at 17:09 (task `9ea48235`, task definition `scholarchain-dev-loader:3`, image tag `67701af2355e`): `status=OK ... written=12153 rejected=0`, 12 tables loaded. Ledger verification (DynamoDB `RunLedger`): 12 entries, all `COMPLETED`, 0 rejected, `written` summing to 12,153. Vertices 1,524 (Researcher 1,015, Institution 255, Work 223, Venue 31, Topic 0); edges 7,653 (COAUTHORED_WITH 5,396, AUTHORED 1,089, AFFILIATED_WITH 949, PUBLISHED_IN 219); vertex-property rows 2,976 (992 each in communities, components, researcher_metrics). 1,524 + 7,653 + 2,976 = 12,153. These are ledger figures. A direct vertex or edge count query against Neptune was **NOT RUN** (no path into the VPC).
+- **It took nine loader attempts.** The first eight failed (table below).
+- **Re-plan after the load** reported `add=0 change=0 delete=0 replace=0`. After the load, query-api was restarted (`update-service --force-new-deployment` at 17:09); the new task `96aa9fab` read `graph/runs/run-9e270fd8.../load-manifests/neptune.json` from S3 at start-up and answers `GET /healthz` 200; rollout COMPLETED, running 1.
+- **Neptune cluster** `available`, engine 1.4.8.1, serverless instance `scholarchain-dev-0` available.
+- **ECR scans** (tags `c72988e` and `67701af`): CRITICAL none; HIGH 40, MEDIUM 61, LOW 6 for both images.
+- **Cost: UNVERIFIED.** Cost Explorer returned about 0.00 USD for 2026-11-29 and 2026-11-30 (data lags up to 24 h, so this is not a real figure). The account monthly budget showed 1.824 USD of 25 at 17:58 local; this is UNVERIFIED as the project's own spend (the account budget may include other spend). No other cost figure exists.
+- **Teardown.** The stack was removed after the recording on 2026-11-30 by the human (the safeguard change, the destroy and the three secrets). The CLI checks that followed show no NAT gateway, Elastic IP, Neptune cluster, ECS cluster, ECR repository, DynamoDB table, VPC, security group or Secrets Manager secret left; only the Terraform state bucket remains (kept on purpose). The resource-tagging query still returned 29 stale index entries, and 2 KMS keys are pending deletion until 2026-12-30. One Neptune automated snapshot (`rds:scholarchain-dev-2026-11-30-08-21`, 1-day retention) was reported by the human to remain and to expire on its own; it is not CLI-verified. Details: `docs/agent-runs/phase-17/live-evidence.md`, Teardown section.
+- **NOT RUN:** a real query through query-api, `/readyz`, the token smoke (ingress off, ECS Exec off, the ALB overlay not done); the direct Neptune count; Experiment A on EMR, B, C, D, E; G3; G4 live; G5; the S3 Vectors stage; embeddings; generation.
+
+Loader attempts (`live-evidence.md`, "Loader attempts", log group `/scholarchain/dev/ecs/loader`):
+
+| # | Task | Exit | Cause and fixing commit |
+|---|---|---|---|
+| 1 | `ed6dae16` | 2 | Six required storage keys missing from the container environment (Neptune query timeout and row limit, query-session TTL, vector batch size, retry attempts and backoff). Fixed by `1fef90d`; the values are dev defaults chosen by the orchestrator, awaiting human confirmation |
+| 2-4 | `94198121`, `e7d2c9e4`, `b7df4c4c` | 1 | `snappy-java` could not load its native library (`/tmp` not writable; `/dev/shm` workaround failed, noexec UNVERIFIED; `purejava` flag ignored by Parquet). Fixed by `1fef90d` (image ships the library at `/opt/docker/native`, loaded with `-Dorg.xerial.snappy.lib.path`) |
+| 5 | `965366ac` | 1 | `POST /loader` reached Neptune but the reply exceeded the SDK 30 s socket timeout. Fixed by `67701af` (180 s, Neptune writer client only) |
+| 6 | `5096245f` | 1 | S3 403 on the rerun's idempotent re-check; staging keys cleared by the human |
+| 7 | `837eb030` | 1 | Neptune: "Unable to connect to s3 endpoint"; the Neptune security group had no egress. Fixed by `bf32c6e` (tcp 443 to the S3 gateway endpoint prefix list; human-applied) |
+| 8 | `6f17f938` | 1 | S3 403 on the report object left by attempt 7: the loader role can read `bulk-load-staging/` but not `reports/`. The human deleted that one object. No code fix |
+| 9 | `9ea48235` | 0 | Succeeded |
+
+Findings and open follow-ups (`live-evidence.md`, "Findings carried to the report (not fixed)"):
+
+1. **Reruns are not idempotent in this deployment** (attempts 6 and 8). Open. Owner: infra-engineer (IAM, a security change) or storage-engineer (skip or tolerate 403 on the head-check). The human removed staged objects and one report object by hand.
+2. **Six storage keys and the snappy library were missing from the shipped design.** Fixed in `1fef90d`. Open: the six values are dev defaults, not human-approved.
+3. **Neptune security group had no egress.** Fixed in `bf32c6e`.
+4. **Cloud Map service showed a perpetual replacement** because the provider reads the empty `health_check_custom_config` block back as absent. Fixed in `ae648d7` with `ignore_changes`.
+5. **Loader 30 s socket timeout.** Fixed in `67701af`.
+6. **`deploy.sh` scan gate** fails on an image with no CRITICAL key. Changed after teardown in `scripts/deploy/deploy.sh` (absent CRITICAL key counts as 0, plus a CR strip) with an offline test (`scripts/deploy/test-deploy-scan-gate.sh`, 7 cases); **not proven against a live scan**, and not reviewed by code-reviewer. During the window the scan counts were verified by hand.
+7. **docker login via the Windows credential store** failed ("stub received bad data"); the known-good setup is the `.docker-ecr` helper config.
+8. **The full `sbt check` has not run on commits `1fef90d` and `67701af`**; only targeted tests ran (`AwsAdapterSpec` 10 of 10 and `storage/Docker/stage`). Open.
+
+The sections 13.1 to 13.7 below were written before the window as plans. Their "Today" lines are updated where 13.0 supersedes them; the destinations they propose were not otherwise used unless 13.0 says so. Nothing here may be filled by an agent from memory. Each section names the evidence file the Sunday commands will produce, taken from `docs/agent-runs/phase-17/sunday-commands.md` (cited as "SC", with its step numbers; SC is itself a DRAFT, nothing in it has been run). Where SC names no file for an item, the item says **UNVERIFIED destination** and gives a proposal. A proposal is not bound by any file. `$U` is the human's user-profile directory as SC defines it (P3), outside the repository. Every Sunday item is **NOT RUN** today.
 
 **Decision time (fallback d).** If the graph is not loaded and `/readyz` is not 200 by the decision time (12:00 in `docs/runbook-sunday.md:34`, 13:00 in the human's latest order and in SC line 245: the human decides), the live window is skipped and Experiment D and G5 are reported NOT RUN (`runbook-sunday.md:34`; SC "DECISION RULE").
 
@@ -378,7 +416,7 @@ Every section below is empty because the run did not happen. Nothing here may be
 - Who: the human applies. deploy-engineer may run `plan.sh`, `deploy.sh` and `smoke-test.sh` only after a recorded approval naming `dev`, the commit and the plan (`docs/agents.md` section 6; `docs/runbook-sunday.md:7-10`). SC lists them as human-run.
 - Exact files SC produces: the plan files `infra/terraform/plans/dev-<sha12>-<UTC>.tfplan` from steps 1.1, 2.4 and 5.5 (git-ignored, SC step 6 "Local files"). The printed `==> PLAN SUMMARY`, `==> PLAN SAFETY` and `==> SECURITY-CHANGE` lines, the `sha256sum` of the plan (1.2), the ECR image digests (2.3), the `verify` result lines (2.6) and the smoke result lines (4.1, 4.2) are **terminal output only**.
 - UNVERIFIED destination for that terminal output. Proposed: `reports/deployments/sunday-<UTC date>/step-1-plan.txt`, `step-2-build-push.txt`, `step-2-ecr-digests.txt`, `step-2-deploy-verify.txt`, `step-4-healthz-readyz.txt`, `step-4-smoke-test.txt`. `reports/deployments/` and `reports/releases/` hold only `.gitkeep` now (`docs/deliverables.md:32`). `scripts/evidence/archive-evidence.sh` can also archive plan, smoke and deploy logs (`runbook-sunday.md:136`, B13c; `README.md:364-373`).
-- Today: **NOT RUN**. No image digest, smoke or rollback evidence exists.
+- Today: **PARTLY RUN**. Plans were applied by the human and the services deploy is live (13.0). Image digests are not recorded; ECR scan counts are (13.0). Smoke, `/readyz` and rollback evidence: **NOT RUN**.
 - Note: the first deploy has no earlier image, so `rollback.sh` has nothing to roll back to; the rollback is the overlay revert plus teardown, which only the human can run (`needs-human.md:47`; SC steps 6.1-6.6).
 
 ### 13.2 TODO (human, live AWS, Sunday): graph load and `/readyz`
@@ -388,7 +426,7 @@ Every section below is empty because the run did not happen. Nothing here may be
 - Exact files: `$U/sc-staging-graph/STAGING-RECORD.txt` (SC 3.3; written by `stage-local-graph-run.sh`, outside the repository) and the staged copy `$U/sc-staging-graph/run-<64 hex>/`. The S3 objects under `s3://<data bucket>/<graph prefix>runs/run-<hex>/` (SC 3.4-3.6) are the uploaded graph. The loader's exit code (3.10) and the object count (3.6) are terminal output.
 - UNVERIFIED destination for the loader result (task ARN, `lastStatus`, `stopReason`, exit code from 3.9-3.10) and for the loader's CloudWatch summary lines (one per stage, `runbook-sunday.md:128`; SC names no file for them). Proposed: `reports/deployments/sunday-<UTC date>/step-3-loader-task.txt` and a copy of `$U/sc-staging-graph/STAGING-RECORD.txt` beside it.
 - Caveats to carry: the graph is a load substrate only, never a result about graph contents; `real-run-fb`'s Hadoop inputs are `-dirty` (`needs-human.md:80`; SC section 3); no gate yet records the ruling for Phase 11b condition 2 (`needs-human.md:78`).
-- Today: **NOT RUN**.
+- Today: **DONE for the load, NOT RUN for `/readyz`.** The graph was staged, uploaded (129 of 129) and loaded into Neptune on the ninth loader attempt, exit 0 at 17:09, ledger-verified (13.0; `docs/agent-runs/phase-17/live-evidence.md`). `/readyz` was NOT RUN.
 
 ### 13.3 TODO (human, live AWS, Sunday): Experiment D results and scale-out and scale-in events
 
@@ -414,7 +452,7 @@ Every section below is empty because the run did not happen. Nothing here may be
 - Who: the human.
 - Exact file: none. SC 6.0 prints to the terminal. **UNVERIFIED destination.** Proposed: `reports/deployments/sunday-<UTC date>/step-6-budgets.txt` for 6.0, and a record `reports/deployments/sunday-<UTC date>/actual-costs.md` by deploy-engineer from the human's dashboard figures.
 - Compare against: the 25 USD course cap and the 7.81 USD INFERRED worst case (section 9).
-- Today: **NOT RUN**. No actual spend is recorded.
+- Today: Cost Explorer about 0.00 USD for 2026-11-29 and 2026-11-30 (lag, UNVERIFIED); account monthly budget 1.824 USD of 25 at 17:58 local (UNVERIFIED as the project's own spend) (`live-evidence.md`; 13.0). Voyage and Anthropic usage: none recorded (no embeddings or generation ran). The `claude-haiku-5-5` price check: **NOT RUN**.
 
 ### 13.6 TODO (human, live AWS, Sunday): cleanup evidence (D20)
 
@@ -422,7 +460,7 @@ Every section below is empty because the run did not happen. Nothing here may be
 - Who: the human only (`cleanup.sh` refuses under `CLAUDECODE=1`; destroy is human-only).
 - Exact files SC produces: `$U/sc-private/cleanup-list.txt` (6.4, the full LIST-mode inventory of what a teardown deletes, via `tee`); the teardown plan `infra/terraform/plans/dev-teardown-<...>.tfplan` (6.5, git-ignored); the git commit `chore(infra): cleanup_mode = true for the dev teardown` (6.2, a committed record); `$U/sc-private/del-versions.json` and `del-markers.json` (6.8, inputs to the bucket delete, not proof of it). The proof that things are gone is terminal output only: `terraform state list` printing nothing (6.6), the `describe-secret` `DeletedDate` or `ResourceNotFoundException` (6.7), `head-bucket` 404 (SC closing list), the empty ECR and ACM lists.
 - UNVERIFIED destination for that terminal output. Proposed: `reports/deployments/sunday-<UTC date>/step-6-teardown-checks.txt`, plus a copy of `cleanup-list.txt` beside it. `cleanup-list.txt` is outside the repository and may hold account details, so review it before committing.
-- Today: **NOT RUN**. D20 is PARTIAL: the script exists, no run evidence (`docs/deliverables.md:38`).
+- Today: the stack was removed after the recording on 2026-11-30; the CLI emptiness checks are recorded in `docs/agent-runs/phase-17/live-evidence.md` (Teardown section). The human's own-terminal output of `cleanup.sh` and the destroy is not committed (`cleanup-list.txt` stays outside the repository), so the raw destroy log is not cited here (`docs/deliverables.md:38` predates the window).
 
 ### 13.7 TODO (human): demonstration video (D19)
 
