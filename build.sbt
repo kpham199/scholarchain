@@ -116,7 +116,7 @@ lazy val storage = (project in file("modules/storage"))
     // Ship snappy-java's native library inside the image (loaded via the -D options above).
     Universal / mappings += {
       val entry = "org/xerial/snappy/native/Linux/x86_64/libsnappyjava.so"
-      val jar = (Runtime / dependencyClasspath).value
+      val jar   = (Runtime / dependencyClasspath).value
         .map(_.data)
         .find(f => f.getName.startsWith("snappy-java") && f.getName.endsWith(".jar"))
         .getOrElse(sys.error("snappy-java jar not found on the storage Runtime classpath"))
