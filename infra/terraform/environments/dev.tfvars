@@ -16,7 +16,7 @@ aws_region  = "us-east-2"
 
 # allowed_account_ids (REQUIRED): only in dev.local.tfvars. The scripts refuse it here.
 
-cleanup_mode = true
+cleanup_mode = false
 
 # Budget alert for the whole account (USD per month). 25 USD is the human-confirmed cap. An AWS
 # budget only sends alerts; it does not stop spending. The dev baseline is about 155-170
