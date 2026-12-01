@@ -1,5 +1,7 @@
 # Demo video script (DRAFT, 9 min 10 s)
 
+The recorded demo video is at https://www.youtube.com/watch?v=w5vRUVyYzUs (added 2026-11-30; whether the recording followed this script is not recorded here. The live-window commands actually used are in `docs/agent-runs/phase-17/demo-script.md`).
+
 Status: DRAFT, written by documentation-engineer on 2026-11-28, polished on 2026-11-29. Not rehearsed. Every command uses a script or flag that exists in the repository (checked against the script headers cited). Scenes marked **PENDING (Sunday)** show outputs that do not exist yet. Record them from the saved Sunday output files named in the table, not live, and never stage or simulate them. Scene numbers 9-14 use the step numbers of `docs/agent-runs/phase-17/sunday-commands.md` (cited as "SC"; SC is a DRAFT and nothing in it has been run). Run every command from the repository root in Git Bash.
 
 Where SC names no output file for an item, the table says **UNVERIFIED destination** and gives a proposal. A proposal is not bound by any file. The proposal is `reports/deployments/sunday-<UTC date>/<name>.txt`, written by the human with `tee` (see `reports/final-report.md` section 13, "Common rule"). `$U` is the human's user-profile directory as SC defines it (P3), outside the repository.
