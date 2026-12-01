@@ -1,17 +1,17 @@
 # DRAFT release manifest; not a release record (release records are deploy-engineer's, reports/releases/**)
 # generator: scripts/evidence/release-manifest.sh
-# commit: 53e77f37ae78ad68990743c6acd36ff59798a6c0
-# date: 2026-11-30T02:34:34Z (committer date of the commit, UTC)
+# commit: 5c603e410d5f9644f6e7425692e0ecb5659a08ed
+# date: 2026-12-01T01:14:24Z (committer date of the commit, UTC)
 # content: SHA-256 of the committed blob bytes at the commit (not the working tree)
 # selection: tracked files in the commit tree matching README.md; docs/** except docs/agent-runs/** (of which only human-gate.md and commit.txt are kept); scripts/**; experiments/**; load-tests/**; infra/terraform/** (*.tf, *.tfvars.example, *.hcl only); build.sbt; project/*.scala (direct children); project/build.properties; project/plugins.sbt; root .scalafmt.conf, .gitattributes, .dockerignore; root compose*.yml, compose*.yaml, docker-compose*.yml, docker-compose*.yaml; packaging/**; .github/workflows/**
 # order: by path, LC_ALL=C
-# files: 195
+# files: 196
 87f90656fc1be1f83babc9fbcd99559307a505c3e854dae6d9dc3a3387b7d521  .dockerignore
 4b80a798eb094df6cd60c6965b068dd542f719a44b0646e2aeae82e244d57f3a  .gitattributes
 67434fbcab481c80be4a051aeeb36a5ce22e317dc8b417a1aac129a621fd1767  .github/workflows/check.yml
 a535d66a08c8063ef6dc1dbc7ba3cc4966491415faa2b8df7ef0b9c432d6d74b  .scalafmt.conf
-3950e543da50aa11afb1af7e736c861c29d0088ed90176e7f5bb34daa829bd1a  README.md
-0affd76db07e33e62bdb2a47c28ac8762c8453e44dc64bfd4a9cccde269bdf64  build.sbt
+3bedad20c960fb5f4b7bf00a369b42ca7dcbd3fd0d8235d21a90c823ccbc4a3c  README.md
+25b58a68946855855797c1e7a28e8078cd7aafbd9096e75900ce1bfeb45823df  build.sbt
 85f026851f007e811b165240d63c6b6a2389431a0f57efd9a7d59910daa6b359  docs/agent-runs/phase-00/commit.txt
 1725940bcbe0ef48edb36702186cda2351b8ec7df522d44720e217cb0933cc17  docs/agent-runs/phase-00/human-gate.md
 0b697184c4355a608f06ae4fa66e6549199135bf44dd626fd36f24281aae3da6  docs/agent-runs/phase-01/commit.txt
@@ -57,7 +57,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/diagrams/
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/final-report/.gitkeep
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  docs/incidents/.gitkeep
 72bc58fe493d8c633c0a9a467108db13a0ed0820686aeb69189a510470200182  docs/preflight-checklist.md
-b0b4e3de04dd8f92e30dd49094663e6ae8b351f66228ab4222b633b5268c2319  docs/results.md
+4bfd56ad4aa39ae6d59d0d1e08561c60b8e519ea80bc797a06b812a74ab5533e  docs/results.md
 4f7bdadfebc4c997e1e222c2c41e6f93b141f0d670b4d2facecd2e30974d4d7f  docs/runbook-sunday.md
 a20f44b136810b9547f50389446f58416163df7c90485194e20335ed1586de1d  docs/runbook.md
 dcb6ed3d50bb5ad5796510cda352be7d27cbe5e76a6ca924df5ba5a333774b87  docs/threat-model.md
@@ -110,7 +110,7 @@ fc82616bcde5eeccc8de53ca6945c43abc1e5c8ed004bb03c4ee43579e7c4fed  infra/terrafor
 36b4507c79382b70c19fdd1450f60baffff862d0bdcf4805d732710f02001692  infra/terraform/environments/dev.local.tfvars.example
 4a0aa8f3dd8d25b5151d4a58054afe58155b404fe7be97b1a04e9638e1d3b1b9  infra/terraform/environments/emr-proposal.tfvars.example
 5e0977a0161740fb2010d8ce4f46c623f989df5f16dc3c469070d98328310500  infra/terraform/locals.tf
-e2393788cc8bef577051390c8cb662da9dc08399fa8a806e6a70d87a898ea976  infra/terraform/main.tf
+893a72595fae11b6124956d5cbcbd0f4084629ea32233fc572b39315c5febaf2  infra/terraform/main.tf
 12faea575e879f33ef371fe8f3793a81c9be1f1f5fabff46663661fc0348ece0  infra/terraform/modules/data_lake/main.tf
 f6c5155305b9348322590992d6d07d5871bdcaca1f26721132d337b92aff7bf8  infra/terraform/modules/data_lake/outputs.tf
 457db987cedadce001450a5c2463a72f505cdb4ec292ff83ed8de7b2aa9a0492  infra/terraform/modules/data_lake/variables.tf
@@ -130,7 +130,7 @@ b9fd5be57cfd1679a5a97f37fb29aaba242dbfee897ef3522c8a25633d22be10  infra/terrafor
 e799da500479f564d79942761421f197545a89519b69d9ac7c6500a799e77e89  infra/terraform/modules/neptune/variables.tf
 4abc794897ff70d19198fd81defacd4289b4b419d5e2190ae7e838a338410377  infra/terraform/modules/network/main.tf
 b053112cb4b9be01803b2c7238292530463ffdb6dc7c950881f5c105d6feb4de  infra/terraform/modules/network/outputs.tf
-151ad4f21b7d0d7bde92387d7ef6c271c02f13f592a7685c483549db27c132b2  infra/terraform/modules/network/security_groups.tf
+54c0c92f4c503ccf2ea3d1acc077a462b2fefe442f5eef16293615e460b6c0e7  infra/terraform/modules/network/security_groups.tf
 36c79e5986ae0c4297ec181981f8b7a43f639d579a57a201a3f73bf193ba04f2  infra/terraform/modules/network/variables.tf
 30d63eb0c48ffe732b366361babc0aa244cd2bcafc1d1ea8312f36066296cba8  infra/terraform/modules/observability/dashboard.tf
 80636c350d172295ce7835e417a8680acdadee5f8bf57e742c4d71fdb12074f8  infra/terraform/modules/observability/main.tf
@@ -140,7 +140,7 @@ b053112cb4b9be01803b2c7238292530463ffdb6dc7c950881f5c105d6feb4de  infra/terrafor
 8291a6401b73c45a045f89bba50bdb012835a05a62b78098d36086c01cd1dbd0  infra/terraform/modules/pipeline/outputs.tf
 f668afa07b1be3445c84489cd0c10e022433f0ec792d325bffd5d377c80ae265  infra/terraform/modules/pipeline/variables.tf
 fe4bea60753a9116f777b8453d49ffb5d87d498d020f64b814e0fb3f4b3e2cfd  infra/terraform/modules/runtime/ingress.tf
-458453772003c9f9c2f7e7d28e4b548a8670448e9973b28732f3c4a6233137b6  infra/terraform/modules/runtime/main.tf
+2c014e8c2a2abdba315aab0b8b184e2de570ecbbe83e3560d45d69e9406ece5c  infra/terraform/modules/runtime/main.tf
 40c5a38dcdc5b74d86254a04e5277050bc260aa2609d77aae7d1be80d57007d8  infra/terraform/modules/runtime/outputs.tf
 c85e25c5954ff4b45b4ec5955422b3f44173f15c8d58014c29ccf97a48dbbb82  infra/terraform/modules/runtime/variables.tf
 99444e784f324c06f336607f179c95ebc0113a31f9890c3086d4f80c0498f58d  infra/terraform/modules/vectors/main.tf
@@ -166,19 +166,20 @@ d68bdaad65a0b3fd1c3d4b6f46b95652b9431a5ca314d4515832efeae48ff623  load-tests/exp
 0944684372c0aea11b5da76bfebe65e7d3d40bb997939c74b6c3f0950ce976f7  load-tests/experiment-d/selftest/selftest-load-d-2026-11-28.txt
 db56138685925db76e2c0ca908134fdc1e15c09a573ef51861dcf2726709c197  load-tests/experiment-d/selftest/selftest-load-d.sh
 8212f38316d799eb007056716f70a49ed73700673270201dbd4467589e9e10b9  packaging/images.tsv
-11085ffd9831b06c1956a8c843549639169867c0f8cb55171001637bd9f8fc72  project/Dependencies.scala
+3fc881a581e31d2d356cd4b2ce10fa6d74a2633b9a49597d68685707619caccb  project/Dependencies.scala
 89a4f4ed5f0e3fecef7b59ffa64da0266edba1e8eb7819eb1af88a435acc381c  project/build.properties
 9a95e4e4153eb080b9f9429d741d83afbe65acb6696d22445b74ada4a763a771  project/plugins.sbt
 bacb7f5689cedd44114deab275e829ac1afaf4bfaae0889d15d68281f746776f  scripts/check.sh
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  scripts/cleanup/.gitkeep
 4cafe4367c96d7b868dd72bf3ab859ff9309023d5cb1800819cad1c096b24017  scripts/cleanup/cleanup.sh
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  scripts/deploy/.gitkeep
-657c9856a7ae8e59f39e893ee201c4331a438977ff3c2332899ad8f6db656b3c  scripts/deploy/deploy.sh
+22676c033b0ce8341f42c5bd51c99c74d7180c96c753e2e3ee97fcd68479d86d  scripts/deploy/deploy.sh
 9c2693efdca4cfc994076f3d234494f8a8f5472779a34a77d566e719ac1de7e7  scripts/deploy/lib/common.sh
 99a48114418169ebbd2ca0fb194ad2c4fbfa961aaf7873322ccf4d0b06603d14  scripts/deploy/make-selfsigned-cert.sh
 ad72f7344a5f33c78316238cd9cfa0bb10a80a87e2471ec8220d007d594dc050  scripts/deploy/plan.sh
 5b5de74f7a52f1ce474676a5dee315d705d5333fdeba75e6b4994e012768cd9a  scripts/deploy/rollback.sh
 3aa16c96b4cae1785fcfec85a2423e4e9faefcdc59a12f58fb798cf0dc584b59  scripts/deploy/run-prep.ps1
+9474cad7babaa20de9ec908f6a4664e9489786ee979098f49c9eb232c8d6a45a  scripts/deploy/test-deploy-scan-gate.sh
 fa5b410aef28bdc27352e888669a8d8b0591397f8aad9dfcc16a3dde0f57630c  scripts/deploy/test-make-selfsigned-cert.sh
 1e3f4104d4fc951c1885bf228312db3411dadb0dc5ddbc8b1af6c5135371d6a4  scripts/deploy/test-run-prep-cost-count.ps1
 3947037c5408acca64f14d3f9f62909539ffbc3496a9cdc6e9d1bbb0529d3e37  scripts/deploy/test-run-prep-neptune.ps1
